@@ -1,59 +1,9 @@
-// Drive a local file with the Chrome DevTools Protocol. No server or npm dependencies.
-import {spawn} from "node:child_process";
-import {once} from "node:events";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
+import {headless} from "./headless.mjs";
 
-const dir = fs.mkdtempSync(process.cwd()+"/build/browser-");
-const browser = spawn(process.env.CHROME || "google-chrome-stable", [
-  "--headless", "--disable-background-networking", "--disable-component-update",
-  "--disable-sync", "--disable-gpu", "--no-first-run", "--disable-default-apps",
-  "--user-data-dir="+dir, "--remote-debugging-pipe", "about:blank"
-], {stdio:["ignore","ignore","inherit","pipe","pipe"]});
-let id = 0, buf = "", sessionId;
-const pending = new Map(), faults = [];
-const send = (method, params={}) => new Promise((resolve, reject) => {
-  const seq = ++id;
-  const timer = setTimeout(() => reject(Error("Chrome timed out during "+method)), 15000);
-  pending.set(seq, {resolve,reject,timer});
-  browser.stdio[3].write(JSON.stringify({id:seq,method,params,sessionId})+"\0");
-});
-browser.stdio[4].setEncoding("utf8").on("data", s => {
-  buf += s;
-  let n;
-  while ((n=buf.indexOf("\0")) >= 0) {
-    const res = JSON.parse(buf.slice(0,n));
-    buf = buf.slice(n+1);
-    const wait = pending.get(res.id);
-    if (wait) {
-      clearTimeout(wait.timer);
-      pending.delete(res.id);
-      if (res.error) wait.reject(Error(res.error.message));
-      else wait.resolve(res.result);
-    }
-    if (res.method === "Runtime.exceptionThrown") faults.push(res.params.exceptionDetails);
-    if (res.method === "Network.requestWillBeSent" && /^https?:/.test(res.params.request.url))
-      faults.push("Unexpected online request to "+res.params.request.url);
-  }
-});
-const expr = async expression => {
-  const {result,exceptionDetails} = await send("Runtime.evaluate",
-    {expression,returnByValue:true,awaitPromise:true});
-  if (exceptionDetails) throw Error(exceptionDetails.exception?.description || exceptionDetails.text);
-  return result.value;
-};
-const delay = ms => new Promise(r => setTimeout(r,ms));
-async function check(condition) {
-  assert.ok(await expr("Boolean("+condition+")"),condition);
-}
-async function waitFor(condition) {
-  for (let i=0; i<100; i++) {
-    if (await expr("Boolean("+condition+")")) return;
-    await delay(25);
-  }
-  throw Error("Missing "+condition+" at "+await expr("location.hash"));
-}
+const {send, faults, expr, delay, check, waitFor, start, close} = headless();
 async function go(hash) {
   await expr("navigate("+JSON.stringify("#"+hash)+")");
   await waitFor("page.id==="+JSON.stringify(hash.split("#")[0]));
@@ -68,12 +18,7 @@ const size = (width,height) => send("Emulation.setDeviceMetricsOverride",
   {width,height,deviceScaleFactor:1,mobile:width<500});
 
 try {
-  await once(browser,"spawn");
-  const {targetId} = await send("Target.createTarget",{url:"about:blank"});
-  sessionId = (await send("Target.attachToTarget",{targetId,flatten:true})).sessionId;
-  await send("Runtime.enable");
-  await send("Network.enable");
-  await send("Page.enable");
+  await start();
   await size(1340,905);
   await send("Page.navigate",{url:pathToFileURL("./build/index.html").href});
   await waitFor("document.querySelector('#chapter h1')");
@@ -165,6 +110,30 @@ try {
   await check("$$('.strike-grid .on.selected').length===2 && $('.strike-view output').textContent.includes('81   10000001')");
   await expr("$('#strike-row').value='8'; $('#strike-row').oninput()");
   await check("$$('.strike-grid .on.selected').length===8 && $('.strike-view output').textContent.includes('FF   11111111')");
+  await go("editor#point");
+  await expr("$$('.lab button')[1].click()");
+  await check("$('.sample-buffer').value.slice(5,12)==='(+ 3 4)' && $('.lab output').textContent.endsWith('(* 2 (+ 3 4))')");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.endsWith('(- 100 1)')");
+  await go("nyxt#excerpt");
+  await check("$('.lab output').textContent.includes('PUBLIC HEADER') && !$('.lab output').textContent.includes('SELECTED PASSAGE')");
+  await expr("$$('.lab button')[1].click()");
+  await check("$('.lab output').textContent.includes('SELECTED PASSAGE') && $('.lab output').textContent.includes('example.invalid')");
+  await shot("passage");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.includes('PUBLIC HEADER') && $('.lab mark.plain')");
+  await go("attention#count");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.includes('#2   pending')");
+  await expr("$$('.lab button')[3].click()");
+  await check("$('.lab output').textContent.includes('#2   no-longer-listed') && $('.lab output').textContent.includes('#1   dismiss')");
+  await go("services#ack");
+  await expr("$$('.lab button')[1].click()");
+  await check("$('.lab output').textContent.includes('1 FAIL') && $('.lab output').textContent.includes('0 pending')");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.includes('12 UP') && $('.lab output').textContent.includes('PID present')");
+  await expr("$$('.lab button')[3].click()");
+  await check("$('.lab output').textContent.includes('stopped') && $('.lab output').textContent.includes('0 FAIL')");
   await go("live-lisp#binding");
   await expr("$('#materials button').click()");
   await check("dialog.open && $('#details pre').textContent===files.get('late-binding.lisp')");
@@ -311,10 +280,5 @@ try {
   assert.deepEqual(faults,[]);
   console.log("All "+ids.length+" chapters passed at six widths. Search, history, layers, "+expected.volumes.length+" volumes, maps, examples, diagrams and source links passed offline.");
 } finally {
-  for (const p of pending.values()) clearTimeout(p.timer);
-  if (browser.pid && browser.exitCode===null && browser.signalCode===null) {
-    browser.kill();
-    await once(browser,"exit");
-  }
-  fs.rmSync(dir,{recursive:true,force:true});
+  await close();
 }

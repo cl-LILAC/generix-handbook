@@ -61,6 +61,15 @@ Restart Nyxt after saving work, then click **Refresh**. **Sync theme** runs {cmd
 
 When taking text onward to [[llm-studio]], remove access tokens, identifying URL parameters and unrelated page text. A quoted list keeps a passage inert in the editor. A model can still interpret instructions inside the passage.
 
+## Which passage did I send? {#excerpt}
+
+Imagine a page whose first words are `PUBLIC HEADER`. Farther down, past the first 480 characters, you highlight `SELECTED PASSAGE`. Leave that buffer active. Both of these routes write to a Workbench editor. Which words will be there?
+
+- **Splice to Workbench** in the Desk brings the beginning of the page, including `PUBLIC HEADER`.
+- In the supplied Nyxt preset, **Space**, then `g`, then `w` in Normal mode prefers the selection after trimming. You get `SELECTED PASSAGE`. With an empty selection you get the beginning of the page again.
+
+Even in the second case, inspect the whole note. Both routes keep the page title and URL. If you use [[llm-studio#wire|a Workbench buffer as an attachment]], those fields go along with the passage. For a private excerpt, make a fresh scratch buffer containing only what you intend to share and check it before attaching.
+
 ## Under the hood
 
 ### Which window got the page? {#focus}
@@ -80,6 +89,14 @@ The second element names the active buffer. The last three elements hold buffers
 Trace `intern-row` in {file:generix/apps/nyxt-bridge/nyxt-bridge.lisp}. The identity includes endpoint, kind and key. A second snapshot with the same buffer ID and a different title updates the existing Lisp object. A reference kept by an inspector can therefore change. The Workbench splice contains printed strings from one moment.
 
 ## System design
+
+### Where should the rule change? {#policy}
+
+Suppose the two buttons should always honor the selection. Who needs the change? The desktop constructs `browser-source` in {file:generix/apps/nyxt-bridge/nyxt-bridge.lisp}. That code runs inside Nyxt, reads the body and sends a `splice` reply. The keystroke runs `generix-splice-to-workbench` in the installed preset. Its `generix-buffer-excerpt` checks the selection first and sends a `splice-workbench` event.
+
+Look at the two inputs to `workbench-note`. Each has room for exactly one excerpt. By then, the passage the first route discarded is gone. Fixing the common note formatter is too late. One possible change would give both routes the same browser-side extraction function. That would also require deciding what the Desk should do with an older installed preset.
+
+The offline test in `tests/network-apps.lisp` passes invented replies through the real decoders and note formatter with the window opener replaced. The difference between the two results survives. That establishes what Workbench would receive given those replies. It leaves browser focus, selection and the installed preset to check in Nyxt.
 
 ### One connection in each direction {#bridge}
 

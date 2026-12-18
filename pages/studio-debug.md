@@ -135,7 +135,7 @@ Open **Memory** → **WRAM**. Click the game screen and hold Right through two p
 
 ### Check a name against the bytes
 
-In **Memory**, enter `ReadJoypad` in **Filter/$Addr** and press **FIND**. If you get a match, click the row. It selects a {presentation:gbc-symbol} and moves the memory view to the row containing its address. Check both **Bank** and **Addr**. For **no matches**, clear the filter and press **FIND** again. **No symbols loaded** means the table is missing. **Empty symbol table** means the table has no rows. An unbanked symbol shows only an address. Bank zero is a real bank and appears as `00:`. You can always enter `$094E` directly for this build.
+In **Memory**, enter `ReadJoypad` in **Filter/$Addr** and press **FIND**. If you get a match, click the row. It selects a {presentation:gbc-symbol} and moves the memory view to the row containing its address. Check both **Bank** and **Addr**. For **no matches**, clear the filter and press **FIND** again. **No symbols loaded** means the table is missing. **Empty symbol table** means the table has no rows. Read the two displays separately. **Bank** shows `--` for an unbanked symbol and `$00` for bank zero. The selected symbol’s chip omits the bank in the first case and includes `00:` in the second. You can always enter `$094E` directly for this build.
 
 Here’s how to check an agent’s explanation of that call. These are tool arguments for the recorded stop, so you can work through them on paper. [[studio-automation]] explains how to isolate an experiment.
 

@@ -66,7 +66,7 @@ For [[diffusion-studio#repeat|an img2img source]], use **Send to Diffusion** on 
 
 ## Check the destination before opening a cartridge {#game}
 
-**Save your work in CHROMA Studio first.** Return on a supported game file or **CHROMA Studio** in the preview can replace the current game in an existing Studio window, even on a different Activity. There is no confirmation step. With several windows open, check [[studio-design|which one is active]]. To inspect the file without loading it, stay in the preview.
+**Save your work in CHROMA Studio first.** Return on a supported game file or **CHROMA Studio** in the preview can replace the current game in an existing Studio window, even on a different Activity. There is no confirmation step. With several windows open, check [[studio-extension#active|which one is active]]. To inspect the file without loading it, stay in the preview.
 
 Try a prediction. You rolled the active Studio window up to its title strip before coming back to the Browser. Will opening a different game replace it behind that strip?
 

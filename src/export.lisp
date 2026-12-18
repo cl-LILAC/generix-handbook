@@ -72,11 +72,17 @@
   (when (or (find "windows" pages :key #'page-id :test #'equal)
             (find "dividing" pages :key #'page-id :test #'equal))
     (load (at-root "src/tiles.lisp")))
+  (let ((ids (mapcar #'page-id pages)))
+    (when (intersection '("editor" "nyxt" "attention" "services") ids :test #'equal)
+      (load (at-root "src/lessons.lisp"))))
   (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
+        :recordings (when (find-package :generix-handbook.lessons)
+                      (uiop:symbol-call :generix-handbook.lessons :recordings (mapcar #'page-id pages)))
         :volumes (coerce (loop for v in *volumes*
                                for chapters = (volume-pages v pages)
                                when chapters collect
                                  (list :id (getf v :id) :label (getf v :label)
+                                       :title (getf v :title) :intro (getf v :intro)
                                        :start (page-id (first chapters)))) 'vector)
         :files (bundled-files pages)
         :catalog (reference-catalog pages index snapshot :cited-only (not (full-edition-p pages)))

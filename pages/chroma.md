@@ -63,7 +63,7 @@ Try to turn **only one** slime red. The bar can't do that on its own. You'll nee
 
 **A big playfield with no table.** Use the mode button to return to **DEBUG**. A view mode changes how much room the game gets. A deck, such as **LAB**, **MAKE** or **HACK**, chooses the tools on the right. A tab, such as **OAM**, chooses one of those tools. The game keeps its place through all three choices.
 
-**Opening your own game.** The file browser can send a `.gb` or `.gbc` file to Studio. Use a copy you can experiment on. A cartridge can provide all the bytes the machine needs without providing the CHROMA source, names or layouts the other tools use. Some tools will know much less about it.
+**Opening your own game.** The [[files#game|file browser]] can send a `.gb` or `.gbc` file to Studio. Save your current work first. Opening a game can replace the active cartridge on another Activity without a confirmation. For a clean start copy only the ROM into a fresh writable directory. An adjacent `.chroma-session.sexp` file can restore earlier work, including enabled patches. Closing the window can write that companion file. See {file:generix/apps/chroma/session-store.lisp}. A cartridge can provide all the bytes the machine needs without providing the CHROMA source, names or layouts the other tools use. Some tools will know much less about it.
 
 ## Under the hood
 

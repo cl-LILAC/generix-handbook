@@ -572,7 +572,101 @@ function strikeWalk(box) {
   box.append(controls,body);
 }
 
+function formWalk(box) {
+  const record=book.recordings.editor, field=el("textarea",null,"sample-buffer");
+  field.readOnly=true;
+  field.spellcheck=false;
+  field.rows=2;
+  field.value=record.lines.join("\n");
+  field.setAttribute("aria-label","Move the cursor in the example buffer");
+  const answer=el("output"), note=el("p");
+  const show=()=>{
+    const pos=field.selectionDirection==="backward"?field.selectionStart:field.selectionEnd;
+    const before=field.value.slice(0,pos).split("\n"), row=before.length-1, col=before[row].length;
+    const marked=field.selectionStart===5 && field.selectionEnd===12 && pos===12;
+    const form=marked?record.marked:record.forms[row][col];
+    answer.textContent="EVAL FORM   "+(form||"No form");
+    note.textContent="Point at line "+(row+1)+", column "+(col+1)+". "+
+      (field.selectionStart!==field.selectionEnd?"The selection does not set the boundary. ":"")+
+      "EVAL BUFFER would take both lines.";
+  };
+  const controls=el("nav",null,"options");
+  controls.setAttribute("aria-label","Move point or select the sum");
+  for (const [label,start,end] of [["Inside +",6,6],["Select the sum",5,12],
+                                   ["Inside −",record.lines[0].length+3,record.lines[0].length+3]]) {
+    controls.append(button(label,()=>{
+      field.focus({preventScroll:true});
+      field.setSelectionRange(start,end,"forward");
+      show();
+    }));
+  }
+  field.onkeyup=field.onclick=field.onselect=field.onselectionchange=show;
+  box.append(field,controls,answer,note);
+  field.setSelectionRange(6,6);
+  show();
+}
+
+function spliceWalk(box) {
+  const r=book.recordings.nyxt, sample=el("div",null,"sample-page");
+  const passage=el("mark",r.passage);
+  sample.append("PUBLIC HEADER. ",el("span","… 465 more characters …"),passage);
+  const output=el("output"), note=el("p");
+  const controls=options(["Desk button","Space g w","Space g w, no selection"],i=>{
+    const text=[r.desk,r.preset,r.empty][i];
+    passage.classList.toggle("plain",i===2);
+    output.textContent=text.replace(r.prefix,"PUBLIC HEADER. […]").trim();
+    note.textContent=(i===1?"Only the selected passage came through.":
+      "The first 480 characters came through. The filler is folded here.")+
+      " The note also carries the title and URL.";
+  });
+  controls.setAttribute("aria-label","Choose the source of the Workbench note");
+  box.append(sample,controls,output,note);
+}
+
+function attentionWalk(box) {
+  const states=book.recordings.attention, output=el("output"), note=el("p");
+  const controls=options(states.map(s=>s.step),i=>{
+    const s=states[i];
+    output.textContent="Prompt 7   "+s.prompt+" on the original object\nPending    "+s.pending+
+      "\n\n"+s.history.map(row=>"Local #"+row.id+"   "+(row.resolution||row.status)).join("\n");
+    note.textContent=[
+      "The desktop can see the prompt and makes a local question.",
+      "Dismiss clears the local item. No option was sent.",
+      "The same open prompt gets a new local number.",
+      "The desktop lost sight of the prompt. It has no evidence of an answer."
+    ][i];
+  });
+  controls.setAttribute("aria-label","Review the four steps in order");
+  box.append(controls,output,note);
+}
+
+function serviceWalk(box) {
+  const states=book.recordings.services, output=el("output"), note=el("p");
+  const choices=options(["Start","Mark Failed","Retry Service","Disable Service"],i=>{
+    const s=states[i];
+    output.textContent="syncthing     "+s.state+" · PID "+s.pid+
+      "\nServices      "+s.running+" UP · "+s.failed+" FAIL"+
+      "\nFaults        "+s.faults+" pending";
+    note.textContent=[
+      "A failed service has exhausted its retries. What would clear the fault without starting a process?",
+      "The decision is recorded. The service still counts as failed.",
+      "Mock supplies a new process and clears the fault. The running count has gone up by one.",
+      "The service still has no process. It now counts as stopped."
+    ][i];
+  });
+  choices.setAttribute("aria-label","Replay a decision on a fresh mock");
+  box.append(choices,output,note);
+}
+
 function insertExperiments() {
+  if (page.id==="editor") lab("point","Which form would run?",
+    "Move the cursor or select the inner sum. The desktop editor found a form at each position. This recording never evaluates the code.",formWalk);
+  if (page.id==="nyxt") lab("excerpt","Follow the highlighted text",
+    "Try both routes from the same page. These invented browser messages went through the Generix decoders and Workbench note formatter.",spliceWalk);
+  if (page.id==="attention") lab("count","One prompt, two local numbers",
+    "Step through a recorded question from a disconnected test client. No answer was sent.",attentionWalk);
+  if (page.id==="services") lab("ack","When does a failed service disappear from the count?",
+    "Each choice replays a separate copy of the same Mock fault. These controls have no connection to a supervisor.",serviceWalk);
   if (page.id==="colophon") lab("strike","Which pixels make the tick?",
     "Switch between Checked and Empty. Keep the same row selected and watch its eight bits. These samples come from the desktop renderer with only the letter M in the primary font.", strikeWalk);
   if (page.id==="bindings") lab("stock","Find a stock shortcut",

@@ -73,7 +73,9 @@ With this shell to yourself, run `stty size` before and after a claim with a dif
 
 The **LAYOUT** action **CLOSE SHELL** removes a pane and closes its tab if it was the last pane. Removing the last reference can leave a living terminal with no place in the tree. Closing a tab or deleting a space can do the same. Avoid using layout changes to stop work.
 
-**DELETE** with **SHELL** selected is a different operation. Confirmation requests terminal closure, then attempts to remove the pane. A program may handle or ignore the signal and the second operation can fail separately. Check the process on the owning host before concluding it stopped.
+**DELETE** with **SHELL** selected is a different operation. Confirmation requests terminal closure, then attempts to remove the pane. A program may handle or ignore the signal and the second operation can fail separately. **Close acknowledged** tells you the daemon answered. Check the process on its owning host before concluding it stopped.
+
+If you see **Pane removal unconfirmed** or **Close outcome unknown**, dismiss the dialog and use **RESNAPSHOT**. Check the original process and the tab independently. The first message means the close got through and the layout is uncertain. The second means the answer to the close request is missing. Repeating a signal can be harmful. Generix disables confirmation on that terminal object, but a fresh client has no such memory. If only the pane still needs removing, verify its tab and use the layout action deliberately.
 
 ## Under the hood
 
@@ -111,7 +113,9 @@ Follow {cmd:close-side2-pane} into `side2-close-pane` in {file:generix/apps/side
 
 **Detach** through {cmd:detach-side2-terminal} stops observation. The daemon in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
 
-**Close** in the Shell delete dialog calls `side2-delete-terminal`. Follow `TerminalClose` in the server. Signal zero in this request means use the default `SIGHUP` for a live terminal. An already dead terminal can instead be removed. The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
+**Close** in the Shell delete dialog calls `side2-delete-terminal`. Follow `TerminalClose` in the server. Signal zero in this request means use the default `SIGHUP` for a live terminal. An already dead terminal can instead be removed. In {file:generix/apps/side2/side2-client.lisp} the client captured the original connection, workspace revision and pane. Imagine someone rearranged the tab before the acknowledgement arrived. Even an unchanged terminal number doesn't prove the same pane is still there. If those checks fail the client reports the partial result and skips the layout edit. A successful close reply and a confirmed layout change are different evidence again from an exit status.
+
+The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
 
 ## System design
 

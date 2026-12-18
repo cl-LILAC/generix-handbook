@@ -39,9 +39,9 @@ Imagine you've changed the game and three slimes turn yellow. The fourth stays g
 
 Pause Studio to compare a row with **LAB** → **OAM**. The first number identifies the hardware sprite slot. `#1  x 64  y 32  P1` means slot 1 starts at screen pixel (64, 32) and uses sprite palette 1. A row ending in `P3` gives you a reason to inspect that sprite’s attributes before [[studio-palette|editing the palette]] again.
 
-Compare the second row in the Workbench picture with the [[chroma#look|picture in chapter 1]]. Both were sampled on the same paused frame. One view draws a box around a slime. The other prints `#2  x 82  y 44  P1`. The two tools can agree even though neither reads the other's controls.
+Compare the second row in the Workbench picture with the [[chroma#look|opening picture of Slime Arena]]. Both were sampled on the same paused frame. One view draws a box around a slime. The other prints `#2  x 82  y 44  P1`. The two tools can agree even though neither reads the other's controls.
 
-## Sharp edges
+## Sharp edges {#active}
 
 **Two Studios can fool you.** Opening a second Studio makes it the active one. Clicking back into the first window changes keyboard focus, but **Sample** still reads the second machine. Closing the active Studio selects the first remaining entry in Studio’s list. Keep one Studio open for this exercise. If you see **Load Slime Arena**, load it there and sample again. Rows stay frozen between clicks.
 
