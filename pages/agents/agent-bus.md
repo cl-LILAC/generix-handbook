@@ -33,6 +33,10 @@ covers:
   - presentation:bus-tool
   - presentation:bus-event
   - mcp:bus_post_event
+  - mcp:bus_list_agents
+  - mcp:bus_register_agent
+  - mcp:bus_unregister_agent
+  - sym:bus-register-agent
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -94,6 +98,18 @@ Suppose Ada puts `compact` on hold so Bo can go first. The `hold` action of {mcp
 The default store lives at `~/.local/share/generix/merge-trains.sexp`. A Lisp mutex orders access inside an image. A companion lock file coordinates the short read, change and rename operation between images sharing that store. Paths through linked checkouts resolve back to the same repository. The example claims from the root checkout and shows a second claim through the other path failing.
 
 `ACTIVE`, `REBASING` and `TESTING` occupy the slot. `READY` does **not**. A successful {sym:merge-queue-rebase-entry} sets the status to ready. {mcp:merge_queue_release} can report status and a note. Neither a status nor an agent name stops someone outside the train from moving a branch.
+
+### Where did Lee's branch go? {#roster}
+
+On the [[agent-tools#route|system endpoint]], a client can read the roster with {mcp:bus_list_agents}. Leave `refresh_proc` out to examine the current records without a process scan. Suppose Lee was registered with a repository and branch. A status update arrives through {mcp:bus_register_agent} with these arguments.
+
+```json
+{"id":"lee","state":"waiting"}
+```
+
+Predict what **Jump to Merge Train** will do when the view has picked up this update. Trace {sym:bus-register-agent} in {file:generix/apps/agent-bus/bus.lisp}. It constructs a fresh object and replaces the entry keyed by `lee`. The old branch and repository are gone. The jump now needs more information. The train itself can be intact.
+
+Repair the sender so it includes the current repository and branch with each update and gives independent agents distinct IDs. Check the new record before jumping. The state `waiting` says nothing about [[attention|an outstanding approval]]. Even {mcp:bus_unregister_agent} only removes a registry entry. A later process scan can discover a still-running program again.
 
 ### What can the tap prove? {#tap}
 

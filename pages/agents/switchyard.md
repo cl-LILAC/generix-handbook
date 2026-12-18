@@ -28,6 +28,8 @@ covers:
   - presentation:sy-lease
   - presentation:sy-artifact
   - cmd:open-switchyard-artifact
+  - cmd:open-switchyard
+  - presentation:sy-job
 requires: []
 verified: "2026-12-18 generix@e2e1734"
 ---
@@ -40,7 +42,7 @@ Keep your hands off the remote terminal for this exercise. The records below are
 
 ## Find the right window {#where}
 
-On a desktop configured for Switchyard, a left click on **LEASES** on the [[front-panel|Front Panel]] opens {app:switchyard-desk}. The other route is {key:open-meta-run}, then `>open-switchyard-desk` and Return. Invoking {cmd:open-switchyard-desk} can immediately run Switchyard queries. Only open it where those reads are appropriate.
+On a desktop configured for Switchyard, a left click on **LEASES** on the [[front-panel|Front Panel]] opens {app:switchyard-desk}. The other route is {key:open-meta-run}, then `>open-switchyard-desk` and Return. The command {cmd:open-switchyard-desk} delegates to {cmd:open-switchyard}, the same command as the panel click. Each invocation can create another window and start Switchyard queries. Only open it where those reads are appropriate.
 
 If your window has **HOSTS**, **+HOST** and controls for connecting peers, you’re looking at [[fleet|SIDE2 Fleet]]. It describes the route from your desktop through a hub to the daemon serving a terminal. A working route can lead to a machine someone else has reserved. A broken route can lead to a healthy machine.
 
@@ -106,7 +108,7 @@ Follow the ID `cedar` into {sym:publish-row}. The key combines the record class 
 
 In a normal interactive session the Front Panel pollers in {file:generix/lisp/session-workspace.lisp} give the Desk a chance to refresh about once a minute. With no Desk open the periodic request can fetch only leases. With an open Desk it requests the full set. A status line is a better place to start than an individual row, which carries no local time of last successful refresh.
 
-There is a separate Lisp view for embedding, {sym:make-switchyard-workbench-view}. It adds **Jobs** for compute queue tickets. The standalone window has no fifth tab. The embedded view’s companion {sym:switchyard-workbench-badge} counts alerts and holds together, so our initial records give **2 BUSY**. When the lease feed fails it can fall back to counting fresh fleet observations and report **1 UP**. That can coexist with **Offline** on the Front Panel. The unit changed from reservations and alerts to hosts.
+There is a separate Lisp view for embedding, {sym:make-switchyard-workbench-view}. It adds **Jobs** for compute queue tickets. To check whether Team Blue actually queued work, look there for a {presentation:sy-job} and compare **Ticket**, **State**, **Owner** and **Scope** with the expected submission. A matching owner on a lease alone leaves that question open. The standalone window has no fifth tab. The embedded view’s companion {sym:switchyard-workbench-badge} counts alerts and holds together, so our initial records give **2 BUSY**. When the lease feed fails it can fall back to counting fresh fleet observations and report **1 UP**. That can coexist with **Offline** on the Front Panel. The unit changed from reservations and alerts to hosts.
 
 The Handbook fixture in `tests/switchyard.lisp` supplies JSON strings directly, publishes completed replies and checks those exact displays. It also clears the ledger with a successful empty response. Keeping a failed reply distinct from an empty one preserves useful history without falsely announcing that everyone has finished.
 
