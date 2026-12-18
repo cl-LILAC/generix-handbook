@@ -101,6 +101,13 @@
     (assert (= 3 (gethash "count" (payload (call-tool "wb_list_notes" "query" "lamp")))))
     (assert (equal new (gethash "content" (fetch "Bench/Run"))))
     (assert (equal archive (gethash "content" (fetch "Archive/Run"))))
+    (put-note "Run.2.md" "single")
+    (put-note "Run.2.md.md" "double")
+    (let* ((rows (gethash "notes" (payload (call-tool "wb_list_notes" "query" "Run.2"))))
+           (ids (map 'list (lambda (row) (gethash "id" row)) rows)))
+      (assert (equal '("Run.2" "Run.2.md.md") ids))
+      (assert (equal '("single" "double")
+                     (mapcar (lambda (id) (gethash "content" (fetch id))) ids))))
     (format t "~&Notes MCP checked duplicate titles, mixed sources, literal writes and stale saves.~%")
     t))
 

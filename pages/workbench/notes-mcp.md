@@ -16,7 +16,7 @@ covers:
   - sym:%tool-wb-write-note
   - sym:atomic-note-save
   - file:generix/apps/workbench/workbench-mcp.lisp
-verified: "2026-12-18 generix@b90eca2"
+verified: "2026-12-18 generix@2bef114"
 ---
 
 # Which Lamp did the agent change?
@@ -103,7 +103,11 @@ Follow the other two entries to see where spelling matters.
 
 - {sym:%tool-wb-list-notes} starts with {sym:scan-pages}. {sym:markdown-title} takes the first line beginning with `# ` within the first hundred lines, falling back to the filename stem. The filter looks for a contiguous substring ignoring case. Searching for `Count` returns zero in the exercise. Compare the gap-tolerant [[notes#pages|sidebar Find]].
 - In a live Notes model the list can add cached rows and call registered sources. It removes duplicates by kind and ID, using the title when the ID is absent. The test installs one synthetic cached row alongside its local namesake. Both survive. Reading that ID still returns local text.
-- {sym:%tool-wb-read-note} tries the literal relative path first. Fallback requires a unique case-insensitive ID match or, failing a match there, a unique case-insensitive title. The writer skips fallback entirely. Both accept an optional final `.md`. For a double suffix like `Lamp.md.md`, use the full relative filename on both calls. Supplying the listed stem `Lamp.md` would lose a suffix.
+- {sym:%tool-wb-read-note} tries the literal relative path first. Fallback requires a unique case-insensitive ID match or, failing a match there, a unique case-insensitive title. The writer skips fallback entirely. Both accept an optional final `.md`.
+
+Try a second puzzle with two real filenames, `Run.2.md` and `Run.2.md.md`. Which IDs should the list return? The Notes sidebar can use the stems `Run.2` and `Run.2.md` internally. Passing those strings to the MCP writer would send both writes to the first file. So the MCP list returns `Run.2` and `Run.2.md.md`. Copy the ID exactly, including any repeated suffix.
+
+There is another subtlety in that first period. In Lisp, printing a pathname with no type can escape a period in its name with a backslash. Workbench rejects backslashes in local IDs. To keep the ID usable, the scanner takes the relative pathname beneath the notebook root and converts its stem with `sb-ext:native-namestring`. The reverse trip uses `sb-ext:parse-native-namestring` so a bracket in a filename stays literal even while checking each directory for symbolic links.
 
 ### Give two writers the same starting text {#stale}
 
