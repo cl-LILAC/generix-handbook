@@ -35,7 +35,7 @@ verified: "2026-12-18 generix@5e617ef"
 
 # Who answered the question?
 
-Lamp is checking a picture. A notification asks “Replace the reference image?” While you compare the old picture with the new one, the terminal connection drops. The question vanishes. Later you find a record marked `:answered-elsewhere`. Who chose **Replace**?
+Lamp is checking a picture. A notification asks “Replace the reference image?” While you compare the old picture with the new one, the terminal connection drops. The question vanishes. Later you find a resolved record. Who chose **Replace**?
 
 **It’s possible nobody chose anything.** You can reproduce that sequence without sending a single answer. First learn where to look while the question is still on screen.
 
@@ -73,7 +73,7 @@ Trace the experiment in `check-mirror` in the Handbook’s `tests/attention.lisp
 
 1. Synchronise. {sym:side2-open-prompts} visits live daemons. {sym:side2-prompt-open-p} includes both `:open` and `:answering`. {sym:mirror-side2-prompt} adds a local `:question` with an action for each option. The first action, `:option-1`, captures index zero.
 2. Try that action in the fixture. The send function finds no client. The action raises an error, the resolver returns a reason and the local question stays pending. Next resolve the **local item** with its default `:dismiss`. The count drops. The prompt itself remains open. Synchronising again creates a fresh item for it.
-3. Change only the endpoint state to `:disconnected` and synchronise. The prompt falls out of the live set. The synchroniser marks its pending mirror `:answered-elsewhere`. Look at the original prompt object. Its status is still `:open`.
+3. Change only the endpoint state to `:disconnected` and synchronise. The prompt falls out of the live set. The synchroniser retires its pending mirror with `:no-longer-listed`. Look at the original prompt object. Its status is still `:open`.
 
 To check the retained history in a private Listener, ask for the ID and resolution of each question. This reads local records, newest items first. A fresh mirror gets a new local ID. There is room for only 32 resolved items by default.
 
@@ -84,7 +84,7 @@ To check the retained history in a private Listener, ask for the ID and resoluti
                       (generix.agentic:attention-item-resolution item)))
 ```
 
-The fixture gives `((2 :answered-elsewhere) (1 :dismiss))` with a fresh ID counter. Both rows concern question 7.
+The fixture gives `((2 :no-longer-listed) (1 :dismiss))` with a fresh ID counter. Both rows concern question 7. Earlier builds called the second item's resolution `:answered-elsewhere`. The same experiment produced that label without an answer. If you inspect history from an older session, read it as “the mirror lost track of this prompt”.
 
 Why can a real disconnect produce the same resolution? The disconnect handler in {file:generix/apps/side2/side2-cl-backend.lisp} updates the endpoint state and bumps the model generation. The desktop has to observe the absence during a sync. A connection that returns before the next poll can give a different result.
 
@@ -108,4 +108,4 @@ Imagine your callback returns two values, `NIL` and `"Offline"`. Predict the que
 
 If you added your own alert and it stopped appearing, check {sym:list-side2-hooks} with `:on-prompt-open`. For each {presentation:side2-hook}, compare `side2-hook-runs` with `side2-hook-tripped-p` and `side2-hook-last-error`. The run count advances before the guarded call. After a fault the old definition or a no-op can be running. Repair and re-register the function under the same name. These hooks run on the compositor thread, so keep slow delivery out of them.
 
-If you extend this history, record “lost sight of the question” separately from “received the answer”. Give the latter a daemon, epoch, question ID and confirmed choice. Now you can explain to Lamp which picture to keep.
+If you extend this history, keep the local resolution and record a confirmed remote answer separately. Include the daemon, epoch, question ID and confirmed choice. Now you can explain to Lamp which picture to keep.
