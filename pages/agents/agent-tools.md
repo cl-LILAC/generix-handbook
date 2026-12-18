@@ -47,7 +47,7 @@ Imagine the agent lists Workbench tools but says it can't see your open test. Be
 
 ## Verify the practice desktop {#practice}
 
-An agent started in your usual terminal can reach your everyday desktop even while you're looking at [[inside-generix#practice|the practice desktop]]. Keep the agent disconnected for now. Find **Temporary home** in the terminal that started `make try-desktop`. Call that exact directory `P`. The launcher gives the nested desktop its own runtime directory, `P/run`. Both desktops can run servers with the same filenames.
+On a managed desktop, [[login#identity|two sessions under the same account]] can even share a runtime directory. An agent started in your usual terminal can reach your everyday desktop even while you're looking at [[inside-generix#practice|the practice desktop]]. Keep the agent disconnected for now. Find **Temporary home** in the terminal that started `make try-desktop`. Call that exact directory `P`. The launcher gives the nested desktop its own runtime directory, `P/run`. Both desktops can run servers with the same filenames.
 
 The practice session tries to start two servers. Either can fail. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. Check **Workbench** first.
 

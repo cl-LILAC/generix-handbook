@@ -88,7 +88,7 @@ In {file:lilac-os/lisp/world-client.lisp}, `desktop-world-inventory` asks **lila
 
 **Suppose you have two logins under the same account.** In {file:lilac-os/lisp/hostd-session.lisp}, `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save.
 
-Why can a mistake here compile the wrong files? Follow [[world#handoff|Save World]] into `%world-base`. The desktop has checked for unsaved buffers in this image only. Passing `--base` keeps that choice of parent intact when the host has a different default. Two sessions editing the *same* fork can still have different unsaved buffers.
+Why can a mistake here compile the wrong files? Follow [[world#handoff|Save World]] into `%world-base`. The desktop has checked for unsaved buffers in this image only. Passing `--base` keeps that choice of parent intact when the host has a different default. Two sessions editing the *same* fork can still have different unsaved buffers. Try [[login#predict|the three-login experiment]] to see why the sessions might share a supervisor as well.
 
 If you encounter {sym:world-status} in {file:generix/lisp/world-session.lisp}, that's a separate command. In a packaged image it can open Epoch through the old {cmd:open-workbench-world} name and run `world status` as a job. The short output format lives in {file:lilac-os/lisp/world-commands.lisp}. The tiles get their values from structured records, so changing the CLI's English labels won't rename a tile.
 

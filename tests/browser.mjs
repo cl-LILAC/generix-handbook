@@ -152,6 +152,17 @@ try {
   await check("$('.lab output').textContent.includes('12 UP') && $('.lab output').textContent.includes('PID present')");
   await expr("$$('.lab button')[3].click()");
   await check("$('.lab output').textContent.includes('stopped') && $('.lab output').textContent.includes('0 FAIL')");
+  await go("login#launches");
+  await check("$('.launch-count').textContent==='1 desktop · 1 supervisor'");
+  await expr("$$('.lab button')[1].click()");
+  await check("$('.launch-count').textContent==='2 desktops · 1 supervisor' && $$('.session code')[1].textContent==='gen-011'");
+  await expr("$$('.lab button')[2].click()");
+  await check("$$('.account').length===2 && $$('.logins .session').length===3");
+  await shot("login");
+  await expr("$$('.lab button')[3].click()");
+  await check("$('.supervisor').textContent.includes('gen-010') && $$('.logins .session code').every(n=>n.textContent==='gen-011')");
+  await expr("$$('.lab button')[4].click()");
+  await check("$('.launch-count').textContent==='1 desktop · 1 supervisor' && $('.account').textContent.includes('4200')");
   await go("ownership");
   await check("$('.next a[rel=next]').hash==='#workbench'");
   await go("workbench");

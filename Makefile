@@ -45,10 +45,13 @@ $(addsuffix -preview,$(VOLUMES)): %-preview:
 $(addsuffix -test,$(VOLUMES)): %-test: test
 	$(HANDBOOK) integration $*
 system-test: system-offline
-.PHONY: system-offline companion-test
+.PHONY: system-offline companion-test trace-login
+trace-login:
+	sbcl --noinform --no-sysinit --no-userinit --script examples/login-trace.lisp
 system-offline:
 	sbcl --noinform --no-sysinit --no-userinit --script tests/system-offline.lisp
 	sbcl --noinform --no-sysinit --no-userinit --script tests/definitions.lisp
+	sbcl --noinform --no-sysinit --no-userinit --script tests/login.lisp
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp

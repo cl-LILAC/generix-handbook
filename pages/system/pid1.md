@@ -40,7 +40,7 @@ udevd → udev-trigger → seatd       → greeter
                      → lilac-hostd → greeter
 ```
 
-There is one greeter. Both paths must reach it. Device management starts first. The trigger service brings existing devices into the picture. The seat daemon manages access to display and input devices. The host daemon provides the session operations the greeter needs.
+There is one greeter. Both paths must reach it. After it appears, [[login#greeter|follow a login request to the desktop]]. Device management starts first. The trigger service brings existing devices into the picture. The seat daemon manages access to display and input devices. The host daemon provides the session operations the greeter needs.
 
 A **waiting** service is held back before launch. A **starting** one may already have a process but still owes a signal of readiness. In the sample, seatd must satisfy the test `(:path "/run/seatd.sock")`. It has ten seconds. Look for evidence of the socket appearing or a readiness timeout in subsequent records.
 

@@ -672,7 +672,54 @@ function serviceWalk(box) {
   box.append(choices,output,note);
 }
 
+function loginWalk(box) {
+  // Read the printed trace itself. tests/login.lisp regenerates the complete
+  // table with the host session provider's two launch helpers.
+  const rows=page.lines.filter(l=>l.kind==="code").map(l=>l.parts.join("").trim().split(/\s+/))
+    .filter(cols=>cols[1]==="supervisor"||cols[1]==="desktop")
+    .map(([number,kind,session,user,gen])=>({number,kind,session,user,gen}));
+  const scene=el("div",null,"login-scene"), note=el("p"), count=el("div",null,"launch-count");
+  const body=el("div");
+  body.setAttribute("aria-live","polite");
+  body.append(count,scene,note);
+  const steps=[
+    ["A signs in","A","The first account needs both a supervisor and a desktop. Locking the screen keeps the session alive."],
+    ["B signs in","AB","The default has changed. B gets the new build, while A and B still share the first supervisor."],
+    ["C signs in","ABC","C runs the same build as B under another account. Would A’s supervisor stay if A left?"],
+    ["A signs out","BC","Prediction · B keeps the first supervisor alive, even though A has gone. That process still has its original environment."],
+    ["B signs out","C","Prediction · No session remains for account 4100. The host can retire its supervisor and remove its runtime directory."]
+  ];
+  const controls=options(steps.map(s=>s[0]),i=>{
+    const [,who,why]=steps[i];
+    const desktops=rows.filter(r=>r.kind==="desktop" && who.includes(r.session));
+    const owners=rows.filter(r=>r.kind==="supervisor" && desktops.some(d=>d.user===r.user));
+    scene.replaceChildren();
+    const number=(list,what)=>list.length+" "+what+(list.length===1?"":"s");
+    count.textContent=number(desktops,"desktop")+" · "+number(owners,"supervisor");
+    for (const owner of owners) {
+      const account=el("div",null,"account");
+      account.append(el("b","Account "+owner.user));
+      const service=el("div",null,"supervisor");
+      service.append(el("b","Supervisor "+owner.number),el("span","Started by "+owner.session+" · "+owner.gen));
+      const windows=el("div",null,"logins");
+      for (const d of desktops.filter(row=>row.user===owner.user)) {
+        const win=el("div",null,"session");
+        win.append(el("b","Login "+d.session+(d.session==="A"&&i>0?" · locked":"")),
+                   el("span","Desktop "+d.number), el("code",d.gen));
+        windows.append(win);
+      }
+      account.append(service,windows);
+      scene.append(account);
+    }
+    note.textContent=why;
+  });
+  controls.setAttribute("aria-label","Choose a point in the three-login experiment");
+  box.append(controls,body);
+}
+
 function insertExperiments() {
+  if (page.id==="login") lab("launches","Follow one supervisor",
+    "Choose a step. The launches come from the recorded table. The last two steps predict what survives logout.",loginWalk);
   if (page.id==="editor") lab("point","Which form would run?",
     "Move the cursor or select the inner sum. The desktop editor found a form at each position. This recording never evaluates the code.",formWalk);
   if (page.id==="nyxt") lab("excerpt","Follow the highlighted text",
