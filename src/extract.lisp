@@ -220,10 +220,12 @@
          (source (when location
                    (registry-source root (sb-introspect:definition-source-pathname location))))
          (fn (when source (nth-value 2 (function-lambda-expression handler)))))
+    ;; A Bus handler may serve more than one name. The registration gives
+    ;; the public name, schema and handler together, even for a lambda.
     (registry-record "mcp" name name (or source fallback) doc server
-                     (or (when (and fn (symbolp fn))
-                           (declaration-line root source fn :function location))
-                         (declaration-line root (or source fallback) name :tool)))))
+                     (or (declaration-line root (or source fallback) name :tool)
+                         (when (and fn (symbolp fn))
+                           (declaration-line root source fn :function location))))))
 
 (defun registry-mcp (root)
   ;; Match tools/call dispatch order. Built-ins name their functions

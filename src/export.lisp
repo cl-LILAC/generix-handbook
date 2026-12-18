@@ -64,6 +64,9 @@
                                     figures)))
    'vector))
 
+(defun full-edition-p (pages)
+  (every (lambda (volume) (volume-pages volume pages)) *volumes*))
+
 (defun preview-data (pages index snapshot)
   (check-figures pages)
   (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
@@ -73,6 +76,7 @@
                                  (list :id (getf v :id) :label (getf v :label)
                                        :start (page-id (first chapters)))) 'vector)
         :files (bundled-files pages)
+        :catalog (reference-catalog pages index snapshot :cited-only (not (full-edition-p pages)))
         :shortcuts (if (find "bindings" pages :key #'page-id :test #'equal)
                        (stock-shortcuts snapshot) #())
         :layout (if (find "windows" pages :key #'page-id :test #'equal)
@@ -115,6 +119,8 @@
       (lambda (out) (emit-json data out) (terpri out)))
     (when html
       (write-evidence pages index snapshot)
+      (when (full-edition-p pages)
+        (write-reference (getf data :catalog) pages (getf snapshot :sources)))
       (write-reader "build/index.html" pages data)
       (loop for volume in *volumes* for chapters = (volume-pages volume pages)
             when chapters do

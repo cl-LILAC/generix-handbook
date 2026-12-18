@@ -44,6 +44,7 @@ system-test: system-offline
 .PHONY: system-offline companion-test
 system-offline:
 	sbcl --noinform --no-sysinit --no-userinit --script tests/system-offline.lisp
+	sbcl --noinform --no-sysinit --no-userinit --script tests/definitions.lisp
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
@@ -73,6 +74,7 @@ edition: edition-test
 	done
 	cp build/index.html examples/handbook.html
 	cp build/handbook.json examples/handbook.json
+	cp build/REFERENCE.md examples/REFERENCE.md
 	cmp build/handbook.json examples/handbook.json
 	cp build/chroma.html examples/chroma.html
 	cp build/anatomy.png examples/reader.png

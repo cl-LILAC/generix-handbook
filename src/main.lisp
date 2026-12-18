@@ -2,7 +2,7 @@
 (require :asdf)
 (load (merge-pathnames "package.lisp" *load-truename*))
 (in-package #:generix-handbook)
-(dolist (file '("parser" "snapshot" "resolver" "book" "drift" "export"))
+(dolist (file '("parser" "snapshot" "resolver" "book" "catalog" "drift" "export"))
   (load (at-root (format nil "src/~a.lisp" file))))
 
 (defun help ()
@@ -17,6 +17,9 @@
   drift-repo REPO [REV] Compare against a specific project, e.g. side2d
   drift-all             Compare all cited projects to local HEADs
   lookup QUERY          Find text, page IDs and references
+  catalog [KIND [TEXT]] List chapter coverage or search a stock registry
+                        app mode cmd setting tour mcp protocol presentation
+  catalog sym TEXT      Search the local Lisp definition index
   preview [VOLUME]      Build build/index.html and GitHub editions
   export [VOLUME]       Write build/handbook.json for the preview reader
   test                  Run standalone tests, no desktop required
@@ -105,6 +108,12 @@ VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
                     (and (equal cmd "drift-repo") (<= 1 (length rest) 2) (project-key (first rest)))
                     (and (equal cmd "drift-all") (null rest))
                     (equal cmd "lint")
+                    (and (equal cmd "catalog")
+                         (or (null rest)
+                             (and (<= (length rest) 2)
+                                  (assoc (first rest) *catalog-kinds* :test #'equal))
+                             (and (= 2 (length rest)) (equal "sym" (first rest))
+                                  (plusp (length (second rest))))))
                     (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
                     (and (equal cmd "show") rest (parse-depth (cdr rest)))))
            (help) (return-from main 2))
@@ -123,8 +132,8 @@ VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
            (report-drift (first rest) :repo (if (equal cmd "drift") :generix :lilac-os))
            (return-from main 0))
           ((equal cmd "test")
-           (run-tests '(parser resolver drift))
-           (format t "Standalone parser, resolver, renderer and drift checks passed.~%")
+           (run-tests '(parser resolver drift catalog))
+           (format t "Standalone parser, resolver, renderer, catalog and drift checks passed.~%")
            (return-from main 0)))
     (let* ((snapshot
              (handler-case
@@ -141,6 +150,7 @@ VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
              (pages (if volume (volume-pages volume all) all))
              (index (make-index all snapshot)))
         (cond
+          ((equal cmd "catalog") (catalog-report pages index snapshot rest))
           ((member cmd '("lookup" "which") :test #'equal)
            (let* ((query (first rest))
                   (pinned (and (equal cmd "which") (source-query query)
