@@ -1,0 +1,82 @@
+---
+id: fleet
+title: "A live hub and a missing host"
+label: "Fleet"
+precis: "Read both ends of a fleet connection and recover without removing a shared peer."
+type: concept
+reader: both
+status: draft
+part: agents
+order: 40
+covers:
+  - file:generix/apps/side2/side2-client.lisp
+  - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:generix/apps/side2/side2-actions.lisp
+  - file:generix/apps/side2/side2-ui.lisp
+  - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:side2d/daemon/ws_v2.cpp
+  - file:side2d/daemon/server.cpp
+  - file:side2d/daemon/fleet.cpp
+  - file:cl-side2/src/client.lisp
+verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9 cl-side2@227b01d"
+---
+
+# A live hub and a missing host
+
+Suppose you can type in a local shell while the remote terminal beside it looks frozen. Both host buttons seem healthy. Where could the connection be broken?
+
+Draw the route. Generix has a connection to a local `side2d`, the hub. For a mesh peer that hub maintains another link to the daemon on the owning host. Each link can fail independently. A phone connected to the hub would add a third link.
+
+## Read the whole status {#status}
+
+Open {key:open-side2-mission-control}. Find **HOSTS** or open **+HOST** in compact mode. Select an existing host chip. This selects a host for the controls and shows its detail. Check the terminal's own destination before typing.
+
+1. Read the short state. **LIVE** describes a connected, synced endpoint. **MESH** tells you the connection used for this peer is up from Generix to the hub. Read on even if there's a recent round-trip time.
+2. In the detail line look for the separate **mesh** state and error. A peer can be reconnecting while the button still reads **MESH**. **NO TUNNEL** points to another route, a client-managed SSH forward.
+3. Compare a known local session with the remote one. If the local one responds, avoid resetting every connection. When the peer comes back, look for its current workspace and try a fresh, harmless read in a known shell. If an earlier command may already have run, [[cl-side2#drop|verify its result first]].
+
+**DISCONNECT** on a mesh endpoint can request **removal of the peer from the hub**. Other clients can lose that route. For a break, leave the view. Use **RECONNECT** on a selected mesh host only if you intend to reset the hub's connection to that peer. Even this can interrupt other viewers.
+
+## Look past a short label {#read}
+
+When the detail is clipped, try this in the live Workbench REPL. It reads the already known peers of the primary hub. A missing primary or empty list gives `NIL`.
+
+```lisp
+(mapcar #'generix.side2:fleet-peer-state (generix.side2:side2-fleet-peers))
+```
+
+Substitute `fleet-peer-id` or `fleet-peer-error` for `fleet-peer-state` to see the corresponding identities or errors. These are local snapshots. If the list changes between queries, inspect a single peer before acting. The same host may be absent from the sidebar if it hasn't connected yet.
+
+**SYNC ACTIVITIES** is unrelated to link recovery. It pairs a daemon's Spaces with desktop Activities. To see a possible naming collision without enabling it, evaluate the following in one line.
+
+```lisp
+(mapcar #'generix.side2:side2-space-activity-name '("Lamp test" "lamp-test"))
+```
+
+Both become `:LAMP-TEST`. If switching Activities takes you to an unexpected Space, check the paired daemon and the space names. The normal mapping uppercases alphanumerics and collapses gaps. Reverse lookup takes the first match.
+
+## Under the hood
+
+### Follow a host selection {#target}
+
+In {file:generix/apps/side2/side2-ui-ext.lisp}, `%host-state-ext` chooses a short label. The connected, synced branch for a mesh child can return **MESH** before considering the peer's state. `%host-detail-ext` formats both. This is a useful place to change the display if a green link has misled you.
+
+`%add-host-ext` checks for a primary fleet endpoint. With one available, **+ ADD HOST** asks it to register or update a peer and connect automatically. A name like `user@lab` yields peer ID `lab`. Changing the user can update the same peer. Without a primary, the fallback asks Generix to manage an SSH tunnel. Adding a host changes connectivity and can change saved configuration.
+
+The shared library can represent many hosts in one client. Generix takes another approach. `side2-connect-fleet-peer` in {file:generix/apps/side2/side2-client.lisp} gives each connected peer its own endpoint using the **parent's socket path**. `%connect-cl-side2-endpoint` supplies `:target-peer` to a dedicated client. Requests carry a `host` field. In {file:cl-side2/src/client.lisp}, `%reduce-welcome` skips the hub's local workspace and sessions for a targeted connection. Follow-up requests fetch the target's state. A filter also keeps ordinary events from other peers out.
+
+### Two hosts both have session 41 {#identity}
+
+At the hub, `ensure_peer_binding` in {file:side2d/daemon/ws_v2.cpp} establishes a per-client peer binding for streaming. Follow `bind_peer_client` and `forward_peer_packet` through {file:side2d/daemon/server.cpp} to {file:side2d/daemon/fleet.cpp}. A terminal attach becomes a request on the peer link. A reply must still match the connection and binding before it can update the client.
+
+Now trace the return path. Generix looks up a grid by session number **inside one endpoint**. If you pooled all the sockets and keyed only by session number, output from one 41 could appear under another. [[cadrlet|Cadrlet]] uses a shared connection and needs another way to preserve that address.
+
+## System design
+
+### Repair only what broke
+
+When a peer vanishes, `handle_peer_closed` retires the binding, removes its transcript watches and finishes outstanding attach or subscription requests with errors. The WebSocket to the hub can stay open. The daemon's reconnect scheduler backs off for peers it still wants to connect to.
+
+`%sync-fleet-peer-endpoints` updates existing child endpoints from the hub's peer list. On recovery, `side2-connect-fleet-peer` can restart the child to re-establish subscriptions. Removal from the list is a separate transition that can drop the child entirely. This distinction is why the button matters.
+
+For a disconnected phone, ask which machine went away. Losing a viewer leaves the hub and owning host able to continue. Losing the peer cuts observation through the hub for every viewer of that host. Losing the hub interrupts all routes through it. None of those observations alone proves that a remote job ended. [[terminals#recovery|Check the process and its output on the owning host.]]

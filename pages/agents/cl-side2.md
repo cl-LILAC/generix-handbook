@@ -1,0 +1,86 @@
+---
+id: cl-side2
+title: "What happened to the last keystroke?"
+label: "The shared client"
+precis: "Drop the link in memory and trace the path from a daemon reply to a visible change."
+type: concept
+reader: both
+status: draft
+part: agents
+order: 30
+covers:
+  - file:generix/apps/side2/side2-client.lisp
+  - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:generix/apps/side2/side2-actions.lisp
+  - file:generix/apps/side2/side2-ui.lisp
+  - file:generix/c/side2_grid_cabi.cpp
+  - file:cl-side2/src/mock-transport.lisp
+  - file:cl-side2/src/client.lisp
+  - file:cl-side2/src/model.lisp
+  - file:cl-side2/src/ws-unix.lisp
+  - file:side2d/daemon/ws_v2.cpp
+verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9 cl-side2@227b01d"
+---
+
+# What happened to the last keystroke?
+
+You press Enter and the connection drops. The last command may still be in the transport's queue. It may have run successfully and only the reply was lost. Trying it again is fine for `pwd`. For a deployment, first look for independent evidence on the host.
+
+## Drop the link without a server {#drop}
+
+Use a new scratch buffer in Workbench Editor. Set **LIVE** for the loaded client library and evaluate this form with `Ctrl+Enter`. Every operation here uses a new in-memory transport. The client never joins Mission Control's endpoint list.
+
+```lisp
+(let* ((wire (cl-side2:make-mock-transport))
+       (client (cl-side2:make-client :transport wire))
+       (outcome :waiting))
+  (cl-side2:client-connect client)
+  (cl-side2:client-poll client)
+  (cl-side2:send-input client 41 "x"
+    :on-error (lambda (e)
+                (setf outcome (cl-side2:side2-rpc-error-outcome e))))
+  (cl-side2:mock-transport-inject-close wire)
+  (cl-side2:client-poll client)
+  outcome)
+```
+
+Expect `:OUTCOME-UNKNOWN`. This example never even delivered the character to a terminal. The result tells you how much **the client** can prove.
+
+Move the two lines starting at `mock-transport-inject-close` immediately before `send-input`. Evaluate again for `:NOT-SENT`. Now the client already knew it was disconnected at the point you tried to send. Restore your usual evaluation target.
+
+A useful live check in the Workbench REPL is this one line. It only reads summaries for existing endpoints.
+
+```lisp
+(mapcar #'generix.side2:endpoint-counters (generix.side2:side2-endpoints))
+```
+
+Read the lists in endpoint order. Use `endpoint-name` in place of `endpoint-counters` to identify that order. Compare attempts across two samples. Rising counts suggest retries. A zero decode-fault count doesn't rule out a missing event. The shared client can request a fresh snapshot internally without propagating an error up to the counter.
+
+## Under the hood
+
+### First the link, then the tree {#welcome}
+
+1. In {file:generix/apps/side2/side2-client.lisp}, `side2-connect` expects WebSocket v2 and binary terminal frames. `SIDE2_WS_SOCKET` overrides the local path. {file:cl-side2/src/ws-unix.lisp} uses `$XDG_RUNTIME_DIR/side2/ws.sock` by default when the runtime directory is set. `SIDE2_SOCKET` names a different protocol. A working binary IPC client doesn't test this route.
+2. The server's `build_welcome` in {file:side2d/daemon/ws_v2.cpp} assembles a caller-specific snapshot. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Access controls can limit what's included.
+3. In {file:cl-side2/src/client.lisp}, `client-poll` first learns that the transport opened. `%reduce-welcome` later replaces the live tables, preserves drafts and emits an event. The shared library owns the fleet model and matching replies to request IDs. This part can run on the mock transport.
+4. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-handle-event` responds to welcome by projecting that model into Generix objects. It marks the endpoint connected and synced, starts follow-up reads and restores subscriptions. **CONNECTED** can therefore precede an agent list or terminal frame.
+
+The header's `rev` deserves a second look. `%cl-ensure-daemon` assigns version 8 for v2. The workspace revision comes separately from `fleet-workspace-rev`. If the header stays at 8 while you add tabs, the display is behaving as implemented.
+
+### From a tab to a grid {#grid}
+
+Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab by its ID on that daemon. For each pane it includes the tab, position, kind, session and buffer in the lookup key. Replace shell 41 with 42 in the same position and the tab can survive while the old pane becomes obsolete. That explains [[side2#receipt|the dialog's target check]].
+
+Terminal pictures take a shorter route. `encode_s2f2_frame` writes a 32-byte little-endian header followed by changed cells encoded in runs. `client-poll` gives a binary consumer the first chance to take a frame. In Generix, `%cl-apply-binary-s2f2` finds the session ID at byte offset 16 and looks up the grid on **that endpoint**. A late frame for a detached grid is consumed and discarded. A successful native update in {file:generix/c/side2_grid_cabi.cpp} avoids applying a second copy to the Lisp grid.
+
+This gives you two different checks for a blank terminal. Look for the correct session under its tab, then check attachment, native grid availability and incoming frames. Seeing sessions in the tree proves only the first path worked.
+
+## System design
+
+### Four ways of counting
+
+A **request ID** pairs one call with a reply. A **workspace revision** describes a layout. An **epoch and cursor** locate events in a stream. A **frame generation** belongs to a terminal picture. Collapsing them into a single "last updated" number would let a successful resize hide a missed edit.
+
+Read `%update-continuity`. An explicit replay gap or an incompatible epoch can request resynchronisation. A jump in a scalar cursor alone is insufficient. The `cursor` object inside a terminal snapshot can even mean screen coordinates. Generix responds to `:resync-required` by asking for fresh state. Refresh is a read, so it can repair missing knowledge without duplicating a keystroke.
+
+On disconnect `client-handle-disconnect` removes pending requests and notifies their owners. Interrupted reads can report `:disconnected`. Input is marked non-idempotent and takes the uncertain path you exercised. Generix marks grids stale and schedules another connection. On welcome it can request another observation of a session. It has no general way to tell whether the last character reached the child. Build verification into the operation you care about, for example by querying a job ID before asking for another run.

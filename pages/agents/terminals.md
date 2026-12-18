@@ -1,0 +1,84 @@
+---
+id: terminals
+title: "Did the build survive?"
+label: "Terminals"
+precis: "Tell a new screen, a surviving PTY and a resumed conversation apart."
+type: concept
+reader: both
+status: draft
+part: agents
+order: 20
+covers:
+  - file:generix/apps/side2/side2-ui.lisp
+  - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:generix/apps/side2/side2-actions.lisp
+  - file:generix/apps/side2/side2-dialogs.lisp
+  - file:generix/apps/side2/side2-client.lisp
+  - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:side2d/daemon/server.cpp
+  - file:side2d/daemon/holder.cpp
+  - file:side2d/daemon/reboot_recovery.cpp
+  - file:side2d/daemon/reboot_recovery.hpp
+  - file:side2d/daemon/ws_v2.cpp
+  - file:side2d/daemon/reaper.cpp
+  - file:side2d/daemon/reaper.hpp
+verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9"
+---
+
+# Did the build survive?
+
+A shell prompt comes back after a connection drops. You can see yesterday's tab name, the old command and the same session number. Does that prove the build is still running? Start by leaving evidence inside the process.
+
+## Leave a marker {#marker}
+
+Use a disposable [[side2#add|shell on a practice host]]. Make sure you see a shell prompt in **Terminal**, with **CHAT** off. Click in the grid. In a Bourne-compatible shell type these two commands separately.
+
+```sh
+handbook_mark="lamp-$$"
+printf '%s %s\n' "$handbook_mark" "$$"
+```
+
+Record the two matching numbers. The variable belongs to this shell. It isn't exported or saved to disk. Close the standalone Mission Control window normally. Reopen it, find the same shell and issue only the `printf` line again. A **fresh** reply with the old variable and PID is evidence of continuity. An old line painted back onto a screen tells you less.
+
+If you have a second client, leave the first one alone and try the same read from the second. Take turns typing. You are both writing to one program. End the experiment with `unset handbook_mark`. To retire a disposable shell with nothing left running, use `exit` in that shell. Check for remaining workspace entries afterwards.
+
+## A screen shared by two keyboards {#size}
+
+Look above the terminal for the grid dimensions and **observer** or **claimed**. The Workbench view can claim automatically. A fresh standalone view normally starts with auto-claim off. **CLAIM SIZE** (**CLAIM** in compact mode) resizes the terminal to suit this view. Turning it off disables automatic claims here and tries to restore the old dimensions. It doesn't give another client exclusive control. An observer can still send input if authorised.
+
+With this shell to yourself, run `stty size` before and after a claim with a differently shaped window. Compare **rows then columns** from the shell with **columns then rows** in the header. Release the claim when you're done. If the display shifted on a second client too, you've seen the difference between local zoom and changing the dimensions of the host's pseudoterminal (PTY).
+
+- `Ctrl+Shift+F` toggles the focused terminal layout. Press it again inside the terminal if navigation disappeared.
+- Use `Shift+PageUp` to revisit output. **FOLLOW TAIL** returns to live output. Typing to return can also send a key to the program.
+- Drag and use `Ctrl+Shift+C` to copy. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
+- **link lost** means the displayed grid can be stale. Wait for the connection and attachment, then ask for fresh output before resubmitting work.
+
+## Which Close? {#close}
+
+The **LAYOUT** action **CLOSE SHELL** removes a pane and closes its tab if it was the last pane. Removing the last reference can leave a living terminal with no place in the tree. Closing a tab or deleting a space can do the same. Avoid using layout changes to stop work.
+
+**DELETE** with **SHELL** selected is a different operation. Confirmation requests terminal closure, then attempts to remove the pane. A program may handle or ignore the signal and the second operation can fail separately. Check the process on the owning host before concluding it stopped.
+
+## Under the hood
+
+### Trace three verbs
+
+**Attach** starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-cl-backend.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
+
+**Detach** in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
+
+**Close** in the Shell delete dialog calls `side2-delete-terminal`. Follow `TerminalClose` in the server. Signal zero in this request means use the default `SIGHUP` for a live terminal. An already dead terminal can instead be removed. The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
+
+## System design
+
+### Three kinds of return {#recovery}
+
+**A client reconnects.** The process may have continued running. A new subscription and grid restore the view. The [[cl-side2|shared client]] has to establish which session it is seeing and whether it can combine new output with old state.
+
+**The daemon restarts.** In the default holder configuration a separate process owns the PTY master and keeps draining it. Follow the read loop in {file:side2d/daemon/holder.cpp} and `adopt_holder` in the server. A replacement daemon using the same state directory can recover a surviving holder. A supervisor that kills the whole process group or service can defeat this arrangement. With `--no-holders` the terminal lives directly in the daemon. A matching session number alone proves neither case.
+
+**The host reboots.** A new process may be started under the old SIDE2 session ID. In {file:side2d/daemon/reboot_recovery.cpp}, `collect_reboot_recovery_candidates` examines saved workspace panes. It requires a supported harness and usable external session ID and skips active sessions and preserved holder sockets. An ordinary shell with a local variable doesn't qualify. For Codex it builds a resume command, for Claude and agy a command with `--resume`. Recovery can fall back to the home directory when the saved directory is gone. Check the working directory as well as the conversation.
+
+The defaults in {file:side2d/daemon/reboot_recovery.hpp} request eager recovery with a 750 ms stagger and a maximum of 16 automatic starts. Configuration can change these values, defer recovery until needed or disable it. Selecting a tab or attaching to a pending session can itself trigger recovery. To investigate before opening a view, a suitably authorised local v2 caller can ask `workspace.recover_sessions` with `dry_run` set to true for pending, recovered and failed entries. Omitting that flag can launch programs.
+
+A recovered entry records that SIDE2 started a process. It can't tell you that the harness restored the intended conversation or that a compiler finished. For a long build, keep the job's own log, exit status and expected artifact alongside the shell marker. Each answers a different question.

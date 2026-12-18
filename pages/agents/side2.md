@@ -1,0 +1,82 @@
+---
+id: side2
+title: "Which machine owns this shell?"
+label: "SIDE2"
+precis: "Find a shell from Generix, check its host and distinguish a tab from a running process."
+type: concept
+reader: both
+status: draft
+part: agents
+order: 10
+covers:
+  - app:side2-mission-control
+  - key:open-side2-mission-control
+  - key:open-workbench
+  - file:generix/apps/side2/side2-workbench.lisp
+  - file:generix/apps/side2/side2-ui.lisp
+  - file:generix/apps/side2/side2-dialogs.lisp
+  - file:generix/apps/side2/side2-actions.lisp
+  - file:generix/apps/side2/side2-client.lisp
+  - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:generix/apps/side2/side2-chat-ui.lisp
+  - file:cl-side2/src/client.lisp
+verified: "2026-12-18 generix@bb92f7f cl-side2@227b01d"
+---
+
+# Which machine owns this shell?
+
+A shell is running a long build. You want to check it from another screen and go back to what you were doing. The useful address is **host, then session**. A space and tab help you find it. The terminal process lives with SIDE2 on the host. Generix and [[cadrlet|Cadrlet]] can each have a view of it.
+
+## Find the right shell {#find}
+
+Open {app:side2-mission-control} with {key:open-side2-mission-control}. Opening Mission Control can connect to a local daemon and configured remote hosts. Use a practice host or one you're ready to use. You can follow the trace below without a running service.
+
+1. If you see **Spaces & Shells**, press **CMPT** to leave compact mode. Wait for **CONNECTED** and for **(syncing)** to clear. This badge reports the local endpoint or the first available entry. Locate your actual host under **Daemons / Spaces / Tabs / Shells**.
+2. Press {key:open-workbench}, then `Ctrl+Alt+S` for embedded Side2. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows, Enter chooses the highlighted item and Escape backs out.
+3. Check the host and tab before choosing a shell. Selecting a terminal can mark it viewed. The compact Workbench view can also automatically claim its size. For a shared screen, check [[terminals#size|the sizing policy]] before opening it.
+
+The **DETACH** button in the Workbench header opens or focuses the standalone Mission Control. It leaves the embedded view in place. Neither moving to another mode nor opening a second window creates a second copy of the process.
+
+## Preview a change without making one {#add}
+
+Click **+ NEW** on a connected host. Read the target above the fields. Switch between **SPACE**, **TAB** and **SHELL / AGENT**. Under the last choice compare **CURRENT TAB** with **NEW TAB**. Check the host, space and destination tab each time. Leave the starter at **shell**, then choose **CANCEL**. This is a useful rehearsal before a command might start on another machine.
+
+For the [[terminals#marker|process experiment]], use a disposable host where you can launch a shell. Choose **SPACE**, enter a distinctive name like `lamp-test`, check **shell**, give an existing absolute directory on that host or leave **CWD** empty and press **CREATE** once. Expect a new space with a starter tab. Wait for it to appear. If the space appears alone, select it and check for the tab before adding one there.
+
+- **Workspace changed** means the dialog's saved target is stale. Close the dialog and choose the destination again.
+- **Saved. Refresh pending.** means the service acknowledged a change. Use **RESNAPSHOT** on the full toolbar to ask for current data. Check by host and object before doing anything twice.
+- With a lost connection, **RECONNECT ALL** (the circular arrow in compact mode) affects multiple endpoints. Start with [[fleet|the failing link]] when only one host is missing.
+
+## Who is asking? {#approvals}
+
+An agent can be waiting for input inside a terminal. Look in **Prompts** for a structured question. Select the row and read the card. If the list is empty, check the program's own screen. If a question or option is clipped, establish its full meaning and target before acting. **Dismiss question** sends a cancellation. Switch views to leave it unanswered.
+
+In builds with the original fleet-wide prompt lookup, a question from another host can appear in chat when session numbers coincide. Avoid answering from an ambiguous card. Check the agent on its owning host.
+
+## Under the hood
+
+### Where the second view comes from {#views}
+
+{file:generix/apps/side2/side2-workbench.lisp} registers a mode with a lightweight host. `%ensure-side2-host-mounted` creates and attaches the Mission Control widget tree on entry or layout. Connection setup can happen earlier. In a normal interactive session with configuration saving enabled the mode builder calls `ensure-side2-connection` for the badge. That function checks the auto-connect flag and existing endpoints. Closing a panel and disconnecting an endpoint are separate operations.
+
+The views navigate a common set of Lisp objects. In {file:generix/apps/side2/side2-client.lisp} start at `side2-daemon-active-space`. Follow `side2-space-active-tab`, then `side2-tab-active-pane`. A pane is a place in the tab's ordered layout. A terminal pane refers to a session. An editor pane can refer to a buffer. The active pane helper even falls back to the first pane. Check `side2-tab-active-session-id` before assuming there's a terminal to address.
+
+### Why Add can succeed halfway {#receipt}
+
+Follow `side2-commit-add-dialog` in {file:generix/apps/side2/side2-dialogs.lisp}. The panel captures the daemon, workspace revision and target objects. Submit checks them again. For **SPACE**, a successful create with a resolved space object leads to selection and a separate tab creation. For a fresh shell tab, `side2-create-tab` delegates to `create-shell-tab` in {file:cl-side2/src/client.lisp}. An existing terminal can instead be placed in a tab by ID.
+
+A workspace mutation and its readback have separate replies. `%workspace-edit` in {file:generix/apps/side2/side2-actions.lisp} follows a successful call with `workspace.get`. If that fails, a receipt remembers the daemon, returned identity where available and operation. A repeat of that operation with an outstanding receipt takes the readback route first. A missing reply to the **original** mutation is a different case. There may be no receipt. Inspect the workspace before retrying.
+
+## System design
+
+### Two sessions numbered 41
+
+The approval bar in `refresh-moshi-chat-prompt-bar` in {file:generix/apps/side2/side2-chat-ui.lisp} builds buttons around a particular prompt. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It sends the captured prompt and a zero-based choice, or a cancellation for a negative index. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
+
+Here's a test for that view. Put session 41 on each of two daemons and open a question only on the first. View the second. The bar should be empty. Now open a question there too, even using the same prompt number. The second question alone belongs in the bar. Compare the lookup with `%terminal-has-open-prompt-p` in {file:generix/apps/side2/side2-ui-ext.lisp}. A search by session number needs a daemon boundary, as in [[fleet#identity|a terminal grid lookup]].
+
+### Give the view a job it can finish
+
+The interface can prevent submission against a visibly stale selection. It can't make a chain of requests atomic. When adding a new sidebar action, trace which steps the daemon commits, the identity returned at each step and what the client will show after a reconnect. A title alone makes a poor receipt. Two spaces on different hosts can have the same title.
+
+Try applying that test to **Delete**. Removing a tab changes the workspace. Sending a signal changes the life of a process. [[terminals#close|The distinction matters even for a tab containing only one shell.]]
