@@ -108,7 +108,7 @@ You can test a different rule in your own copy of the game. Imagine requiring A 
 
 How could an agent check that we counted the bytes correctly? At the end of turn 11 in the held run, before closing that private machine, it could ask {mcp:chroma_inspect_struct} for `{"struct":"player"}`. Predict `fields.score.value` of 2 and `fields["dash-timer"].value` of 10. Compare their `address_hex` entries with `$C00A` and `$C00B`. The tool uses the compiled field layout to read the same RAM as the probe. Agreement checks our interpretation of the row. Both readings would miss the same brief zero.
 
-Keep the request that small. In {file:generix/apps/chroma/semantic-debug.lisp}, `%mcp-chroma-inspect-struct` treats a `field` argument as part of a write request. Giving just the field raises an error. Supplying the field and a valid `value` changes the running game. To read one field, select it from the reply.
+Keep the request that small. In {file:generix/apps/chroma/semantic-debug.lisp}, `%mcp-chroma-inspect-struct` treats a `field` argument as part of a write request. Giving the field alone raises an error. Supplying the field and a valid `value` changes the running game. To read one field, select it from the reply.
 
 ### Catch the missing zero {#timer}
 
@@ -179,7 +179,7 @@ Work this one out on paper. A player presses **S0** after turn 10, score 1. An a
 
 **Two.** Studio spells the button’s slot `slot-0`. In {file:generix/apps/gbc-studio/sameboy-backend.lisp}, a successful in-memory save replaces the {presentation:gbc-save-slot} under that name in the machine’s table. The tool does that first. An error in the subsequent file operation leaves the replacement in place.
 
-Give an experiment its own unused slot name on a private machine. For {mcp:gbc_load_state}, supply just one source. A nonempty `file_path` takes precedence over `slot` even though the reply echoes both arguments. Read back the game’s score and timer before deciding which point you recovered.
+Give an experiment its own unused slot name on a private machine. For {mcp:gbc_load_state}, supply only one source. A nonempty `file_path` takes precedence over `slot` even though the reply echoes both arguments. Read back the game’s score and timer before deciding which point you recovered.
 
 ### Which version of the game did you test?
 

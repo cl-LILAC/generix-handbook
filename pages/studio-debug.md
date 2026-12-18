@@ -97,8 +97,8 @@ The game counted the same turn in both runs. You changed its outcome by pressing
 
 Go back to **LAB** → **OAM**. Read row **0** before clicking it. X should now be **40**. The chip can still say **41**. Which one should we believe?
 
-1. In **Memory** → **OAM**, read the second byte of the first row at `$FE01`. Expect `30` in hexadecimal, or 48 in decimal. The game copies just the whole part of X into sprite memory. Subtract eight from X and sixteen from Y for screen coordinates. The raw position (48,64) puts the knight at (40,48).
-2. Return to the **OAM** table and click row **0** again. The chip should change to `(40,48)` without advancing the game. If it does, you’ve accounted for the difference simply by making a new selection.
+1. In **Memory** → **OAM**, read the second byte of the first row at `$FE01`. Expect `30` in hexadecimal, or 48 in decimal. The game copies only the whole part of X into sprite memory. Subtract eight from X and sixteen from Y for screen coordinates. The raw position (48,64) puts the knight at (40,48).
+2. Return to the **OAM** table and click row **0** again. The chip should change to `(40,48)` without advancing the game. If it does, selecting the sprite again accounts for the difference.
 
 The chip holds the {presentation:gbc-oam-sprite} you picked. Loading **L0** and stepping gave the table new objects. You were still looking at the old one in the chip. If someone reports that a restore failed, ask which of these they checked.
 
@@ -135,11 +135,11 @@ Open **Memory** → **WRAM**. Click the game screen and hold Right through two p
 
 ### Check a name against the bytes
 
-In **Memory**, enter `ReadJoypad` in **Filter/$Addr** and press **FIND**. If you get a match, click the row. It selects a {presentation:gbc-symbol} and moves the memory view to the row containing its address. Check both **Bank** and **Addr**. A failed search can produce the same “no symbols loaded” row as an absent symbol table. Try clearing the filter and pressing **FIND** again. You can always enter `$094E` directly for this build.
+In **Memory**, enter `ReadJoypad` in **Filter/$Addr** and press **FIND**. If you get a match, click the row. It selects a {presentation:gbc-symbol} and moves the memory view to the row containing its address. Check both **Bank** and **Addr**. For **no matches**, clear the filter and press **FIND** again. **No symbols loaded** means the table is missing. **Empty symbol table** means the table has no rows. An unbanked symbol shows only an address. Bank zero is a real bank and appears as `00:`. You can always enter `$094E` directly for this build.
 
 Here’s how to check an agent’s explanation of that call. These are tool arguments for the recorded stop, so you can work through them on paper. [[studio-automation]] explains how to isolate an experiment.
 
-- Ask {mcp:gbc_disassemble} for `{"address":2347,"count":1}`. That’s the stop PC in decimal. Look for `[205,78,9]` in the first instruction’s `bytes`. Using `"PC"` would follow the current CPU into the callee and skip the very instruction we want to verify.
+- Ask {mcp:gbc_disassemble} for `{"address":2347,"count":1}`. That’s the stop PC in decimal. Look for `[205,78,9]` in the first instruction’s `bytes`. Using `"PC"` would follow the current CPU into the callee and skip the instruction we want to verify.
 - Ask {mcp:gbc_symbols} for `{"address":2382,"bank":0}`, the destination. Check `loaded` first. Then look for a matching `symbol` with zero `offset`. A nearby label plus a distance is a clue about where to read next.
 
 Both tools work with the machine in {file:generix/apps/gbc-studio/mcp-server.lisp}. If an agent offers a listing from {mcp:chroma_disassemble_proc}, ask which build it used. That tool reads a named section of the assembled program in {file:generix/apps/chroma/studio-bridge.lisp}. [[studio-live]] shows how the two copies can diverge after an edit. Keep the bytes from the stop before rebuilding.
