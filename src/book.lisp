@@ -6,7 +6,7 @@
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
      :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world
-             escape names)
+             escape names input)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
               ("settings" . "Change the system") ("calendar" . "Applications")
@@ -38,7 +38,7 @@
     (:id "build" :label "Building Generix" :title "Building Generix"
      :files "pages/build/*.md" :output "BUILD.md"
      :intro "Make a window that measures its own work. Use it to see what happens between a button press and the moment a new picture reaches the display."
-     :tests (lisp-machine)
+     :tests (lisp-machine contracts typography)
      :groups (("architecture" . "A working instrument") ("colophon" . "Type and pixels")))
     (:id "chroma" :label "CHROMA Studio" :title "Inside CHROMA Studio"
      :files "pages/*.md" :output "CHROMA.md"
