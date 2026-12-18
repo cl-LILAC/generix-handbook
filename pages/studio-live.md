@@ -18,6 +18,8 @@ covers:
   - mcp:chroma_inspect_program
   - file:generix/apps/chroma/visual-editors.lisp
   - file:generix/apps/chroma/studio-bridge.lisp
+  - cmd:chroma-build-and-run
+  - cmd:chroma-reload-demo
 requires: [libsameboy]
 verified: "2026-12-18 generix@bb92f7f"
 ---
@@ -107,6 +109,8 @@ In {file:generix/apps/chroma/code-editor.lisp}, {sym:code-editor-extract-top-lev
 That rule explains two outcomes for identical `defproc` text. Alone, it becomes the input to {sym:code-editor-eval-form-at-cursor}. Inside `defchroma-program`, the whole program becomes the input. The editor passes that text and the attached machine to {sym:chroma-workbench-eval-and-patch}. The dispatcher recognizes the outermost operator.
 
 **BUILD & RUN** reads the full buffer. If it finds a program definition, it evaluates the definitions and builds the last named program. If the buffer contains only standalone patches, it sends those through the patch dispatcher in order and reports the last result. Pressing that button on the fifteen-byte listing alone cannot insert it into the registered builder.
+
+There’s a trap here if you use desktop commands by name. {cmd:chroma-build-and-run} takes a program object, a builder function or a registered program name. With no target or an unrecognized name it falls back to `CHROMA-DEMO`. {cmd:chroma-reload-demo} always chooses that demo. Both can replace the game in the active Studio window. Save the complete Latch source first and use the editor’s **BUILD & RUN** when you want to test the buffer.
 
 ### Account for the fourteen bytes
 
