@@ -9,6 +9,13 @@ status: draft
 part: apps
 order: 30
 covers:
+  - presentation:lisp-thread-entry
+  - presentation:init-service
+  - presentation:hw-device
+  - presentation:process-map
+  - presentation:process-fd
+  - presentation:process-thread
+  - presentation:os-process
   - app:process-inspector
   - cmd:open-process-inspector
   - sym:display-processes
@@ -36,15 +43,19 @@ Open {key:open-meta-run}, enter `>open-process-inspector` and press Return. The 
 4. Clear the filter again. Try `(and (> rss 100) (> threads 1))` to look for processes with over 100 MiB resident and more than one thread. Switch to **Tree**. Filtering happens before tree construction, so a missing parent may have failed the test. Clear the filter before tracing ancestry.
 5. Click **Paused** to resume. With a row selected, open **Threads** to look for a busy worker. The ticks there accumulate. Use **Detail Refresh** and compare the same thread ID twice. The normal process refresh can reuse cached detail. **FDs** and **Maps** can expose personal paths. Take care with screen sharing and the **Agent** button.
 
+Keep the process selected and compare **Inspect** with the detail table. The toolbar acts on the {presentation:os-process}. **Splice** sends that process to the Listener even when you're looking at an individual thread. Each detail row has its own object. Follow a {presentation:process-thread} by TID. If you see the same filename in **FDs** and **Maps**, compare the columns. A {presentation:process-fd} gives you a descriptor number and its target. A {presentation:process-map} describes a range of memory. Several ranges with different permissions can share one backing file.
+
 For a native app there may be no process with the app's name. Several windows can share one Lisp image. An external player followed by [[lispamp]] can have a PID of its own.
 
 ## Check the rest of the machine {#host}
 
 On **Hardware**, look at **Per-Core CPU Load** alongside **CPU TOTAL / SYS**. One saturated core and seven quiet ones can average 12.5 percent. Read **Linux Pressure Stall (PSI avg10)** alongside the usage plots for clues about time spent waiting for CPU, memory or I/O. These averages cover a different interval from the last CPU sample.
 
-Look for **Thermal Sensors (hwmon)**. **No thermal sensors exposed** tells you what the probe could see. A GPU marked **n/a** likewise gives no evidence that it was idle. To identify hardware, try **Devices**, **Rescan /sys**, then expand a bus and select an entry to see its attributes. For actual controls go to [[hardware-rack]]. **Services** lists services from lilac-init, which may account for only a fraction of the running processes.
+Look for **Thermal Sensors (hwmon)**. **No thermal sensors exposed** tells you what the probe could see. A GPU marked **n/a** likewise gives no evidence that it was idle. To identify hardware, try **Devices**, **Rescan /sys**, then expand a bus and select an entry to see its attributes. Here **Inspect** targets the selected {presentation:hw-device}. For actual controls go to [[hardware-rack]]. On **Services**, **Inspect** takes a selected {presentation:init-service}. The list comes from lilac-init, which may account for only a fraction of the running processes.
 
 On **Lisp VM**, read **HEAP**, **Cons rate** and **Total GC** together. Try **Sample VM** before and after doing a few calculations in [[lispcalc]]. The heap measures SBCL dynamic space. The rate estimates bytes allocated per second across that image. Total GC accumulates collector time in milliseconds. A rising total alongside a falling heap is quite plausible. Old objects may have been collected. Other windows and the monitor itself contribute.
+
+Select a thread on **Lisp VM** and click **Inspect Thread**. The {presentation:lisp-thread-entry} includes the SBCL thread object and its sampled status. Use **Splice Thread** to bring that entry into the Listener. For CPU ticks by Linux thread ID, return to the process details.
 
 For a suspected leak, repeat the same work and compare the low points after collections. Record the heap, total GC and process RSS separately. RSS includes other resident pages such as mapped files. Leave **Run Full GC** and **Reset Layout Guard** alone. Both intervene in the system you're observing. On this tab even typing `g` outside a text input can run a full collection.
 

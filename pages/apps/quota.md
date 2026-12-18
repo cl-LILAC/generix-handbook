@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 95
 covers:
+  - presentation:ai-quota-bucket
+  - presentation:ai-quota-provider
   - app:ai-quota
   - cmd:open-ai-quota
   - sym:render-quota-bar-rings
@@ -41,7 +43,7 @@ Left-click anywhere on the three dials to open {app:ai-quota}. They share one cl
 
 1. Read the line above the providers. **Collector snapshot** means the desktop accepted a file. **Awaiting status.json** means it couldn’t find or access one at the last check. Earlier readings can still be visible under an error.
 2. Find the provider. Beside its meter are the percentage, any model, plan and source host details the collector supplied, and a freshness cue. **Current** describes the age of the capture. It can appear beside a dash.
-3. Look down its rows. A **bucket** is one allowance, such as a short usage window, a weekly limit or a credit balance. Click the provider name to inspect the group or click a bucket name for its value, countdown and any note. Treat these details as private if you share a screen.
+3. Look down its rows. A **bucket** is one allowance, such as a short usage window, a weekly limit or a credit balance. Click the provider name to inspect the {presentation:ai-quota-provider}. Follow a row in that group or click the bucket name in the window to inspect one {presentation:ai-quota-bucket}. Check the provider name, value, countdown and any note together. Treat these details as private if you share a screen.
 
 Two empty rings can be identical down to the pixel. In the provider row, **0%** means a numeric result rounded to zero. **—** means there is no usable percentage. In a bucket row, look for the horizontal meter too. A numeric zero gets an empty meter. A bucket without a percentage skips the meter and can still carry text such as **8 units**.
 

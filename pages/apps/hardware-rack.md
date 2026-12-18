@@ -9,6 +9,20 @@ status: draft
 part: apps
 order: 10
 covers:
+  - cmd:brightness-up
+  - cmd:brightness-down
+  - presentation:bt-device
+  - presentation:bt-scan-state
+  - presentation:net-interface
+  - presentation:wifi-station-info
+  - presentation:storage-volume
+  - presentation:power-supply-state
+  - cmd:volume-mute
+  - cmd:volume-up
+  - cmd:volume-down
+  - presentation:audio-card
+  - presentation:audio-device
+  - presentation:audio-stream
   - protocol:hardware-control-protocol
   - app:hardware-rack
   - cmd:open-hardware-rack
@@ -42,16 +56,20 @@ To try the buttons on a mock rack, open the Listener with {key:open-listener}, p
 3. Read **OUTPUT / Sink**. Is the default device the one you're listening to? Look at its level and mute lamp separately. **Route** buttons change the default. An existing player may still be sending audio elsewhere. **INPUT / Source** controls capture. Leave it alone when investigating speakers.
 4. If you have a mock rack, click **-5%** on Music Player. Look for 85 to become 80 while Studio monitors stays at 72 and Web Browser at 40. Click **+5%** on that same row to restore 85. On a real desk, avoid unmuting an unknown level or changing **CARD PROFILES** as a test. A profile switch can change which devices are available.
 
+Why does the player's button leave the other numbers alone? Its row carries one {presentation:audio-stream}. The sink is a separate {presentation:audio-device}. A profile belongs to an {presentation:audio-card} and can change which devices exist. The desktop commands {cmd:volume-down}, {cmd:volume-up} and {cmd:volume-mute} address the default sink. **Even with a mock rack open, those commands can change real sound.**
+
 If you see **No default device**, start with device discovery. If you see **Level unavailable**, the rack has a device but lacks its volume. After **Applying change...**, look for the new setting. If the change failed, read the status before trying again. Refresh once and check whether the target is still there. Repeated clicks can queue several changes.
 
 ## Read the scope before pressing {#bays}
 
 The same distinction between a single stream and a whole card matters in the other four tabs. Outside text fields, the bracket keys adjust brightness on **Display** and master volume on every other tab. The `m` key toggles output mute even in **Storage**.
 
-- **2 Display** reports modes and backlight. **No adjustable backlight detected** can appear alongside perfectly good outputs. Use [[displays]] to change their arrangement.
-- **3 Power** collects supplies and a power profile. A watts plot describes a supply over time. A profile button requests a machine-wide policy. For the cost of one program, start in [[activity-monitor]].
+- **2 Display** reports modes and backlight. The desktop commands {cmd:brightness-down} and {cmd:brightness-up} request five percentage points per step. Stepping down has a five percent floor. **No adjustable backlight detected** can appear alongside perfectly good outputs. Use [[displays]] to change their arrangement.
+- **3 Power** collects supplies and a power profile. Each {presentation:power-supply-state} contributes a reading to the watts plot for that supply when power data is available. A profile button requests a machine-wide policy. For the cost of one program, start in [[activity-monitor]].
 - **4 Network + BT** separates visible Wi-Fi networks, saved profiles and paired Bluetooth devices. **Power ON** shows the current state. Clicking it requests **off** for that entire radio. Check this before risking your remote session or wireless keyboard. Disconnecting leaves a different problem from forgetting a saved network. **Forget Network** confirms removal. Keep names, addresses and pairing codes out of shared captures.
-- **5 Storage** shows removable volumes. Match the label, device path, filesystem and size. **MOUNTED** enables **Open in Files**. **IDLE** means the rack has no mountpoint for this volume. Another partition on the same drive might still be in use.
+- **5 Storage** shows removable volumes. Match the label, device path, filesystem and size. **MOUNTED** enables **Open in Files**. That hands the mountpoint of the {presentation:storage-volume} to a new [[files|Browser]]. Check its current directory before copying. The window can open even if navigation fails. **IDLE** means the rack has no mountpoint for this volume. Another partition on the same drive might still be in use.
+
+For a network puzzle, start with the adapter. The {presentation:wifi-station-info} row shows station state, network and IP when available. A visible network in the list can have its own {presentation:net-interface} row even if you're disconnected. For Bluetooth, compare the wizard heading with a device name. **SCANNING** describes the {presentation:bt-scan-state}. A {presentation:bt-device} appearing in the results only establishes discovery. **Stop & Close** requests an end to the scan.
 
 For removal, finish writes and close anything using the drive. Check all its partitions. **Unmount** acts on the selected volume. **Eject** can power off the **parent drive**. It first tries to unmount the selected volume if mounted. If power-off then fails, that volume can already be unmounted. Refresh and check the other users of the drive before deciding it's safe to disconnect.
 

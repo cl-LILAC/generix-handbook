@@ -9,6 +9,16 @@ status: draft
 part: desktop
 order: 90
 covers:
+  - cmd:view-fs-image
+  - presentation:fs-image-file
+  - cmd:edit-source
+  - cmd:edit-lisp-file
+  - presentation:fs-text-file
+  - presentation:fs-lisp-file
+  - cmd:shell-at-directory
+  - cmd:browse-directory
+  - presentation:fs-directory
+  - presentation:fs-entry
   - app:file-browser
   - cmd:open-file-browser
   - cmd:splice-pathname
@@ -42,7 +52,15 @@ Choose **List** and click **Size** to sort. Click the same heading again to reve
 
 Press Return in **Filter** to transfer focus to a result. Click the row you want. The preview shows its size and permissions. Click **Inspect** to see the full path, UID and GID. For a directory, **Shell** opens the presentation Shell there. With a file selected it uses the Browser's current directory.
 
-**Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. For Lisp choose **Edit source**. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. If someone changes the file after you open the preview, save your own changes somewhere else and reopen it to compare.
+The row represents an {presentation:fs-entry}. Select an {presentation:fs-directory} and try **Browse directory** in the preview. You stay in this window. Go back, select it again and click **Inspect**. The Inspector offers the same label, but its {cmd:browse-directory} opens another Browser. **Open in Shell** runs {cmd:shell-at-directory} on the directory itself.
+
+**Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. An {presentation:fs-lisp-file} is a kind of {presentation:fs-text-file} with an extra action. Choose **Edit source** and {cmd:edit-lisp-file} passes the path to {cmd:edit-source}. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. If someone changes the file after you open the preview, save your own changes somewhere else and reopen it to compare.
+
+## Open the same image two ways {#image}
+
+Select a PNG you [[screenshots#annotate|saved from Screenshot Studio]]. **Inspect** in the preview header shows the {presentation:fs-image-file}. Check its path and size. Press Return on the row or choose **Pop Out** in the embedded viewer to open the file in a separate viewer. You can also pass the entry to {cmd:view-fs-image}. Try [[pixels#tip|zooming in]] and **Inspect** in the new viewer. Now you can check the dimensions and decoded pixel storage. A small PNG can occupy far more memory than its size on disk.
+
+For [[diffusion-studio#repeat|an img2img source]], use **Send to Diffusion** on the file. Opening Studio can contact the configured renderer. Use an image and endpoint you trust.
 
 ## Copy a pair of files
 

@@ -9,6 +9,12 @@ status: draft
 part: apps
 order: 70
 covers:
+  - cmd:nyxt-sync-theme
+  - presentation:nyxt-resource
+  - presentation:nyxt-history-entry
+  - presentation:nyxt-bookmark
+  - presentation:nyxt-buffer
+  - cmd:nyxt-generate-generix-config
   - app:nyxt-bridge
   - cmd:open-nyxt-bridge
   - cmd:nyxt-focus-buffer
@@ -39,16 +45,16 @@ If the connection is missing, first check that Nyxt is running with the Generix 
 
 While offline, **[G] Install** can have keyboard focus when the window opens. The `g` key outside the filter can run the installer immediately. **Copy config** replaces the clipboard with generated source for review. The preset changes browser behavior, including key bindings and appearance, and enables a local endpoint that evaluates Lisp in Nyxt. Treat access to it as control of the browser.
 
-If you choose to install, first preserve both `nyxt/config.lisp` and `nyxt/generix.lisp` under your XDG config directory, usually `~/.config`. Record which files were absent. **[G] Install** replaces `generix.lisp` and appends a loader to `config.lisp` if the exact loader text isn't present. Inspect both files even after an installation error. The first write can succeed before the second fails.
+If you choose to install, first preserve both `nyxt/config.lisp` and `nyxt/generix.lisp` under your XDG config directory, usually `~/.config`. Record which files were absent. The command {cmd:nyxt-generate-generix-config} returns preset text without writing files. **[G] Install** replaces `generix.lisp` and appends a loader to `config.lisp` if the exact loader text isn't present. Inspect both files even after an installation error. The first write can succeed before the second fails.
 
-Restart Nyxt after saving work, then click **Refresh**. To roll back, quit Nyxt and restore the previous versions. For newly created files remove only what the installer added, preserving later edits. Restart to load your old configuration.
+Restart Nyxt after saving work, then click **Refresh**. **Sync theme** runs {cmd:nyxt-sync-theme} to push the active desktop theme into Nyxt. Leave that button alone if you want to preserve the browser’s current colors. To roll back, quit Nyxt and restore the previous versions. For newly created files remove only what the installer added, preserving later edits. Restart to load your old configuration.
 
 ## Reuse the right page {#splice}
 
 1. On **Buffers**, enter part of a title in **Filter or URL**. Stop typing and look at the list. Filtering searches titles and URLs locally across all three tabs. **Return can open a page.** A plain word leaves the selected row as the destination.
-2. Select the matching buffer and check the preview. **Focus** switches Nyxt to this buffer by ID. Return to the Desk and refresh. The ordinary snapshot requests an excerpt for the current buffer only. Blank excerpts in other rows are normal.
-3. Reselect the buffer if necessary and click **Splice to Workbench**. Look for **Note added to Workbench**. The new editor buffer named `Nyxt` followed by the ID contains a quoted list with title, URL and excerpt. Save it separately if you want it later. The excerpt comes from the beginning of the page's body text, up to 480 characters. Highlighting a sentence in the browser doesn't select the passage for this button.
-4. Compare **Bookmarks** and **History**. Clear the field before selecting an entry to open. If the field starts with lowercase `http://` or `https://`, that address wins over the highlighted row. **Open URL** asks Nyxt for a new focused buffer. The bridge accepts up to 4096 characters and rejects spaces and control characters at or below character code 32.
+2. Select the matching buffer and check the preview. **Focus** uses {cmd:nyxt-focus-buffer} to switch Nyxt to this {presentation:nyxt-buffer} by ID. Return to the Desk and refresh. The ordinary snapshot requests an excerpt for the current buffer only. Blank excerpts in other rows are normal.
+3. Reselect the buffer if necessary and click **Splice to Workbench**. Look for **Note added to Workbench**. For a live buffer the command is {cmd:nyxt-splice-buffer-to-workbench}. The new editor buffer named `Nyxt` followed by the ID contains a quoted list with title, URL and excerpt. Save it separately if you want it later. The excerpt comes from the beginning of the page's body text, up to 480 characters. Highlighting a sentence in the browser doesn't select the passage for this button.
+4. Compare **Bookmarks** and **History**. Clear the field before selecting an entry to open. If the field starts with lowercase `http://` or `https://`, that address wins over the highlighted row. **Open URL** uses {cmd:nyxt-open-url} to request a new focused buffer. A {presentation:nyxt-bookmark} and a {presentation:nyxt-history-entry} both supply a URL through their common {presentation:nyxt-resource} type. The bridge accepts up to 4096 characters and rejects spaces and control characters at or below character code 32.
 
 When taking text onward to [[llm-studio]], remove access tokens, identifying URL parameters and unrelated page text. A quoted list keeps a passage inert in the editor. A model can still interpret instructions inside the passage.
 

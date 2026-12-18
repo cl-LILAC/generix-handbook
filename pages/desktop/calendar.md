@@ -9,6 +9,11 @@ status: draft
 part: apps
 order: 80
 covers:
+  - cmd:edit-source
+  - presentation:calendar-store
+  - presentation:world-clock-zone
+  - presentation:calendar-date
+  - presentation:calendar-event
   - setting:calendar-world-clocks
   - sym:world-clocks-refresh
   - app:calendar
@@ -31,7 +36,9 @@ Put a meeting on Tuesday. Open Tuesday's daily note, then add a second meeting. 
 
 ## Read a day {#agenda}
 
-Click the clock to open {app:calendar} from closed. To return to an existing window use `>open-calendar` in [[first-steps#commands|Meta-Run]]. Clicking the clock again can close it even on another Activity. Click a square in the month. Use Left or Right for a day, Up or Down for a week, and `t` for today. Click an event to read its details. **Inspect** shows the selected event, or the date if there is no event selected. The world clocks use configured offsets in minutes. A city label alone doesn't track daylight saving changes.
+Click the clock to open {app:calendar} from closed. To return to an existing window use `>open-calendar` in [[first-steps#commands|Meta-Run]]. Clicking the clock again can close it even on another Activity. Click a square in the month. Use Left or Right for a day, Up or Down for a week, and `t` for today. Click an event to read its details. **Inspect** shows the selected {presentation:calendar-event}. Compare two occurrences of a repeating meeting. Look for the same UID with different dates. On a day with no event selected, **Inspect** shows a {presentation:calendar-date} with the daily note path and whether the file exists. You can check before creating anything.
+
+The world clocks use configured offsets in minutes. A city label alone doesn't track daylight saving changes.
 
 ## Add something to the agenda
 
@@ -71,11 +78,11 @@ Compare the local clock with the small clocks in Calendar. Pick a city with a di
 
 At 540 minutes east, Tokyo reads `("01:00" "2028-03-01")`. Try `-480` for `("08:00" "2028-02-29")`. {sym:world-clocks-refresh} caches a set of strings for the minute and compares each date with the desktop's local date to add `+1d` or `-1d`.
 
-There is a trap in the name of a clock. {setting:calendar-world-clocks} supplies labels and fixed offsets. The stock **London** entry uses zero year round and **Pacific** uses −480. Neither label loads a city's daylight saving rules. Check the offset before scheduling a summer call. A change to those rows affects the display. It doesn't move the stored meeting.
+There is a trap in the name of a clock. {setting:calendar-world-clocks} supplies labels and fixed offsets. Each {presentation:world-clock-zone} pairs a name with an offset. The stock **London** entry uses zero year round and **Pacific** uses −480. Neither label loads a city's daylight saving rules. Check the offset before scheduling a summer call. A change to those rows affects the display. It doesn't move the stored meeting.
 
 ## System design
 
-There are three owners here. The window owns the selected day. The local implementation of {sym:calendar-backend-protocol} owns an event cache and reads and rewrites calendar files. {sym:ensure-daily-note} writes a separate document only when the path is missing. The default opener then invokes {cmd:edit-source}. Editing the note has no route back into the event cache.
+There are three owners here. The window owns the selected day. Inspecting its local backend from Lisp gives a {presentation:calendar-store} with the calendar directory, loaded event count and read-only flag. The local implementation of {sym:calendar-backend-protocol} owns an event cache and reads and rewrites calendar files. {sym:ensure-daily-note} writes a separate document only when the path is missing. The default opener then invokes {cmd:edit-source}. Editing the note has no route back into the event cache.
 
 Try a prediction with two calendars. In `personal.ics` a daily meeting starts at 09:00 on February 29, 2028 and repeats once on March 1. A different calendar has a copy with the same UID. Skip **March 1**. How many copies should you see on February 29? Both. The personal file still contains its repeating event and a line like `EXDATE:20280301T090000`. The other file hasn't changed. The exception excludes a start from the original schedule. It doesn't make the schedule run an extra day.
 
