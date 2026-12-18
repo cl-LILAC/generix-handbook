@@ -66,9 +66,9 @@ make -C ../generix wlroots font
 make try-desktop
 ```
 
-The first launch compiles Lisp. The terminal prints a temporary home. In the new window you can change a key, try a font, create a calendar entry or copy the two sample files in **Documents**. Your regular settings stay put. Use the outer window's close button or [[first-steps#recover|quit the inner session]]. On normal exit the temporary home and everything you saved there disappear. Launch again to start fresh.
+The first launch compiles Lisp. The terminal prints a temporary home. In the new window you can change a key, try a font, create a calendar entry or copy the files in **Documents**. Open [[notes#pages|the practice notebook]] to try a link and a task. Workbench starts with automatic SIDE2 connections off. Its Switchyard notes provider returns an empty list and refuses remote reads and writes. Your regular settings stay put. Use the outer window's close button or [[first-steps#recover|quit the inner session]]. On normal exit the temporary home and everything you saved there disappear. Launch again to start fresh.
 
-**Use sample data.** This changes the home directory for the exercise. Lisp, programs and the file browser still run as you and can reach real files outside that directory. Use your installed desktop for the [[world|packaged World]] controls.
+**Use sample data.** This changes the home directory for the exercise. Lisp, programs and the file browser still run as you and can reach real files, devices and services outside that directory. Use your installed desktop for the [[world|packaged World]] controls.
 
 To bring an example into this window, open the Handbook **inside** it. Press {key:open-meta-run}, type `>open-handbook`, check the command name and press Return. If the outer desktop takes the shortcut, try `Alt+x` inside. Choose **Inside Generix**. Use **Continue into Lisp** to reach the date example below. Copying from an outer browser can leave the inner [[clipboard#paste|clipboard]] unchanged.
 

@@ -65,7 +65,7 @@ Substitute the printed directory for `P`. Check the actual launcher arguments be
 
 ## Ask for one read {#read}
 
-After verifying the Workbench path, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench. Have the dedicated client ask for status alone. Check that `socket_path` matches the Listener reading before requesting a buffer list. Even status can disclose the active file. Stop on an error or mismatch. Open a disposable file called `lamp.txt`. Put `expected 2` and `actual 1` on separate lines. Leave the second line unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
+After verifying the Workbench path, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench. Have the dedicated client ask for status alone. Check that `socket_path` matches the Listener reading before requesting a buffer list. Even status can disclose the active file. Stop on an error or mismatch. Open `Documents/lamp.txt` in the practice profile. It contains `expected 2`. Add `actual 1` on the second line. Leave that edit unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
 
 > Use only the Generix Workbench tools. List the open buffers. If there's exactly one lamp.txt, read only lines 1 and 2 of it by full path. Report the path, modified flag and counts. Stop on any ambiguity. Leave the buffer and disk alone.
 

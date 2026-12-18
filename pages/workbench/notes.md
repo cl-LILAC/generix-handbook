@@ -29,7 +29,7 @@ Opening Notes can resume queued writes from a previous session. Use a clean prac
 
 Press `Ctrl+3` to select {mode:notes}. From elsewhere on the desktop, {cmd:open-workbench-notes} brings Workbench forward and selects the same mode. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
 
-Choose a local **SilverBullet** page you can read. Check the relative filename above it. On an existing wiki link try `Ctrl+click` or place the cursor inside and press `Alt+.`. For this link Workbench looks for a local page whose ID is `Lab/Run`, corresponding to `Lab/Run.md`.
+In the [[inside-generix#practice|practice desktop]], look under **SilverBullet** for **Practice index**. Check for `Index.md` above the page. In this profile the remote list stays empty and publication is disabled. On the link try `Ctrl+click` or place the cursor inside and press `Alt+.`. For this link Workbench looks for a local page whose ID is `Lab/Run`, corresponding to `Lab/Run.md`.
 
 ```text
 [[Lab/Run#checks|Run the checks]]
@@ -37,11 +37,11 @@ Choose a local **SilverBullet** page you can read. Check the relative filename a
 
 The first vertical bar or hash sign ends the ID. Expect the page, with no jump to the heading. Check case and folder names when a link fails. The text shown in the sidebar can come from a heading bearing no resemblance to the ID.
 
-Clear Find so you can see new entries. Now press **NEW NOTE**. Look for the draft marker and **Switchyard note**. The heading Workbench supplies doesn't itself send a creation request. Switch back to the local page without typing. Even typing and undoing can count as editing, so leave a draft untouched unless you're ready to send it. **COPY TO SWITCHYARD** on a local page sends the current buffer contents as a new note, including any unsaved edits.
+In the practice window, clear Find so you can see new entries. Now press **NEW NOTE**. Look for the draft marker and **Switchyard note**. The heading Workbench supplies doesn't itself send a creation request. Switch back to the local page without typing. Even typing and undoing can count as editing, so leave a draft untouched unless you're ready to send it. On a connected desktop, **COPY TO SWITCHYARD** on a local page sends the current buffer contents as a new note, including any unsaved edits.
 
 ## Toggle a task on a disposable page {#task}
 
-To try the edit, choose a disposable local page from SilverBullet, check its filename and enter a line like this one. Leave all remote drafts untouched.
+To try the edit, choose a disposable local page from SilverBullet, check its filename and enter a line like this one. In the practice notebook, **Practice run** already has the line. Leave all remote drafts untouched.
 
 ```text
 - [ ] Check the input file

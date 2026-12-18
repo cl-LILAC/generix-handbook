@@ -39,7 +39,7 @@ Ask the {app:lisp-workbench} how it opens its own documentation. We'll leave the
 
 ## Follow the command {#examiner}
 
-**On a connected desktop**, opening Workbench can connect to the local SIDE2 service and load saved hosts. Its [[side2#views|rail badge]] can be active before you've visited that pane. For an isolated exercise use a practice profile without saved connections and with auto-connect off.
+**On a connected desktop**, opening Workbench can connect to the local SIDE2 service and load saved hosts. Its [[side2#views|rail badge]] can be active before you've visited that pane. The [[inside-generix#practice|practice desktop]] turns off automatic SIDE2 connections and starts without saved hosts. Leave the connection controls alone for this exercise.
 
 Press {key:open-workbench}. The strip on the left, the **rail**, chooses a mode for the large central area. Some modes, such as [[shaders|Shaders]], have editors of their own. The **drawer** on the right can follow what you're examining across changes of mode. If two modes are already visible, click inside the one to keep and press `Ctrl+Alt+W` to work in a single pane.
 

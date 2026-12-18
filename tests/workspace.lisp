@@ -264,7 +264,8 @@
          (child (sb-ext:run-program
                  "/usr/bin/timeout"
                  (list "-k" "4" "180" "env" (format nil "WAYLAND_DISPLAY=~A" display)
-                       "/bin/sh" (namestring (generix-handbook::at-root "examples/try-desktop.sh")))
+                       "/bin/sh" (namestring (generix-handbook::at-root "examples/try-desktop.sh"))
+                       "--smoke")
                  :wait nil :output t :error t))
          (closed nil))
     (loop while (sb-ext:process-alive-p child)
@@ -338,6 +339,7 @@
     (assert (ui-find-node (ui-find-node root :reader-article) '(:page "settings")))
     (format t "~&[PASS] Meta-Run, native key lookup, Settings, Listener links and Handbook history.~%")))
 
+(load (generix-handbook::at-root "tests/clipboard.lisp"))
 (load (generix-handbook::at-root "tests/lisp-machine.lisp"))
 
 (defun run-meter (session)
@@ -358,7 +360,9 @@
          (generix.settings:*auto-save-config-p* nil)
          (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
                                           :launch-inspector-p nil :launch-listener-p t)))
-    (unwind-protect (run-meter session) (destroy-desktop-session session))))
+    (unwind-protect
+         (progn (run-meter session) (generix-handbook::run-clipboard-tests session))
+      (destroy-desktop-session session))))
 
 (if (equal (uiop:command-line-arguments) '("scenes"))
     (load (generix-handbook::at-root "tests/scenes.lisp"))

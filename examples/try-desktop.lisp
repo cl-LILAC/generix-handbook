@@ -16,6 +16,18 @@
 ;; Check the actual destination before allowing the Settings exercise.
 (assert (equal (merge-pathnames ".config/generix/settings.lisp" (user-homedir-pathname))
                (generix.settings:settings-default-config-path)))
+;; Worker threads get their provider from the practice image. Never submit
+;; an edit to the real service while exploring the difference between stores.
+(defun practice-note-provider (operation &rest arguments)
+  (declare (ignore arguments))
+  (case operation
+    (:list nil)
+    (otherwise (error "Remote notes are disabled in this practice desktop."))))
+
+(assert (equal (merge-pathnames "Documents/SilverBulletAiMemory/" (user-homedir-pathname))
+               generix.workbench:*notes-dir*))
+(setf generix.side2-ui:*side2-auto-connect* nil
+      generix.workbench:*switchyard-notes-provider* #'practice-note-provider)
 (generix.canvas:ensure-fonts-loaded (source-path "GENERIX_DIR" "build/libgenerix_font.so"))
 (let* ((generix.sound:*sound-player-command* nil)
        (generix.session::*session-power-backend-fn*
@@ -29,6 +41,8 @@
                  :launch-listener-p t :launch-inspector-p nil)))
   (unwind-protect
        (progn
+         (when (equal (uiop:command-line-arguments) '("--smoke"))
+           (load (merge-pathnames "../tests/practice.lisp" *load-truename*)))
          (format t "~&Try the clock. To leave, use Super+Escape then Return.~%")
          (finish-output)
          ;; Here the only output is the outer window. Closing it ends
