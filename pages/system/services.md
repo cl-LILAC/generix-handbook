@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/service-manager/protocol.lisp
   - file:lilac-init/lisp/supervisor.lisp
 requires: []
-verified: "2026-12-18 generix@57992c1 lilac-os@80b7f3f lilac-init@a2d78a9"
+verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # A failed service with no pending faults

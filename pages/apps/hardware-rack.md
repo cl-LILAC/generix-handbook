@@ -34,7 +34,7 @@ covers:
   - file:generix/apps/hardware-rack/backends.lisp
   - file:generix/apps/hardware-rack/hardware-rack.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Where did the sound go?

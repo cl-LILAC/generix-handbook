@@ -30,7 +30,7 @@ covers:
   - file:generix/c/hal_wlroots.c
   - file:generix/apps/workbench/workbench.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # When the desktop seems stuck

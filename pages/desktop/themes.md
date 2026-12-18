@@ -26,7 +26,7 @@ covers:
   - file:generix/lisp/sound.lisp
   - file:generix/apps/workbench/workbench-settings.lisp
 requires: []
-verified: "2026-12-18 generix@57992c1"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Make a quieter desktop and put it back

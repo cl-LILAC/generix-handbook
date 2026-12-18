@@ -23,7 +23,7 @@ covers:
   - file:generix/lisp/protocol.lisp
   - file:lilac-init/cl-init.asd
   - file:lilac-os/cl-lblm.asd
-verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be lilac-init@a2d78a9"
+verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Why is Activity Monitor called process-inspector?

@@ -16,7 +16,7 @@ covers:
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/side2.lisp
   - file:glish/glish.asd
-verified: "2026-12-18 generix@987a822 side2d@4ffd5c9 glish@0997500"
+verified: "2026-12-18 generix@023ee1c side2d@4ffd5c9 glish@0997500"
 ---
 
 # Why does the daemon reject a command its own client accepts?

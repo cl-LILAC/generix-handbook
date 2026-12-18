@@ -19,7 +19,7 @@ covers:
   - file:generix/apps/gbc-studio/studio-ui.lisp
   - file:generix/lisp/windows.lisp
   - file:generix/generix.asd
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # How Generix builds the Studio window

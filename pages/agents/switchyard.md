@@ -31,7 +31,7 @@ covers:
   - cmd:open-switchyard
   - presentation:sy-job
 requires: []
-verified: "2026-12-18 generix@e2e1734"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Cedar is available. Who has it?

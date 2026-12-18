@@ -22,7 +22,7 @@ covers:
   - file:generix/c/hal_xwayland.c
   - file:generix/c/hal_scene.c
 requires: []
-verified: "2026-12-18 generix@57992c1"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Who resizes the other half?

@@ -22,7 +22,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/lisp/windows.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Follow a click through Generix

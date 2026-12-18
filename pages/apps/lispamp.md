@@ -31,7 +31,7 @@ covers:
   - file:generix/apps/lispamp/fft.lisp
   - file:generix/apps/lispamp/lispamp.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # The meters move but the room is quiet

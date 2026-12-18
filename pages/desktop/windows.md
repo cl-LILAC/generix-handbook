@@ -27,7 +27,7 @@ covers:
   - file:generix/lisp/windows.lisp
   - file:generix/lisp/session-input.lisp
   - file:generix/c/hal_xwayland.c
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Where did my window go?

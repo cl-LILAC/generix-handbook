@@ -34,7 +34,7 @@ covers:
   - file:generix/lisp/session-workspace.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/session-input.lisp
-verified: "2026-12-18 generix@86eb689"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Which window will the agent focus?

@@ -35,7 +35,7 @@ covers:
   - file:generix/lisp/editor-view.lisp
   - file:generix/apps/file-browser/file-browser.lisp
   - file:generix/apps/file-browser/fs-ops.lisp
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Which file will the Browser send?

@@ -30,7 +30,7 @@ covers:
   - file:generix/apps/workbench/workbench-settings.lisp
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:generix/apps/gbc-studio/mcp-server.lisp
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Which desktop can the agent reach?

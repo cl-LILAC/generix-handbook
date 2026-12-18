@@ -32,7 +32,7 @@ covers:
   - file:generix/c/hal_input.c
   - file:generix/tests/test-clipboard-selection.c
   - file:generix/tests/test-clipboard-editor.lisp
-verified: "2026-12-18 generix@3b3a7b2"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # Where did the second line go?

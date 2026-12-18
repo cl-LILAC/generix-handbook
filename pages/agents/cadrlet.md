@@ -17,7 +17,7 @@ covers:
   - file:cl-side2/src/frame-binary.lisp
   - file:side2d/daemon/ws_v2.cpp
   - file:generix/apps/side2/side2-cl-backend.lisp
-verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9 cl-side2@227b01d cadrlet@d8acd89"
+verified: "2026-12-18 generix@023ee1c cl-side2@227b01d side2d@4ffd5c9 cadrlet@d8acd89"
 ---
 
 # Take the same session to a small screen

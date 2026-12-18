@@ -24,7 +24,7 @@ covers:
   - file:generix/apps/lispcalc/engine.lisp
   - file:generix/apps/lispcalc/lispcalc.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f"
+verified: "2026-12-18 generix@023ee1c"
 ---
 
 # How long is a frame?
