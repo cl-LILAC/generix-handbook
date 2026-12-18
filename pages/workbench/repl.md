@@ -17,12 +17,14 @@ covers:
   - file:generix/lisp/apps.lisp
   - key:open-listener
   - sym:result-object
+  - cmd:open-workbench-shell
+  - cmd:eval-listener
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # A prompt with two interpreters
 
-In Workbench press `Ctrl+2` to select {mode:repl}. Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
+In Workbench press `Ctrl+2` to select {mode:repl}. The desktop command {cmd:open-workbench-shell} takes you to this same prompt. Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
 
 ```text
 (+ 20 22)
@@ -64,6 +66,8 @@ Find `enter-shell` in {file:generix/apps/workbench/workbench.lisp}. It builds a 
 `shell-lisp-input-p` classifies a trimmed, nonempty line without trying the Lisp reader. For numerical input it tests characters. Even `1-2` qualifies. For bare names it calls `find-symbol` and `boundp`. Binding a variable can therefore change how tomorrow's identical input is dispatched. A Lisp error stays on the Lisp path.
 
 The Lisp branch calls `submit-evaluation` with `:live` and the session package. It competes for the same active evaluation slot as Editor. The shell branch calls `shell-run-command` in {file:generix/lisp/shell.lisp}. It handles `cd` and `clear` itself, can hand recognised full-screen programs off to another terminal and spawns ordinary commands on a pseudoterminal. That child has a separate active job slot. The header button checks this slot. The input's Return handler goes directly to `submit-shell`.
+
+Try this small routing test in the Listener. Submit `(+ 1 2) (+ 4 5)` as a single line. Expect 3. In {file:generix/lisp/session.lisp}, {cmd:eval-listener} forwards to `session-eval-listener-input`. It clears the input, calls `read-from-string` once and evaluates the first form. It ignores the returned position where a reader could continue. To run both expressions deliberately and see both answers, enter `(list (+ 1 2) (+ 4 5))`. Keep Listener experiments short and trusted. This is the desktop process.
 
 ### Why a reference expires {#retention}
 

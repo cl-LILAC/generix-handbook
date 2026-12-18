@@ -15,6 +15,7 @@ covers:
   - file:generix/lisp/editor.lisp
   - sym:page-id
   - sym:page-revision
+  - cmd:open-workbench-notes
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -26,7 +27,7 @@ Opening Notes can resume queued writes from a previous session. Use a clean prac
 
 ## Find a page without publishing anything {#pages}
 
-Press `Ctrl+3` to select {mode:notes}. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
+Press `Ctrl+3` to select {mode:notes}. From elsewhere on the desktop, {cmd:open-workbench-notes} brings Workbench forward and selects the same mode. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
 
 Choose a local **SilverBullet** page you can read. Check the relative filename above it. On an existing wiki link try `Ctrl+click` or place the cursor inside and press `Alt+.`. For this link Workbench looks for a local page whose ID is `Lab/Run`, corresponding to `Lab/Run.md`.
 

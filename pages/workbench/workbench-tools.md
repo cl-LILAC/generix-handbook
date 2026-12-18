@@ -15,6 +15,14 @@ covers:
   - file:generix/apps/workbench/workbench-notes.lisp
   - sym:workbench-workspace-root
   - sym:set-workbench-workspace-root
+  - mcp:wb_read_buffer
+  - mcp:wb_open_file
+  - mcp:wb_list_pins
+  - mcp:wb_pin_item
+  - mcp:wb_query_logs
+  - cmd:open-workbench-logs
+  - file:generix/apps/workbench/workbench-mcp.lisp
+  - file:generix/apps/workbench/workbench-logs.lisp
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -37,6 +45,27 @@ With your file in primary Editor, click **PIN** if the button doesn't already sa
 To pin the definition's **reference**, keep Docs primary with a command selected and use **PIN REF** in Inspector. This is a toggle too. Activating the reference inspects the current registration for that name. Other pin kinds can run a command or start a program. Inspect the kind and target in Quick Jump before activating an unfamiliar pin.
 
 Here's the trap. Leave a command in Inspector, then switch to Editor. The same **PIN REF** control now targets the file, or finds nothing to pin in an ordinary scratch buffer. With a split open, use the mode shortcut to make the intended mode primary before pinning. Clicking in the other pane can leave the header unchanged.
+
+## Ask a client to pin a reference {#pin-call}
+
+Suppose you'd like a route back to the command that opens the Examiner. An agent offers to pin it for you. Which word in its request tells you what clicking the pin will do?
+
+Use a disposable profile with the full rail visible for this experiment. The pin store belongs to the desktop and an edit affects every Workbench using it, including stowed ones. A list can reveal file paths and program arguments to the client. You can also follow along on paper. These are the argument objects inside [[notes-mcp#choose|a Workbench tool call]].
+
+1. Call {mcp:wb_list_pins} with `{}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
+2. Give {mcp:wb_pin_item} this request.
+
+```json
+{"action":"pin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS","label":"Docs lookup"}
+```
+
+3. Check the returned `pin` and list again. In a clean profile expect one pin, labelled **Docs lookup**. Click it. The Inspector should describe the command. The word that mattered was `reference`. A `command` pin with the identical target would invoke it. The label is free text.
+4. Repeat the pin request with a different label. Predict whether you'll see two buttons or one. You get one with the **original** label. Repeating the request finds the existing pair and returns it.
+5. To undo your addition, send this to the same tool. Check `removed`, then compare the list with the one you started with. Repeating the removal can give you `ok` true with `removed` false.
+
+```json
+{"action":"unpin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS"}
+```
 
 ## Under the hood
 
@@ -61,13 +90,33 @@ In {file:generix/apps/workbench/workbench.lisp}, `read-document` looks for a mat
 
 The limit of 32 counts **evictable** buffers. Modified buffers, the Editor's current document, lessons, active submissions and file pins have protection. Notes extends the rule for its current view, open remote entries and matching pins. A long Buffers list alone doesn't demonstrate that eviction failed. The recent list has a separate default limit of 24 paths. A recent path can remain after the buffer itself has gone.
 
+### Which cursor moved? {#open-call}
+
+Try {mcp:wb_open_file} on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
+
+Now predict what happens with a retained local note. Say the file has one line on disk and three lines in Notes. Ask for line 9. In this edition you should get `mode` equal to `notes`, `lines` equal to 3 and `line` equal to 3. Editor keeps its own cursor. The suffix `.md` alone can't predict this outcome. Workbench looks up the file, then asks whether Notes owns the buffer it found.
+
+That distinction matters for the next call. In {file:generix/apps/workbench/workbench-mcp.lisp}, `%wb-find-buffer` defaults to the Editor buffer even when you're looking at Notes. Supply the returned full path as `name` to {mcp:wb_read_buffer} and compare its text before proposing edits. A [[notes-mcp#replace|local note read]] would give you the saved line.
+
+### Check a report without switching modes {#log-call}
+
+An agent says it found no warnings from an application. Ask for the arguments and receipt before drawing a conclusion. The command {cmd:open-workbench-logs} opens the Logs workspace. The tool {mcp:wb_query_logs} can contact the configured log daemon directly, even without a Workbench window. Opening a simulated Service Manager leaves that connection alone. Review this example offline unless you have permission to share host logs with the client.
+
+```json
+{"source":"app","min_level":"warn","contains":"index","limit":5}
+```
+
+Read `online` first. A connection failure can produce a normal tool result with `online` false, zero `count`, empty `entries` and a diagnostic in `error`. With `online` true, zero means no rows survived this query. The source restricts the search to app records, the minimum admits warnings and errors, and `contains` looks in the message. A subsystem called `index` alone won't match.
+
+In {file:generix/apps/workbench/workbench-logs.lisp}, `%parse-subsystem-filter` checks for an existing keyword. If it finds one, Workbench can send it to the daemon. Otherwise the MCP handler filters the returned rows locally by name. With a limit of five, a matching sixth record could be missed. That's a reason to keep the filters and limit with any negative result. Check messages and structured `data` for private details before forwarding an extract.
+
 ## System design
 
 ### Choose what to remember {#state}
 
 Trace `%current-context-pin-spec` and `activate-workbench-pin` in {file:generix/apps/workbench/workbench-pins.lisp}. A file becomes a path, a local note can become a file pin and a remote entry can become an ID or title. Opening a note pin searches available pages by ID or title. Give the inventory time to arrive, and check for duplicate titles if the wrong page opens. A reference pin stores a package and name. Compare that with [[repl#retention|a splice]] that can still refer to the previous descriptor after a redefinition.
 
-Pins and Workbench state live separately in `generix/workbench-pins.sexp` and `generix/workbench-state.sexp` under `XDG_CONFIG_HOME`, defaulting to `~/.config`. Treat pin files as trusted configuration. A program target can be an argument vector or a string passed to `/bin/sh -c`.
+Pins and Workbench state live separately in `generix/workbench-pins.sexp` and `generix/workbench-state.sexp` under `XDG_CONFIG_HOME`, defaulting to `~/.config`. Listing pins again checks the in-memory copy. `%save-pins-to-disk` suppresses write errors, so a pin that vanishes after restart warrants checking the file and directory permissions. Treat pin files as trusted configuration. A program target can be an argument vector or a string passed to `/bin/sh -c`.
 
 Choose **Save Workbench State** to checkpoint preferences. Normal window close also requests a save. Read `save-workbench-state` beside `restore-workbench-state`. The snapshot includes an explicit root, recent paths, layout preferences, fonts and a last mode. Restore only selects Editor, Docs or Settings from that last mode. Press `F11` to enter or leave Zen. Saving during Zen takes the hidden controls' previous settings. Neither open buffer contents nor a running terminal are reconstructed by this file.
 
