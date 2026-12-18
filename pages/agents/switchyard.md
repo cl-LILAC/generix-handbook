@@ -46,6 +46,8 @@ On a desktop configured for Switchyard, a left click on **LEASES** on the [[fron
 
 If your window has **HOSTS**, **+HOST** and controls for connecting peers, you’re looking at [[fleet|SIDE2 Fleet]]. It describes the route from your desktop through a hub to the daemon serving a terminal. A working route can lead to a machine someone else has reserved. A broken route can lead to a healthy machine.
 
+In the [[inside-generix#practice|practice desktop]] the panel and Desk deliberately report **Offline**. Refresh uses the same offline source. Follow the sample below without contacting the real service.
+
 Switchyard Desk has a **Filter**, a **Refresh** button and four tabs. Start by reading the line at the bottom. **Read-only fleet snapshot** is a report on the reads. It gives no age guarantee for the individual observations.
 
 ## Investigate Cedar {#cedar}

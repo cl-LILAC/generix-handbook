@@ -58,6 +58,8 @@ Now start from A again. {cmd:move-window-to-next-output} takes the window, looks
 - **REVERT NOW** requests the previous layout. If the screen becomes unreadable, stop pressing keys and give the ten-second countdown time to expire. A running session attempts the same rollback automatically. A stalled session or a backend that rejects the old layout can defeat that protection.
 - **KEEP CHANGES** ends the countdown and saves a profile. A future match for that monitor set can apply it automatically, without another countdown. If you see **Kept, but the profile was not saved**, the layout is already live. Check the reported file error before expecting it to survive login.
 
+Why keep the cables in place? Picture a laptop and monitor with four seconds left to decide. The monitor disconnects. The old two-screen snapshot no longer describes what's connected. The manager cancels the countdown and can immediately apply a saved laptop-only profile. Waiting out those four seconds won't bring the original layout back. Check the connected outputs and active profile again after any change in the set.
+
 The usual files are `~/.config/generix/displays-drafts.sexp` for drafts and `~/.config/generix/displays.sexp` for confirmed layouts. A successful keep also tries to remove the matching draft. If you see **Not applied**, check what actually changed on each output. The Arranger keeps the rejected draft available for adjustment.
 
 ## Under the hood

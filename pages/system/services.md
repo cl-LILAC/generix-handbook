@@ -38,7 +38,7 @@ A file hasn't arrived. The desktop works and the network icon looks fine. Is the
 
 Opening {app:service-manager} with {cmd:open-service-manager} can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
 
-In the practice desktop open the Listener with {key:open-listener}. Evaluate this as one line.
+Use the Listener that opens in the fresh practice window. If you closed it, use the inner **λ → Meta-Run...** and `>open-listener`. On a standalone desktop its shortcut is {key:open-listener}. Evaluate this as one line.
 
 ```lisp
 (generix.service-manager:open-service-manager :backend (generix.service-manager:detect-service-backend :prefer :mock) :backend-choice :mock)
@@ -85,6 +85,8 @@ Read {protocol:service-manager-protocol} in {file:generix/apps/service-manager/p
 ### Where did the third tab go? {#epoch}
 
 Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generix Epoch…** button both call {sym:open-generations}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
+
+**Check which supervisor you would change.** Say you came from a user service on a custom socket. On a managed machine, `read-local` can take the host path and fetch service slots with `gen list` through the default control program. It doesn't pass that socket along. A matching name can highlight a system slot. The banner records how you got here. Verify the [[lilac-ctl#scope|scope]], slot and generation separately before considering an operation. A system change can affect everyone.
 
 With Mock, the local inventory uses the backend's sample generation slots. It has no personal desktop ledger. See `read-local` in {file:generix/apps/epoch/model.lisp}. Now compare the third entry of `+pages+` with the third shortcut in the manager. Epoch's third page, [[herbarium|Herbarium]], has its own source of data. A mock service backend can supply a convincing list of slots without isolating the next window's other tools.
 

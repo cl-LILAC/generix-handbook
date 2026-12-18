@@ -69,6 +69,10 @@ Before submitting, check the destination. An image can leave the machine when yo
 
 Use **Inspect** on a gallery selection. The {presentation:generated-image} gives you the path and settings from its {presentation:diffusion-job}. If you get a {presentation:diffusion-endpoint}, check for a missing selection. Copy the image out of the cache to a durable location and open the copy before cleanup. The normal cache is `~/.cache/generix/diffusion-studio/`. **Notes** writes a Markdown clipping with settings and a link. Moving or removing the cached image can break that link. Clipping the same job again can replace the corresponding note. Keep your annotations separately.
 
+**Changing endpoints clears the gallery and the staged source.** Imagine server A has job 12 and server B has a different job 12. While B loads, an old completion notification from A can no longer select B's job. After a successful refresh the first thumbnail can become selected automatically. Recheck the endpoint, job and prompt before **Delete** or **From Selected**. Choose the source file again if you still intend to upload it. Switching endpoints leaves jobs already sent to A alone.
+
+The local cache has a different idea of identity. ComfyUI filenames use a job ID. Two services can reuse the number. Even an endpoint-prefixed name can recur on the same service. If the picture disagrees with the metadata, stop before sharing it or using it as input. Compare the server's copy. A cache hit alone doesn't establish where the pixels came from.
+
 Submission tries to save parameters locally before the renderer answers. Treat even a rejected prompt as potentially present in `~/.local/share/generix/diffusion-studio.sexp`. The next window can restore some parameters while leaving out the seed. Record it yourself. **Delete** acts on the selected job's history and can send a deletion request to the server. It provides no guarantee about other copies.
 
 ## Under the hood

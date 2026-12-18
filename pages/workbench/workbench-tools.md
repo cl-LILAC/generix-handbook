@@ -50,7 +50,7 @@ Here's the trap. Leave a command in Inspector, then switch to Editor. The same *
 
 Suppose you'd like a route back to the command that opens the Examiner. An agent offers to pin it for you. Which word in its request tells you what clicking the pin will do?
 
-Use a disposable profile with the full rail visible for this experiment. The pin store belongs to the desktop and an edit affects every Workbench using it, including stowed ones. A list can reveal file paths and program arguments to the client. You can also follow along on paper. These are the argument objects inside [[notes-mcp#choose|a Workbench tool call]].
+Use a disposable profile with the full rail visible for this experiment. Follow [[agent-tools#practice|the practice connection check]] first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing. The pin store belongs to the desktop and an edit affects every Workbench using it, including stowed ones. A list can reveal file paths and program arguments to the client. You can also follow along on paper. These are the argument objects inside [[notes-mcp#choose|a Workbench tool call]].
 
 1. Call {mcp:wb_list_pins} with `{}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
 2. Give {mcp:wb_pin_item} this request.
@@ -92,7 +92,7 @@ The limit of 32 counts **evictable** buffers. Modified buffers, the Editor's cur
 
 ### Which cursor moved? {#open-call}
 
-Try {mcp:wb_open_file} on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
+Recheck the [[agent-tools#practice|practice socket]] if you joined here or restarted the desktop. Try {mcp:wb_open_file} on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
 
 Now predict what happens with a retained local note. Say the file has one line on disk and three lines in Notes. Ask for line 9. In this edition you should get `mode` equal to `notes`, `lines` equal to 3 and `line` equal to 3. Editor keeps its own cursor. The suffix `.md` alone can't predict this outcome. Workbench looks up the file, then asks whether Notes owns the buffer it found.
 

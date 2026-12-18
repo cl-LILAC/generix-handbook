@@ -82,7 +82,9 @@ There is a trap in the name of a clock. {setting:calendar-world-clocks} supplies
 
 ## System design
 
-There are three owners here. The window owns the selected day. Inspecting its local backend from Lisp gives a {presentation:calendar-store} with the calendar directory, loaded event count and read-only flag. The local implementation of {sym:calendar-backend-protocol} owns an event cache and reads and rewrites calendar files. {sym:ensure-daily-note} writes a separate document only when the path is missing. The default opener then invokes {cmd:edit-source}. Editing the note has no route back into the event cache.
+There are three owners here. The window owns the selected day. Inspecting its local backend from Lisp gives a {presentation:calendar-store} with the calendar directory, loaded event count and read-only flag. The local implementation of {sym:calendar-backend-protocol} owns an event cache and reads and rewrites calendar files. {sym:ensure-daily-note} writes a separate document only when the path is missing. Imagine a sync client delivers today's note as Calendar finishes writing its template. Checking for the file first would leave a gap. Calendar closes its temporary file, then tries to create the daily name as a hard link to it. If that name is already taken by a note, the existing note wins and Calendar removes its temporary name. This needs a directory on a filesystem that supports hard links.
+
+The default opener then invokes {cmd:edit-source}. Editing the note has no route back into the event cache.
 
 Try a prediction with two calendars. In `personal.ics` a daily meeting starts at 09:00 on February 29, 2028 and repeats once on March 1. A different calendar has a copy with the same UID. Skip **March 1**. How many copies should you see on February 29? Both. The personal file still contains its repeating event and a line like `EXDATE:20280301T090000`. The other file hasn't changed. The exception excludes a start from the original schedule. It doesn't make the schedule run an extra day.
 

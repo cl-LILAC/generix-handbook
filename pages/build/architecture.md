@@ -39,6 +39,8 @@ Use a checkout of the Handbook with the matching Generix and cl-side2 sources be
 GENERIX_HANDBOOK_DIR="$PWD" make try-desktop
 ```
 
+Here `GENERIX_HANDBOOK_DIR` points to the **checkout root**. If you launched the preview with the `build` directory, save any practice work you want to keep and start a new session with the command above. The example below looks for `examples/paint-meter.lisp` under that variable.
+
 The terminal prints a temporary home. The new window contains a whole second desktop with its own Listener. Use that Listener for every experiment in this book. Closing the outer window ends the experiment and removes the temporary home on ordinary exit.
 
 Open `examples/paint-meter.lisp` in a text editor first. It adds one menu item. Each time you choose it, it builds two buttons and a few labels in a native window. The [[plugins|next chapter]] walks through the source. A plugin runs as trusted Lisp with your file permissions, even in this temporary profile. Review the file before loading it.

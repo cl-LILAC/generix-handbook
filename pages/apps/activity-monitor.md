@@ -38,7 +38,7 @@ Open {key:open-meta-run}, enter `>open-process-inspector` and press Return. The 
 ## Catch a burst {#burst}
 
 1. In **Flat**, click **Filter** and type part of a process name or the digits of a PID. Try a name already visible in the table. Click the row. Compare **Live CPU** and **Lifetime** below the process name with the number in the table. A dash under Live CPU can mean the monitor still needs a second reading.
-2. Click **Live** to get **Paused** and hold the sample still. **Freeze** is dangerous here. It can immediately stop the selected process or continue a stopped one. Leave the signal buttons alone. **SIGTERM** and **SIGKILL** have a separate arm and confirm sequence. Switching tabs disarms them.
+2. Click **Live** to get **Paused** and hold the sample still. **Freeze** is dangerous here. It can immediately stop the selected process or continue a stopped one. Leave the signal buttons alone. **SIGTERM** and **SIGKILL** have a separate arm and confirm sequence. A new list disarms them. A tab change, a filter edit or even the next live refresh can make a confirmation disappear. Pausing the table keeps the picture still. The process itself can keep working or exit.
 3. Click the filter and press Escape to clear it. Type `(> delta-cpu 5)`. Now every row should have used more than five percent of one CPU over the measured interval. The **CPU %** column can still read less than five. Select a row and use the detail line to check. An idle machine may give you an empty list. Try `(>= delta-cpu 0)` to include idle and unsampled processes.
 4. Clear the filter again. Try `(and (> rss 100) (> threads 1))` to look for processes with over 100 MiB resident and more than one thread. Switch to **Tree**. Filtering happens before tree construction, so a missing parent may have failed the test. Clear the filter before tracing ancestry.
 5. Click **Paused** to resume. With a row selected, open **Threads** to look for a busy worker. The ticks there accumulate. Use **Detail Refresh** and compare the same thread ID twice. The normal process refresh can reuse cached detail. **FDs** and **Maps** can expose personal paths. Take care with screen sharing and the **Agent** button.
@@ -78,6 +78,8 @@ Try an unfinished `(> rss` in the window. The status says **Lisp filter: editing
 ### Keep two clocks together {#clock}
 
 In {file:generix/apps/process-inspector/telemetry.lisp}, {sym:sample-host-telemetry} pairs a PID with its start time. That keeps a new process from inheriting the ticks of a previous occupant of that PID. On four cores with 400 new host ticks and 50 new process ticks, the calculation is `100 × 4 × 50 / 400`, or 50 percent. Multiple busy threads can take a process above 100 percent.
+
+The same identity check matters even more for a signal. Suppose the paused list shows PID 510, but that process exits and a new one gets number 510. The signal path in `telemetry.lisp` rules out PID 1, Generix itself and other owners. It opens a process handle (`pidfd`), reads the identity again and checks the start time and ownership before sending through that handle. A different start time stops the request. You can follow this in `send-signal-to-process` without sending a signal.
 
 Now switch to **Hardware**, wait for a few readings, then return to **Processes**. {sym:poll-activity-monitors} sampled the host while you were gone. It skipped the process table. Which of those readings belongs in the denominator?
 

@@ -84,7 +84,7 @@ make -C ../generix wlroots font
 make try-desktop
 ```
 
-[The shell](examples/try-desktop.sh) uses a fresh home with sample documents and a separate Wayland runtime directory. [The Lisp](examples/try-desktop.lisp) starts the stock workspace and Listener in a window, skips your startup files and TCP REPL, and disables session power actions. It caches compiled Lisp in `build/practice-cache/`. The first launch may take a minute. Click inside the window and try the clock. Quit with Super+Escape then Return, or close the outer window.
+[The shell](examples/try-desktop.sh) uses a fresh home with sample documents and a separate Wayland runtime directory. [The Lisp](examples/try-desktop.lisp) starts the stock workspace and Listener in a window, skips your startup files and TCP REPL, and disables session power actions. It caches compiled Lisp in `build/practice-cache/`. The first launch may take a minute. Click inside the window and try the clock. The Switchyard feeds and remote notebook stay offline and automatic SIDE2 connections start disabled. Use **λ → Quit Generix...** in the inner desktop. Check that the question is inside the practice window before confirming. A host running Generix takes Super shortcuts itself. The host can close the outer practice window directly.
 
 Ordinary exit deletes the temporary home. Keep anything valuable outside it. This is a practice profile with your usual file permissions. An absolute pathname can still reach your work. For the installed desktop, hardware, external applications and World trials, follow the component projects' own setup instructions.
 

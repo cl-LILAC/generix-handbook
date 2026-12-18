@@ -48,6 +48,8 @@ Now show them each other's windows.
 
 ## Read the train {#train}
 
+Opening the screen can trigger a process scan before you click Refresh. Even the practice desktop can read your own process metadata, including working directories and branches, through `/proc`. To use only an invented repository, skip straight to [[agent-bus#lab|the train exercise]].
+
 Press `Ctrl+9` in Workbench to enter {mode:agent-bus}. You can also invoke {cmd:open-agent-bus}. Start by looking. The controls on this screen can change real Git checkouts.
 
 - **Agents & Sessions** is a roster. Entries can come from explicit registration or a local process scan. Use **Inspect Object** to read the selected {presentation:bus-agent}. An agent's description of its progress and Git's view of its branch can disagree.
@@ -85,13 +87,15 @@ Start with {sym:scan-repo-worktrees} in {file:generix/apps/agent-bus/merge-maste
 1. Paths committed since the common ancestor with local `main`. Read `main...HEAD` as a comparison starting at that ancestor.
 2. Current working changes from Git status, including untracked paths that Git reports.
 
-The dirty count only measures the second set. `compute-worktree-overlaps` groups the union by path and keeps paths with multiple owners. Each {presentation:worktree-overlap} connects one such path to its owners. It doesn't parse Lisp, compare line ranges or consult the remote server. A change to a function and a change to its caller can be in separate files and escape this check entirely. In the exercise, move the caption into its own file in both branches. Predict which warning vanishes and which test still fails.
+The dirty count only measures the second set. `compute-worktree-overlaps` groups the union by path and keeps paths with multiple owners. Each {presentation:worktree-overlap} connects one such path to its owners. It doesn't parse Lisp, compare line ranges or consult the remote server. A change to a function and a change to its caller can be in separate files and escape this check entirely. Imagine moving the caption into its own file **before** the branches split. Now change only the width on the compact branch and only the label on the caption branch. Predict which warning vanishes and which test still fails.
 
 The same records go to the Workbench and to {mcp:merge_scan_worktrees} and {mcp:merge_overlaps}. The UI in {file:generix/apps/agent-bus/bus-ui.lisp} can also construct rows from stored queue information when a fresh overlap list isn't available. A row is a reason to investigate.
 
 ### What a claim reserves {#claim}
 
 {mcp:merge_queue_status} reads all trains unless you specify a repository. {mcp:merge_queue_enqueue} adds a checkout to the queue. {mcp:merge_queue_claim} calls {sym:merge-queue-claim-next}. **Claim Next** takes the first eligible queued entry for the repository, regardless of which row you're inspecting. A held or blocked entry waits. The claim can even be for someone else's branch. Check the returned entry before doing work.
+
+Count rows marked **QUEUED** individually. The header counts the whole train and can include held and merged rows. A second surprise appears when a client claims on behalf of another agent. Supplying `agent_id` on the claim replaces the entry’s agent ID. The desktop’s **Claim Next** leaves it alone. If a roster jump stopped matching, compare the agent ID before and after the claim.
 
 Suppose Ada puts `compact` on hold so Bo can go first. The `hold` action of {mcp:merge_queue_reorder} **toggles** an eligible entry. One request takes `QUEUED` to `HELD`. A second takes it back to `QUEUED`. If the first reply goes missing, check the entry ID and current state before retrying. Repeating a request here can undo exactly the change you wanted.
 

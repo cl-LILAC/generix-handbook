@@ -25,13 +25,15 @@ verified: "2026-12-18 generix@bb92f7f"
 
 ## Find the right row {#find}
 
-Press {key:open-settings} for **Settings & Keybinds**. Choose **Keybindings** and **GLOBAL-WM**. Type `open-meta-run` into **Filter**. If you only remember a key, try typing its displayed name instead. The filter searches combinations, command names and help text.
+Open **Settings & Keybinds** with {key:open-settings}. In a practice run choose [[inside-generix#outer|the inner λ menu]] and **Applications → Settings Studio**. Choose **Keybindings** and **GLOBAL-WM**. Type `open-meta-run` into **Filter**. If you only remember a key, try typing its displayed name instead. The filter searches combinations, command names and help text.
 
 Several keys open Meta-Run. On the stock desktop you can keep {key:open-meta-run} handy while moving the spare `Super+p`. Look closely at the row for `Super+r`. Its command is also {cmd:open-meta-run}, but it carries the argument `"!"`. That opens the launcher on Apps. Moving that row would take the argument with it.
 
 A single rebind can rewrite the generated `settings.lisp` alongside your startup `config.lisp`. Back up any hand edits in the generated file before experimenting. If you saw a configuration error, [[settings#partial|protect the skipped settings]] first. See [[settings#save]] for the location and load order.
 
 ## Move the spare and put it back {#move}
+
+**Check the host first.** If you're inside another Generix desktop, the outer compositor keeps Super shortcuts. Read the rows and try the Listener queries below. Skip the move. Even a Rebind prompt in the correct window can't learn an event that never reaches it.
 
 1. Confirm that `Super+p` opens the ordinary launcher and **Escape** closes it. Return to **Keybindings**. If your map differs, keep your existing assignments and use the inspection steps below.
 2. Press **Escape** in the filter to clear it. Search for `Super+Ctrl+p`. **Stop if the destination is occupied.** Rebind replaces the destination immediately, without a conflict dialog. Moving back would leave that other command stranded. For a customized map, also check for catch-all bindings in the Listener below.

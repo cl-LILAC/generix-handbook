@@ -47,7 +47,7 @@ Investigate the gap between windows. Give Settings the full height for its long 
 
 ## Make the bench {#bench}
 
-Start on an empty BSP Activity with one landscape display and click-to-focus. Use a spare session if these tools are already open. Their shortcuts [[windows#two-windows|follow existing windows]].
+Start on an empty BSP Activity with one landscape display and click-to-focus. Use a spare session if these tools are already open. Their shortcuts [[windows#two-windows|follow existing windows]]. A fresh practice desktop already has a Listener. Close that unused Listener first and keep the reader on another Activity or device. The order matters here. If the [[inside-generix#outer|host takes Super]], use the diagrams to predict what will move.
 
 1. Press {key:open-settings} for **Settings** (A), then {key:open-inspector} for the **Inspector** (B). B should have focus on the right.
 2. Press {key:open-listener} for the **Listener** (C). Expect A on the left, B above C on the right. On a wide display B and C may sit side by side. With C focused, use {key:bsp-toggle-split-axis} once if you need to stack them.

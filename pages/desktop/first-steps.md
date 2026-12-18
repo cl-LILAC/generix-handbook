@@ -39,7 +39,7 @@ verified: "2026-12-18 generix@bb92f7f"
 
 Remember one shortcut, {key:open-meta-run}, and two characters, `>` and `#`. The first asks what you can do. The second asks where your work went.
 
-This chapter starts in a running Generix workspace. If you're trying Generix inside another Wayland desktop, click inside its window first. The outer desktop may intercept Super. Try holding Alt and pressing `x` inside Generix. That's another stock binding for the same launcher. The offline book shows default keys. The native reader looks up highlighted shortcuts in your [[bindings|live keymap]]. Use **Reload** after a key change.
+This chapter starts in a running Generix workspace. In a [[inside-generix#outer|nested desktop]] the host can act on Super or `Alt+x`. Click **λ → Meta-Run...** in the smaller desktop wherever these steps ask you to open the launcher. Check where the box appears. The offline book shows default keys. The native reader looks up highlighted shortcuts in your [[bindings|live keymap]]. Use **Reload** after a key change.
 
 ## Run a named command {#commands}
 
@@ -98,8 +98,8 @@ A useful distinction when learning your way around is that `F1` inside the {file
 ## Get back to work {#recover}
 
 - **The keyboard seems to be going nowhere.** Look for a floating Meta-Run box first. Press Escape on its own. Then click the window you want and try {key:focus-next-window} to see focus move. A nested desktop only gets the keys the host passes through.
-- **I want to close this one thing.** Save your work, check the focused title and press {key:close-window}. Generix asks a foreign client to close. A native app can disappear immediately. Don't count on a save dialog.
-- **I see an exit confirmation.** Plain Escape cancels it. Return confirms exit. Holding Super with Escape also confirms, even if you've rebound the ordinary quit command. Save your work before using {key:quit-session} to leave the entire desktop.
+- **I want to close this one thing.** On your own desktop save your work, check the focused title and press {key:close-window}. In a practice window use the inner title bar controls. The host shortcut can close the whole exercise. Generix asks a foreign client to close. A native app can disappear immediately. Don't count on a save dialog.
+- **I see an exit confirmation.** Plain Escape cancels it. Return confirms exit. Holding Super with Escape also confirms, even if you've rebound the ordinary quit command. Save your work before using {key:quit-session} to leave the entire desktop. For the practice session [[escape-hatches#nested|quit by mouse]] and check which desktop is asking before you confirm.
 
 ## Under the hood
 

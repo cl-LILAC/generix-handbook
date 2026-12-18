@@ -2,6 +2,12 @@
 (in-package #:cl-user)
 
 (assert (not generix.side2-ui:*side2-auto-connect*))
+(let ((source generix.switchyard-app:*switchyard-source*))
+  (assert (eq source #'practice-switchyard-source))
+  (loop for (topic) in generix.switchyard-app::*feeds*
+        for result = (generix.switchyard-app::fetch-topic topic source)
+        do (assert (and (null (second result))
+                        (search "offline" (third result))))))
 (let ((provider generix.workbench:*switchyard-notes-provider*)
       (pages (generix.workbench::scan-pages)))
   ;; Check the identity before exercising the failure path.

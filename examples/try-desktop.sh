@@ -30,7 +30,8 @@ mkdir -p "$notes/Lab"
 printf '# Practice index\n\n[[Lab/Run#checks|Run the checks]]\n' > "$notes/Index.md"
 printf '# Practice run\n\n## Checks\n\n- [ ] Check the input file\n\n[[Index]]\n' > "$notes/Lab/Run.md"
 printf 'Temporary home (removed on exit)  %s\nThe first launch compiles Generix.\n' "$profile"
-printf 'Local practice notes only. Programs still run as you and can reach real files and services.\n'
+printf 'Practice notes and Switchyard panel offline. Programs still run as you and can reach real files and services.\n'
+printf 'Use the inner λ menu. The outer desktop may take keyboard shortcuts.\n'
 cd "$profile"
 # Keep the absolute address of the outer display, give the inner one its
 # own runtime directory and restrict wlroots to the Wayland backend.

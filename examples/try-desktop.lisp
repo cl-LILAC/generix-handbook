@@ -24,9 +24,16 @@
     (:list nil)
     (otherwise (error "Remote notes are disabled in this practice desktop."))))
 
+(defun practice-switchyard-source (topic)
+  ;; A failed read makes the panel show an unavailable feed. An empty
+  ;; ledger could be mistaken for a report that every device is free.
+  (declare (ignore topic))
+  (error "Switchyard is offline in this practice desktop."))
+
 (assert (equal (merge-pathnames "Documents/SilverBulletAiMemory/" (user-homedir-pathname))
                generix.workbench:*notes-dir*))
 (setf generix.side2-ui:*side2-auto-connect* nil
+      generix.switchyard-app:*switchyard-source* #'practice-switchyard-source
       generix.workbench:*switchyard-notes-provider* #'practice-note-provider)
 (generix.canvas:ensure-fonts-loaded (source-path "GENERIX_DIR" "build/libgenerix_font.so"))
 (let* ((generix.sound:*sound-player-command* nil)
@@ -43,7 +50,7 @@
        (progn
          (when (equal (uiop:command-line-arguments) '("--smoke"))
            (load (merge-pathnames "../tests/practice.lisp" *load-truename*)))
-         (format t "~&Try the clock. To leave, use Super+Escape then Return.~%")
+         (format t "~&Try the clock. To leave, choose λ → Quit Generix... inside the practice window.~%Confirm only if the prompt is inside that window.~%")
          (finish-output)
          ;; Here the only output is the outer window. Closing it ends
          ;; this exercise even if the inner desktop has no quit request.

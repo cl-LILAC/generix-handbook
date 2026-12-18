@@ -42,7 +42,7 @@ Open the Presentation Listener with {key:open-listener} if needed. Paste one lin
 (count :handbook-paint-meter generix.desktop-menu:*desktop-menu* :key #'generix.desktop-menu:desktop-menu-item-id)
 ```
 
-Expect **1**. Load the same file again from the practice checkout.
+Expect **1**. Load the same file again from the practice checkout. This assumes the [[architecture#practice|practice launch]] with `GENERIX_HANDBOOK_DIR` set to the checkout root. In a preview run, replace the `merge-pathnames` expression with the absolute filename of `examples/paint-meter.lisp` in double quotes.
 
 ```lisp
 (generix.plugins:plugin-status (generix.plugins:load-generix-plugin-file (merge-pathnames "examples/paint-meter.lisp" (uiop:getenv-absolute-directory "GENERIX_HANDBOOK_DIR"))))

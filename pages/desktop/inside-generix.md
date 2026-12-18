@@ -41,7 +41,7 @@ Start in a Generix workspace with Calendar closed. If you have an unfinished eve
 If you're reading away from Generix, use the picture. To try the controls with a fresh profile, see [[inside-generix#practice|Open a practice desktop]]. Its Listener starts open.
 
 1. Left-click the clock. Find **Calendar & Agenda** in the Listener's list. Click a day other than today. In the picture the 17th is today and the 18th is selected.
-2. Press {key:open-meta-run}. In the box type `>open-calendar`, including the `>`. Look for **Cmds** and the highlighted `open-calendar` row. Press Return.
+2. Press {key:open-meta-run}. In a practice window click **λ → Meta-Run...** inside the window instead. In the box type `>open-calendar`, including the `>`. Look for **Cmds** and the highlighted `open-calendar` row. Press Return.
 3. Check the date and count the Calendar rows. There is still one. It still has your date. Click the clock again. Now the window closes.
 
 The clock is a **toggle**. The keyboard command means **open or focus**. If all you want is to get back to your date, use the command. It follows the window even across Activities. To bring Calendar to the Activity you're using, search for `#Calendar` in [[first-steps#find|Meta-Run]] and press `Shift+Return`.
@@ -66,11 +66,19 @@ make -C ../generix wlroots font
 make try-desktop
 ```
 
-The first launch compiles Lisp. The terminal prints a temporary home. In the new window you can change a key, try a font, create a calendar entry or copy the files in **Documents**. Open [[notes#pages|the practice notebook]] to try a link and a task. Workbench starts with automatic SIDE2 connections off. Its Switchyard notes provider returns an empty list and refuses remote reads and writes. Your regular settings stay put. Use the outer window's close button or [[first-steps#recover|quit the inner session]]. On normal exit the temporary home and everything you saved there disappear. Launch again to start fresh.
+The first launch compiles Lisp. The terminal prints a temporary home. In the new window you can change a key, try a font, create a calendar entry or copy the files in **Documents**. Open [[notes#pages|the practice notebook]] to try a link and a task. Workbench starts with automatic SIDE2 connections off. The Switchyard panel starts offline. Its **Refresh** button stays offline too. Workbench’s remote notebook returns an empty list and refuses remote reads and writes. Settings changes inside this window go to the temporary profile. Use the outer window's close button or [[first-steps#recover|quit the inner session]]. On normal exit the temporary home and everything you saved there disappear. Launch again to start fresh.
 
 **Use sample data.** This changes the home directory for the exercise. Lisp, programs and the file browser still run as you and can reach real files, devices and services outside that directory. Use your installed desktop for the [[world|packaged World]] controls.
 
-To bring an example into this window, open the Handbook **inside** it. Press {key:open-meta-run}, type `>open-handbook`, check the command name and press Return. If the outer desktop takes the shortcut, try `Alt+x` inside. Choose **Inside Generix**. Use **Continue into Lisp** to reach the date example below. Copying from an outer browser can leave the inner [[clipboard#paste|clipboard]] unchanged.
+### Which desktop gets the key? {#outer}
+
+Keep the edge of the practice window in view. If Generix runs both desktops, the outer one keeps Super combinations. Pressing Super with a comma can change which Settings window you are looking at. The host can also act on `Alt+x` while passing it on. Use the **inner λ menu** throughout these exercises.
+
+- For a command, choose **Meta-Run...** and check that its box sits inside the practice window before typing.
+- For a setting, choose **Applications → Settings Studio**. An editor outside this window will need the full path starting at the printed temporary home.
+- To leave, choose **Quit Generix...**. Confirm only if the question is inside the practice window. If you can't tell, press Escape on its own.
+
+For an example from the book, choose **λ → Applications → Handbook** inside the window. Choose **Inside Generix**. Use **Continue into Lisp** to reach the date example below. Copying from an outer browser can leave the inner [[clipboard#paste|clipboard]] unchanged.
 
 For a tour of the controls, continue to [[first-steps]]. For the experiment below, open Calendar again and pick a date.
 

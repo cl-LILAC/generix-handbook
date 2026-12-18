@@ -98,7 +98,9 @@ There are three separate answers to "where am I?" The deck index selects the pri
 
 ### Ask a client which side owns the header {#mode}
 
-With a trusted client already connected to a practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call {mcp:wb_status} with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
+Follow [[agent-tools#practice|the practice connection check]] first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing.
+
+With a trusted client connected to that practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call {mcp:wb_status} with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
 
 To promote Docs, give {mcp:wb_select_mode} these arguments. The [[notes-mcp#choose|notes exchange]] shows where the arguments fit into a complete request.
 

@@ -50,7 +50,7 @@ Start with the first line that fits. Try one thing and watch for a change.
 
 ### Leave the inner desktop {#nested}
 
-In a nested run there are two desktops. **If both are Generix, either one can recognize the quit shortcut.** Save anything you need. Prefer the mouse. Inside the smaller desktop, open **λ → Quit Generix...** and check that the prompt is inside the intended window. Choose **YES, EXIT** only there. If the prompt covers the host or you can't tell which session asked, cancel.
+In a nested run there are two desktops. **On a Generix host the outer desktop takes the Super shortcut.** Save anything you need. Prefer the mouse. Inside the smaller desktop, open **λ → Quit Generix...** and check that the prompt is inside the intended window. Choose **YES, EXIT** only there. If the prompt covers the host or you can't tell which session asked, cancel.
 
 When the inner session is clearly receiving your keys, {key:quit-session} requests its prompt. **Don't repeat a missing quit request.** A second press can confirm a delayed first one. See [[first-steps#recover|the exit controls]].
 
@@ -70,8 +70,8 @@ If Meta-Run works, search for `>open-handbook` and check the highlighted command
 
 Use a fresh [[inside-generix#practice|practice desktop]] with its Listener visible. Keep some of the outer desktop in view. This drill doesn't need a quit request or a real fault.
 
-1. Open Meta-Run inside the practice window. If the host takes Super, try holding Alt and pressing `x` inside. Type `?global-wm` only when you see the chooser. The query appears there even with the Listener visible behind it. The chooser has a **grab**, a temporary claim on input.
-2. Release the modifiers and press Escape. The chooser should vanish. Click inside the Listener. If the host reserves the full screen shortcut, stop here. Otherwise press {key:toggle-fullscreen}. Predict which boundary the Listener will reach.
+1. Inside the practice window click **λ → Meta-Run...**. Type `?global-wm` only when you see the inner chooser. The query appears there even with the Listener visible behind it. The chooser has a **grab**, a temporary claim on input.
+2. Press Escape. The chooser should vanish. Click inside the Listener. If the host reserves the full screen shortcut, stop here. Otherwise press {key:toggle-fullscreen}. Predict which boundary the Listener will reach.
 3. It should fill the inner display. If the whole practice window grew to cover the host instead, the outer manager acted. Undo that change with the host's window controls. If the Listener alone grew, use {key:toggle-fullscreen} again with the Listener focused. The same window should regain its surrounding desktop.
 
 ## Under the hood

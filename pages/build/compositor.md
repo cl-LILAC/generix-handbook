@@ -67,7 +67,7 @@ Now suppose the client draws its own titlebar. Predict how much space it will ge
 
 ### Build the pair in memory {#measure}
 
-Open `tests/compositor.lisp` in the Handbook checkout. With the [[architecture#practice|build prerequisites]] in place, run the book's checks from the Handbook directory.
+Open `tests/compositor.lisp` in the Handbook checkout. Complete the [[architecture#practice|build prerequisites]]. This target also runs the [[colophon#fallback|typography measurements]]. Build Generix’s `font` target, use FreeType with BDF support and put `generix-font` next to the two checkouts or set `GENERIX_FONT_DIR` to the font checkout root. Then run the book’s checks from the Handbook directory.
 
 ```sh
 make build-test

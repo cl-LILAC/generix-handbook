@@ -110,4 +110,6 @@ The `guest run` branch goes further. It checks the launcher, starts a child and 
 
 Changing the tier or runtime changes the interpretation of the file. Native workspace explicitly requests `--unshare-net` when networking is off. Native passthrough launches directly with inherited environment and can't enforce these mount or network restrictions. Flatpak goes through its own planner. For example, its filesystem options use the source path and don't reproduce our two-path remapping.
 
+A plan can show a Wayland socket that a launch leaves out. Planning can skip the existence check. At launch this planner expects a socket name like `wayland-0` under `XDG_RUNTIME_DIR` and rejects an absolute `WAYLAND_DISPLAY`. If the socket is missing, look for a warning and an omitted mount. Compare that rule with the [[inside-generix#practice|practice launcher]], which deliberately carries an absolute display address across a change of runtime directory.
+
 If the viewer fails, keep the original definition and compare the plan, warnings and exit status. Check the destination path and display request before considering broader access. Restoring the old descriptor affects future launches. It leaves an existing child unchanged and can't recover overwritten reports. That's a good reason to choose a read-only mapping before the first launch.

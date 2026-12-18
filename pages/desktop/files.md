@@ -56,7 +56,7 @@ Press Return in **Filter** to transfer focus to a result. Click the row you want
 
 The row represents an {presentation:fs-entry}. Select an {presentation:fs-directory} and try **Browse directory** in the preview. You stay in this window. Go back, select it again and click **Inspect**. The Inspector offers the same label, but its {cmd:browse-directory} opens another Browser. **Open in Shell** runs {cmd:shell-at-directory} on the directory itself.
 
-**Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. An {presentation:fs-lisp-file} is a kind of {presentation:fs-text-file} with an extra action. Choose **Edit source** and {cmd:edit-lisp-file} passes the path to {cmd:edit-source}. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. If someone changes the file after you open the preview, save your own changes somewhere else and reopen it to compare.
+**Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. An {presentation:fs-lisp-file} is a kind of {presentation:fs-text-file} with an extra action. Choose **Edit source** and {cmd:edit-lisp-file} passes the path to {cmd:edit-source}. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. **Stay on that row until you've saved.** Choosing another file can throw away the inline editor without a prompt. If a save fails because the file changed, copy your edits into a separate scratch buffer and [[editor|save them under a new name there]] before you filter or navigate. The inline editor won't let you save to a second path. Reopen the original to compare.
 
 ## Open the same image two ways {#image}
 
@@ -128,7 +128,7 @@ Imagine a file of exactly 65,536 bytes and another with four more letters at the
 
 Try a second route. In `tests/desk-objects.lisp` a throwaway file has `TAIL` after 65,536 bytes. The test deliberately clears the read-only flag in {file:generix/lisp/editor-view.lisp|the view} and tries `:w`. The editor reports a failed save. All 65,540 bytes survive. Why? The Browser also gave the buffer a function to call before writing. {sym:buffer-save} runs {sym:check-preview-save} for the toolbar, keyboard and Lisp callers alike.
 
-That function can reject an incomplete preview immediately. For a complete one it rereads the destination and compares it with the **last saved text**. A same-size edit by another process is enough to stop the save. The comparison catches changes already present when the check runs. Another writer could still race the subsequent write. Compare [[ownership#identity|the evidence Calendar needs before a deletion]].
+Changing the selection discards the preview pane's editor. A save check runs only when something asks to save. It can't protect the text of a discarded pane. The check refuses an alternate filename and can reject an incomplete preview immediately. For a complete one it rereads the destination and compares it with the **last saved text**. A same-size edit by another process is enough to stop the save. The comparison catches changes already present when the check runs. Another writer could still race the subsequent write. Compare [[ownership#identity|the evidence Calendar needs before a deletion]].
 
 ## See also
 

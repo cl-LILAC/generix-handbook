@@ -48,7 +48,7 @@ You hold a letter a fraction too long and get two. You'd like more time to relea
 
 ## Buy a little time {#repeat}
 
-1. Press {key:open-settings}. In **Keybindings**, click the empty **Filter** field. Hold a letter briefly. Notice the pause between the first and second characters. Press Escape to clear the field.
+1. Open Settings with {key:open-settings}, or use **λ → Applications → Settings Studio** inside a [[inside-generix#outer|practice window]]. In **Keybindings**, click the empty **Filter** field. Hold a letter briefly. Notice the pause between the first and second characters. Press Escape to clear the field.
 2. Choose **Settings**. In **Input & Power**, write down **Repeat Delay** and **Repeat Rate**. On a fresh setup expect 250 ms and 35 Hz. Click **+50** beside the delay three times. If you started above 1350 ms, use **-50** three times instead to stay within range. At the defaults you should now see **400 ms** and still **35 Hz**.
 3. Try the same letter again in **Keybindings**. Release it and press again for each comparison. Clear the field. To undo, return to **Settings** and press the opposite step button three times. Check the original number.
 

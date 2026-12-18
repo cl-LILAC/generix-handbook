@@ -36,7 +36,7 @@ Look at a row of buttons, then at a line of Lisp. With the default pairing, a na
 
 **Look for “Live changes only.”** If Settings shows that warning after a load error, a font change can be visible now and gone at the next login. [[settings#partial|Check which file failed]] before relying on autosave.
 
-1. Open {app:wm-settings} with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
+1. Open {app:wm-settings} with {key:open-settings}. For practice use **λ → Applications → Settings Studio** on the [[inside-generix#outer|inner desktop]]. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
 2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.
 3. Click **MONO**. Look at the labels in this window. The text should take up different widths. The selected option gains a `<*>` and the summary should read `:MONO (default :SANS, by :SETTINGS-UI)`. A code buffer may look exactly as before.
 4. To undo the change, click the option you wrote down. To keep the change, leave the new option selected. Check the file in either case.
@@ -45,7 +45,7 @@ Look at a row of buttons, then at a line of Lisp. With the default pairing, a na
 
 ## Check the next login {#save}
 
-Look under `$XDG_CONFIG_HOME/generix/`, normally `~/.config/generix/`. Two files share that directory. On startup and desktop reload they run in this order.
+Look under `$XDG_CONFIG_HOME/generix/`, normally `~/.config/generix/`. To check a practice run from an outer editor, replace `~` with the full **Temporary home** path printed at launch. Otherwise you'll be looking at your regular profile. Two files share that directory. On startup and desktop reload they run in this order.
 
 1. `config.lisp` holds your own startup Lisp. **Edit config** opens it, creating the file with a package declaration if needed.
 2. `settings.lisp` applies saved choices. **Export config** replaces it with the current desktop choices. The interactive desktop also requests this export on ordinary setting changes.
