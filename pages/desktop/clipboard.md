@@ -26,6 +26,8 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/c/hal_wlroots.c
   - file:generix/c/hal_input.c
+  - file:generix/tests/test-clipboard-selection.c
+  - file:generix/tests/test-clipboard-editor.lisp
 verified: "2026-12-18 generix@3b3a7b2"
 ---
 
@@ -62,9 +64,9 @@ Press Escape in the Listener to release the keyboard. Return to the end of your 
 
 ### Find the cut {#line}
 
-In {file:generix/apps/handbook/handbook.lisp}, `chapter-widgets` joins the lines of a listing with newlines. The button calls {sym:copy-clipboard-text}. On the wlroots backend that function compares the accepted byte count with the UTF-8 length of the text. Even a successful copy says nothing about the receiving field.
+In {file:generix/apps/handbook/handbook.lisp}, `chapter-widgets` joins the lines of a listing with newlines. The button calls {sym:copy-clipboard-text}. On the wlroots backend that function compares the accepted byte count with the UTF-8 length of the text. A 40,000-character string of `é` in its single-code-point form needs 80,000 UTF-8 bytes. The native backend declines that copy because its text limit is 65,535 bytes. The old selection stays put. Even a successful copy says nothing about the receiving field.
 
-Find the text input's `ui-handle-key` method in {file:generix/lisp/ui-widgets.lisp}. With Control held and the keysym for `v`, it reads the clipboard, looks for the first carriage return or newline, then replaces the selection with the prefix. A leading newline can even replace a selection with an empty string. In {file:generix/lisp/editor.lisp}, {sym:editor-paste} can insert the whole string. When the clipboard has no text, the editor can also fall back to its own yank register.
+Find the text input's `ui-handle-key` method in {file:generix/lisp/ui-widgets.lisp}. With Control held and the keysym for `v`, it reads the clipboard, looks for the first carriage return or newline, then replaces the selection with the prefix. A leading newline can even replace a selection with an empty string. In {file:generix/lisp/editor.lisp}, {sym:editor-paste} can insert the whole string. When the clipboard has no text, the editor can also fall back to its own yank register. Try to explain why pasting into the Editor after a [[screenshots#region|successful screenshot]] might insert an earlier line. The screenshot took the clipboard. The editor kept a second copy of the line.
 
 This gives you two places to investigate a missing result. If a line is missing **before** Return, look at the field. If two expressions fit on one line but only one runs, read {sym:session-eval-listener-input}. It reads one form and evaluates it. For a program with several forms, use the [[editor#point|Editor's buffer evaluation]] after checking the whole buffer and its target.
 
@@ -80,8 +82,20 @@ The stock Listener retains the latest 128 splices. Its table and the text you ty
 
 Suppose a Wayland text editor appears as a [[inside-generix#neighbors|foreign window]] in the same Listener list. In an empty document there, use the editor's ordinary Paste action. Check for the reminder. Avoid a terminal for this check. A newline can submit a command. A client running on the outer desktop asks a different compositor for its selection.
 
-There are two steps on the Generix side. In {file:generix/c/hal_wlroots.c}, `hal_clipboard_set_text` updates a text buffer in the compositor and queues work. The Listener can read that buffer. In {file:generix/c/hal_input.c}, `set_selection_from_lisp_on_wlr_thread` offers text on the Wayland seat, the group of input devices whose focused client gets the offer. When a client requests the text, `hal_clip_source_send` writes the bytes to a file descriptor. The reverse trip also takes time. Generix reads an incoming text offer through a pipe before updating its buffer.
+In {file:generix/c/hal_wlroots.c}, `hal_clipboard_set_text` updates a text buffer in the compositor and queues work. The Listener can already read that buffer. In {file:generix/c/hal_input.c}, `publish_clip` checks whether that copy is still current and offers it on the Wayland seat, the group of input devices whose focused client gets the offer.
+
+The reverse trip also takes time. Generix retires the old text when the client takes ownership. The compositor reads the incoming pipe until the end of the text. During that interval a native reader can see no text. An unsupported format or an oversized offer leaves it that way. The foreign client can still own a perfectly good image even though native code imports only text.
 
 If the foreign editor fails to paste, make a fresh copy and check what formats the editor accepts. Generix offers this listing as plain text. Selecting text with the mouse in a Wayland application can set a separate primary selection. Use its explicit Copy action when trying the return trip.
 
+Look at {file:generix/tests/test-clipboard-editor.lisp}. The external client creates a small surface, gets keyboard focus and asks for the offer. The test checks the exact line break and the accented letter, then sends two lines the other way. Merely starting a client on the right display can leave it waiting for focus.
+
 A successful paste into scratch establishes what a native widget could read. A successful paste into the foreign window gives you evidence about the Wayland exchange too. Neither one transports the Lisp object behind the command button. Design a cross-application handoff around something both sides can interpret, such as a complete filename. Save the object handle for use in the Listener that issued it.
+
+### Two copies and a slow reader {#slow}
+
+A client begins pasting a large screenshot. Before it finishes, you copy `next`. What should the client see? What should the Listener see?
+
+In `slow_reader` in {file:generix/tests/test-clipboard-selection.c}, a pipe stands in for a client that hasn't started reading. The sender has two MiB of bytes. The pipe fills well before the last byte. Earlier the compositor waited inside `write`. No other display work could run, including the second copy.
+
+Now `hal_clip_source_send` holds the offer the client actually requested. On a full pipe it asks the event loop for another turn when space becomes available. The Listener can then paste `next` while the first client finishes receiving the original bytes. The test compares every byte. It also closes a reader early. A real paste can still fail. The compositor bounds the work to four pending transfers and retires an idle writer after fifteen seconds.

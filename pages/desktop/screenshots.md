@@ -78,7 +78,7 @@ The {presentation:screenshot-selection} holds both a {presentation:generix-scree
 
 Try two quick saves, first from the overlay and then from Studio. Both may ask for the same timestamp. {sym:write-screenshot-png} opens a new file only if the name is free. If it is taken, the writer tries the next suffix using the same encoded bytes. A Lisp caller that supplies an explicit `:path` can still replace that file.
 
-The first result from {sym:copy-image-png-to-clipboard} is a PNG you can still save. The second tells you whether the backend accepted **all** its bytes. A short count or an error leaves the success flag off. The wlroots implementation in {file:generix/c/hal_wlroots.c|hal_wlroots.c} rejects a PNG larger than 32 MiB. Acceptance means the clipboard has an offer. Only a receiving program can tell you whether it could retrieve it.
+The first result from {sym:copy-image-png-to-clipboard} is a PNG you can still save. The second tells you whether the backend accepted **all** its bytes. A short count or an error leaves the success flag off. The wlroots implementation in {file:generix/c/hal_wlroots.c|hal_wlroots.c} rejects a PNG larger than 32 MiB. An accepted PNG replaces the earlier text selection. A program that has already started a paste can finish reading the earlier selection. Follow [[clipboard#slow|the slow reader experiment]] to see both results at once.
 
 ## System design
 
