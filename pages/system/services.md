@@ -9,7 +9,11 @@ status: draft
 part: system
 order: 20
 covers:
+  - app:service-manager
   - cmd:open-service-manager
+  - sym:open-generations
+  - protocol:service-manager-protocol
+  - file:generix/apps/epoch/model.lisp
   - key:open-listener
   - key:close-window
   - sym:detect-service-backend
@@ -20,7 +24,7 @@ covers:
   - file:generix/apps/service-manager/protocol.lisp
   - file:lilac-init/lisp/supervisor.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f lilac-init@a2d78a9"
+verified: "2026-12-18 generix@57992c1 lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # A failed service with no pending faults
@@ -29,7 +33,7 @@ A file hasn't arrived. The desktop works and the network icon looks fine. Is the
 
 ## Open the sample machine {#mock}
 
-The ordinary command {cmd:open-service-manager} can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
+Opening {app:service-manager} with {cmd:open-service-manager} can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
 
 In the practice desktop open the Listener with {key:open-listener}. Evaluate this as one line.
 
@@ -37,7 +41,7 @@ In the practice desktop open the Listener with {key:open-listener}. Evaluate thi
 (generix.service-manager:open-service-manager :backend (generix.service-manager:detect-service-backend :prefer :mock) :backend-choice :mock)
 ```
 
-Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Generations, Workbench Logs and agent tools can contact other systems independently. We'll use only the sample rows and fault buttons here.
+Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Skip **Workbench Logs**, agent tools and **Generix Epoch…**. Beware the `3` shortcut. In Service Manager it opens Epoch on **Local**. In Epoch it can open **Herbarium** and contact a registry, even after you came from Mock. We'll use only the sample rows and fault buttons here.
 
 ### Find the missing process {#find}
 
@@ -67,7 +71,13 @@ Now return to the Listener and evaluate the same line again. It supplies a fresh
 
 The form passed a new object into a window that can be reused. Switching tabs with {sym:svc-app-select-tab} leaves that object in place. The object owns the sample services, log lines and pending faults. In {file:generix/apps/service-manager/backends.lisp}, follow {sym:detect-service-backend} through its `:mock` branch. Compare the default path. Auto tries a LILAC supervisor, then picks **systemd User** if it finds `systemctl`, then falls back to sample data. Finding the command on disk doesn't prove the user manager is reachable. A real machine can even display these exact sample failures if detection falls through to Mock.
 
-Read {file:generix/apps/service-manager/protocol.lisp} for the questions every implementation has to answer. Listing services and listing faults are separate calls. In {file:generix/apps/service-manager/service-manager.lisp}, the header counts service states. The empty-fault summary looks at the other list. A failed fault query can also yield an empty list on the LILAC backend. When the two disagree, record the backend, connection status and individual service state before interpreting the summary.
+Read {protocol:service-manager-protocol} in {file:generix/apps/service-manager/protocol.lisp} for the questions every implementation has to answer. Listing services and listing faults are separate calls. In {file:generix/apps/service-manager/service-manager.lisp}, the header counts service states. The empty-fault summary looks at the other list. A failed fault query can also yield an empty list on the LILAC backend. When the two disagree, record the backend, connection status and individual service state before interpreting the summary.
+
+### Where did the third tab go? {#epoch}
+
+Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generix Epoch…** button both call {sym:open-generations}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
+
+With Mock, the local inventory uses the backend's sample generation slots. It has no personal desktop ledger. See `read-local` in {file:generix/apps/epoch/model.lisp}. Now compare the third entry of `+pages+` with the third shortcut in the manager. Epoch's third page, [[herbarium|Herbarium]], has its own source of data. A mock service backend can supply a convincing list of slots without isolating the next window's other tools.
 
 ### Whose restart is it? {#restart}
 

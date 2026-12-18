@@ -11,17 +11,22 @@ order: 10
 covers:
   - sym:world-status
   - sym:report-trial-ready
-  - sym:herb-local-snapshot
+  - app:epoch
+  - cmd:open-epoch
+  - sym:read-local
+  - sym:epoch-refresh
   - file:generix/lisp/session.lisp
-  - file:generix/apps/workbench/workbench-world.lisp
-  - file:generix/apps/service-manager/herbarium.lisp
+  - file:generix/lisp/world-session.lisp
+  - file:generix/apps/epoch/model.lisp
+  - file:generix/apps/epoch/views.lisp
+  - file:lilac-os/lisp/epoch-inventory.lisp
   - file:lilac-os/lisp/world-commands.lisp
   - file:lilac-os/lisp/world-storage.lisp
   - file:lilac-os/lisp/world-client.lisp
   - file:lilac-os/lisp/hostd.lisp
   - file:lilac-os/lisp/hostd-session.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be"
+verified: "2026-12-18 generix@57992c1 lilac-os@80b7f3f"
 ---
 
 # Which desktop are you actually running?
@@ -32,7 +37,11 @@ In this book we'll follow that report from the screen to the program that starte
 
 ## Read one line {#status}
 
-On a managed LILAC desktop, open Workbench with {key:open-workbench}. Look for **World**. The card headed **Desktop** identifies the running generation. **Status** asks LILAC about the selection for your account. The equivalent report comes from `lilac-ctl world status`. For the offline exercise, use this sample.
+On a managed LILAC desktop use {key:open-meta-run}, enter `>open-epoch` and choose {cmd:open-epoch}. The old Workbench World controls moved into {app:epoch}. Wait for the inventory and read the four tiles across the top. In a narrow window they can wrap. The first pair compares **RUNNING DESKTOP** with **NEXT LOGIN**. The second compares **RUNNING OS** with **NEXT BOOT**.
+
+Suppose the first pair shows `gen-010` and `gen-011`, while both OS tiles show `os-004`. Which change needs a reboot? Neither desktop choice requires one. The machine can keep the same root through two logins that run different versions of Generix.
+
+Compare the desktop pair with the following sample from `lilac-ctl world status`. The report adds the trial record. In Epoch look for a **Desktop trial** banner with a fallback ID. Select the banner to inspect the candidate and read its failed starts. Leave the selection controls alone. To update the local reading, use **Refresh** while on **Local** or **Epoch map**. The same footer button on Herbarium refreshes a registry instead.
 
 ```text
 Running gen-010  Next login gen-011  Known good gen-010  Trial gen-011  Failures 0
@@ -42,7 +51,7 @@ Cover everything after the first two fields. Which version must contain a bug yo
 
 Now uncover the rest. **Known good** is the recorded recovery choice. **Trial** identifies the candidate under evaluation. The zero belongs to its failure counter. It says nothing about the number of failed services. A service problem could predate the selection entirely.
 
-**No World tab?** In an ordinary checkout or the Handbook's nested practice desktop, that's expected. The Workbench registers this mode in a LILAC-prepared image. You can still use the offline readings here and the [[services#mock|sample service window]]. A standalone Generix desktop on another Linux distribution may be managing systemd services.
+**Standalone** or **Unavailable**? Epoch can open on a checkout with no managed login. A dash for the running desktop means the app found no generation ID. **Local** can still show supervisor slots, or a notice about a missing provider. In the practice desktop use these paper readings and the [[services#mock|sample service window]]. For a tour of the actual map and its Inspector, see [[epoch]].
 
 ## Read the next two reports {#timeline}
 
@@ -71,18 +80,20 @@ To predict which desktop a command will describe, inspect `%world-base` in {file
 
 ### Follow Status through the system {#route}
 
-In {file:generix/apps/workbench/workbench-world.lisp}, {sym:world-status} starts a background operation. The Workbench invokes the operator tool with a list of arguments. Read the formatting branch in {file:lilac-os/lisp/world-commands.lisp}. The display label **Next login** comes from the field `:active`. Treating `:active` as the running process would give the wrong answer on the first line of this chapter.
+Open {file:generix/apps/epoch/views.lisp} and follow `status-row`. The running tile asks for `:running` and can fall back to the generation ID of this image. Next login reads `:active`. Running OS reads `:os-snapshot`. Next boot looks for a snapshot row flagged `:active-p`. Swapping the meanings of running and active would put the first fault report against the wrong code.
 
-The client asks **lilac-hostd**, the host daemon. In {file:lilac-os/lisp/hostd.lisp}, `%hostd-world-status` combines two sources. It asks the session provider about a running desktop and reads the selection ledger for the peer's user ID. The distinction survives even when both IDs happen to agree.
+Where do the records come from? {sym:epoch-refresh} queues a local read. In {file:generix/apps/epoch/model.lisp}, {sym:read-local} normally asks a managed host for `world inventory` and separately asks `gen list` for the other supervisor slots. A slot query can fail without losing the desktop list. Older hosts can fall back to individual status, list and OS queries. When the only provider is a service backend, the rows come from its generation list. A slot named after a desktop can show up there even when the personal ledger is unavailable.
 
-**Service Manager** has its own **Generations** view. With the host daemon socket and CLI available, {sym:herb-local-snapshot} can combine the personal World list with other supervisor slots. Without that route it asks the service backend. The remote catalog on the right has an independent refresh path. Leave this tab closed for offline practice, even with sample services selected.
+In {file:lilac-os/lisp/world-client.lisp}, `desktop-world-inventory` asks **lilac-hostd** for `:epoch-inventory` and adds details about the installed desktops. Follow that request into {file:lilac-os/lisp/epoch-inventory.lisp}. It asks for the same status as the shorter CLI inquiry. In {file:lilac-os/lisp/hostd.lisp}, `%hostd-world-status` combines the session provider's running desktop with the ledger for the caller's user ID.
+
+If you encounter {sym:world-status} in {file:generix/lisp/world-session.lisp}, that's a separate command. In a packaged image it can open Epoch through the old {cmd:open-workbench-world} name and run `world status` as a job. The short output format lives in {file:lilac-os/lisp/world-commands.lisp}. The tiles get their values from structured records, so changing the CLI's English labels won't rename a tile.
 
 ## System design
 
 ### What does a successful trial prove? {#ready}
 
-In a packaged trial, look for {sym:report-trial-ready} in {file:generix/lisp/session.lisp}. The loop checks that a frame has been counted and the session survived the step without a new fault before sending readiness. The host daemon checks the calling user, compositor process, session, generation and trial deadline. A valid first report starts a stability interval. Repeated readiness messages can't extend it. Surviving that interval can promote the candidate automatically. The owner can also confirm a ready personal trial.
+In a packaged trial, follow the call to {sym:report-trial-ready} from {file:generix/lisp/session.lisp} to the World session code. The loop checks that a frame has been counted and the session survived the step without a new fault before sending readiness. The host daemon checks the calling user, compositor process, session, generation and trial deadline. A valid first report starts a stability interval. Repeated readiness messages can't extend it. Surviving that interval can promote the candidate automatically. The owner can also confirm a ready personal trial.
 
 That's an intentionally limited test. A compositor can draw a frame and stay alive while a file synchronizer repeatedly exits. Conversely, a damaged startup preference can affect several generations because the home directory survives selection changes. Keep the desktop report. Next, identify [[services|which supervisor supplied the failure]] before choosing anything to undo.
 
-For the other direction, follow a signed candidate from its [[herbarium#card|Herbarium card]] to this local ledger.
+For the other direction, follow a signed candidate from its [[herbarium#card|signed release entry]] to this local ledger.
