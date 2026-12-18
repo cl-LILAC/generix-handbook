@@ -2,7 +2,7 @@
 id: dividing
 title: "Why doesn't moving right undo moving left?"
 label: "Dividing a workspace"
-precis: "Make room for an Inspector, follow a Listener through three tiles and predict the next swap."
+precis: "Resize a pane, swap two tiles and predict where a sideways move will take you."
 type: task
 reader: both
 status: draft

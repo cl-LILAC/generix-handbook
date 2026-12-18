@@ -80,13 +80,13 @@ Suppose you selected a story at 12 comments. {sym:hn-mark-story-read} recorded 1
 
 Find the five fetch and search operations in {protocol:hn-backend-protocol}. Boosting and muting are absent. For the provider's part in the order, look at {sym:hn-fetch-feed} in {file:generix/apps/hacker-news/backends.lisp}. The normal **Best** path asks Algolia for stories above 150 points. Its fallback uses the Firebase best-stories list. **Top** uses a front-page tag or the Firebase top-stories list. Both normally request up to 30. A change in order after retry can start at the provider. To reproduce ranking complaints, record the source, received IDs and surviving IDs separately.
 
-{sym:hn-fetch-comments} tries an Algolia tree and can fall back to individual Firebase items. The defaults cap the result at 120 comments and depth 8 with roots at zero. Individual item failures can leave gaps. An empty list tells you what the reader received, even if the story advertises more replies.
+{sym:hn-fetch-comments} tries an Algolia tree and can fall back to individual Firebase items. The defaults cap the result at 120 comments and depth 8 with roots at zero. A fallback that can't get any usable replies because a request failed reports an error and leaves clipping blocked. A successful request can still produce an empty list, for instance when only deleted leaves remain. If one child arrives and another request fails, the first is usable. Check what you have before replacing an older clipping.
 
 ### Can two stories get mixed up? {#identity}
 
 Imagine clicking story 5, then story 8, then story 5 again before the first request returns. Pick which replies belong on screen before reading the checks.
 
-1. {sym:hn-app-select-story} clears the old discussion and its selected reply when you move. For each new request it advances a counter. Call the requests 1, 2 and 3.
+1. {sym:hn-app-select-story} clears the old discussion and its selected reply when you move. For each new request it advances a counter. Call the requests 1, 2 and 3. Clicking the same row while its request is pending shares that request. After a failure, clicking again starts a new one.
 2. In {file:generix/apps/hacker-news/hacker-news.lisp}, `%hn-drain-inbox` checks both the request number and the story ID. Request 1 has the right story but the wrong number. Only 3 can install the discussion. A late failure for request 2 must also match the current kind of work and counter before it can replace the status. Feed and search share one counter. Comments have their own.
 3. {sym:hn-app-clip-notes} checks that the discussion has arrived for this story. {sym:hn-format-story-markdown} checks the story ID on each reply and on the selection before generating text. Even a Lisp caller assembling its own list can get a mixed-up thread rejected.
 

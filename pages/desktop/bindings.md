@@ -45,6 +45,8 @@ If two shortcuts both matter, move one to a known free combination first. To swa
 
 These are the registered commands with stock global bindings in this edition. A row can list several keys for the same command and argument. Some keys have two spellings because pressing Shift can change the key symbol. Search for `open-meta-run` and compare the two rows. Only one passes `"!"`.
 
+Look up the window rotation key. A shifted Tab can arrive as an ordinary Tab with a Shift modifier or with the distinct name **ISO_Left_Tab**. Both spellings reach the [[dividing|same window rotation]]. The long names starting with **XF86** are key symbols too. For instance, the monitor brightness keys can use **XF86MonBrightnessUp** and **XF86MonBrightnessDown**.
+
 To check a customized desktop use the Keybindings panel or the Listener below. An empty search result here leaves local changes, application bindings and catch-all rules to check.
 
 ## Under the hood

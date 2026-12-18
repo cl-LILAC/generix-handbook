@@ -10,6 +10,7 @@ part: workbench
 order: 10
 covers:
   - mode:docs
+  - presentation:desktop-command
   - app:lisp-workbench
   - key:open-workbench
   - key:open-workbench-docs
@@ -32,8 +33,9 @@ Ask the {app:lisp-workbench} how it opens its own documentation. We'll leave the
 Press {key:open-workbench}. The strip on the left, the **rail**, chooses a mode for the large central area. Some modes, such as [[shaders|Shaders]], have editors of their own. The **drawer** on the right can follow what you're examining across changes of mode. If two modes are already visible, click inside the one to keep and press `Ctrl+Alt+W` to work in a single pane.
 
 1. Press {key:open-workbench-docs}. This goes directly to the **Examiner** inside {mode:docs}. Select **Commands** and replace any text in **Filter** with `open-workbench-docs`. Leave out package prefixes. The search checks for a substring anywhere in the displayed columns and ignores case.
-2. Left-click the command row. Read the description in Inspector. You've selected a command descriptor, a Lisp object with a name, documentation and information about its implementation. Middle-click has a side effect here. It splices a reference into your Editor buffer.
-3. Click **OPEN SOURCE**. In a source checkout look for `(define-command open-workbench-docs` in `workbench.lisp`. Find the call to `display-docs`. Its second argument explains why the shortcut can take you straight back to **Commands** on a subsequent visit.
+2. Left-click the command row. Read the description in Inspector. You've selected a {presentation:desktop-command} descriptor, a Lisp object with a name, documentation and information about its implementation. Middle-click has a side effect here. It splices a reference into your Editor buffer.
+3. Click **HANDBOOK** beside **OPEN SOURCE**. You should see the published command in this Workbench. **Read in context** leads back to the passage about opening Docs. Use the [[first-steps#handbook|Handbook in a separate window]] if you want to keep both pages visible. Press {key:open-workbench-docs} and select the row again.
+4. Click **OPEN SOURCE**. In a source checkout look for `(define-command open-workbench-docs` in `workbench.lisp`. Find the call to `display-docs`. Its second argument explains why the shortcut can take you straight back to **Commands** on a subsequent visit.
 
 If the button stays grey, check that you selected an entry with a recorded definition. An installed generation can offer the button even when the source tree is unavailable. Check the status message. If the file opened but the declaration wasn't found, search the buffer for the command name. You can do the next exercise with `Ctrl+1` to enter Editor from Docs even without source.
 
@@ -64,6 +66,8 @@ Use **POP OUT** to float it across Activity switches. The drawer closes to give 
 Look up {cmd:open-workbench-docs} in {file:generix/apps/workbench/workbench.lisp}. A caller can pass an existing Workbench directly. Otherwise `surface-workbench` brings the session's Workbench here. The command asks for the last registry section. `display-docs` preserves the filter unless explicitly asked to clear it. An empty Workers list might mean your command name is still in Filter.
 
 `refresh-docs` joins two sorts of evidence under **Keymaps**. Registry rows come from `docs-rows` in {file:generix/apps/workbench/workbench-tour.lisp}. The local Workbench shortcut table lives separately in `*shortcut-rows*`. Check a surprising shortcut against the handler. A help row alone can't tell you whether a focused control receives a keystroke.
+
+Try narrowing the filter until your selected row disappears. Both buttons above the results should turn grey. The Examiner holds onto the descriptor until the selection goes away. Source navigation asks the running definition where it came from. The Handbook asks the edition for a declaration with that kind and name. For commands and protocols it checks the Lisp package too. A newly loaded definition might have source but no passage in the published book.
 
 ### Following the pane {#owner}
 

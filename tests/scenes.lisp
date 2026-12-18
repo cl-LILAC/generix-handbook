@@ -177,7 +177,6 @@
     (call-with-window
      session app "lisp-workbench"
      (lambda (win)
-       (declare (ignore win))
        (wb::display-docs app :commands :clear-filter t)
        (let ((field (wb::widget app :docs-filter)))
          (setf (ui-value field) "open-workbench-docs")
@@ -185,6 +184,14 @@
          (wb::select-doc app cmd)
          (assert (ui-enabled-p (wb::widget app :doc-source)))
          (picture session "examiner")
+         (click-node session win (wb::widget app :doc-handbook))
+         (let* ((reader (ui-find-node (wb::widget app :reader-host) :handbook-reader))
+                (place (generix.handbook::current reader)))
+           (assert (eq :reference (generix.handbook::place-kind place)))
+           (assert (eq cmd (ui-object (ui-find-node reader :reader-inspect))))
+           (picture session "declaration"))
+         (wb::display-docs app :commands)
+         (wb::select-doc app cmd)
          (wb::open-doc-source app)
          (assert (equal "workbench.lisp"
                         (file-namestring (generix.editor:buffer-pathname

@@ -333,6 +333,8 @@
     (assert (equal "bindings" (hb::place-value (hb::current panel))))
     (assert (eq win (from-listener session "first-steps"
                                    "(generix.handbook:open-handbook (find-setting :window-gap))")))
+    (assert (eq :reference (hb::place-kind (hb::current panel))))
+    (assert (equal "window-gap" (hb::item-target (hb::place-value (hb::current panel)))))
     (assert (ui-find-node (ui-find-node root :reader-article) '(:page "settings")))
     (format t "~&[PASS] Meta-Run, native key lookup, Settings, Listener links and Handbook history.~%")))
 

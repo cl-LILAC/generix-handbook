@@ -5,7 +5,7 @@
 (defparameter *volumes*
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
-     :tests (desk-settings desk-config desk-windows window-policy desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
+     :tests (desk-settings desk-config desk-windows dividing window-policy desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
              escape names input themes)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
@@ -14,7 +14,7 @@
     (:id "workbench" :label "Workbench" :title "Working in the live desktop"
      :files "pages/workbench/*.md" :output "WORKBENCH.md"
      :intro "Look up a command, open its definition and follow the next keystroke to the right pane. Before saving anything, find out which copy you have."
-     :tests (bench-book workbench-languages tour)
+     :tests (bench-book workbench-languages tour notes-mcp)
      :groups (("workbench" . "Follow the focus") ("notes" . "Keep your place")
               ("glish" . "Other languages")))
     (:id "apps" :label "Applications" :title "Everyday applications"
@@ -26,7 +26,7 @@
     (:id "sessions" :label "Sessions" :title "Sessions, agents and terminals"
      :files "pages/agents/*.md" :output "SESSIONS.md"
      :intro "Leave a mark in a shell and find it from another client. Then trace who owns the process, who can type, and where an approval goes."
-     :tests (agents-book agent-desk switchyard)
+     :tests (agents-book agent-desk switchyard session-focus)
      :groups (("side2" . "Keep a session") ("cl-side2" . "Follow the connection")
               ("agents-at-your-desk" . "Work with agents")))
     (:id "system" :label "LILAC OS" :title "Running LILAC OS"
@@ -81,7 +81,8 @@
     ("calendar" "agenda"
      ("agenda" "Calendar" "Leap day with one appointment. The new daily note indicator means the note has yet to be created."))
     ("workbench" "examiner"
-     ("examiner" "Examiner" "The filter leaves one command. Its documentation and the Open Source button come from the running Workbench."))
+     ("examiner" "Examiner" "The filter leaves one command. Its documentation and the Open Source button come from the running Workbench.")
+     ("declaration" "Handbook" "The reference identifies the package and the accepted argument. Read in context takes you to a chapter that uses this command."))
     ("workbench" "split"
      ("workbench-split" "Find the call" "Read down from the highlighted definition at left to (display-docs app (docs-section app)). The right pane still has the same filter."))
     ("epoch" "map"

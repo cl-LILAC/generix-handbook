@@ -121,7 +121,13 @@ Try this in the Listener. The heading lives below the user instructions. Which r
 (generix.handbook:open-handbook "bindings#lookup")
 ```
 
-{cmd:open-handbook} follows the existing reader, selects **Keyboard shortcuts** and exposes at least the Lisp hacker section. Pass a setting descriptor instead, for instance `(generix.handbook:open-handbook (find-setting :window-gap))`, to search the book for an object. The same operation backs **Find in Handbook** in the Inspector for commands, settings and applications.
+{cmd:open-handbook} follows the existing reader, selects **Keyboard shortcuts** and exposes at least the Lisp hacker section. Try passing the object itself.
+
+```lisp
+(generix.handbook:open-handbook (find-setting :window-gap))
+```
+
+The reader opens the matching setting in the index. The same operation backs **Find in Handbook** in the Inspector for commands, settings, apps and protocols. A live definition missing from the edition starts a text search. For a presented object such as a Hacker News story, the reader looks for its presentation type. The story's text stays out of the query.
 
 Try a direct index lookup. What is the declared type and default of the setting below? Follow **Read in context** to the [[settings#font|font experiment]]. Now open the setting in the Inspector and compare its current value.
 

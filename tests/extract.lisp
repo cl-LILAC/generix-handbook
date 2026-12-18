@@ -1,7 +1,7 @@
 (in-package #:generix-handbook)
 
 (defun run-extract-tests (records &optional volume)
-  "Check a snapshot of stock Generix, without requiring its packages."
+  "Check a fresh snapshot against the stock Generix used for extraction."
   (let ((seen (make-hash-table :test 'equal)))
     (dolist (row records)
       (let* ((name (getf row :name))
@@ -11,6 +11,15 @@
         (setf (gethash id seen) t)
         (assert (string= name (string-downcase name)))
         (assert (or (null owner) (string= owner (string-downcase owner))))
+        ;; The reader accepts books from another revision. Check this
+        ;; correspondence only here, against the matching live registries.
+        (when (and (not volume)
+                   (member (getf row :kind) '("app" "setting" "cmd" "protocol") :test #'equal))
+          (assert (funcall (find-symbol "LIVE-DESCRIPTOR" :generix.handbook)
+                           (getf row :kind) name owner) () "No live descriptor for ~S" id))
+        (when (equal "key" (getf row :kind))
+          (assert (notany (lambda (chord) (search "0x" chord)) (getf row :chords))
+                  () "No human-readable name for a stock shortcut ~S" id))
         (assert (stringp (getf row :label)))
         (assert (stringp (getf row :doc)))
         (assert (not (find-if (lambda (c) (member c '(#\Newline #\Return #\Tab)))

@@ -54,7 +54,7 @@ These are three complete requests, one per line. A client sends them in order. T
 ```
 
 1. {mcp:sys_status} reports `workspace` and `activity` both equal to `"dev"`, one output and `window_count` of 2 in our example. The count includes other Activities. This reply also carries the app catalogue, registered agent count and a merge queue summary.
-2. {mcp:sys_list_apps} returns just the catalogue under `apps`. Here it contains one entry with `name` equal to `"lamp"` and `title` equal to `"Lamp"`. You can skip this second request if you already have the first reply.
+2. {mcp:sys_list_apps} returns the app list under `apps`. Here it contains one entry with `name` equal to `"lamp"` and `title` equal to `"Lamp"`. You can skip this second request if you already have the first reply.
 3. {mcp:sys_list_windows} supplies the missing evidence. Here's the complete `result.structuredContent` for request 103.
 
 ```json
@@ -127,7 +127,7 @@ On a live socket worker, {sym:desktop-call} hands a server-built function to {sy
 Read the outer JSON-RPC envelope first. If it contains a result, check the tool’s own error flag before using the data.
 
 - **JSON-RPC error `-32602`**. Sending `{"surface_id":"9223372036854775809"}` as focus arguments uses an unknown field. The advertised fields are `id` and `title`. The server also accepts decimal strings in `id`, including a raw surface ID, though the schema advertises an integer. The small integer works with strict clients.
-- **`result.isError` true and `No matching window`**. The handler ran. A known small ID whose window has closed stays stale. If you supplied both an ID and a title, the ID wins even on a miss. List again and reconsider the target. Launching a replacement could lose the very state you wanted to examine.
+- **`result.isError` true and `No matching window`**. The handler ran. A known small ID whose window has closed stays stale. If you supplied both an ID and a title, the ID wins even on a miss. List again and reconsider the target. Launching a replacement could lose the state you wanted to examine.
 - **`Window target changed. List windows again.`**. A callback can close a window and leave another occupant in its table slot. The Activity might have switched already. Check where you are before proceeding. After a transport timeout, likewise assume the action may have run.
 
 Request 104 explains why this matters. {sym:focus-target} passes the original surface ID to {sym:reveal-window} in {file:generix/lisp/session.lisp}. The session can run {cmd:switch-activity} and its hooks. It looks up the original ID again before invoking {cmd:focus-window} on a live entry. The system tool checks identity again after focus and while preparing its reply. These checks protect one operation. No reservation spans the gap between listing and acting.

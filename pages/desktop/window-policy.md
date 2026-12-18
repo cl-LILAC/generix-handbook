@@ -103,6 +103,8 @@ Return to the two layout readings. Writing {setting:default-layout} in Settings 
 
 Now imagine DEV in BSP and WEB in TABBED. You're on WEB when you change the focus setting. Autosave exports every Activity's stable key, display name and layout. A fresh login can start on DEV while retaining WEB's tabbed layout for your return. In the private test we repeat this with the stored default set to FLOATING. The same two Activity layouts survive.
 
+Restoring a floating layout can also place windows while you're looking at another Activity. Suppose DEV has a floating clock and you restore WEB on a 1000 by 700 work area. Two WEB windows can start at (210, 119) and (236, 145). The 26-unit offset counts earlier floating windows on **this Activity and this output**. A window on DEV or a second monitor leaves the count alone. At six the pattern repeats. Seeing one window doesn't tell you how many are there. Check [[windows#inventory|the inventory]].
+
 **Check older exports once.** Search the generated `settings.lisp` for `switch-layout-mode` after `apply-activity-config`. Older exports can end the layout section with an unqualified command such as `(invoke-command 'switch-layout-mode :TABBED)`. That command acts on whichever Activity is current when the file loads. Saving on WEB could make DEV tabbed next time. Review each Activity, correct its mode, then use **Export config** in Settings. Check the new file before relying on the next login. Keep handwritten startup commands in `config.lisp`.
 
 ### Who should wake up while the pointer rests? {#corner}

@@ -55,8 +55,8 @@ try-desktop:
 	sh examples/try-desktop.sh
 desktop-smoke:
 	sh tests/workspace.sh
-scenes-test:
-	sh tests/workspace.sh scenes
+scenes-test: preview
+	GENERIX_HANDBOOK_DIR="$(CURDIR)/build" sh tests/workspace.sh scenes
 world-test:
 	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
 packaged-test:
