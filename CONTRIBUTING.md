@@ -1,6 +1,18 @@
 # Working on the Handbook
 
-Use the [reading copies](README.md) for the published edition. Edit the [Desktop chapters](pages/desktop/) and [Studio chapters](pages/). Both are drafts. A passing test can verify a claim, but the decision that a chapter teaches its subject still needs a reader.
+A passing check can tell you that a shortcut still exists. A reader can tell you whether they could get back to work after losing it. Aim for both. The [reading copies](README.md) are generated. Edit the drafts under [pages](pages/).
+
+| Volume | Chapter sources | Make target prefix |
+| --- | --- | --- |
+| Desktop | [desktop](pages/desktop/) | `desktop` |
+| Workbench | [workbench](pages/workbench/) | `workbench` |
+| Applications | [apps](pages/apps/) | `apps` |
+| Sessions | [agents](pages/agents/) | `sessions` |
+| LILAC OS | [system](pages/system/) | `system` |
+| Building Generix | [build](pages/build/) | `build` |
+| CHROMA Studio | [chroma.md](pages/chroma.md) and its neighbors | `chroma` |
+
+For a complete example, [follow a changed focus request into three chapters](examples/BUILD.md#chapter-maintaining). It includes editing a lesson in a pipe and deliberately breaking a link.
 
 ## Start during a refactor
 
@@ -8,9 +20,10 @@ You can start even if the new desktop won't compile. The command-line tools use 
 
 ```sh
 make test lint
-bin/lilac-handbook lookup "working tree"
+bin/lilac-handbook lookup 'Window target changed'
 bin/lilac-handbook which lisp/world.lisp:157
 bin/lilac-handbook which cmd:open-calendar
+bin/lilac-handbook lint pages/workbench/notes.md
 bin/lilac-handbook show bindings --reader user
 ```
 
@@ -22,16 +35,18 @@ With a local copy of the relevant repository and both commits in its history, co
 make drift
 make drift REV=origin/main
 make drift-os
+make drift-repo REPO=side2d
+make drift-all
 ```
 
-These commands read Git data. They don't fetch, check out, build or evaluate the candidate. With no `REV` the endpoint is the local repository's HEAD. Uncommitted changes are excluded. If your checkout is shallow, fetch the edition commit and the target first.
+These commands read Git data. They don't fetch, check out, build or evaluate the candidate. With no `REV` the endpoint is the local repository's HEAD. `drift-all` uses each repository's own HEAD and returns a failure if a comparison is unavailable. Uncommitted changes are excluded. If your checkout is shallow, fetch the edition commit and the target first.
 
-A preview does load the local sources. Any tracked change or untracked file reported by Git in Generix, including a Makefile or launcher, marks the preview for review. Git ignores the normal build products. Before publication the edition check requires clean Generix and cl-side2 checkouts and matching revision links in the README.
+A preview loads the Generix and cl-side2 checkouts. Git reports tracked changes and untracked files, including extensionless launchers. A dirty checkout no longer matches a reviewed revision. Normal ignored build products don't affect this check. The eight other projects have explicit pins in [snapshot.lisp](src/snapshot.lisp). The [release check](tests/edition.mjs) requires all ten clean checkouts and matching public links.
 
 1. Start with **definition**. The diff touched lines inside a cited declaration, including its body. The report uses the old coordinates, so deletion still works. A key contributes its command and the global map. A renamed file counts as losing the old path.
 2. Check **file**. A chapter cites the whole file or a more precise location was unavailable. A C backend, a method implementing a protocol, or an OS handoff often needs this review.
 3. Scan **nearby**. The file changed elsewhere. The report groups these chapters so a large shared file doesn't bury direct evidence.
-4. Check **outside** for new machinery and missing coverage. A new caller, method or default can change behavior without touching a cited definition. A clean report alone says little about those paths. A changed cl-side2 checkout gets a separate warning. This edition doesn't track its individual declarations.
+4. Check **outside** for new machinery and missing coverage. A new caller, method or default can change behavior without touching a cited definition. A clean report alone says little about those paths. A changed cl-side2 checkout gets a separate warning. Use `make drift-repo REPO=cl-side2` to check its files.
 
 ### A worked comparison
 
@@ -46,15 +61,38 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach bb92f7f
+git -C ../generix checkout --detach 023ee1c
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
 ```
 
-Open `build/index.html`. The preview also writes `build/DESKTOP.md`, `build/CHROMA.md`, the standalone `build/chroma.html`, `build/handbook.json` and a proposed `build/evidence.sexp`. Local previews leave the published evidence in place. `make export` writes the interchange data alone. `make check` resolves references against a fresh snapshot and `make snapshot` refreshes the cache alone.
+Open `build/index.html`. A full preview also writes seven Markdown books, `build/REFERENCE.md`, the Studio download `build/chroma.html`, `build/handbook.json`, figures and `build/evidence.sexp`. Your preview leaves the published evidence in place. `make export` writes the interchange data, `make check` checks references against a fresh snapshot and `make snapshot` refreshes the cache alone.
 
-`make desktop-preview` or `make chroma-preview` limits the reader and checks to one book. They still load the shared Generix system. Use `make preview` to restore both. The text reader accepts `--reader user`, `--reader hacker` or `--reader designer`. The offline HTML search spans all included books and levels.
+With only Generix and cl-side2, the preview uses previously reviewed file names from [the evidence](evidence.sexp) and the [command index](command-lines.sexp) for missing sources at matching pins. It can't inspect new files in absent projects. For that, provide the sources as described under [Source revisions](#source-revisions).
+
+Use `make workbench-preview` or another volume prefix for a smaller reader. Links outside it carry the destination book's name. Use `make preview` again for cross-volume navigation. The text reader accepts `--reader user`, `--reader hacker` or `--reader designer`. The search in the HTML reader spans all included chapters, examples and depths.
+
+With the registry cache available, try these lookups.
+
+```sh
+bin/lilac-handbook catalog
+bin/lilac-handbook catalog setting repeat
+bin/lilac-handbook catalog sym reveal-window
+bin/lilac-handbook which cli:'side2d ctl fleet'
+```
+
+## Reading copies
+
+These targets use the published data in `examples/`. They don't load Generix. For a local draft, run `make preview` first and pass `EDITION=build` to the targets below. Use Python 3.10 or newer. The PDF and reflow checks also need Node 18 or newer, Chrome and `pdftotext` from Poppler. Set `CHROME` to your executable if it differs from `google-chrome-stable`.
+
+```sh
+make epub
+make pdf
+make reading-test
+```
+
+Look in `build/` for `Generix-Handbook.epub` and `Generix-Handbook.pdf`. The PDF uses two passes to resolve page numbers. [The checks](tests/reading.py) rebuild the EPUB to compare bytes, resolve internal links, compare the figures and listings, and reflow each reading document in a narrow browser with no online requests. PDF timestamps can change. Only the EPUB goes into Git. The readings include the outcomes of the interactive examples. To change their inputs, open the HTML reader.
 
 ## Read a preview in Generix
 
@@ -72,7 +110,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/main/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/023ee1c0b628e87f6ddb9a875ac8b8831853fa74/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -90,7 +128,7 @@ Ordinary exit deletes the temporary home. Keep anything valuable outside it. Thi
 
 ## Test the claims
 
-`make integration` checks both volumes, including a sandbox worker, live evaluations, private keymaps, temporary files, the [window tour](examples/window-tour.lisp) and [two-window experiment](examples/two-windows.lisp). `make desktop-test` and `make chroma-test` select the chapter tests for one volume. Studio reports which emulator checks it skips when SameBoy is absent.
+`make integration` checks the seven volumes, including a sandbox worker, live evaluations, private keymaps, temporary files, the [window tour](examples/window-tour.lisp) and [two-window experiment](examples/two-windows.lisp). `make desktop-test` and `make chroma-test` select the chapter tests for one volume. Use `make system-test` with the LILAC OS and lilac-init sources to run the offline system checks too. Studio reports which emulator checks it skips when SameBoy is absent.
 
 | When the report points to | Check these experiments first |
 | --- | --- |
@@ -98,20 +136,47 @@ Ordinary exit deletes the temporary home. Keep anything valuable outside it. Thi
 | Windows, screenshots, Front Panel | [Surface reuse, layout and refused copies](tests/desk-windows.lisp) · [Panel state](tests/desk-panel.lisp) |
 | Presentations, File Browser, Calendar | [Objects and preview writes](tests/desk-objects.lisp) · [Events, notes and deletion](tests/desk-calendar.lisp) |
 | Running and rebuilding Lisp | [Worker identity and late binding](tests/desk-lisp.lisp) · [Journal, reload and replay](tests/desk-world.lisp) |
-| A gesture, an opener or the nested window | [The compositor test](tests/workspace.lisp) |
+| Workbench, identity and writes | [Buffers, local and remote pages](tests/bench-book.lisp) · [Notes over MCP](tests/notes-mcp.lisp) · [Close and Stow](tests/lifetimes.lisp) |
+| A gesture, an opener or the nested window | [Headless input](tests/workspace.lisp) · [Application scenes](tests/scenes.lisp) · [Compositor](tests/compositor.lisp) |
+| Network applications | [Delayed replies and destinations](tests/network-apps.lisp) · [Quota](tests/quota.lisp) |
+| The session and its agents | [Terminal operations](tests/agents-book.lisp) · [Agent requests](tests/attention.lisp) · [Window identity](tests/session-focus.lisp) |
+| Startup, services and distribution | [Offline clients](tests/system-offline.lisp) · [Login](tests/login.lisp) · [Service definitions](tests/definitions.lisp) · [Transfer](tests/transfer.lisp) |
 
 **Desktop input.** With the two libraries built, these tests run without a physical display.
 
 ```sh
-make desktop-smoke
+make scenes-test
+GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/bb92f7fc5d30ae69130832fee57c619232a9b6e3/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/023ee1c0b628e87f6ddb9a875ac8b8831853fa74/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
-For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
+For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 
-After staging the edition and building that disposable generation, run `make packaged-test` here with `LILAC_OS_DIR` set to the same checkout. [The packaged reader test](tests/packaged.lisp) starts its `build/gen-001/generix-desktop` as a worker with the book overrides removed. It checks that the command exists, the installed data matches this release, two deep links resolve and every figure decodes in place.
+After staging the edition and building that disposable generation, run `make packaged-test` here with `LILAC_OS_DIR` set to the same checkout. [The packaged reader test](tests/packaged.lisp) starts its `build/gen-001/generix-desktop` as a worker with the book overrides removed. It checks that the command exists, the installed data matches this release, the deep links, command index and reading paths resolve and every figure decodes in place. To check a generation built from the preview JSON and figures, use `make packaged-test EDITION=build`. The normal staging command above always uses `examples/`.
+
+**Login and session exercises.** With the relevant sources, these checks need no running desktop or production daemon.
+
+```sh
+make trace-login
+make system-offline
+make try-train
+make try-routing
+make try-writers
+```
+
+[The login trace](examples/login-trace.lisp) substitutes a recorder at the point where the LILAC OS provider would launch a process. The offline checks use lilac-init too. [The mock merge train](examples/try-train.sh) creates and removes a Git repository. [The two SIDE2 experiments](examples/try-writers.py) launch a private daemon with empty fleet information, a fresh state directory and private sockets. Build the sibling `side2d/build/side2d` first or set `SIDE2D` to an absolute path. Neither exercise needs a live terminal.
+
+**Shell and shaders.** In trusted sibling glish and glisp checkouts with their build dependencies installed, build the shell and the EGL library.
+
+```sh
+make -C ../glish -j1 all
+make -C ../glisp -j1 egl
+make companion-test
+```
+
+[The companion check](tests/companions.lisp) compares actual glish pipelines with the chapter and exercises the shader compiler and a software EGL render. Set `GENERIX_GLISH_BIN`, `GLISP_DIR` and `GLISP_EGL_LIB` for nonstandard builds.
 
 **Studio.** Install a C toolchain, Make, RGBDS and Python 3.10 or newer. Build the boot images before the Generix shim.
 
@@ -125,22 +190,69 @@ make emulator-test
 
 This requires the emulator. It runs [the local MCP client](examples/studio_probe.py) with A held and tapped, with and without watchpoints. See [setup notes](examples/CHROMA.md#chapter-chroma-no-libsameboy) if the game never starts.
 
+## Source revisions
+
+The [edition data](examples/handbook.json) lists the exact commits in `repos`. The default layout has one sibling per project. To use a separate checkout, set the uppercased name with hyphens converted to underscores and a suffix of `_DIR`. For example, export `LILAC_OS_DIR` for lilac-os and `GENERIX_FONT_DIR` for generix-font. Use absolute paths.
+
+To reproduce the published edition away from working repositories, the following commands show the pins and optionally create **new detached worktrees** in an empty directory. They expect all ten repositories as siblings with those commits already present. The second step writes Git worktree metadata in each repository. Skip it if `make verify-published` passes or if you only need a preview.
+
+```sh
+python3 -c 'import json
+for project, sha in json.load(open("examples/handbook.json"))["repos"].items():
+    print(project, sha)'
+make verify-published
+```
+
+Use a separate shell for the temporary overrides. The shell functions below work in Bash.
+
+```bash
+edition_roots=$(mktemp -d)
+edition_pins() {
+  python3 -c 'import json
+for project, sha in json.load(open("examples/handbook.json"))["repos"].items():
+    print(project, sha)'
+}
+while read -r project sha; do
+  target="$edition_roots/$project"
+  git -C "../$project" worktree add --detach "$target" "$sha" || break
+  name=$(printf '%s' "$project" | tr '[:lower:]-' '[:upper:]_')
+  export "$name"_DIR="$target"
+done < <(edition_pins)
+make verify-published
+```
+
+Use the environment in this shell for the checks. Build any required shims in those worktrees. When finished, before changing editions, remove only the temporary worktrees you made. Git will refuse a worktree with ordinary uncommitted changes. Save any ignored build outputs you want to keep.
+
+```bash
+while read -r project sha; do
+  target="$edition_roots/$project"
+  if test -f "$target/.git"; then
+    git -C "../$project" worktree remove "$target"
+  fi
+done < <(edition_pins)
+rmdir "$edition_roots"
+```
+
+`make verify-published` expects the exact ten revisions recorded with the edition. `make verify-roots` is for developing a new edition. It accepts clean local Generix and cl-side2 commits and requires the other eight checkouts to match the pins in [snapshot.lisp](src/snapshot.lisp). Neither command fetches or builds anything.
+
 ## Write and release
 
 Start with a concrete task. Give the reader an expected result and a way to undo edits. In **Under the hood**, ask them to predict something before showing the measurement. In **System design**, follow the state across a boundary. Identify who could fix the failure and what else would change. Connect a consequential open question to [the investigation notes](INVESTIGATIONS.md).
 
-- Follow [a chapter](pages/desktop/inside-generix.md) for the header, heading levels and anchors. Page IDs are shared by all books. Keep links within a volume so it can build alone. Use `[[world#reload|Reload]]` for a chapter link.
+- Follow [a chapter](pages/desktop/inside-generix.md) for the header, heading levels and anchors. Page IDs are shared by all books. Link across volumes when the next step belongs to another book. Test the combined reader and the individual volume. Use `[[world#reload|Reload]]` for a chapter link.
 - Use typed references such as `{cmd:open-calendar}`, `{key:open-meta-run}`, `{setting:window-gap}` and `{sym:plan-reload}`. Add important supporting files and declarations to `covers`. The [resolver](src/resolver.lisp) includes inline references in reverse lookup. The [extractor](src/extract.lisp) records where a definition starts and ends.
 - Add an executable check for an important claim. Use known, reviewed code in the test and compare it with the listing. Never send arbitrary Markdown to an evaluator. Keep I/O in disposable fixtures. The [layout diagram](src/tiles.lisp) records the rectangles produced by the engine itself.
-- Keep `verified` tied to the revision you actually reviewed. A changed or dirty Generix preview displays a notice. Updating a reference or rebuilding won't silently advance the chapter's verification. Update the explicit OS pin and allowlist in [the snapshot code](src/snapshot.lisp) when rechecking the World handoff.
-- To refresh figures, run `HANDBOOK_CAPTURE=1 make desktop-smoke` or `HANDBOOK_CAPTURE=1 make emulator-test`. Review the results under `build/captures/` for legibility and private data before copying the intended files into [examples/figures/](examples/figures/). Check the date in the text, the clock overlay bounds and the Studio widget measurements. The World review image is a separate Generix test capture from a throwaway home.
+- Keep `verified` tied to the revision you actually reviewed. A changed or dirty Generix preview displays a notice. Updating a reference or rebuilding won't silently advance the chapter's verification. When a companion changes, review the relevant drift report before updating [the pins](src/snapshot.lisp). For a dispatch change inspect [commands.py](src/commands.py), run `make refresh-commands` and review [the generated index](command-lines.sexp) against the source. The index also includes targeted notes on command behavior.
+- To refresh figures, run `HANDBOOK_CAPTURE=1 GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke`, `HANDBOOK_CAPTURE=1 make scenes-test` or `HANDBOOK_CAPTURE=1 make emulator-test`. Review the results under `build/captures/` for legibility and private data before copying the intended files into [examples/figures/](examples/figures/). Check the date in the text, the clock overlay bounds and the Studio widget measurements. The World review image is a separate Generix test capture from a throwaway home.
 
-For a release, make the pinned LILAC OS commit available to Git, for example with `git clone https://github.com/cl-LILAC/lilac-os.git ../lilac-os`. The release check reads the cited files at that commit without requiring that checkout to be on its main branch. Use clean Generix and cl-side2 sources, `base64`, Node 18 or newer and Chrome. Set `CHROME` to the executable if needed.
+For a release, provide clean sources, `base64` and the [reading copy dependencies](#reading-copies). Run the relevant behavioral checks above before changing the recorded `verified` lines. Keep the reviewed commits in the README in sync with the edition.
 
 ```sh
-make edition-test
+make verify-roots
+make check integration
 make edition
+make verify-published
 git diff --check
 ```
 
-The [browser test](tests/browser.mjs) exercises both volumes offline at six widths. The [edition test](tests/edition.mjs) compares the generated copies, captures, examples and links with the sources. `make edition` runs these checks before copying the public outputs and evidence. Run the relevant behavioral tests above separately. Review the generated diff and the pictures before publishing.
+`make edition-test` runs the publication checks without changing tracked reading copies. `make edition` runs the same checks, then copies the seven books, reference, both HTML readers, browser images, machine-readable data, EPUB and evidence. The [browser test](tests/browser.mjs) exercises the books offline at six widths. The [edition test](tests/edition.mjs) checks source coordinates and revisions, chapter depths, links, examples, shortcut labels, image contents and the embedded data. Inspect both the prose and the pictures. A change in the semantics of a command can leave every link intact.
