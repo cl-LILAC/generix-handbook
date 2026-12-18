@@ -70,7 +70,12 @@ body[data-volume=desktop] #progress{background:#228473}
 .rail a.pending{color:var(--muted)}
 .rail a.pending:after{content:" +";color:var(--accent)}
 aside p{font:13px/1.55 var(--sans);color:var(--muted);margin:13px 0}
-.revision{margin:18px 0 3px 10px;font:12px/1.65 var(--mono);color:var(--muted)}
+.revision{margin:18px 0 3px 10px;font:12px/1.65 var(--mono);color:var(--muted);text-align:left}
+.revision:hover{color:var(--accent);text-decoration:underline}
+.sources dl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:2px 16px;font-size:14px}
+.sources dt,.sources dd{margin:0;padding:5px 0;overflow-wrap:anywhere}
+.sources dd{font:12px/1.45 var(--mono)}
+@media(max-width:520px){.sources dl{display:block}.sources dd{padding-top:0;margin-bottom:6px}}
 .download{display:flex;align-items:start;gap:6px;font:500 12px/1.45 var(--mono);padding:6px 2px;text-align:left;overflow-wrap:anywhere;color:var(--accent)}
 #back-top{font-size:13px;color:var(--rail);padding:7px 0;margin-top:12px}
 article{min-width:0;padding-bottom:80px}
@@ -285,7 +290,7 @@ mark{background:#ffe3a3}
 <main>
  <aside class="left"><div class="volume">Volumes</div><nav id="shelf" class="shelf" aria-label="Volumes"></nav>
   <nav id="page-list" class="book-nav" aria-label="Chapters"></nav>
-  <div class="revision"></div>
+  <button class="revision" aria-label="Source revisions"></button>
  </aside>
  <article id="chapter" tabindex="-1"></article>
  <aside class="right"><div class="caps">In this chapter</div><nav class="rail" aria-label="Sections"></nav>

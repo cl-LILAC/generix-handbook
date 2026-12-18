@@ -103,11 +103,22 @@ command in the directory. A key or symbol can name the same declaration."
             ((find ch "\\`*_[]<>|&~") (format out "&#~D;" (char-code ch)))
             (t (write-char ch out))))))
 
+(defun reference-name (record revisions)
+  ;; Dirty checkouts have real local coordinates but no permalink to
+  ;; those exact bytes. Continue to fail for missing or invalid addresses.
+  (let ((label (reference-markdown-text (getf record :label)))
+        (url (source-url record revisions)))
+    (cond (url (format nil "[~A](~A)" label url))
+          ((source-address record)
+           (format nil "~A<br>`~A~@[:~D~]`" label (getf record :source) (getf record :source-line)))
+          (t (error "Missing source for ~a ~a" (getf record :kind) (getf record :target))))))
+
 (defun write-reference (catalog pages revisions)
   (write-atomically (at-root "build/REFERENCE.md")
     (lambda (out)
       (format out "# Generix reference~%~%")
-      (format out "Find a name, chord or operation with your reader's Find command. Follow a name to the exact declaration in this edition. **Read** links to chapters that use the entry. A blank means the entry has no direct chapter reference yet.~%~%")
+      (write-source-list revisions out)
+      (format out "Find a name, chord or operation with your reader's Find command. A linked name opens its declaration at the reviewed revision. In a local preview you may see a path and line number instead. **Read** links to chapters that use the entry. A blank means the entry has no direct chapter reference yet.~%~%")
       (format out "The descriptions come from the stock registries. Bindings and defaults may differ on your desktop. See [the live keymap](DESKTOP.md#chapter-bindings) and [settings](DESKTOP.md#chapter-settings) before making a change.~%~%")
       (dolist (group *catalog-kinds*)
         (destructuring-bind (kind title guide) group
@@ -120,10 +131,8 @@ command in the directory. A key or symbol can name the same declaration."
           (format out "~%<a id=\"registry-~A\"></a>~%~%## ~A~%~%" kind title)
           (format out "| Name | Stock declaration | Read |~%| --- | --- | --- |~%")
           (loop for r across catalog when (equal kind (getf r :kind)) do
-            (let ((name (getf r :target)) (label (getf r :label))
-                  (url (source-url r revisions)))
-              (unless url (error "Missing source link for ~a ~a" kind name))
-              (format out "| [~A](~A)" (reference-markdown-text label) url)
+            (let ((name (getf r :target)) (label (getf r :label)))
+              (format out "| ~A" (reference-name r revisions))
               (unless (string-equal label name)
                 (format out "<br>~A" (reference-markdown-text name)))
               (when (and (getf r :owner) (not (equal kind "mcp")))

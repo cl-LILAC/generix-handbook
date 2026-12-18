@@ -219,17 +219,37 @@
                       name (remove #\Newline (remove #\Return encoded))))))))
     (write-line "</template>" out)))
 
-(defun source-url (record revisions)
+(defun source-address (record)
   (let ((source (getf record :source)))
     (when source
       (multiple-value-bind (repo path) (split-first #\/ source)
-        (let ((sha (getf revisions (project-key repo))))
-          (when (and (commit-id-p sha) path
-                     (every (lambda (c) (or (alphanumericp c) (find c "/._-"))) path)
-                     (not (intersection '("." ".." "") (uiop:split-string path :separator '(#\/))
-                                        :test #'equal)))
-            (format nil "https://github.com/cl-LILAC/~a/blob/~a/~a~@[#L~D~]"
-                    repo sha path (getf record :source-line))))))))
+        (when (and (project-key repo) path
+                   (every (lambda (c) (or (alphanumericp c) (find c "/._-"))) path)
+                   (not (intersection '("." ".." "") (uiop:split-string path :separator '(#\/))
+                                      :test #'equal)))
+          (values repo path))))))
+
+(defun source-url (record revisions)
+  (multiple-value-bind (repo path) (source-address record)
+    (when repo
+      (let ((sha (getf revisions (project-key repo))))
+        (when (commit-id-p sha)
+          (format nil "https://github.com/cl-LILAC/~a/blob/~a/~a~@[#L~D~]"
+                  repo sha path (getf record :source-line)))))))
+
+(defun short-revision (sha)
+  (cond ((commit-id-p sha) (subseq sha 0 7))
+        ((and sha (> (length sha) 40) (commit-id-p (subseq sha 0 40)))
+         (format nil "~a+local" (subseq sha 0 7)))
+        (t "local")))
+
+(defun write-source-list (revisions out)
+  (format out "<details>~%<summary>Source revisions for this edition</summary>~%~%")
+  (loop for (repo sha) on revisions by #'cddr do
+    (if (commit-id-p sha)
+        (format out "- [~(~A~)](https://github.com/cl-LILAC/~(~A~)/tree/~A) `~A`~%" repo repo sha sha)
+        (format out "- ~(~A~) · `~A` · Local sources have no pinned links.~%" repo (short-revision sha))))
+  (format out "~%</details>~%~%"))
 
 (defun md-anchor (id &optional anchor)
   (format nil "chapter-~A~@[-~A~]" id anchor))
@@ -363,10 +383,11 @@
       (lambda (out)
         (format out "<!-- Generated from pages/ by make preview. Edit the chapter sources. -->~%~%")
         (format out "# ~A~%~%" (getf volume :title))
-        (format out "Generix Handbook · Draft · Generix `~A`" (subseq (or (getf revision :generix) "unknown") 0 7))
+        (format out "Generix Handbook · Draft · Generix `~A`" (short-revision (getf revision :generix)))
         (when (equal "desktop" (getf volume :id))
           (format out " · LILAC OS `~A`" (subseq (getf revision :lilac-os) 0 7)))
         (format out "~%~%")
+        (write-source-list revision out)
         (format out "~A " (getf volume :intro))
         (format out "Each chapter begins at the controls. **Under the hood** follows the Lisp. **System design** asks where the behavior belongs.~%~%")
         (format out "[Download the searchable offline edition](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/~A.html) · [Setup and verification](../CONTRIBUTING.md)~%~%## Contents~%~%"

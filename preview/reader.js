@@ -48,10 +48,35 @@ dialog.addEventListener("click", e => {
   const r = dialog.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
 });
+function pinned(revision) {
+  return /^[a-f0-9]{40}$/.test(revision);
+}
+function revisionLabel(revision) {
+  if (pinned(revision)) return revision.slice(0,7);
+  return revision?.endsWith("+dirty") ? revision.slice(0,7)+"+local" : "local";
+}
+function showSources() {
+  openDialog("Which sources am I reading?", "sources");
+  details.append(el("p","The links below open the recorded source trees on GitHub. Your running desktop may have different code. A local path without a link belongs to an unpinned preview."));
+  const list=el("dl");
+  for (const [repo,rev] of Object.entries(book.repos)) {
+    const name=el("dt");
+    if (pinned(rev) && /^[a-z][a-z0-9-]*$/.test(repo)) {
+      const a=link(repo+" ↗","https://github.com/cl-LILAC/"+repo+"/tree/"+rev);
+      a.target="_blank";
+      a.rel="noopener noreferrer";
+      name.append(a);
+    } else name.textContent=repo;
+    list.append(name,el("dd",rev || "local"));
+  }
+  details.append(list);
+  if (allPages.some(p=>p.id==="maintaining"))
+    details.append(link("Compare these revisions with your checkout →","#maintaining#checkout"));
+}
 function sourceLink(part,label) {
   const line=part["source-line"];
   const [repo,...parts]=part.source.split("/"), rev=book.repos[repo];
-  if (!Object.hasOwn(book.repos,repo) || !/^[a-z][a-z0-9-]*$/.test(repo) || parts.some(s=>!s || s==="." || s==="..") || !/^[a-f0-9]{40}$/.test(rev)) return el("code",label);
+  if (!Object.hasOwn(book.repos,repo) || !/^[a-z][a-z0-9-]*$/.test(repo) || parts.some(s=>!s || s==="." || s==="..") || !pinned(rev)) return el("code",label);
   const path=parts.map(encodeURIComponent).join("/");
   const a=link(label+" ↗", "https://github.com/cl-LILAC/"+repo+"/blob/"+rev+"/"+path+(line?"#L"+line:""));
   a.target="_blank";
@@ -105,7 +130,7 @@ function inspect(part, resume) {
   if (record) related(record);
   if (part.source) {
     const line = part["source-line"], label = part.source + (line ? ":" + line : "");
-    details.append(el("h3", "Source · " + (book.repos[part.source.split("/")[0]]?.slice(0,7) || "local")));
+    details.append(el("h3", "Source · " + revisionLabel(book.repos[part.source.split("/")[0]])));
     details.append(sourceLink(part,label));
   }
   if (resume) $(".return-results").focus({preventScroll:true});
@@ -751,7 +776,7 @@ $("#contents").onclick=()=>{
   shelf(books);
   const menu=el("nav",null,"book-nav");
   navigation(menu);
-  details.append(books,menu,el("h3",page.label));
+  details.append(books,button("Source revisions",showSources,"download"),menu,el("h3",page.label));
   const toc=el("nav",null,"rail");
   sections.forEach(s=>sectionLink(s,toc));
   details.append(toc);
@@ -888,7 +913,8 @@ window.addEventListener("keydown",e=>{
     e.preventDefault(); searchBook();
   }
 });
-$(".revision").textContent="Generix · "+sourceRev.slice(0,7);
+$(".revision").textContent="Sources · "+revisionLabel(sourceRev);
+$(".revision").onclick=showSources;
 window.addEventListener("hashchange",route);
 window.addEventListener("scroll",updateProgress,{passive:true});
 window.addEventListener("resize",updateProgress);

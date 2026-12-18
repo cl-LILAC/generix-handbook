@@ -80,6 +80,14 @@ try {
   await delay(450);
   const expected=JSON.parse(fs.readFileSync("build/handbook.json","utf8"));
   const countOf=id=>expected.pages.filter(p=>p.volume===id).length;
+  const publishedSource=/^[0-9a-f]{40}$/.test(expected.repos.generix);
+  await expr("$('.revision').click()");
+  await check("dialog.open && $$('.sources dt').length===Object.keys(book.repos).length");
+  await check("$$('.sources dd').every((item,i)=>item.textContent===(Object.values(book.repos)[i]||'local'))");
+  assert.deepEqual(await expr("$$('.sources a[target=_blank]').map(a=>a.href)"),
+    Object.entries(expected.repos).filter(([,sha])=>/^[0-9a-f]{40}$/.test(sha))
+      .map(([repo,sha])=>"https://github.com/cl-LILAC/"+repo+"/tree/"+sha));
+  await expr("$('#close').click()");
   assert.equal(await expr("$$('#page-list a').length"),countOf("desktop"));
   await check("depth===2 && page.id==='inside-generix' && allPages.length==="+expected.pages.length);
   // A working preview often includes changes past the last reviewed commit.
@@ -94,9 +102,10 @@ try {
   await check("$('#details p a').href.endsWith('CONTRIBUTING.md#try-the-desktop')");
   await expr("$('#close').click()");
   await expr("$('.region[title=\"Selected day\"]').click()");
-  await check("$('.description a').href.includes('/generix/blob/'+sourceRev+'/apps/calendar/calendar.lisp#L')");
+  await check(publishedSource ? "$('.description a').href.includes('/generix/blob/'+sourceRev+'/apps/calendar/calendar.lisp#L')"
+                              : "!$('.description a') && !!$('.description code')");
   await expr("$$('.explore button')[2].click()");
-  await check("$('.description b').textContent==='Window list' && $('.description a').textContent.includes('list-windows')");
+  await check("$('.description b').textContent==='Window list' && $('.description a,.description code').textContent.includes('list-windows')");
   await expr("$('.expand').click(); $('.zoom').click()");
   await check("dialog.open && $('.zoom.full img').naturalWidth===1440");
   await expr("$('#close').click()");
@@ -119,7 +128,8 @@ try {
   await check("$$('.catalog-hit').length===book.catalog.filter(r=>r.kind==='setting').length");
   await expr("$('#details input').value='ui-font-mode'; $('#details input').oninput(); $('.catalog-hit').click()");
   await check("$('.ref-info').textContent.includes('Default :sans') && $('.read-more a[href^=\"#settings\"]')");
-  await check("$('#details a[target=_blank]').href.endsWith('/lisp/theme.lisp#L'+book.catalog.find(r=>r.target==='ui-font-mode')['source-line'])");
+  await check(publishedSource ? "$('#details a[target=_blank]').href.endsWith('/lisp/theme.lisp#L'+book.catalog.find(r=>r.target==='ui-font-mode')['source-line'])"
+                              : "!$('#details a[target=_blank]') && $('#details').textContent.includes('generix/lisp/theme.lisp:')");
   await shot("reference");
   await expr("$('.return-results').click()");
   await check("$('#scope').value==='setting' && $('#details input').value==='ui-font-mode' && document.activeElement===$('.catalog-hit')");
@@ -195,7 +205,8 @@ try {
   await check("$('.description b').textContent.includes('btn-editors')");
   await expr("$$('.figure-head .options button')[2].click()");
   await check("$('.description b').textContent.includes('hack-code-view')");
-  await check("$('.description a').href.includes('studio-ui.lisp#L')");
+  await check(publishedSource ? "$('.description a').href.includes('studio-ui.lisp#L')"
+                              : "!$('.description a') && !!$('.description code')");
   await expr("$('#materials button').click()");
   await check("dialog.open && $('#details pre').textContent===files.get('window-tour.lisp')");
   await expr("$('#details .chip').click()");
@@ -221,7 +232,8 @@ try {
   await expr("$$('.lab .options button')[1].click()");
   await check("$('.flow small').textContent==='chroma_hot_patch'");
   await expr("$$('.flow button')[1].click()");
-  await check("dialog.open && $('#details a').href.includes('/generix/blob/'+sourceRev+'/apps/chroma/studio-bridge.lisp#L')");
+  await check(publishedSource ? "dialog.open && $('#details a').href.includes('/generix/blob/'+sourceRev+'/apps/chroma/studio-bridge.lisp#L')"
+                              : "dialog.open && !$('#details a[target=_blank]') && $('#details').textContent.includes('generix/apps/chroma/studio-bridge.lisp:')");
   await expr("$('#close').click()");
   await go("studio-live#ask-for-one-more-byte");
   await expr("$$('.lab button')[2].click()");
