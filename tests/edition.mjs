@@ -105,6 +105,7 @@ for (const [id,md] of books) {
   assert.equal(here.length,md.split("[Back to contents]").length-1,id);
   for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
+const articles=["README.md","CONTRIBUTING.md","INVESTIGATIONS.md"];
 const generated=new Set([...anchors.keys(),"reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp","Generix-Handbook.epub"]);
 function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
@@ -121,13 +122,17 @@ function links(source, base, current) {
       } else assert.ok(fs.existsSync(local),"Missing "+url+" from "+base);
     }
     if (anchor && anchors.has(dest)) assert.ok(anchors.get(dest).has(anchor),"Missing target "+url);
+    if (anchor && articles.includes(dest)) {
+      const headings=Array.from(read(dest).matchAll(/^#+ (.+)$/gm),m=>
+        m[1].toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,"").replaceAll(" ","-"));
+      assert.ok(headings.includes(anchor),"Missing heading "+url);
+    }
   }
 }
 for (const [id,md] of books)
   for (const base of ["build","examples"]) links(md,base,id.toUpperCase()+".md");
 for (const base of ["build","examples"]) links(reference,base,"REFERENCE.md");
-for (const file of ["README.md","CONTRIBUTING.md","INVESTIGATIONS.md"])
-  if (fs.existsSync(file)) links(read(file),".",file);
+for (const file of articles) links(read(file),".",file);
 
 function figures(source,book) {
   const images=new Map();
@@ -171,6 +176,15 @@ for (const row of data.shortcuts) {
 const sources=new Map();
 const trees=new Map(projects.map(name=>[name,new Set(
   git(name,"ls-tree","-rz","--name-only",data.repos[name]).split("\0"))]));
+// The original investigation notes intentionally keep their historical
+// revisions. Current claims must point to files in the reviewed trees.
+for (const file of articles) {
+  const article=read(file).split("\n## Original desktop investigations\n")[0];
+  for (const [,repo,sha,source] of article.matchAll(/https:\/\/github\.com\/cl-LILAC\/([\w-]+)\/blob\/([^/]+)\/([^#)\s]+)/g)) {
+    assert.equal(sha,data.repos[repo],file+" references a different revision for "+source);
+    assert.ok(trees.get(repo).has(decodeURIComponent(source)),file+" points to missing "+source);
+  }
+}
 const rows=new Set();
 const idOf=r=>[r.kind,r.owner,r.target].join("/");
 const kindOf=(kind)=>data.catalog.filter(r=>r.kind===kind);
