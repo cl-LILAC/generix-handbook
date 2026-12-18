@@ -59,6 +59,8 @@
   ("cli" "cl-init --ctl SOCKET stop" "lilac-init/lisp/main.lisp" 249 "Supervisor shortcut. SOCKET stands for a path. Check the supervisor and scope before use." "Request :system-power (:action :stop)" "lilac-ctl")
  )
  (:lilac-os "80b7f3fa86465e16c85b668fec19d2724a3e3be8"
+  ("cli" "lilac-build desktop" "lilac-os/lisp/build-cli.lisp" 239 "Plan or build a desktop generation. The first system install can also select it for login." "Select --plan, --output PATH, --install or --push REGISTRY. Start with --plan alone." "builder")
+  ("cli" "lilac-build publish" "lilac-os/lisp/build-cli.lisp" 237 "Publish an existing bundle to a registry. This can change the latest version." "BUNDLE --push REGISTRY --id ID [--channel CHANNEL] [--no-latest]" "builder")
   ("cli" "lilac-ctl world confirm" "lilac-os/lisp/world-commands.lisp" 13 "Confirm the running desktop trial." "No command-specific arguments." "lilac-ctl")
   ("cli" "lilac-ctl world discard" "lilac-os/lisp/world-commands.lisp" 8 "Set aside the working copy. Requires explicit confirmation." "[--id VALUE] --yes" "lilac-ctl")
   ("cli" "lilac-ctl world epoch" "lilac-os/lisp/world-commands.lisp" 11 "Read the provenance of a desktop and its OS link." "[ID]" "lilac-ctl")
@@ -104,5 +106,6 @@
   ("cli" "side2d ctl updater" "side2d/tools/side2ctl.cpp" 1047 "Forward the remaining arguments to the updater entry point." "The unified binary has a separate shortcut for the updater." "command-lines")
   ("cli" "side2d ctl wait" "side2d/tools/side2ctl.cpp" 2659 "Wait on a session with a timeout." "The unified binary also accepts side2d wait." "command-lines")
   ("cli" "side2d ctl ws-serve" "side2d/tools/side2ctl.cpp" 1045 "Run the phone WebSocket service." "The unified binary also accepts side2d ws-serve." "command-lines")
+  ("cli" "side2d tui" "side2d/tools/side2_unified.cpp" 168 "Open the console. A failed peer selection can attach locally. Even a read-only attachment can change server state." "[--socket PATH] [--readonly] [--no-resize] [--session ID]" "rescue")
  )
 ))

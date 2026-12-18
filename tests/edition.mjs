@@ -221,6 +221,11 @@ assert.ok(kindOf("protocol").find(r=>r.target==="audio-deck-protocol").detail.in
 assert.ok(kindOf("cmd").find(r=>r.target==="snap-window").chords.includes("Super+Left (:left)"));
 assert.match(kindOf("cli").find(r=>r.target==="side2d ctl fleet").detail,/Keep ctl/);
 assert.match(kindOf("cli").find(r=>r.target==="lilac-ctl world save").detail,/--base VALUE/);
+for (const [target,chapter] of [["side2d tui","rescue"],["lilac-build desktop","builder"],["lilac-build publish","builder"]]) {
+  const entry=kindOf("cli").find(r=>r.target===target);
+  assert.equal(entry.guide,chapter);
+  assert.ok(entry.chapters.includes(chapter),target);
+}
 assert.equal(kindOf("glish").find(r=>r.target==="type").guide,"glish");
 const studioIds=new Set(studio.pages.map(p=>p.id));
 assert.deepEqual(studio.catalog, data.catalog

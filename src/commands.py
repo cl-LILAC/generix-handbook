@@ -145,6 +145,19 @@ def controls():
             detail = f'Keep ctl. The bare name side2d {verb} falls through to the daemon entry point.'
         yield 'cli', 'side2d ctl ' + verb, path, n, CONTROL[verb], detail, 'command-lines'
 
+    # The rescue console has its own entry point. It never enters side2ctl.
+    branch = '  if (cmd == "tui") {'
+    if app.count(branch) != 1 or 'side2_tui_main(' not in '\n'.join(
+            app[app.index(branch):app.index(branch)+7]):
+        raise ValueError('Review the SIDE2 console dispatch')
+    console = '\n'.join(blob('side2d', 'tools/tui.cpp')).split('int side2_tui_main(')[1]
+    require(re.findall(r'a == "([^"]+)"', console),
+            '-h --help --socket --host --session --no-resize --readonly --read-only --no-sidebar --ascii'.split(),
+            'SIDE2 console options')
+    yield ('cli', 'side2d tui', 'tools/side2_unified.cpp', app.index(branch)+1,
+           'Open the console. A failed peer selection can attach locally. Even a read-only attachment can change server state.',
+           '[--socket PATH] [--readonly] [--no-resize] [--session ID]', 'rescue')
+
 
 def world():
     path = 'lisp/world-commands.lisp'
@@ -165,6 +178,31 @@ def world():
             args.append(option if required else '[' + option + ']')
         yield ('cli', 'lilac-ctl world ' + verb, path, n, WORLD[verb],
                ' '.join(args) or 'No command-specific arguments.', 'lilac-ctl')
+
+    path = 'lisp/build-cli.lisp'
+    lines = blob('lilac-os', path)
+    verbs = list(matches(lines, r'^      \(\(string/?= first-arg "([a-z]+)"\)'))
+    require([verb for _, verb in verbs], ['desktop', 'publish'], 'Builder dispatch')
+    # PUBLISH has a separate option loop. For example --registry is an
+    # alias for --push there, but the DESKTOP loop rejects it.
+    publish, desktop = '\n'.join(lines).split('(defun parse-build-cli-args')
+    common = ('-h --help --sexp --no-latest --no-abi-requires --push --id --channel '
+              '--signing-key --registries-config --description --abi-glibc --abi-wlroots')
+    for source, extra, verb in [
+            (publish, '--registry --slot --arch', 'publish'),
+            (desktop, '--plan --install --activate --trial --no-trial --set-known-good --rebuild-shims '
+                      '-o --output --generix-dir --lilac-os-dir --side2-bin --sameboy-lib --generations-root',
+             'desktop')]:
+        require(re.findall(r'\(string= tok "([^"]+)"', source), (common+' '+extra).split(),
+                'Builder options for ' + verb)
+    for n, verb in verbs:
+        if verb == 'desktop':
+            summary = 'Plan or build a desktop generation. The first system install can also select it for login.'
+            detail = 'Select --plan, --output PATH, --install or --push REGISTRY. Start with --plan alone.'
+        else:
+            summary = 'Publish an existing bundle to a registry. This can change the latest version.'
+            detail = 'BUNDLE --push REGISTRY --id ID [--channel CHANNEL] [--no-latest]'
+        yield 'cli', 'lilac-build ' + verb, path, n, summary, detail, 'builder'
 
 
 def registry():
