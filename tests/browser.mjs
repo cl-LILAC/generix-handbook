@@ -78,9 +78,57 @@ try {
   await send("Page.navigate",{url:pathToFileURL("./build/index.html").href});
   await waitFor("document.querySelector('#chapter h1')");
   await delay(450);
-  assert.equal(await expr("$$('#page-list a').length"),12);
-  await check("depth===2 && page.id==='chroma'");
+  assert.equal(await expr("$$('#page-list a').length"),13);
+  await check("depth===2 && page.id==='inside-generix' && allPages.length===25");
+  await check("!$('.review-note') && $$('#shelf a').length===2");
+  await check("$('.region.selected').title==='Clock'");
+  await go("inside-generix#clock");
   await shot("desktop");
+  await expr("$('#materials button').click()");
+  await check("dialog.open && $('#details .sample[data-language=sh] pre').textContent===files.get('try-desktop.sh')");
+  await check("$('#details p a').href.endsWith('CONTRIBUTING.md#try-the-desktop')");
+  await expr("$('#close').click()");
+  await expr("$('.region[title=\"Selected day\"]').click()");
+  await check("$('.description a').href.includes('/generix/blob/'+sourceRev+'/apps/calendar/calendar.lisp#L')");
+  await expr("$$('.explore button')[2].click()");
+  await check("$('.description b').textContent==='Window list' && $('.description a').textContent.includes('list-windows')");
+  await expr("$('.expand').click(); $('.zoom').click()");
+  await check("dialog.open && $('.zoom.full img').naturalWidth===1440");
+  await expr("$('#close').click()");
+  await go("bindings#stock");
+  await check("$$('.shortcuts button').length===2 && $$('.shortcuts kbd').length===4");
+  await expr("$('.shortcuts button:last-child').click()");
+  await check("dialog.open && details.textContent.includes('Super+r') && details.textContent.includes('\"!\"')");
+  await expr("$('#close').click(); $('.find-keys button').click()");
+  await check("$$('.shortcuts kbd').length===94");
+  await expr("$('#binding-query').value='Super+Ctrl+p'; $('#binding-query').oninput()");
+  await check("!$('.shortcuts button') && $('.lab .hint').textContent.includes('No stock match')");
+  await expr("$('#search').click(); const chord=$('#details input'); chord.value='Super+r'; chord.oninput()");
+  await check("$('#results a').textContent.includes('open-meta-run')");
+  await expr("$('#results a').click()");
+  await waitFor("!dialog.open && $('#binding-query').value.endsWith('\"!\"')");
+  await check("$$('.shortcuts kbd').length===1 && $('.shortcuts kbd').textContent==='Super+r'");
+  await go("windows#third");
+  await check("$$('.tile').length===2 && $('.tile.focused b').textContent==='A'");
+  await expr("$$('.lab button')[1].click()");
+  await check("$$('.tile').length===3 && $('.layout-frame output').textContent.includes('C  (0 350 500 350)')");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.tile.focused b').textContent==='B'");
+  await expr("$$('.lab button')[4].click()");
+  await check("$('.tile.focused b').textContent==='C' && $('.tile.focused').style.left==='25%'");
+  await expr("$$('.lab button')[6].click()");
+  await check("$$('.tile').length===1 && $('.layout-frame output').textContent.includes('WEB · focus C')");
+  await go("live-lisp#binding");
+  await expr("$('#materials button').click()");
+  await check("dialog.open && $('#details pre').textContent===files.get('late-binding.lisp')");
+  await expr("$('#close').click()");
+  await go("world#handoff");
+  await expr("$('.file[title*=\"world-storage.lisp\"]').click()");
+  await check("dialog.open && $('#details a').href.includes('/lilac-os/blob/'+book.repos['lilac-os']+'/lisp/world-storage.lisp')");
+  await expr("$('#close').click(); $('#shelf a[href=\"#chroma\"]').click()");
+  await waitFor("page.id==='chroma' && $('#red')");
+  assert.equal(await expr("$$('#page-list a').length"),12);
+  await check("depth===2 && volume.id==='chroma'");
 
   await expr("$('#red').value=31; $('#red').oninput()");
   assert.equal(await expr("$('.changed').textContent"),"9F");
@@ -153,7 +201,7 @@ try {
 
   // Search every layer even from the shortest view. The link must reveal its result.
   await expr("buttons[0].click(); dispatchEvent(new KeyboardEvent('keydown',{key:'/'}))");
-  await check("dialog.open && $$('#results a').length===12");
+  await check("dialog.open && $$('#results a').length===25");
   await expr("const field=$('#details input'); field.value='<img src=x>'; field.oninput()");
   await check("!$('#details img') && !$('#results a')");
   await expr("field.value='chroma-hot-patch-palette'; field.oninput()");
@@ -167,7 +215,10 @@ try {
   await waitFor("page.id==='studio-palette'");
   await expr("buttons[2].click()");
 
-  const ids = await expr("pages.map(p=>p.id)");
+  await expr("$('#search').click(); const again=$('#details input'); again.value='engine-list-active-surfaces'; again.oninput()");
+  await expr("$('#results a[href^=\"#ownership#line-\"]').click()");
+  await waitFor("page.id==='ownership' && !dialog.open");
+  const ids = await expr("allPages.map(p=>p.id)");
   for (const width of [1340,1211,970,768,380,320]) {
     await size(width,820);
     for (const id of ids) {
@@ -177,7 +228,7 @@ try {
       await check("new Set($$('[id]',article).map(n=>n.id)).size===$$('[id]',article).length");
       await check("page.figures.every(f=>document.getElementById('p-'+f.anchor).nextElementSibling.matches('figure'))");
       await check("entries.filter(e=>e.p===page && e.hash.includes('#line-')).every(e=>document.getElementById(e.hash.split('#')[2]) || $('[data-line=\"'+e.hash.split('-').at(-1)+'\"]',article))");
-      await check("pages.flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(p=>p.kind==='link' && p.target.startsWith(page.id+'#')).every(p=>document.getElementById('p-'+p.target.split('#')[1]))");
+      await check("allPages.flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(p=>p.kind==='link' && p.target.startsWith(page.id+'#')).every(p=>document.getElementById('p-'+p.target.split('#')[1]))");
     }
   }
   await size(380,820);
@@ -185,9 +236,19 @@ try {
   await check("dialog.open && $$('#details .book-nav a').length===12");
   await expr("$('#details .book-nav a').click()");
   await waitFor("page.id==='chroma' && !dialog.open");
+  await expr("$('#contents').click(); $('#details .shelf a:first-child').click()");
+  await waitFor("page.id==='inside-generix' && !dialog.open");
+  await expr("$('#contents').click()");
+  await check("dialog.open && $$('#details .book-nav a').length===13");
+  await expr("$('#close').click()");
   await shot("mobile");
+  await expr("page.verification='changed';render()");
+  await check("$('.review-note').textContent.includes('Needs review')");
+  await send("Page.navigate",{url:pathToFileURL("./build/chroma.html").href});
+  await waitFor("document.querySelector('#chapter h1') && allPages.length===12");
+  await check("volume.id==='chroma' && $('#red') && !screens.has('clock') && !book.shortcuts.length");
   assert.deepEqual(faults,[]);
-  console.log("All chapters passed at six widths. Search, history, layers, examples, window map, images, source links and eight interactive diagrams passed offline.");
+  console.log("All 25 chapters passed at six widths. Search, history, layers, two volumes, maps, examples, diagrams and source links passed offline.");
 } finally {
   for (const p of pending.values()) clearTimeout(p.timer);
   if (browser.pid && browser.exitCode===null && browser.signalCode===null) {

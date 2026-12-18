@@ -2,21 +2,25 @@
 (require :asdf)
 (load (merge-pathnames "package.lisp" *load-truename*))
 (in-package #:generix-handbook)
-(dolist (file '("parser" "snapshot" "resolver" "book" "export"))
+(dolist (file '("parser" "snapshot" "resolver" "book" "drift" "export"))
   (load (at-root (format nil "src/~a.lisp" file))))
 
 (defun help ()
   (format t "Usage: lilac-handbook COMMAND~%~%
   lint [PATH ...]       Lint local pages or - for stdin, no desktop required
   snapshot              Refresh the registry from Generix and cl-side2
-  check                 Check all page references in a fresh Generix image
+  check [VOLUME]        Check page references in a fresh Generix image
   show ID [--reader user|hacker|designer]
   which FILE[:LINE] | SYMBOL | KIND:NAME
+  drift [REV]           Compare the published edition to a Generix commit without loading it
+  drift-os [REV]        Compare World references to a lilac-os commit
   lookup QUERY          Find text, page IDs and references
-  preview               Build build/index.html and build/CHROMA.md
-  export                Write build/handbook.json for the preview reader
+  preview [VOLUME]      Build build/index.html and GitHub editions
+  export [VOLUME]       Write build/handbook.json for the preview reader
   test                  Run standalone tests, no desktop required
-  integration           Verify registry, chapters, examples and available emulator~%"))
+  integration [VOLUME]  Verify registry, chapters, examples and available emulator
+
+VOLUME defaults to all volumes. Choose desktop or chroma to work on one book.~%"))
 
 (defun read-page (file)
   (let* ((stdin (equal "-" file))
@@ -40,17 +44,26 @@
             (length pages) refs errors warnings)
     (zerop errors)))
 
-(defun page-list (args)
-  (let ((files (or args (directory (at-root "pages/*.md")))))
-    (unless files (error "No Handbook pages found"))
-    ;; Preserve command-line order, including stdin. Keep malformed pages
-    ;; available for diagnostics even when their order field is missing.
-    (let ((pages (mapcar #'read-page files)))
-      (if args pages
-          (stable-sort pages #'< :key
-                       (lambda (p) (or (ignore-errors (parse-integer (field p "order"))) 0)))))))
+(defun read-volume (volume)
+  (let* ((pattern (getf volume :files))
+         (pages (loop for path in (directory (at-root pattern))
+                      collect (list* :volume (getf volume :id) (read-page path)))))
+    (unless pages (error "No Handbook pages found for ~a" pattern))
+    (stable-sort pages #'< :key
+                 (lambda (p) (or (ignore-errors (parse-integer (field p "order"))) 0)))))
 
-(defun run-chapter-tests ()
+(defun page-list (args &optional volume)
+  ;; Preserve explicit lint order, including stdin.
+  (cond (args (mapcar #'read-page args))
+        (volume (read-volume volume))
+        (t (mapcan #'read-volume *volumes*))))
+
+(defun run-tests (tests)
+  (dolist (test tests)
+    (load (at-root (format nil "tests/~(~A~).lisp" test)))
+    (uiop:symbol-call :generix-handbook (format nil "RUN-~A-TESTS" test))))
+
+(defun run-studio-tests ()
   ;; Only reviewed programs are loaded. Listings in the book are compared
   ;; with known text before the evaluator or the editor sees that text.
   (load (at-root "tests/chroma.lisp"))
@@ -61,10 +74,14 @@
       (when (or (uiop:getenvp "HANDBOOK_CAPTURE") (uiop:getenvp "REQUIRE_SAMEBOY"))
         (error "Build the SameBoy shim and boot ROMs before running the emulator checks."))
       (format t "~&SameBoy unavailable. Skipping live frame, debugger, window and ruby checks.~%"))
-    (dolist (test (append '(keys language editor live extension)
-                          (and emulator '(runtime window ruby))))
-      (load (at-root (format nil "tests/~(~A~).lisp" test)))
-      (uiop:symbol-call :generix-handbook (format nil "RUN-~A-TESTS" test)))))
+    (run-tests (append '(keys language editor live extension)
+                       (and emulator '(runtime window ruby))))))
+
+(defun run-chapter-tests (pages)
+  (when (volume-pages (volume-by-id "desktop") pages)
+    (run-tests '(desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world)))
+  (when (volume-pages (volume-by-id "chroma") pages)
+    (run-studio-tests)))
 
 (defun parse-depth (args)
   (cond ((null args) :user)
@@ -73,25 +90,28 @@
 
 (defun main (args)
   (let* ((cmd (first args)) (rest (rest args))
-         (full (member cmd '("snapshot" "check" "integration" "preview" "export") :test #'equal)))
+         (full (member cmd '("snapshot" "check" "integration" "preview" "export") :test #'equal))
+         (volume (and full (not (equal cmd "snapshot")) (= 1 (length rest))
+                      (volume-by-id (first rest)))))
     (cond ((or (not cmd) (member cmd '("-h" "--help" "help") :test #'equal))
            (help) (return-from main 0))
-          ((not (or (and full (null rest))
+          ((not (or (and full (or (null rest) volume))
                     (and (equal cmd "test") (null rest))
+                    (and (member cmd '("drift" "drift-os") :test #'equal) (<= (length rest) 1))
                     (equal cmd "lint")
                     (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
                     (and (equal cmd "show") rest (parse-depth (cdr rest)))))
            (help) (return-from main 2))
+          ((member cmd '("drift" "drift-os") :test #'equal)
+           (report-drift (first rest) :repo (if (equal cmd "drift") :generix :lilac-os))
+           (return-from main 0))
           ((equal cmd "test")
-           (dolist (file '("tests/parser.lisp" "tests/resolver.lisp"))
-             (load (at-root file)))
-           (funcall (symbol-function 'run-parser-tests))
-           (funcall (symbol-function 'run-resolver-tests))
-           (format t "Standalone parser, resolver and renderer checks passed.~%")
+           (run-tests '(parser resolver drift))
+           (format t "Standalone parser, resolver, renderer and drift checks passed.~%")
            (return-from main 0)))
     (let* ((snapshot
              (handler-case
-                 (cond (full (refresh-snapshot :test (equal cmd "integration")))
+                 (cond (full (refresh-snapshot :test (equal cmd "integration") :volume (getf volume :id)))
                        ((not (equal cmd "lookup")) (load-snapshot)))
                (error (c)
                  (format *error-output* "Registry unavailable. ~a~%" c)
@@ -100,17 +120,21 @@
       (when (equal cmd "snapshot") (return-from main 0))
       (when stale
         (format *error-output* "Warning: snapshot may be stale. Run lilac-handbook snapshot.~%"))
-      (let* ((pages (page-list (and (equal cmd "lint") rest)))
+      (let* ((pages (page-list (and (equal cmd "lint") rest) volume))
              (index (make-index pages snapshot)))
         (cond
           ((member cmd '("lookup" "which") :test #'equal)
            (let* ((query (first rest))
-                  (matches (if (equal cmd "which") (which-pages pages query index)
+                  (pinned (and (equal cmd "which") (source-query query)
+                               (not snapshot) (probe-file (at-root "evidence.sexp"))
+                               (getf (read-evidence) :pages)))
+                  (matches (if (equal cmd "which") (which-pages pages query index pinned)
                                (remove-if-not
                                 (lambda (page)
                                   (some (lambda (line) (search query line :test #'char-equal))
                                         (getf page :raw-lines)))
                                 pages))))
+             (when pinned (format *error-output* "Using published source ranges from evidence.sexp.~%"))
              (dolist (page matches)
                (format t "~a  ~a  [~a]~%" (page-id page) (field page "title") (field page "status")))
              (if matches 0 1)))
@@ -125,7 +149,7 @@
              (format *error-output* "Syntax lint only. Run lilac-handbook check to verify registry references.~%"))
            (unless (report-pages pages index stale) (return-from main 1))
            (when (equal cmd "integration")
-             (run-chapter-tests))
+             (run-chapter-tests pages))
            (when (member cmd '("export" "preview") :test #'equal)
              (write-preview pages index snapshot :html (equal cmd "preview")))
            0))))))

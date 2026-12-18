@@ -1,5 +1,15 @@
 (in-package #:generix-handbook)
 
+;; World crosses a repository boundary. Reference these public files at a
+;; fixed revision, without loading a host daemon or requiring a third checkout
+;; for a preview. The release test verifies the paths with git cat-file.
+(defparameter *os-revision* "04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b")
+(defparameter *os-files*
+  '("lilac-os/lisp/world-client.lisp" "lilac-os/lisp/world-commands.lisp"
+    "lilac-os/lisp/hostd.lisp" "lilac-os/lisp/world-storage.lisp"
+    "lilac-os/lisp/build.lisp" "lilac-os/scripts/build-generix-core.lisp"
+    "lilac-os/docs/save-world.md"))
+
 ;; One private, derived cache per checkout. Never put printed Lisp objects,
 ;; absolute paths, or the runtime setting values into web output.
 (defun git-output (root &rest args)
@@ -15,7 +25,7 @@
             sha (concatenate 'string sha "+dirty"))))))
 
 (defun sources ()
-  (list :generix (revision *generix*) :cl-side2 (revision *side2*)))
+  (list :generix (revision *generix*) :cl-side2 (revision *side2*) :lilac-os *os-revision*))
 
 (defun stale-p (snapshot)
   ;; Two different edits can both look like HEAD+dirty. Warn for either one.
@@ -35,7 +45,7 @@
             (error "Invalid registry cache. Run lilac-handbook snapshot."))
           snapshot)))))
 
-(defun refresh-snapshot (&key test)
+(defun refresh-snapshot (&key test volume)
   (let* ((asd (merge-pathnames "generix.asd" *generix*))
          (before (sources)))
     (unless (and (probe-file asd)
@@ -53,13 +63,14 @@
            (files (uiop:split-string (git-output *generix* "ls-files" "-z")
                                      :separator '(#\Nul)))
            (snapshot (list :version 1 :sources before :records records
-                           :files (loop for f in files when (plusp (length f))
-                                          collect (concatenate 'string "generix/" f)))))
+                           :files (append *os-files*
+                                          (loop for f in files when (plusp (length f))
+                                                collect (concatenate 'string "generix/" f))))))
       (unless (equal before (sources))
         (error "Source versions changed during extraction. Retry with a consistent checkout."))
       (when test
         (load (at-root "tests/extract.lisp"))
-        (funcall (symbol-function 'run-extract-tests) records))
+        (funcall (symbol-function 'run-extract-tests) records volume))
       (write-atomically *cache*
         (lambda (out)
           (with-standard-io-syntax

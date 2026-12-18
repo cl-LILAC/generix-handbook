@@ -1,0 +1,5 @@
+(let ((name (gensym "DAY-")))
+  (setf (symbol-function name) (lambda () :monday))
+  (let ((saved (symbol-function name)))
+    (setf (symbol-function name) (lambda () :tuesday))
+    (list (funcall saved) (funcall name))))

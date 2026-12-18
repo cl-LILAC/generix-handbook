@@ -51,6 +51,16 @@
           (assert (eq d c))
           (assert (/= cid (generix.tier1:surface-entry-id d))))))))
 
+(defclass refusing-clipboard ()
+  ((attempts :initform 0 :accessor attempts)))
+
+(defmethod generix.hal:backend-clipboard-set-data ((backend refusing-clipboard) mime octets)
+  (assert (equal mime "image/png"))
+  (assert (equalp #(137 80 78 71 13 10 26 10) (subseq octets 0 8)))
+  (incf (attempts backend))
+  ;; Match hal_clipboard_set_data on an oversized PNG.
+  -1)
+
 (defun check-desk-region ()
   ;; Supply a synthetic frame and no backend. Never publish to a clipboard.
   (let* ((pixels (make-array (* 160 128 4) :element-type '(unsigned-byte 8)
@@ -85,6 +95,16 @@
         (generix.screenshot-overlay:screenshot-overlay-handle-key overlay #xff1b 0 1)
         (assert (eq :inactive (generix.screenshot-overlay:screenshot-overlay-phase overlay)))
         (assert (eq sel (generix.screenshot-overlay:screenshot-overlay-selection overlay))))
+      (let* ((backend (make-instance 'refusing-clipboard))
+             (session (make-instance 'generix.session:desktop-session :backend backend))
+             (sel (generix.screenshot-overlay:capture-full-screen-direct :fixture backend nil))
+             (shot (generix.screenshot-overlay:selection-screenshot sel)))
+        (assert (= 1 (attempts backend)))
+        (assert (generix.screenshot-overlay:selection-copied-p sel) ()
+                "Clipboard status changed. Revisit the warnings in screenshots and ownership.")
+        (assert (plusp (length (generix.image-studio:copy-screenshot-png-to-clipboard shot session))))
+        (assert (= 2 (attempts backend)))
+        (format t "~&[OBSERVED] A rejected clipboard write still sets the copied flag.~%"))
       (let ((full (generix.screenshot-overlay:capture-active-window-direct :fixture nil nil nil)))
         (assert (eq :output (generix.screenshot-overlay:selection-mode full)))
         (assert (= 160 (generix.screenshot-overlay:selection-width full)))))))

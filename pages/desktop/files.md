@@ -17,9 +17,12 @@ covers:
   - sym:splice-selected-or-marked
   - sym:intern-fs-entry
   - sym:preview-file-text
+  - sym:build-embedded-editor-preview
+  - sym:buffer-save
+  - file:generix/lisp/editor-view.lisp
   - file:generix/apps/file-browser/file-browser.lisp
   - file:generix/apps/file-browser/fs-ops.lisp
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Which file will the Browser send?
@@ -90,8 +93,12 @@ Suppose one mark should take priority for Splice too. Change how the toolbar and
 
 The toolbar hint promises the Listener. One option is to request that destination explicitly. Another is to offer two named actions and identify the buffer a text insertion will modify. Test both choices with the Listener and Workbench open together, with each alone and with neither. `tests/desk-objects.lisp` exercises the existing selection rules and catches dispatch to the Workbench at its command boundary.
 
-### When can a preview become an editor?
+### When can a preview become an editor? {#save}
 
 Follow {sym:preview-file-text} into `build-embedded-editor-preview`. The preview keeps the original path on a buffer made from one bounded read. In {file:generix/lisp/editor-view.lisp}, the write command checks the view's read-only flag. Once editing is enabled it calls {sym:buffer-save} in {file:generix/lisp/editor.lisp}. That function replaces the file with the buffer contents. Neither the path nor permission to edit proves that the buffer contains the whole file.
 
-A safer design would load the full document before enabling writes and keep the preview read-only if that fails. Test with a file whose last line lies beyond the preview limit. Change the first line in a disposable copy. The last line must survive. The Handbook test creates a disposable file with `TAIL` after 65,536 bytes. It confirms that the preview omits those four letters and still points at the original file. It stops before Save.
+A safer design would load the full document before enabling writes and keep the preview read-only if that fails. Test with a file whose last line lies beyond the preview limit. Change the first line in a disposable copy. The last line must survive. The Handbook test creates a disposable file with `TAIL` after 65,536 bytes. It calls the editor's write command on the Browser preview. In read-only mode the four letters survive. With writes enabled the file shrinks from 65,540 to 65,536 bytes even though we made no edits. See [[ownership#identity|what the save path needs to know]].
+
+## See also
+
+[[presentations]] · [[live-lisp]] · [[ownership]]

@@ -17,7 +17,7 @@ covers:
   - sym:export-user-config
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Give CHROMA Studio a launch shortcut
@@ -25,7 +25,7 @@ verified: "2026-12-17 generix@91d4aed"
 ## Move an existing shortcut
 
 1. Press {key:open-settings} for **Settings & Keybinds**. Select **Keybindings** → **GLOBAL-WM**.
-2. In **Filter**, search for the combination you want, for example `Super+Ctrl+g`. Rebinding onto an occupied combination replaces the other command. If you have hand-written changes in `~/.config/generix/config.lisp`, back up the file before editing shortcuts. Settings can rewrite the whole file.
+2. In **Filter**, search for the combination you want, for example `Super+Ctrl+g`. Rebinding onto an occupied combination replaces the other command. If you have hand edits in the generated `settings.lisp`, back up that file first. On this desktop, startup runs `config.lisp` and then `settings.lisp` in the Generix config directory, normally `~/.config/generix/`. On the older single-file desktop, protect `config.lisp` before editing.
 3. Clear the filter with **Escape**. Search for the command you want to move, for example `open-chroma`. Note its old shortcut so you can restore it later. Click **Rebind**, then press the new combination, or **Escape** to cancel. The change takes effect immediately.
 
 **No matching row?** The list shows keys that already have assignments. On a stock desktop {cmd:open-chroma} has none. You can launch it through {key:open-meta-run}, or give it a key of its own.
@@ -61,7 +61,7 @@ The Listener reads in the `generix.session` package. In {file:generix/lisp/proto
 
 `#x44` combines Super (`#x40`) and Ctrl (`#x04`). The key symbols for lowercase and uppercase G are `#x67` and `#x47`. The desktop tries uppercase first when it receives uppercase, then falls back to lowercase. One lowercase binding covers both on an otherwise free key.
 
-{sym:unbind-key} removes the live entry. {sym:export-user-config} in {file:generix/lisp/settings.lisp} compares the live map with its defaults. Adding and removing a previously empty shortcut leaves no override to save.
+{sym:unbind-key} removes the live entry. {sym:export-user-config} in {file:generix/lisp/settings.lisp} compares the live map with its defaults. Adding and removing a previously empty shortcut leaves no override to save. Check for older bindings in `config.lisp` if your changes disappear at login.
 
 ## System design
 

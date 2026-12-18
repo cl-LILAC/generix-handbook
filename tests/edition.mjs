@@ -1,81 +1,154 @@
-// Check the release files independently of the Lisp writer and the browser.
+// Check the release independently of the Lisp writer and browser tests.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 
 const read = name => fs.readFileSync(name,"utf8");
-const root = process.env.GENERIX_DIR || "../generix";
+const roots = {
+  generix:process.env.GENERIX_DIR || "../generix",
+  "cl-side2":process.env.CL_SIDE2_DIR || "../cl-side2",
+  "lilac-os":process.env.LILAC_OS_DIR || "../lilac-os"
+};
 const data = JSON.parse(read("build/handbook.json"));
-const html = read("build/index.html");
-const md = read("build/CHROMA.md");
-const revision = data.repos.generix;
-assert.match(revision,/^[0-9a-f]{40}$/, "Release source links need a clean Generix revision.");
-assert.equal(revision,execFileSync("git",["-C",root,"rev-parse","HEAD"],{encoding:"utf8"}).trim());
-const embedded = html.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
-assert.deepEqual(JSON.parse(embedded[1]),data);
-assert.doesNotMatch(html+md, /\/home\/|\/Users\/|gbc\s+studio\b|chroma (lisp|visual studio)\b/i);
-assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|file|sym):|\{#[\w-]+\}/);
-assert.equal(md.split("```").length%2,1);
+const html = read("build/index.html"), standalone=read("build/chroma.html");
+const evidence=read("build/evidence.sexp");
+const books=new Map(data.volumes.map(v=>[v.id,read("build/"+v.id.toUpperCase()+".md")]));
+const combined=[...books.values()].join("\n");
+const git=(repo,...args)=>execFileSync("git",["-C",roots[repo],...args],{encoding:"utf8"}).trim();
+assert.equal(data.schema,"generix-handbook-preview/2");
+assert.deepEqual([...books.keys()],["desktop","chroma"]);
+assert.equal(data.pages.length,25);
+assert.deepEqual(Object.keys(data.repos),Object.keys(roots));
+for (const [repo,sha] of Object.entries(data.repos)) {
+  assert.match(sha,/^[0-9a-f]{40}$/,repo+" needs a clean revision");
+  assert.ok(evidence.includes(sha),repo+" evidence has a different revision");
+  if (repo!=="lilac-os") assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
+}
+function embedded(source) {
+  const match=source.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
+  return JSON.parse(match[1]);
+}
+assert.deepEqual(embedded(html),data);
+const studio=embedded(standalone);
+assert.deepEqual(studio.pages,data.pages.filter(p=>p.volume==="chroma"));
+assert.deepEqual(studio.volumes,data.volumes.filter(v=>v.id==="chroma"));
+assert.deepEqual(studio.files,data.files.filter(f=>studio.pages.some(p=>p.examples.includes(f.name))));
+assert.deepEqual(studio.widgets,data.widgets);
+assert.equal(studio.layout.length+studio.shortcuts.length,0);
+assert.doesNotMatch(html+standalone+combined+evidence,/\/home\/|\/Users\/|\/run\/user\/|gbc\s+studio\b|chroma (lisp|visual studio)\b/i);
 for (const {name,text} of data.files) assert.equal(text,read("examples/"+name));
 assert.equal(data.files.length,new Set(data.pages.flatMap(p=>p.examples)).size);
-const anchors = [...md.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m=>m[1]);
-assert.equal(new Set(anchors).size,anchors.length);
-assert.match(md,/^## Contents$/m);
-for (const page of data.pages) {
-  assert.ok(anchors.includes("chapter-"+page.id));
-  assert.ok(md.includes("](#chapter-"+page.id+")"));
+
+const anchors=new Map();
+for (const [id,md] of books) {
+  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|setting|file|sym):|\{#[\w-]+\}|Needs review/);
+  assert.equal(md.split("```").length%2,1);
+  assert.match(md,/^## Contents$/m);
+  const ids=[...md.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  anchors.set(id.toUpperCase()+".md",new Set(["contents",...ids]));
+  const here=data.pages.filter(p=>p.volume===id);
+  for (const page of here) {
+    assert.equal(page.verification,"current","Review "+page.id+" against the build revision");
+    assert.ok(page.verified.includes("generix@"+data.repos.generix.slice(0,7)),page.id);
+    assert.ok(ids.includes("chapter-"+page.id));
+    assert.ok(md.includes("](#chapter-"+page.id+")"));
+    assert.ok(evidence.includes(' ("'+page.id+'"\n'),page.id);
+    for (const layer of ["user","hacker","designer"])
+      assert.ok(page.lines.some(l=>l.kind!=="heading" && l.parts.length && l.layer===layer),page.id+" "+layer);
+  }
+  assert.equal(here.length,md.split("[Back to contents]").length-1,id);
+  for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
-function links(source, base) {
+const generated=new Set(["CHROMA.md","DESKTOP.md","reader.png","desktop.png","handbook.html","chroma.html","evidence.sexp"]);
+function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (url.startsWith("https://")) continue;
-    const [file,anchor] = url.split("#");
-    if (file && file!=="examples/CHROMA.md")
-      assert.ok(fs.existsSync(path.resolve(base,file)), "Missing "+url+" from "+base);
-    if (anchor && (!file || file.endsWith("CHROMA.md")))
-      assert.ok(anchor==="contents" || anchors.includes(anchor), "Missing target "+url);
+    const [file,anchor]=url.split("#");
+    const dest=file?path.basename(file):current;
+    if (file) {
+      const local=path.resolve(base,file);
+      if (generated.has(dest)) {
+        const from=dest==="reader.png"?"anatomy.png":dest==="handbook.html"?"index.html":dest;
+        assert.ok(fs.existsSync("build/"+from),url);
+        assert.equal(local,path.resolve(dest==="evidence.sexp"?dest:"examples/"+dest),url);
+      } else assert.ok(fs.existsSync(local),"Missing "+url+" from "+base);
+    }
+    if (anchor && anchors.has(dest)) assert.ok(anchors.get(dest).has(anchor),"Missing target "+url);
   }
 }
-links(md,"build");
-links(md,"examples");
-links(read("README.md"),".");
+for (const [id,md] of books)
+  for (const base of ["build","examples"]) links(md,base,id.toUpperCase()+".md");
+for (const file of ["README.md","CONTRIBUTING.md","INVESTIGATIONS.md"])
+  if (fs.existsSync(file)) links(read(file),".",file);
 
-const images = new Map();
-for (const [,name,bytes] of html.matchAll(/data-name="([^"]+)" alt="" src="data:image\/png;base64,([^"]+)"/g)) {
-  const file = fs.readFileSync("examples/figures/"+name+".png");
-  assert.ok(file.equals(Buffer.from(bytes,"base64")),name);
-  assert.ok(md.includes("/figures/"+name+".png)"),name);
-  images.set(name,[file.readUInt32BE(16),file.readUInt32BE(20)]);
+function figures(source,book) {
+  const images=new Map();
+  for (const [,name,bytes] of source.matchAll(/data-name="([^"]+)" alt="" src="data:image\/png;base64,([^"]+)"/g)) {
+    const file=fs.readFileSync("examples/figures/"+name+".png");
+    assert.ok(file.equals(Buffer.from(bytes,"base64")),name);
+    assert.ok(!images.has(name),"Duplicate capture "+name);
+    images.set(name,[file.readUInt32BE(16),file.readUInt32BE(20)]);
+  }
+  const captions=book.pages.flatMap(p=>p.figures.flatMap(group=>group.images));
+  assert.deepEqual(new Set(captions.map(c=>c.name)),new Set(images.keys()));
+  for (const p of book.pages) for (const fig of p.figures) for (const {name} of fig.images)
+    assert.ok(books.get(p.volume).includes("/figures/"+name+".png)"),name);
+  return images;
 }
-const captions = data.pages.flatMap(p=>p.figures.flatMap(group=>group.images));
-assert.deepEqual(new Set(captions.map(c=>c.name)),new Set(images.keys()));
+const images=figures(html,data);
+figures(standalone,studio);
+assert.deepEqual(images.get("clock"),[1440,900]);
 for (const w of data.widgets) {
   const [x,y,width,height]=w.rect;
   assert.deepEqual(images.get(w.view),[1280,746]);
   assert.ok(x>=0 && y>=0 && width>0 && height>0 && x+width<=1280 && y+height<=746,w.id);
 }
-
-const refs = data.pages.flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(t=>t.kind);
-const located = refs.filter(r=>!["anchor","link"].includes(r.kind));
-const nodes = new Map(data.widgets.map(w=>[w.id,w]));
-const sources = new Map();
-const urlBase = "https://github.com/cl-LILAC/generix/blob/"+revision+"/";
-let lines = 0;
-for (const ref of [...located,...nodes.values()]) {
-  assert.match(ref.source,/^generix\/[\w./-]+$/);
-  const file = ref.source.slice(8);
-  const line = ref["source-line"];
-  const link = urlBase+file+(line ? "#L"+line : "");
-  assert.ok(md.includes("]("+link+")"),"Missing "+link);
-  if (!sources.has(file)) sources.set(file,read(path.join(root,file)).split("\n"));
-  if (ref.kind==="file") continue;
-  const identifier = ref.id ? ":"+ref.id : ref.target.split(":").at(-1).split(" ")[0];
-  const expected = ref.kind==="mcp" ? identifier.replaceAll("_","-") : identifier;
-  assert.ok(sources.get(file)[line-1]?.toLowerCase().includes(expected.toLowerCase()),
-            identifier+" missing at "+link);
-  lines++;
+assert.deepEqual(data.layout.map(f=>f.focus),["A","A","B","C","C","A","C"]);
+assert.deepEqual(data.layout[4].tiles.at(-1).rect,[250,0,250,700]);
+assert.deepEqual(data.layout.at(-1).tiles,[{name:"C",rect:[0,0,1000,700]}]);
+const chords=data.shortcuts.flatMap(r=>r.chords);
+assert.equal(chords.length,94);
+assert.equal(new Set(chords).size,chords.length);
+for (const row of data.shortcuts) {
+  const line=books.get("desktop").split("\n").find(s=>s.startsWith("| [`"+row.label+"`]("));
+  assert.ok(line && row.chords.every(c=>line.includes(c)),row.label);
 }
-assert.equal(md.split(urlBase).length-1,located.length+nodes.size);
+
+const sources=new Map(), osFiles=new Set();
+let total=0, lines=0;
+for (const [id,md] of books) {
+  const refs=data.pages.filter(p=>p.volume===id).flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(t=>t.kind);
+  const located=refs.filter(r=>!["anchor","link"].includes(r.kind));
+  const extras=id==="chroma"?[...new Map(data.widgets.map(w=>[w.id,w])).values()]:data.shortcuts;
+  const expectedUrls=new Map();
+  for (const ref of [...located,...extras]) {
+    assert.match(ref.source,/^(generix|lilac-os)\/[\w./-]+$/);
+    const [repo,...parts]=ref.source.split("/"), file=parts.join("/");
+    const line=ref["source-line"];
+    const link="https://github.com/cl-LILAC/"+repo+"/blob/"+data.repos[repo]+"/"+file+(line?"#L"+line:"");
+    expectedUrls.set(link,(expectedUrls.get(link)||0)+1);
+    assert.ok(evidence.includes('"'+ref.source+'"'),"No evidence for "+ref.source);
+    if (!sources.has(ref.source)) {
+      git(repo,"cat-file","-e",data.repos[repo]+":"+file);
+      if (repo==="lilac-os") osFiles.add(file);
+      sources.set(ref.source,repo==="generix"?read(path.join(roots[repo],file)).split("\n"):[]);
+    }
+    if (ref.kind==="file") continue;
+    const identifier=ref.id?":"+ref.id:ref.target.split(" ")[0].split(":").at(-1);
+    const expected=ref.kind==="mcp"?identifier.replaceAll("_","-"):identifier;
+    assert.ok(sources.get(ref.source)[line-1]?.toLowerCase().includes(expected.toLowerCase()),
+              identifier+" missing at "+link);
+    lines++;
+  }
+  const actualUrls=new Map();
+  for (const [,url] of md.matchAll(/\]\((https:\/\/github\.com\/cl-LILAC\/(?:generix|lilac-os)\/blob\/[^)]+)\)/g))
+    actualUrls.set(url,(actualUrls.get(url)||0)+1);
+  assert.deepEqual(actualUrls,expectedUrls,id+" citation targets or counts");
+  total+=refs.length;
+}
+assert.equal(osFiles.size,7);
 console.log(data.pages.length+" chapters, "+images.size+" captures, "+data.files.length+
-            " example files, "+refs.length+" references, "+lines+
-            " declaration links including "+nodes.size+" controls. Both editions agree.");
+            " example files, "+chords.length+" shortcuts, "+total+" references, "+lines+
+            " declaration links. Both books match their sources.");

@@ -23,7 +23,7 @@ covers:
   - file:generix/lisp/windows.lisp
   - file:generix/lisp/session-input.lisp
   - file:generix/c/hal_xwayland.c
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Where did my window go?
@@ -71,7 +71,7 @@ Close only tools you opened for this experiment. Check focus before using {key:c
 
 ### Ask the running engine {#inventory}
 
-Repeat the trip to WEB, stopping just after you send the Inspector away. In the Listener on DEV, enter each form separately and click **Eval**. The prompt says `CL-USER>`, but {sym:session-eval-listener-input} binds the package to `GENERIX.SESSION` while reading and evaluating the form. These short names work there.
+Repeat the trip to WEB, stopping after you send the Inspector away. In the Listener on DEV, enter each form separately and click **Eval**. The prompt says `CL-USER>`, but {sym:session-eval-listener-input} binds the package to `GENERIX.SESSION` while reading and evaluating the form. These short names work there.
 
 ```lisp
 (list-windows)
@@ -80,17 +80,10 @@ Repeat the trip to WEB, stopping just after you send the Inspector away. In the 
 You get window presentations for this Activity. Now request a small report across Activities. This only reads the table.
 
 ```lisp
-(let ((e (session-engine *active-session*)))
-  (loop for w in (engine-list-all-active-surfaces e)
-        collect (list (surface-entry-title w)
-                      (surface-entry-activity w)
-                      (surface-entry-kind w)
-                      (surface-entry-output-id w)
-                      (= (surface-entry-id w)
-                         (engine-focused-surface-id e)))))
+(let* ((e (session-engine *active-session*)) (w (find "Object Inspector" (engine-list-all-active-surfaces e) :key #'surface-entry-title :test #'equal))) (when w (list (surface-entry-title w) (surface-entry-activity w) (surface-entry-kind w) (surface-entry-output-id w) (= (surface-entry-id w) (engine-focused-surface-id e)))))
 ```
 
-Look for a row beginning `("Object Inspector" :WEB :NATIVE`. The final value is false. The Listener has focus because you're typing in it. Compare the Activity and output columns with the result after you send the Inspector back to DEV. The Activity changes. On this one-display setup the output ID stays the same.
+This input accepts one line. The form finds the first exact title match. Read the `=>` line below the history. Look for a result beginning `("Object Inspector" :WEB :NATIVE`. The final value is false. The Listener has focus because you're typing in it. Compare the Activity and output columns with the result after you send the Inspector back to DEV. The Activity changes. On this one-display setup the output ID stays the same.
 
 The word *active* has two uses here. {sym:engine-list-all-active-surfaces} returns occupied entries across Activities. {sym:engine-list-active-surfaces} filters those entries by current Activity. Even the shorter list can include several tabs with identical geometry. Counting rectangles drawn on screen answers a third question.
 
@@ -109,7 +102,7 @@ C                0   350      500      350
 
 Focus C and toggle its split axis. C should now occupy `(250 0 250 700)` in the right half of A's original column. {sym:partition-bsp} computes the child rectangles from the split ratio and available span after subtracting the internal gap. When the division is uneven the second child gets the remainder. This explains a one-pixel difference even with the ratio at one half.
 
-The next-focus order here is still A, B, C. A split changes placement. The focus cycle walks the surface table. Send C to WEB while it has focus and {sym:engine-move-surface-to-activity} selects the first remaining entry, A. Switch to WEB and {sym:engine-set-activity} looks first for that Activity's last focused resident, then its first resident. Moving into a busy Activity gives you no guarantee that the arrival will be selected.
+Registering C with the engine left the focus on A. The next-focus order here is still A, B, C. An application opener can explicitly focus C afterward. A split changes placement. The focus cycle walks the surface table. Send C to WEB while it has focus and {sym:engine-move-surface-to-activity} selects the first remaining entry, A. Switch to WEB and {sym:engine-set-activity} looks first for that Activity's last focused resident, then its first resident. Moving into a busy Activity gives you no guarantee that the arrival will be selected.
 
 ### Follow a frame across the process boundary {#owners}
 

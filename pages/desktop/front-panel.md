@@ -45,7 +45,7 @@ For more clues, hover over the CPU and memory figures and look for **Host activi
 
 ## Move Apps one place {#customize}
 
-The panel changes as soon as you click a control in the Customizer. Interactive changes to settings can also replace the generated `settings.lisp` immediately. If you have hand edits there, back it up first. To look around without changing the layout, stop after step 2.
+The panel changes as soon as you click a control in the Customizer. Interactive changes to settings can also replace the generated `settings.lisp` immediately. If you have hand edits there or startup reported a configuration error, [[settings#partial|back it up first]]. To look around without changing the layout, stop after step 2.
 
 1. Click the narrow textured handle at the **right** end of the panel. You can also open {key:open-meta-run}, type `>open-bar-customizer` and press Return.
 2. In {app:bar-customizer}, find **Front Panel** and the **Apps Drawer [Inspect]** row. **ON** means it's included. The name marked **[Inspect]** opens the inspector for the widget. For now, note which buttons flank **Apps** on the desktop. In the stock layout they're Workbench and the Activity buttons.

@@ -23,7 +23,7 @@ covers:
   - file:generix/apps/chroma/live-roundtrip.lisp
   - file:generix/apps/chroma/studio-flows.lisp
 requires: [libsameboy]
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Give one slime a different color

@@ -4,6 +4,7 @@
   (records (make-hash-table :test #'equalp))
   (files (make-hash-table :test #'equal))
   (pages (make-hash-table :test #'equal))
+  (bound-keys nil)
   (snapshot-p nil))
 
 (defun make-index (pages &optional snapshot)
@@ -16,6 +17,8 @@
     (dolist (record (getf snapshot :records))
       (let ((kind (getf record :kind)) (name (getf record :name))
             (owner (getf record :owner)))
+        (when (and (equal "key" kind) (getf record :chords))
+          (push (list :kind kind :target name) (index-bound-keys index)))
         (push record (gethash (cons kind name) (index-records index)))
         (when owner
           (let ((qualified (format nil "~a~a~a" owner (if (equal kind "mcp") "/" ":") name)))
@@ -93,29 +96,55 @@
       (dolist (c (covers page)) (check-ref (cover-ref c) t)))
     (stable-sort issues #'< :key (lambda (d) (getf d :line)))))
 
-(defun matches-file-p (query cover index)
-  (multiple-value-bind (kind target) (split-first #\: cover)
-    (and target
-         (if (equal "file" kind)
-             (file-cover-p target query)
-             (equal query (getf (resolve-reference index kind target) :source))))))
+(defun source-refs (page index)
+  ;; Cite inline references as well as explicit covers. The generated shortcut
+  ;; list links each command too. All the key labels come from the stock map.
+  (let ((refs (loop for r in (append (mapcar #'cover-ref (covers page)) (getf page :refs))
+                    unless (member (getf r :kind) '("anchor" "link") :test #'equal)
+                      collect r)))
+    (when (and (equal (page-id page) "bindings") (page-has-anchor-p page "stock"))
+      (setf refs (append (index-bound-keys index) refs)))
+    (when (find "key" refs :key (lambda (r) (getf r :kind)) :test #'equal)
+      (push (cover-ref "sym:generix.session:*global-keymap*") refs))
+    refs))
 
-(defun which-pages (pages query &optional (index (make-index pages)))
-  "Return pages that cover a file, bare symbol or typed reference, in input order."
-  (let* ((raw (if (starts-with "file:" query) (subseq query 5) query))
-         (file (when (find #\/ raw)
-                 (let ((path (split-first #\: raw)))
-                   (if (or (starts-with "apps/" path) (starts-with "lisp/" path)
-                           (starts-with "c/" path))
-                       (concatenate 'string "generix/" path) path)))))
-    (remove-if-not
-     (lambda (page)
-       (some (lambda (c)
-               (or (string-equal c query)
-                   (and (starts-with "sym:" c) (string-equal query (subseq c 4)))
-                   (and file (matches-file-p file c index))))
-             (covers page)))
-     pages)))
+(defun source-query (query)
+  ;; Resolve a repository path, optionally at a specific source line.
+  (let ((raw (if (starts-with "file:" query) (subseq query 5) query)))
+    (when (find #\/ raw)
+      (multiple-value-bind (path suffix) (split-first #\: raw)
+        (when (and (find #\/ path)
+                   (or (not suffix) (and (plusp (length suffix)) (every #'digit-char-p suffix))))
+          (values (if (some (lambda (prefix) (starts-with prefix path)) '("apps/" "lisp/" "c/"))
+                      (concatenate 'string "generix/" path)
+                      path)
+                  (and suffix (parse-integer suffix))))))))
+
+(defun which-pages (pages query &optional (index (make-index pages)) evidence)
+  "Match a file, file:line, bare symbol or typed reference. Whole-file
+citations also match individual lines. Use published ranges without a snapshot."
+  (multiple-value-bind (file line) (source-query query)
+    (labels ((in-range (start end)
+               (or (not line) (not start) (<= start line (or end start))))
+             (match (ref)
+               (let ((kind (getf ref :kind)) (target (getf ref :target)))
+                 (and target
+                      (or (string-equal (format nil "~a:~a" kind target) query)
+                          (and (equal "sym" kind) (string-equal query target))
+                          (and file
+                               (if (equal "file" kind)
+                                   (file-cover-p target file)
+                                   (let ((r (resolve-reference index kind target)))
+                                     (and (equal file (getf r :source))
+                                          (in-range (getf r :source-line) (getf r :source-end))))))))))
+             (published (page)
+               (let* ((rows (cdr (assoc (page-id page) evidence :test #'equal)))
+                      (row (and file (assoc file rows :test #'equal))))
+                 (and row (or (second row)
+                              (some (lambda (c) (in-range (first c) (second c))) (cddr row)))))))
+      (remove-if-not (lambda (page)
+                       (or (some #'match (source-refs page index)) (published page)))
+                     pages))))
 
 (defun visible-layer-p (layer reader)
   (or (member layer '(:user :common)) (eq reader :designer)

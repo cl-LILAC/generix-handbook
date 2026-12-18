@@ -1,9 +1,53 @@
 (in-package #:generix-handbook)
 
+;; Volumes share one address space for page ids and search. Each one also
+;; builds on its own, so a change in Studio needn't block a desktop preview.
+(defparameter *volumes*
+  '((:id "desktop" :label "Desktop" :title "The Generix desktop"
+     :files "pages/desktop/*.md" :output "DESKTOP.md"
+     :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
+     :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
+              ("settings" . "Change the system") ("calendar" . "Applications")
+              ("ownership" . "System investigation")))
+    (:id "chroma" :label "CHROMA Studio" :title "Inside CHROMA Studio"
+     :files "pages/*.md" :output "CHROMA.md"
+     :intro "Start with a slime, build a cartridge, then find out what happens when two windows edit different games."
+     :groups (("chroma" . "Getting oriented") ("chroma-cartridge" . "The cartridge")
+              ("studio-palette" . "Editing & debugging") ("studio-automation" . "Tools & design")))))
+
+(defun volume-by-id (id)
+  (find id *volumes* :key (lambda (v) (getf v :id)) :test #'equal))
+
+(defun volume-pages (volume pages)
+  (remove-if-not (lambda (p) (equal (getf volume :id) (getf p :volume))) pages))
+
+(defun volume-group (page)
+  (cdr (assoc (page-id page) (getf (volume-by-id (getf page :volume)) :groups)
+              :test #'equal)))
+
 ;; Only these local files may be embedded. An author cannot use Markdown to
 ;; read arbitrary paths from the build machine. No generated art or mock UI.
 (defparameter *figures*
-  '(("chroma" "look"
+  '(("inside-generix" "clock"
+     ("clock" "Workspace" "The Listener at left counts two windows in DEV. Calendar at right has tomorrow selected. The clock at the bottom opened it."))
+    ("first-steps" "commands"
+     ("launcher" "Meta-Run" "The > prefix selected Cmds. Return will run open-calendar. The Listener underneath lists the floating dialog as a third window."))
+    ("inside-generix" "neighbors"
+     ("nested" "Two sessions" "Read the two Listener lists. One counts two windows. The other counts one. Both are right."))
+    ("front-panel" "customize"
+     ("panel" "Bar Customizer" "Find Apps Drawer between Workbench and Activities. Compare those rows with the buttons at bottom left."))
+    ("bindings" "find"
+     ("shortcuts" "Keybindings" "Four rows for open-meta-run. Only the bottom one passes a prefix."))
+    ("presentations" "command"
+     ("object" "Object Inspector" "The Listener at left holds a command object. The Inspector at right shows its argument type and documentation."))
+    ("windows" "split"
+     ("object" "Side by side" "The two windows are each 702 pixels wide and 776 high.")
+     ("stacked" "Stacked" "The same two windows now measure 1416 by 382. The selected command survived the change."))
+    ("world" "review"
+     ("review" "World" "A disposable desktop offers one REPL definition for review. The running generation is gen-001. Record would write the form to the fork."))
+    ("calendar" "agenda"
+     ("agenda" "Calendar" "Leap day with one appointment. The new daily note indicator means the note has yet to be created."))
+    ("chroma" "look"
      ("studio" "LAB · OAM" "Slime Arena paused on game turn 159. The selected slime is sprite 2. Read its row on the right."))
     ("chroma" "turn-yellow"
      ("palette" "Before" "MAKE · PAL with the green swatch selected. The three channels read 7, 28 and 13.")
@@ -22,7 +66,9 @@
      ("ruby" "Ruby Arena" "A new build gives only sprite 2 the red palette. The other three still use green."))))
 
 (defparameter *examples*
-  '(("studio-anatomy" "window-tour.lisp" "load-studio.lisp")
+  '(("inside-generix" "try-desktop.sh" "try-desktop.lisp")
+    ("live-lisp" "late-binding.lisp")
+    ("studio-anatomy" "window-tour.lisp" "load-studio.lisp")
     ("chroma-cartridge" "latch.chroma.lisp")
     ("chroma-game" "latch.chroma.lisp")
     ("studio-live" "latch.chroma.lisp")
@@ -78,11 +124,12 @@
                                                       :external-format :utf-8)))
          names)))
 
-(defun embed-figures (out)
+(defun embed-figures (out pages)
   ;; Captures are fixed PNGs. Keep binaries out of the interchange JSON.
   (let ((seen nil))
     (write-line "<template id=\"captures\">" out)
-    (dolist (group *figures*)
+    (dolist (group (remove-if-not (lambda (row) (find (first row) pages :key #'page-id :test #'equal))
+                                  *figures*))
       (dolist (row (cddr group))
         (let ((name (first row)))
           (unless (member name seen :test #'equal)
@@ -93,14 +140,17 @@
                       name (remove #\Newline (remove #\Return encoded))))))))
     (write-line "</template>" out)))
 
-(defun source-url (record revision)
-  ;; Paths are tracked Generix files obtained from the checked registry.
-  (let ((source (getf record :source)))
-    (when (and source (starts-with "generix/" source)
+(defun source-url (record generix-revision)
+  ;; The repo comes from the checked registry or the pinned World sources.
+  (let* ((source (getf record :source))
+         (os (member source *os-files* :test #'equal))
+         (revision (if os *os-revision* generix-revision)))
+    (when (and source (or os (starts-with "generix/" source))
                (= 40 (length revision)) (every (lambda (c) (digit-char-p c 16)) revision)
                (every (lambda (c) (or (alphanumericp c) (find c "/._-"))) source))
-      (format nil "https://github.com/cl-LILAC/generix/blob/~a/~a~@[#L~D~]"
-              revision (subseq source 8) (getf record :source-line)))))
+      (multiple-value-bind (repo path) (split-first #\/ source)
+        (format nil "https://github.com/cl-LILAC/~a/blob/~a/~a~@[#L~D~]"
+                repo revision path (getf record :source-line))))))
 
 (defun md-anchor (id &optional anchor)
   (format nil "chapter-~A~@[-~A~]" id anchor))
@@ -137,10 +187,49 @@
                 (if url (format nil "[`:~A`](~A)" id url) (format nil "`:~A`" id))
                 (getf widget :class))))))
 
-(defun write-chapter (page number index revision widgets seen out)
+(defun verification-state (page revision)
+  (let ((recorded (field page "verified")))
+    (cond ((null recorded) :unverified)
+          ((and (= (length revision) 40)
+                (loop for token in (cdr (page-tokens recorded))
+                      always (multiple-value-bind (repo short) (split-first #\@ token)
+                               (let ((sha (cond ((equal repo "generix") revision)
+                                                ((equal repo "lilac-os") *os-revision*))))
+                                 (and sha short (>= (length short) 7)
+                                      (starts-with short sha)))))) :current)
+          (t :changed))))
+
+(defun stock-shortcuts (snapshot)
+  "One row per command and argument, preserving all equivalent chords."
+  (coerce
+   (sort (loop for r in (getf snapshot :records)
+               when (and (equal "key" (getf r :kind)) (getf r :chords))
+                 collect (list :kind "key" :target (getf r :name) :label (getf r :call)
+                               :doc (getf r :doc) :owner (getf r :owner)
+                               :source (getf r :source) :source-line (getf r :source-line)
+                               :chords (coerce (getf r :chords) 'vector)))
+         #'string< :key (lambda (r) (getf r :target))) 'vector))
+
+(defun write-shortcuts (rows revision out)
+  (format out "~%<details>~%<summary>Show ~D stock combinations, grouped by command and argument</summary>~%~%"
+          (loop for row across rows sum (length (getf row :chords))))
+  (format out "| Command and argument | Default keys |~%| --- | --- |~%")
+  (loop for row across rows
+        for label = (getf row :label) for url = (source-url row revision) do
+    (format out "| ~A | ~{~A~^ · ~} |~%"
+            (if url (format nil "[`~A`](~A)" label url) (format nil "`~A`" label))
+            (loop for chord across (getf row :chords)
+                  collect (if (find #\` chord) (format nil "`` ~A ``" chord)
+                              (format nil "`~A`" chord)))))
+  (format out "~%</details>~%"))
+
+(defun write-chapter (page number index revision widgets shortcuts seen out)
   (let ((id (page-id page)))
     (format out "~%---~%~%<a id=\"~A\"></a>~%~%## ~2,'0D · ~A~%~%"
             (md-anchor id) number (field page "title"))
+    (unless (eq :current (verification-state page revision))
+      (format out "> **Needs review.** Last checked against ~A. This preview uses different or uncommitted sources.~%~%"
+              (or (field page "verified") "no recorded version")))
     (when (examples-for id)
       (format out "~{[`~A`](../examples/~A)~^ · ~}~%~%"
               (loop for file in (examples-for id) append (list file file))))
@@ -169,25 +258,33 @@
              (write-line (if anchors (string-right-trim " " body) body) out))))
         (dolist (a anchors)
           (write-images id a seen out)
+          (when (and (equal id "bindings") (equal a "stock"))
+            (write-shortcuts shortcuts revision out))
           (when (and (equal id "studio-anatomy") (equal a "decks"))
             (format out "~%Compare [LAB](../examples/figures/studio.png), [MAKE](../examples/figures/palette.png) and [HACK](../examples/figures/code.png) with the game paused on the same frame.~%"))
           (when (and (equal id "studio-anatomy") (equal a "controls"))
             (write-widget-links widgets revision out)))))
     (format out "~%[Back to contents](#contents)~%")))
 
-(defun write-book (pages index snapshot widgets)
+(defun write-book (volume pages index snapshot widgets)
   "Produce a GitHub edition next to the offline edition, from the same checked pages."
   (let ((revision (getf (getf snapshot :sources) :generix))
         (seen (make-hash-table :test 'equal)))
-    (write-atomically (at-root "build/CHROMA.md")
+    (write-atomically (at-root (concatenate 'string "build/" (getf volume :output)))
       (lambda (out)
         (format out "<!-- Generated from pages/ by make preview. Edit the chapter sources. -->~%~%")
-        (format out "# Inside CHROMA Studio~%~%")
-        (format out "Generix Handbook · Draft · Generix `~A`~%~%" (subseq (or revision "unknown") 0 7))
-        (format out "Start with a slime, build a cartridge, then find out what happens when two windows edit different games. ")
+        (format out "# ~A~%~%" (getf volume :title))
+        (format out "Generix Handbook · Draft · Generix `~A`" (subseq (or revision "unknown") 0 7))
+        (when (equal "desktop" (getf volume :id))
+          (format out " · LILAC OS `~A`" (subseq *os-revision* 0 7)))
+        (format out "~%~%")
+        (format out "~A " (getf volume :intro))
         (format out "Each chapter begins at the controls. **Under the hood** follows the Lisp. **System design** asks where the behavior belongs.~%~%")
-        (format out "[Download the searchable offline edition](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html) · [Setup and verification](../README.md)~%~%## Contents~%~%")
+        (format out "[Download the searchable offline edition](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/~A.html) · [Setup and verification](../CONTRIBUTING.md)~%~%## Contents~%~%"
+                (if (equal (getf volume :id) "chroma") "chroma" "handbook"))
         (loop for p in pages for i from 1 do
           (format out "~D. [~A](#~A) — ~A~%" i (field p "title")
                   (md-anchor (page-id p)) (field p "precis")))
-        (loop for p in pages for i from 1 do (write-chapter p i index revision widgets seen out))))))
+        (let ((shortcuts (stock-shortcuts snapshot)))
+          (loop for p in pages for i from 1 do
+            (write-chapter p i index revision widgets shortcuts seen out)))))))

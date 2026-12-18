@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<title>Inside CHROMA Studio · Generix Handbook</title>
+<title>Generix Handbook</title>
 <style>
 :root{
   --paper:#fcfbf8;--ink:#211d30;--text:#363243;--muted:#696477;--rail:#625b70;
@@ -48,11 +48,17 @@ main{align-items:start;padding-top:42px}
 aside{position:sticky;top:calc(var(--head) + 24px);max-height:calc(100dvh - var(--head) - 45px);overflow:auto;scrollbar-width:thin;scrollbar-color:#cbc5d9 transparent}
 .caps,.volume,.chapter-id,.file-head,.caption,.figure-head,.footer,.marker,.pill,.meta{font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.15px;color:var(--muted)}
 .volume{letter-spacing:1.45px;color:var(--accent)}
-.volume-title{font-size:20px;font-weight:700;letter-spacing:-.55px;margin:3px 0 20px}
+.shelf{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 23px}
+.shelf a{border:1px solid var(--rule);border-radius:7px;padding:7px 10px;font:600 13px/1.35 var(--sans);text-decoration:none;letter-spacing:-.18px;color:var(--rail)}
+.shelf a:hover{background:var(--wash);color:var(--accent)}
+.shelf [aria-current]{border-color:var(--accent);color:var(--accent);background:var(--light)}
+body[data-volume=desktop]{--accent:#146858;--light:#def2ec;--sea:#135a51}
+body[data-volume=desktop] .book-nav a[aria-current]{color:#135a51}
+body[data-volume=desktop] #progress{background:#228473}
 #page-list,.book-nav{display:flex;flex-direction:column;padding-right:4px}
-.group{margin:20px 0 6px 9px}
+.group{margin:16px 0 6px 9px}
 .group:first-child{margin-top:0}
-.book-nav a{display:flex;align-items:baseline;gap:10px;text-decoration:none;border-radius:6px;font:520 14px/1.35 var(--sans);color:var(--text);padding:9px 7px 9px 10px}
+.book-nav a{display:flex;align-items:baseline;gap:10px;text-decoration:none;border-radius:6px;font:520 14px/1.35 var(--sans);color:var(--text);padding:7px 7px 7px 10px}
 .book-nav a b{font:500 12px/1.1 var(--mono);color:var(--muted)}
 .book-nav a:hover,.rail a:hover,.download:hover,#back-top:hover{color:var(--accent);background:#f4f1f9}
 .book-nav a[aria-current]{background:var(--light);font-weight:680;color:#503098}
@@ -63,7 +69,7 @@ aside{position:sticky;top:calc(var(--head) + 24px);max-height:calc(100dvh - var(
 .rail a.pending{color:var(--muted)}
 .rail a.pending:after{content:" +";color:var(--accent)}
 aside p{font:13px/1.55 var(--sans);color:var(--muted);margin:13px 0}
-.revision{margin:28px 0 3px 10px;font:12px/1.65 var(--mono);color:var(--muted)}
+.revision{margin:18px 0 3px 10px;font:12px/1.65 var(--mono);color:var(--muted)}
 .download{display:flex;align-items:start;gap:6px;font:500 12px/1.45 var(--mono);padding:6px 2px;text-align:left;overflow-wrap:anywhere;color:var(--accent)}
 #back-top{font-size:13px;color:var(--rail);padding:7px 0;margin-top:12px}
 article{min-width:0;padding-bottom:80px}
@@ -98,6 +104,8 @@ code,kbd,.chip{font:500 .79em/1.4 var(--mono);border-radius:4px;background:#f1ee
 .caption button:hover{background:#ffffff28}
 pre{margin:0;overflow:auto;max-height:72vh;padding:17px 21px 21px;font:14px/1.6 var(--mono);tab-size:4;scrollbar-width:thin}
 pre:focus-visible{outline-offset:-4px}
+body[data-volume=desktop] .sample[data-language=lisp] pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.review-note{background:#fff0c9;border-left:3px solid #ac6510;padding:13px 17px;color:#593813;font:15px/1.45 var(--sans);margin-bottom:20px}
 .sample[data-language=text]{background:#f0efed;color:#29263b}
 .sample[data-language=text] .caption{color:#514e5d;border-color:#dfdce3}
 .sample[data-language=text] button{color:var(--accent);background:#e5e0ef}
@@ -139,6 +147,25 @@ figcaption{font:14px/1.55 var(--sans);color:var(--rail);margin-top:10px;text-wra
 .lab .changed{background:#fce2c1;color:#753905;border-radius:4px}
 .lab .swatch{width:30px;height:30px;border-radius:6px;display:inline-block;vertical-align:middle;margin-right:12px;box-shadow:inset 0 0 0 1px #0002}
 .lab label{font-weight:600}
+body[data-volume=desktop] .lab{background:#eff6f3;border-color:#b8d7ce}
+body[data-volume=desktop] .lab .options button{border-color:#bed9d2}
+body[data-volume=desktop] .lab .options button[aria-pressed=true]{background:var(--accent)}
+.layout-frame{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.layout-frame output{flex:auto;margin:0}
+.tile-area{position:relative;aspect-ratio:10/7;flex:1 1 265px}
+.tile{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#bcd9d1;color:#164036;border:2px solid #eff6f3;border-radius:6px;font:12px/1.45 var(--mono)}
+.tile b{font:680 24px/1.4 var(--sans)}
+.tile.focused{color:white;background:#146858}
+.find-keys{display:flex;gap:10px;align-items:center;margin-top:16px}
+.find-keys input{flex:auto;font:14px var(--mono);border:1px solid #96b8ad;background:white;border-radius:7px;min-width:0;padding:9px 10px}
+.find-keys button{color:var(--accent);font-weight:650;white-space:nowrap}
+.shortcuts{max-height:290px;overflow:auto;scrollbar-width:thin;margin-top:8px}
+.shortcuts button{display:flex;width:100%;background:#fff;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;border:1px solid #cfdfda;border-radius:6px;padding:10px 11px;margin-bottom:3px}
+.shortcuts button:hover,.shortcuts button:focus-visible{background:#e0f4ec;outline-offset:-3px}
+.shortcuts code{color:#15554b;font-size:13px;background:none;padding:0;overflow-wrap:anywhere;text-align:left}
+.shortcuts span{display:flex;flex-wrap:wrap;gap:4px}
+.shortcuts kbd{display:inline-block;background:#e9efed;border:1px solid #cfdfda;color:#273f3b;padding:3px 5px;margin:0;font:12px/1.25 var(--mono);border-radius:4px}
+@media(max-width:420px){.tile{font-size:10px}.layout-frame output{font-size:12px}}
 .lab .flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .flow button{text-align:left;font:600 13px/1.3 var(--sans);border-radius:8px;border:1px solid #c9bedf;padding:9px 13px;background:#fff}
 .flow button:hover{border-color:var(--accent)}
@@ -217,7 +244,7 @@ mark{background:#ffe3a3}
 <body>
 <a class="skip" href="#chapter">Skip to chapter</a>
 <header><div class="top">
- <a class="brand" href="#chroma">
+ <a class="brand" href="#">
   <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#332851"/><path d="M6 8h10l2 3 2-3h10v19h-9l-3 3-3-3H6z" fill="#d9ceff"/><path d="M18 12v14" stroke="#332851" stroke-width="2"/><path d="M10 13h5m-5 4h5m6-4h5m-5 4h5m-5 4h4" stroke="#7353c1" stroke-width="2"/><path d="M24 8v7l2-1 2 1V8" fill="#4acfab"/></svg>
   <span><b>Generix</b> Handbook</span>
  </a>
@@ -233,7 +260,7 @@ mark{background:#ffe3a3}
  </div><div id="progress"></div>
 </header>
 <main>
- <aside class="left"><div class="volume">Field guide</div><div class="volume-title">CHROMA Studio</div>
+ <aside class="left"><div class="volume">Volumes</div><nav id="shelf" class="shelf" aria-label="Volumes"></nav>
   <nav id="page-list" class="book-nav" aria-label="Chapters"></nav>
   <div class="revision"></div>
  </aside>

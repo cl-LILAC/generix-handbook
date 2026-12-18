@@ -29,7 +29,7 @@ Press {key:open-settings} for **Settings & Keybinds**. Choose **Keybindings** an
 
 Several keys open Meta-Run. On the stock desktop you can keep {key:open-meta-run} handy while moving the spare `Super+p`. Look closely at the row for `Super+r`. Its command is also {cmd:open-meta-run}, but it carries the argument `"!"`. That opens the launcher on Apps. Moving that row would take the argument with it.
 
-A single rebind can rewrite the generated `settings.lisp` alongside your startup `config.lisp`. Back up any hand edits in the generated file before experimenting. See [[settings#save]] for the location and load order.
+A single rebind can rewrite the generated `settings.lisp` alongside your startup `config.lisp`. Back up any hand edits in the generated file before experimenting. If you saw a configuration error, [[settings#partial|protect the skipped settings]] first. See [[settings#save]] for the location and load order.
 
 ## Move the spare and put it back {#move}
 
@@ -40,6 +40,12 @@ A single rebind can rewrite the generated `settings.lisp` alongside your startup
 5. To undo, close Meta-Run, check that `Super+p` is still free, then **Rebind** the new row to the old combination. Verify it opens the launcher again. **Unbind** deletes a row. It won't recover an earlier assignment.
 
 If two shortcuts both matter, move one to a known free combination first. To swap A and B, move A to the spare, B to A, then the spare to B. Write down both commands and their arguments before starting. Each move can save independently.
+
+## Look up a default {#stock}
+
+These are the registered commands with stock global bindings in this edition. A row can list several keys for the same command and argument. Some keys have two spellings because pressing Shift can change the key symbol. Search for `open-meta-run` and compare the two rows. Only one passes `"!"`.
+
+To check a customized desktop use the Keybindings panel or the Listener below. An empty search result here leaves local changes, application bindings and catch-all rules to check.
 
 ## Under the hood
 

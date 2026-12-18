@@ -42,7 +42,7 @@
 (defun index-declarations (text)
   ;; Keep both ends of leading trivia. SBCL can point to the end of the
   ;; previous form, several comment lines before the opening parenthesis.
-  (let ((names (make-hash-table :test #'equal))
+  (let ((names (make-hash-table :test #'equal)) (pending nil)
         (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0))
     (loop
       (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text pos)
@@ -67,9 +67,17 @@
                    (when name
                      (incf line (count #\Newline text :start counted :end start))
                      (setf counted start)
+                     (push (cons depth line) pending)
                      (push (list op pos start line) (gethash name names)))))))
            (incf depth))
-          (:close (decf depth)))
+          (:close
+           (decf depth)
+           ;; A GENERIC may be nested inside DEFINE-PROTOCOL. Track the
+           ;; closing line of both, without mistaking every list for a form.
+           (when (and pending (= (caar pending) depth))
+             (incf line (count #\Newline text :start counted :end start))
+             (setf counted start
+                   (gethash (cdr (pop pending)) names) line))))
         (setf previous kind pos end)))
     names))
 
@@ -85,7 +93,7 @@
                               (file-error () (make-hash-table))))))
            (heads (case kind
                     (:macro '("DEFMACRO"))
-                    (:function '("DEFUN" "DEFINE-COMMAND"))
+                    (:function '("DEFUN" "DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
                     (:generic-function '("DEFGENERIC" "GENERIC"))
                     (:class '("DEFCLASS" "DEFSTRUCT" "DEFINE-CONDITION"))
                     (:structure '("DEFSTRUCT"))
@@ -93,7 +101,7 @@
                     (:type '("DEFTYPE"))
                     (:variable '("DEFVAR" "DEFPARAMETER"))
                     (:constant '("DEFCONSTANT"))
-                    (:command '("DEFINE-COMMAND"))
+                    (:command '("DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
                     (:application '("DEFINE-APPLICATION"))
                     (:setting '("DEFINE-SETTING"))
                     (:protocol '("DEFINE-PROTOCOL"))))
@@ -181,7 +189,10 @@
                                            (or (car ranked) "UNBOUND") source
                                            (generix.protocol:command-documentation descriptor)
                                            (registry-owner command) line)
-                          (list :chords ranked)))))
+                          (list :chords ranked
+                                :call (if (stringp arg)
+                                          (format nil "~(~a~) ~s" command arg)
+                                          (registry-key-name command arg)))))))
 
 (defun mcp-record (root name server doc handler fallback)
   (let* ((location (and (functionp handler) (sb-introspect:find-definition-source handler)))
@@ -268,4 +279,9 @@
                                        (generix.workbench::extension-description mode))
                       (list :chords (when chord (list chord))))
               records)))
-    records))
+    (mapcar (lambda (record)
+              (let* ((table (gethash (getf record :source) *declaration-cache*))
+                     (line (getf record :source-line))
+                     (end (and table line (gethash line table))))
+                (if end (list* :source-end end record) record)))
+            records)))

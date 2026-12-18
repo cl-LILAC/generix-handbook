@@ -163,7 +163,17 @@
                (assert (equal (truename path) (truename (generix.editor:buffer-pathname buffer))))
                (assert (= (generix.file-browser:entry-size entry) 65540))
                (assert (equal prefix (generix.editor:buffer-text buffer)))
-               (assert (equal (concatenate 'string prefix "TAIL") (uiop:read-file-string path)))))
+               ;; Keep the actual Browser buffer and save command. Detach
+               ;; only the status and sound callbacks from the unused UI.
+               (setf (generix.editor::editor-view-on-save view) nil
+                     (generix.editor::editor-view-on-status view) nil)
+               (generix.editor:editor-ex-command view "w" nil nil nil)
+               (assert (equal (concatenate 'string prefix "TAIL") (uiop:read-file-string path)))
+               (setf (generix.editor:editor-view-read-only-p view) nil)
+               (generix.editor:editor-ex-command view "w" nil nil nil)
+               (assert (equal prefix (uiop:read-file-string path)) ()
+                       "Inline Save behavior changed. Recheck the warning in files.md.")
+               (format t "~&[OBSERVED] Inline Save replaced 65,540 bytes with the 65,536-byte prefix.~%")))
         (delete-file path)))))
 
 (defun run-desk-objects-tests ()

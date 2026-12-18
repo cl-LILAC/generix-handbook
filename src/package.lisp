@@ -12,6 +12,7 @@
 
 (defparameter *generix* (repo-dir "GENERIX_DIR" "../generix/"))
 (defparameter *side2* (repo-dir "CL_SIDE2_DIR" "../cl-side2/"))
+(defparameter *lilac-os* (repo-dir "LILAC_OS_DIR" "../lilac-os/"))
 (defparameter *cache* (at-root "build/registry.sexp"))
 
 (defun field (page key)

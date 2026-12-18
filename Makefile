@@ -1,10 +1,14 @@
 HANDBOOK := ./bin/lilac-handbook
-PAGE ?= chroma
+PAGE ?= inside-generix
 READER ?= user
+export REV
 
 .PHONY: test lint snapshot check integration preview export show browser-test handbook-lint handbook-snapshot test-handbook handbook-preview handbook-export
 test:
 	$(HANDBOOK) test
+.PHONY: drift drift-os
+drift drift-os:
+	$(HANDBOOK) $@ $${REV:+"$$REV"}
 lint handbook-lint:
 	$(HANDBOOK) lint
 snapshot handbook-snapshot:
@@ -24,6 +28,18 @@ emulator-test: integration
 	python3 examples/studio_probe.py --generix "$${GENERIX_DIR:-../generix}" --watch --tap
 preview handbook-preview:
 	$(HANDBOOK) preview
+.PHONY: desktop-preview desktop-test chroma-preview chroma-test
+desktop-preview chroma-preview:
+	$(HANDBOOK) preview $(@:-preview=)
+desktop-test chroma-test: test
+	$(HANDBOOK) integration $(@:-test=)
+.PHONY: desktop-smoke world-test try-desktop
+try-desktop:
+	sh examples/try-desktop.sh
+desktop-smoke:
+	sh tests/workspace.sh
+world-test:
+	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
 handbook-export export:
 	$(HANDBOOK) export
 show:
@@ -34,5 +50,9 @@ edition-test: browser-test
 	node tests/edition.mjs
 edition: edition-test
 	cp build/CHROMA.md examples/CHROMA.md
-	cp build/index.html examples/chroma.html
+	cp build/DESKTOP.md examples/DESKTOP.md
+	cp build/index.html examples/handbook.html
+	cp build/chroma.html examples/chroma.html
 	cp build/anatomy.png examples/reader.png
+	cp build/desktop.png examples/desktop.png
+	cp build/evidence.sexp evidence.sexp

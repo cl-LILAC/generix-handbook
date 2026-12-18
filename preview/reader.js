@@ -3,13 +3,14 @@
 const $ = (selector, node = document) => node.querySelector(selector);
 const $$ = (selector, node = document) => [...node.querySelectorAll(selector)];
 const book = JSON.parse($("#data").textContent);
-const pages = book.pages, sourceRev = book.repos.generix || "";
+const allPages = book.pages, sourceRev = book.repos.generix || "";
+const volumes = new Map(book.volumes.map(v=>[v.id, {...v,pages:allPages.filter(p=>p.volume===v.id)}]));
 const article = $("#chapter"), dialog = $("dialog"), details = $("#details");
 const levels = ["user", "hacker", "designer"], buttons = $$("[data-level]");
 const files = new Map(book.files.map(f => [f.name, f.text]));
 const screens = new Map($$("img", $("#captures").content).map(img => [img.dataset.name, img]));
 const labels = ["User", "Lisp hacker", "System designer"];
-let page, chapterIndex, depth = 2;
+let page, pages, volume, chapterIndex, depth = 2;
 try {
   const saved = levels.indexOf(localStorage.getItem("generix-reading-depth"));
   if (saved >= 0) depth = saved;
@@ -49,9 +50,10 @@ dialog.addEventListener("click", e => {
 });
 function sourceLink(part,label) {
   const line=part["source-line"];
-  if (!/^[a-f0-9]{40}$/.test(sourceRev)) return el("code",label);
-  const path=part.source.split("/").slice(1).map(encodeURIComponent).join("/");
-  const a=link(label+" ↗", "https://github.com/cl-LILAC/generix/blob/"+sourceRev+"/"+path+(line?"#L"+line:""));
+  const [repo,...parts]=part.source.split("/"), rev=book.repos[repo];
+  if (!["generix","lilac-os"].includes(repo) || !/^[a-f0-9]{40}$/.test(rev)) return el("code",label);
+  const path=parts.map(encodeURIComponent).join("/");
+  const a=link(label+" ↗", "https://github.com/cl-LILAC/"+repo+"/blob/"+rev+"/"+path+(line?"#L"+line:""));
   a.target="_blank";
   a.rel="noopener noreferrer";
   return a;
@@ -62,9 +64,9 @@ function inspect(part) {
   if (part.label !== part.target) details.append(el("code", part.target));
   if (part.chords.length) details.append(el("p","Default bindings · " + part.chords.join("   ·   ")));
   if (part.doc) details.append(el("p",part.doc));
-  if (part.source?.startsWith("generix/")) {
+  if (part.source) {
     const line = part["source-line"], label = part.source + (line ? ":" + line : "");
-    details.append(el("h3", "Source · " + (sourceRev.slice(0,7) || "local")));
+    details.append(el("h3", "Source · " + (book.repos[part.source.split("/")[0]]?.slice(0,7) || "local")));
     details.append(sourceLink(part,label));
   }
 }
@@ -138,7 +140,12 @@ function showFile(name) {
     note.append(button("load-studio.lisp", () => showFile("load-studio.lisp"), "chip"), " in the same directory.");
     details.append(note);
   }
-  details.append(sample(text, name.endsWith(".py") ? "python" : "lisp"));
+  if (name.startsWith("try-desktop.")) {
+    const note = el("p", "Use make try-desktop in a Handbook checkout. This example needs both scripts, the sample document and a local Generix build. ");
+    note.append(link("Setup instructions ↗", "https://github.com/cl-LILAC/generix-handbook/blob/main/CONTRIBUTING.md#try-the-desktop"));
+    details.append(note);
+  }
+  details.append(sample(text, name.endsWith(".py") ? "python" : name.endsWith(".sh") ? "sh" : "lisp"));
 }
 function imagePreview(image) {
   openDialog(image.title, "image");
@@ -171,26 +178,50 @@ const widgets = {
   "pal-commit-bar": ["Commit bar", "This control gets the editor and patch ledger. It can change the cartridge in the machine while the assembled ROM in the builder stays the same."],
   "hack-code-view": ["Code", "The editor keeps its own source buffer. Its starter forms and the running cartridge can describe entirely different games."]
 };
+// Coordinates refer to a specific captured desktop. Pull source locations
+// from the checked chapter, so a moved definition moves this link as well.
+const desktopRegions = [
+  ["clock", "Clock", [1159,811,79,59], "invoke-clock-action",
+   "A left click calls a hook. With Calendar already open as shown, a second click closes it."],
+  ["date", "Selected day", [970,311,46,84], "calendar-app",
+   "The outlined 17th is today. The red 18th is your selection. Opening Calendar by command reuses the object that holds it."],
+  ["listener", "Window list", [24,103,664,50], "list-windows",
+   "Two rows say NATIVE. Both applications are Lisp objects in this image. An external Wayland client would be marked FOREIGN."],
+  ["activity", "Activity", [181,811,155,59], "surface-entry",
+   "DEV has two windows. WEB has none. Switching Activities changes which surfaces the engine shows, while the Calendar object stays alive."]
+];
+function workspaceRegions() {
+  const refs=page.lines.flatMap(line=>line.parts).filter(p=>p.kind==="sym");
+  return desktopRegions.map(([id,label,rect,symbol,description])=>{
+    const source=refs.find(r=>r.target===symbol);
+    if (!source?.source) throw Error("Missing desktop reference "+symbol);
+    return {...source,id,rect,label,description};
+  });
+}
 function exploreWindow(photo, panel, view) {
-  const regions = book.widgets.filter(w=>w.view===view);
+  const desktop=view==="clock";
+  const [imageWidth,imageHeight]=desktop?[1440,900]:[1280,746];
+  const regions = desktop ? workspaceRegions() : book.widgets.filter(w=>w.view===view);
+  const name=w=>desktop?w.label:widgets[w.id][0];
   const text = el("div",null,"description");
   text.setAttribute("aria-live","polite");
   const targets = regions.map((w,i)=>{
     const target=button(null,()=>controls.children[i].click(),"region");
     target.tabIndex=-1;
-    target.setAttribute("aria-label",widgets[w.id][0]);
-    target.title=":"+w.id;
+    target.setAttribute("aria-label",name(w));
+    target.title=desktop?name(w):":"+w.id;
     const [x,y,width,height]=w.rect;
-    Object.assign(target.style,{left:x/1280*100+"%",top:y/746*100+"%",
-                                width:width/1280*100+"%",height:height/746*100+"%"});
+    Object.assign(target.style,{left:x/imageWidth*100+"%",top:y/imageHeight*100+"%",
+                                width:width/imageWidth*100+"%",height:height/imageHeight*100+"%"});
     photo.append(target);
     return target;
   });
-  const controls=options(regions.map(w=>widgets[w.id][0]), i=>{
+  const controls=options(regions.map(name), i=>{
     const w=regions[i];
     targets.forEach((t,j)=>t.classList.toggle("selected",i===j));
-    text.replaceChildren(el("b",":"+w.id+"  ·  "+w.class),widgets[w.id][1],
-                         " ",sourceLink(w,"studio-ui.lisp:"+w["source-line"]));
+    const title=desktop?w.label:":"+w.id+"  ·  "+w.class;
+    const label=desktop?w.target:"studio-ui.lisp:"+w["source-line"];
+    text.replaceChildren(el("b",title),desktop?w.description:widgets[w.id][1]," ",sourceLink(w,label));
   });
   controls.setAttribute("aria-label","Explore window controls");
   panel.replaceChildren(controls,text);
@@ -212,7 +243,8 @@ function gallery(group) {
   const head = el("div",null,"figure-head"), caption = el("figcaption");
   let current;
   const enlarge = () => imagePreview(current);
-  const map = page.id==="studio-anatomy" && group.anchor==="decks";
+  const map = (page.id==="studio-anatomy" && group.anchor==="decks")
+           || (page.id==="inside-generix" && group.anchor==="clock");
   const photo = map ? el("div",null,"photo cutaway") : button(null, enlarge, "photo");
   const panel = el("div",null,"explore");
   const show = i => {
@@ -232,12 +264,18 @@ function gallery(group) {
   if (map) figure.append(panel);
   return figure;
 }
+function shelf(parent) {
+  parent.replaceChildren();
+  for (const v of volumes.values()) {
+    const a = link(v.label,"#"+v.start);
+    if (v===volume) a.setAttribute("aria-current","true");
+    parent.append(a);
+  }
+}
 function navigation(parent) {
-  const groups = {chroma:"Getting oriented","chroma-cartridge":"The cartridge",
-                  "studio-palette":"Editing & debugging","studio-automation":"Tools & design"};
   parent.replaceChildren();
   pages.forEach((p,i) => {
-    if (groups[p.id]) parent.append(el("div",groups[p.id],"group caps"));
+    if (p.group) parent.append(el("div",p.group,"group caps"));
     const a = link(null,"#"+p.id);
     a.title = p.precis;
     a.append(el("b",number(i)),p.label);
@@ -254,12 +292,19 @@ function sectionLink(entry, parent) {
 let sections = [];
 function render() {
   const p = page;
+  document.body.dataset.volume=volume.id;
+  shelf($("#shelf"));
+  $(".brand").href="#"+allPages[0].id;
   document.title = p.title + " · Generix Handbook";
   article.replaceChildren();
   const intro = el("div",null,"lead"), title = el("h1",p.title);
   const tag = el("div","Chapter " + number(chapterIndex) + " / " + pages.length,"chapter-id");
-  tag.append(el("span","·  CHROMA Studio"));
+  tag.append(el("span","·  "+volume.label));
   intro.append(tag,title);
+  if (p.verification!=="current") {
+    intro.append(el("div","Needs review · "+(p.verified?"Last checked "+p.verified:"No recorded check")+
+      ". This preview uses different or uncommitted sources.","review-note"));
+  }
   article.append(intro);
   const materials = $("#materials");
   materials.replaceChildren();
@@ -343,13 +388,13 @@ function render() {
     end.append(a);
   }
   const footer=el("div",null,"footer");
-  footer.append(el("span","Generix "+sourceRev.slice(0,7)),el("span",p.status+" · "+number(chapterIndex)+"/"+pages.length));
+  footer.append(el("span",p.verified?"Checked "+p.verified:"No recorded check"),el("span",p.status+" · "+number(chapterIndex)+"/"+pages.length));
   article.append(end,footer);
   navigation($("#page-list"));
   applyDepth(depth);
 }
 
-// Diagrams model a few bytes of the examples. They never contact an emulator.
+// The controls run offline. They never contact a desktop or emulator.
 // Each diagram is attached to a checked anchor in a specific lesson.
 function lab(name, title, note, build) {
   const anchor=document.getElementById("p-"+name);
@@ -368,7 +413,68 @@ function range(box,id,label,min,max,initial) {
   return input;
 }
 const hex = (n,len=2) => n.toString(16).toUpperCase().padStart(len,"0");
+function shortcutLookup(box) {
+  const input=el("input"), status=el("p",null,"hint"), list=el("div",null,"shortcuts");
+  input.type="search";
+  input.id="binding-query";
+  input.placeholder="Key, command or description";
+  input.value="open-meta-run";
+  input.setAttribute("aria-label","Search stock global shortcuts");
+  status.setAttribute("role","status");
+  const total=book.shortcuts.reduce((n,row)=>n+row.chords.length,0);
+  input.oninput=()=>{
+    list.replaceChildren();
+    const term=input.value.toLowerCase().trim();
+    const rows=book.shortcuts.filter(r=>[...r.chords,r.label,r.doc].some(s=>s.toLowerCase().includes(term)));
+    const count=rows.reduce((n,row)=>n+row.chords.length,0);
+    status.textContent=count ? count+" of "+total+" combinations · choose a row for its source" :
+      "No stock match. Check the running map before using this key.";
+    for (const row of rows) {
+      const entry=button(null,()=>inspect(row));
+      entry.setAttribute("aria-haspopup","dialog");
+      const keys=el("span");
+      for (const chord of row.chords) keys.append(el("kbd",chord));
+      entry.append(el("code",row.label),keys);
+      list.append(entry);
+    }
+    list.scrollTop=0;
+  };
+  const toolbar=el("div",null,"find-keys");
+  toolbar.append(input,button("Show all",()=>{input.value="";input.oninput();input.focus()}));
+  box.append(toolbar,status,list);
+  input.oninput();
+}
+
+function layoutWalk(box) {
+  // Measurements are captured from Generix when the Handbook is built.
+  const diagram=el("div",null,"tile-area"), info=el("output");
+  diagram.setAttribute("aria-hidden","true");
+  info.setAttribute("aria-live","polite");
+  const controls=options(book.layout.map(f=>f.step),i=>{
+    const f=book.layout[i], label=f.activity.toUpperCase()+" · focus "+(f.focus||"none");
+    diagram.replaceChildren();
+    const rows=[];
+    for (const {name,rect} of f.tiles) {
+      const [x,y,w,h]=rect;
+      const tile=el("div",null,"tile"+(name===f.focus?" focused":""));
+      tile.append(el("b",name),el("span",w+"×"+h));
+      Object.assign(tile.style,{left:x/10+"%",top:y/7+"%",width:w/10+"%",height:h/7+"%"});
+      rows.push(name+"  ("+rect.join(" ")+")");
+      diagram.append(tile);
+    }
+    info.textContent=label+"\n"+rows.join("\n");
+  });
+  controls.setAttribute("aria-label","Choose a recorded step");
+  const frame=el("div",null,"layout-frame");
+  frame.append(diagram,info);
+  box.append(controls,frame);
+}
+
 function insertExperiments() {
+  if (page.id==="bindings") lab("stock","Find a stock shortcut",
+    "Clear the search to see all global bindings. Check Settings for your own changes.", shortcutLookup);
+  if (page.id==="windows") lab("third","Where will C go?",
+    "Choose a step. These rectangles come from the window manager with a 1000 × 700 work area. The dark tile has focus.", layoutWalk);
   if (page.id==="chroma") lab("turn-yellow","Which byte moved?",
     "The captures above are fixed. This calculator changes the red channel in swatch 2 and shows all eight bytes of sprite palette 1.",box=>{
       const label=el("p"), swatch=el("span",null,"swatch"), output=el("output");
@@ -503,6 +609,15 @@ function updateProgress() {
 function goTo(anchor) {
   let target;
   if (anchor) {
+    if (page.id==="bindings" && anchor.startsWith("shortcut-")) {
+      const row=book.shortcuts.find(r=>"shortcut-"+encodeURIComponent(r.target)===anchor);
+      if (row) {
+        const input=$("#binding-query");
+        input.value=row.label;
+        input.oninput();
+        anchor="stock";
+      }
+    }
     target=document.getElementById("p-"+anchor);
     if (!target && /^line-\d+$/.test(anchor)) {
       target=document.getElementById(anchor) || $('[data-line="'+anchor.slice(5)+'"]',article);
@@ -520,9 +635,11 @@ function goTo(anchor) {
 function route() {
   const [id,anchor]=location.hash.slice(1).split("#");
   if (id==="chapter" && page) { article.focus({preventScroll:true});return; }
-  const dest=pages.find(p=>p.id===id)||pages[0];
+  const dest=allPages.find(p=>p.id===id)||allPages[0];
   if (dest!==page) {
     page=dest;
+    volume=volumes.get(page.volume);
+    pages=volume.pages;
     chapterIndex=pages.indexOf(page);
     render();
   }
@@ -547,9 +664,12 @@ document.addEventListener("click",e=>{
 $("#back-top").onclick=()=>navigate("#"+page.id);
 $("#contents").onclick=()=>{
   openDialog("Contents");
+  const books=el("nav",null,"shelf");
+  books.setAttribute("aria-label","Volumes");
+  shelf(books);
   const menu=el("nav",null,"book-nav");
   navigation(menu);
-  details.append(menu,el("h3",page.label));
+  details.append(books,menu,el("h3",page.label));
   const toc=el("nav",null,"rail");
   sections.forEach(s=>sectionLink(s,toc));
   details.append(toc);
@@ -557,7 +677,12 @@ $("#contents").onclick=()=>{
 };
 function makeIndex(){
   const result=[];
-  for (const p of pages) {
+  const guide=allPages.find(p=>p.id==="bindings");
+  if (guide) for (const r of book.shortcuts) {
+    result.push({p:guide,hash:"#bindings#shortcut-"+encodeURIComponent(r.target),
+                 text:r.label+" · "+r.chords.join(" · "),refs:r.doc,layer:"shortcut"});
+  }
+  for (const p of allPages) {
     let fence=null;
     result.push({p,hash:"#"+p.id,text:p.title+" · "+p.precis,layer:"chapter"});
     for (const line of p.lines) {
@@ -575,7 +700,7 @@ function makeIndex(){
 const entries=makeIndex();
 function searchBook() {
   if (dialog.open) return;
-  openDialog("Search the book");
+  openDialog("Search the Handbook");
   const field=el("input"), results=el("div"), count=el("p",null,"hint");
   field.type="search";field.placeholder="Search chapters, code, commands and files…";
   field.setAttribute("aria-label","Search all chapters and layers");
@@ -597,8 +722,9 @@ function searchBook() {
     count.textContent=!term?"All chapters":!matches.length?"No matches. Try a shorter phrase.":matches.length+" matches · all reading layers";
     for (const m of matches) {
       const a=link(null,m.hash);
-      a.append(el("small",number(pages.indexOf(m.p))+" · "+m.p.label+
-        (["designer","hacker"].includes(m.layer)?" / "+labels[levels.indexOf(m.layer)]:"")));
+      const v=volumes.get(m.p.volume);
+      a.append(el("small",v.label+" · "+number(v.pages.indexOf(m.p))+" · "+m.p.label+
+        (m.layer==="shortcut"?" / Stock":(["designer","hacker"].includes(m.layer)?" / "+labels[levels.indexOf(m.layer)]:""))));
       const excerpt=el("span"), start=Math.max(0,m.pos-50), end=Math.max(start+160,m.pos+term.length+20);
       if (start) excerpt.append("…");
       if (m.pos>=0 && term.length) {
@@ -626,7 +752,7 @@ function searchBook() {
 }
 $("#search").onclick=searchBook;
 window.addEventListener("keydown",e=>{
-  if (e.key==="/" && !dialog.open && !e.altKey && !e.metaKey && !e.ctrlKey) {
+  if (e.key==="/" && !dialog.open && !e.target.matches?.("input,textarea") && !e.altKey && !e.metaKey && !e.ctrlKey) {
     e.preventDefault(); searchBook();
   }
 });
