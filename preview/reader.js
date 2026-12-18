@@ -58,17 +58,57 @@ function sourceLink(part,label) {
   a.rel="noopener noreferrer";
   return a;
 }
-function inspect(part) {
+const catalog = book.catalog || [];
+const families = {app:"Applications",mode:"Workbench modes",cmd:"Commands",setting:"Settings",
+                  tour:"Tour cards",mcp:"MCP tools",protocol:"Protocols",presentation:"Presentation types"};
+function catalogEntry(part) {
+  if (part.chapters) return part;
+  if (!["sym","key",...Object.keys(families)].includes(part.kind)) return;
+  return catalog.find(r=>r.source===part.source && r["source-line"]===part["source-line"] &&
+    (r.kind===part.kind || (r.kind==="cmd" && part.kind==="key") || part.kind==="sym") &&
+    (!part.owner || part.owner===r.owner) &&
+    (part.target===r.target || part.target===r.owner+":"+r.target ||
+     part.target===r.owner+"/"+r.target || (part.kind==="key" && part.target.startsWith(r.target+" "))));
+}
+function related(record) {
+  const nav=el("nav",null,"read-more");
+  for (const id of record.chapters) {
+    const p=allPages.find(p=>p.id===id);
+    if (!p) continue;
+    const line=p.lines.find(l=>l.parts.some(part=>typeof part==="object" && catalogEntry(part)===record));
+    const to=link(null,"#"+id+(line?"#line-"+line.line:""));
+    to.append(el("small",volumes.get(p.volume).label+" · "+p.label),el("span",p.precis));
+    nav.append(to);
+  }
+  if (nav.children.length) details.append(el("h3","Read in context"),nav);
+  const guide=allPages.find(p=>p.id===record.guide);
+  if (guide && !record.chapters.includes(guide.id)) {
+    const general=el("p","Overview · ");
+    general.append(link(guide.title,"#"+guide.id));
+    details.append(general);
+  }
+}
+function inspect(part, resume) {
+  const record=catalogEntry(part);
   openDialog(part.label);
-  details.prepend(el("div", [part.kind,part.owner].filter(Boolean).join(" / "), "caps"));
+  details.prepend(el("div", [families[part.kind]||part.kind,part.owner].filter(Boolean).join(" / "), "caps"));
+  if (resume) details.prepend(button("← Back to results",resume,"return-results"));
   if (part.label !== part.target) details.append(el("code", part.target));
-  if (part.chords.length) details.append(el("p","Default bindings · " + part.chords.join("   ·   ")));
   if (part.doc) details.append(el("p",part.doc));
+  if (record?.detail) details.append(el("p",record.detail,"ref-info"));
+  const bindings = part.chords.length ? part.chords : record?.chords;
+  if (bindings?.length) {
+    const list=el("p","Default bindings ");
+    for (const chord of bindings) list.append(" ",el("kbd",chord));
+    details.append(list);
+  }
+  if (record) related(record);
   if (part.source) {
     const line = part["source-line"], label = part.source + (line ? ":" + line : "");
     details.append(el("h3", "Source · " + (book.repos[part.source.split("/")[0]]?.slice(0,7) || "local")));
     details.append(sourceLink(part,label));
   }
+  if (resume) $(".return-results").focus({preventScroll:true});
 }
 function inline(node, parts) {
   for (const part of parts) {
@@ -699,42 +739,86 @@ function makeIndex(){
   return result;
 }
 const entries=makeIndex();
-function searchBook() {
-  if (dialog.open) return;
-  openDialog("Search the Handbook");
-  const field=el("input"), results=el("div"), count=el("p",null,"hint");
-  field.type="search";field.placeholder="Search chapters, code, commands and files…";
-  field.setAttribute("aria-label","Search all chapters and layers");
+const descriptors=catalog.map(record=>{
+  const text=[record.label,record.label===record.target?null:record.target,
+              record.doc,record.chords.join(" · "),record.detail].filter(Boolean).join(" · ");
+  const refs=[record.source,record.owner].filter(Boolean).join(" ");
+  return {record,text,refs};
+});
+function excerpt(entry,term) {
+  const pos=entry.text.toLowerCase().indexOf(term);
+  const sample=el("span"), start=Math.max(0,pos-50), end=Math.max(start+160,pos+term.length+20);
+  if (start) sample.append("…");
+  if (pos>=0 && term) {
+    sample.append(entry.text.slice(start,pos),el("mark",entry.text.slice(pos,pos+term.length)),
+                  entry.text.slice(pos+term.length,end));
+  } else sample.append(entry.text.slice(start,end));
+  if (end<entry.text.length) sample.append("…");
+  return sample;
+}
+function searchBook(scope="all", initial="", restore) {
+  openDialog(scope==="all"?"Search the Handbook":"Reference index","find");
+  const field=el("input"), filter=el("select"), query=el("div",null,"query");
+  const results=el("div"), count=el("p",null,"hint");
+  field.type="search"; field.value=initial;
+  field.setAttribute("aria-label","Search text");
+  filter.id="scope";
+  filter.setAttribute("aria-label","Search within");
+  filter.add(new Option("Everything","all"));
+  filter.add(new Option("Chapters","pages"));
+  if (catalog.length) {
+    filter.add(new Option("Reference index","index"));
+    for (const [kind,title] of Object.entries(families))
+      if (catalog.some(r=>r.kind===kind)) filter.add(new Option(title,kind));
+  }
+  filter.value=scope;
+  query.append(field,filter);
   results.id="results";
   count.setAttribute("role","status");
-  details.append(field,count,results);
-  field.oninput=()=>{
+  details.append(query,count,results);
+  field.oninput=filter.onchange=()=>{
     const term=field.value.trim().toLowerCase();
-    const matches=[];
-    const seen=new Set();
-    for (const entry of entries) {
-      const pos=entry.text.toLowerCase().indexOf(term);
-      if (term ? pos<0 && !entry.refs?.toLowerCase().includes(term) : entry.layer!=="chapter") continue;
-      if (seen.has(entry.hash)) continue;
-      seen.add(entry.hash);
-      matches.push({...entry,pos});
+    const scope=filter.value, all=scope==="all", chapters=scope==="pages";
+    field.placeholder=all||chapters?"Find text, code, commands or shortcuts…":"Find a name, binding, source file or operation…";
+    $("#dialog-title").textContent=all||chapters?"Search the Handbook":"Reference index";
+    const matches=[], seen=new Set();
+    const hit=e=>e.text.toLowerCase().includes(term)||e.refs?.toLowerCase().includes(term);
+    if (all||chapters) for (const e of entries) {
+      if (term ? !hit(e) : e.layer!=="chapter") continue;
+      if (seen.has(e.hash)) continue;
+      seen.add(e.hash);
+      const score=e.layer==="shortcut"?0:e.layer==="chapter"?2:4;
+      matches.push({e,score});
     }
+    if (!chapters && (!all||term)) for (const e of descriptors) {
+      if (!(all||scope==="index"||scope===e.record.kind) || !hit(e)) continue;
+      const direct=[e.record.label,e.record.target].some(s=>s.toLowerCase().includes(term));
+      matches.push({e,score:direct?1:3});
+    }
+    if (term) matches.sort((a,b)=>a.score-b.score);
     results.replaceChildren();
-    count.textContent=!term?"All chapters":!matches.length?"No matches. Try a shorter phrase.":matches.length+" matches · all reading layers";
-    for (const m of matches) {
-      const a=link(null,m.hash);
-      const v=volumes.get(m.p.volume);
-      a.append(el("small",v.label+" · "+number(v.pages.indexOf(m.p))+" · "+m.p.label+
-        (m.layer==="shortcut"?" / Stock":(["designer","hacker"].includes(m.layer)?" / "+labels[levels.indexOf(m.layer)]:""))));
-      const excerpt=el("span"), start=Math.max(0,m.pos-50), end=Math.max(start+160,m.pos+term.length+20);
-      if (start) excerpt.append("…");
-      if (m.pos>=0 && term.length) {
-        excerpt.append(m.text.slice(start,m.pos),el("mark",m.text.slice(m.pos,m.pos+term.length)),
-          m.text.slice(m.pos+term.length,end));
-      } else excerpt.append(m.text.slice(start,end));
-      if (end<m.text.length) excerpt.append("…");
-      a.append(excerpt);
-      results.append(a);
+    count.textContent=!matches.length?"No matches. Try a shorter phrase or widen the filter.":
+      !term&&(all||chapters)?"All chapters":
+      matches.length+(matches.length===1?" match":" matches")+
+      (all?" · chapters and stock declarations":chapters?" · all reading layers":
+       volumes.size>1?" · stock declarations":" · referenced in this volume");
+    for (const {e} of matches) {
+      if (e.record) {
+        const r=e.record;
+        const index=results.childElementCount;
+        const item=button(null,()=>{
+          const top=results.scrollTop;
+          inspect(r,()=>searchBook(scope,field.value,{index,top}));
+        },"catalog-hit");
+        item.append(el("small",[families[r.kind],r.target,r.owner].filter(Boolean).join(" · ")),excerpt(e,term));
+        results.append(item);
+      } else {
+        const a=link(null,e.hash), v=volumes.get(e.p.volume);
+        a.append(el("small",v.label+" · "+number(v.pages.indexOf(e.p))+" · "+e.p.label+
+          (e.layer==="shortcut"?" / Stock":(["designer","hacker"].includes(e.layer)?" / "+labels[levels.indexOf(e.layer)]:""))));
+        a.append(excerpt(e,term));
+        results.append(a);
+      }
     }
     results.scrollTop=0;
   };
@@ -749,9 +833,15 @@ function searchBook() {
       else (e.target.previousElementSibling||field).focus();
     }
   };
-  field.oninput(); field.focus();
+  field.oninput();
+  if (restore && results.children[restore.index]) {
+    results.scrollTop=restore.top;
+    results.children[restore.index].focus({preventScroll:true});
+  } else field.focus();
 }
-$("#search").onclick=searchBook;
+$("#search").onclick=()=>searchBook();
+$("#index").hidden=!catalog.length;
+$("#index").onclick=()=>searchBook("index");
 window.addEventListener("keydown",e=>{
   if (e.key==="/" && !dialog.open && !e.target.matches?.("input,textarea") && !e.altKey && !e.metaKey && !e.ctrlKey) {
     e.preventDefault(); searchBook();

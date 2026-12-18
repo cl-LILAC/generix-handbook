@@ -113,6 +113,23 @@ try {
   await expr("$('#results a').click()");
   await waitFor("!dialog.open && $('#binding-query').value.endsWith('\"!\"')");
   await check("$$('.shortcuts kbd').length===1 && $('.shortcuts kbd').textContent==='Super+r'");
+  await expr("$('#index').click()");
+  await check("document.activeElement===$('#details input') && $$('.catalog-hit').length===book.catalog.length");
+  await expr("$('#scope').value='setting'; $('#scope').onchange()");
+  await check("$$('.catalog-hit').length===book.catalog.filter(r=>r.kind==='setting').length");
+  await expr("$('#details input').value='ui-font-mode'; $('#details input').oninput(); $('.catalog-hit').click()");
+  await check("$('.ref-info').textContent.includes('Default :sans') && $('.read-more a[href^=\"#settings\"]')");
+  await check("$('#details a[target=_blank]').href.endsWith('/lisp/theme.lisp#L'+book.catalog.find(r=>r.target==='ui-font-mode')['source-line'])");
+  await shot("reference");
+  await expr("$('.return-results').click()");
+  await check("$('#scope').value==='setting' && $('#details input').value==='ui-font-mode' && document.activeElement===$('.catalog-hit')");
+  await expr("$('.catalog-hit').click(); $('.read-more a[href^=\"#settings\"]').click()");
+  await waitFor("page.id==='settings' && !dialog.open");
+  await expr("$('#search').click(); $('#details input').value='lock-passphrase'; $('#details input').oninput()");
+  await check("$('.catalog-hit').textContent.includes('withheld')");
+  await expr("$('.catalog-hit').click()");
+  await check("$('.ref-info').textContent.includes('withheld')");
+  await expr("$('#close').click()");
   await go("windows#third");
   await check("$$('.tile').length===2 && $('.tile.focused b').textContent==='A'");
   await expr("$$('.lab button')[1].click()");
@@ -226,6 +243,11 @@ try {
   const ids = await expr("allPages.map(p=>p.id)");
   for (const width of [1340,1211,970,768,380,320]) {
     await size(width,820);
+    await expr("$('#index').click(); $('#scope').value='protocol'; $('#scope').onchange()");
+    await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#results').scrollWidth<=$('#results').clientWidth+1");
+    await expr("$('.catalog-hit').click()");
+    await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#details').textContent.includes('operation')");
+    await expr("$('#close').click()");
     for (const id of ids) {
       // This is a layout sweep. Hundreds of synthetic history entries trigger
       // Chromium's navigation throttle. Use the same renderer directly here.
@@ -258,6 +280,7 @@ try {
   await send("Page.navigate",{url:pathToFileURL("./build/chroma.html").href});
   await waitFor("document.querySelector('#chapter h1') && allPages.length===12");
   await check("volume.id==='chroma' && $('#red') && !screens.has('clock') && !book.shortcuts.length");
+  await check("catalog.every(r=>r.chapters.length && r.chapters.every(id=>allPages.some(p=>p.id===id)))");
   assert.deepEqual(faults,[]);
   console.log("All "+ids.length+" chapters passed at six widths. Search, history, layers, "+expected.volumes.length+" volumes, maps, examples, diagrams and source links passed offline.");
 } finally {

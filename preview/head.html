@@ -44,6 +44,7 @@ header{position:sticky;z-index:5;top:0;border-bottom:1px solid var(--rule);backg
 .tools button:hover{color:var(--accent)}
 .tools kbd{box-shadow:none;color:var(--muted);font:14px/1.15 var(--mono);padding:1px 5px;border:1px solid var(--rule);border-radius:4px}
 #contents{display:none}
+.tools #index svg{display:none}
 main{align-items:start;padding-top:42px}
 aside{position:sticky;top:calc(var(--head) + 24px);max-height:calc(100dvh - var(--head) - 45px);overflow:auto;scrollbar-width:thin;scrollbar-color:#cbc5d9 transparent}
 .caps,.volume,.chapter-id,.file-head,.caption,.figure-head,.footer,.marker,.pill,.meta{font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.15px;color:var(--muted)}
@@ -194,15 +195,24 @@ dialog.code{width:min(820px,95vw)}
 dialog a{overflow-wrap:anywhere}
 dialog .book-nav a{padding:12px}
 dialog input{display:block;padding:12px 15px;width:100%;background:white;color:var(--ink);border:1px solid #bab1d2;border-radius:7px}
-#results{display:grid;gap:8px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
-#results a{padding:10px 12px;display:block;text-decoration:none;border-radius:7px;font-weight:620;background:#f4f1ed}
-#results a:focus-visible{outline-offset:-3px}
-#results a:hover{background:var(--light)}
-#results small,#results span{display:block;color:var(--rail);font-weight:450;font-size:13px;margin-top:6px}
+dialog.find{width:min(685px,94vw)}
+.query{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.query select{border:1px solid #bab1d2;background:#fff;color:var(--ink);font:550 14px var(--sans);border-radius:7px;padding:10px}
+#results{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
+#results :is(a,button),.read-more a{padding:11px 14px;display:block;width:100%;text-align:left;text-decoration:none;border-radius:7px;background:#f4f1ed;overflow-wrap:anywhere}
+#results :is(a,button):focus-visible{outline-offset:-3px}
+#results :is(a,button):hover,.read-more a:hover{background:var(--light)}
+#results small,.read-more small{display:block;color:var(--accent);font:620 13px/1.45 var(--sans)}
+#results span,.read-more span{display:block;color:var(--text);font:450 14px/1.52 var(--sans);margin-top:4px}
+#results .catalog-hit{border-left:3px solid var(--accent);padding-left:11px}
+.ref-info{font:14px/1.65 var(--mono);background:var(--wash);padding:12px 14px;border-radius:7px}
+.read-more{display:grid;gap:6px}
+.return-results{color:var(--accent);font-size:14px;font-weight:600;margin-bottom:12px}
+#details{overflow-wrap:anywhere}
 mark{background:#ffe3a3}
 @media(max-width:1210px){
  .top,main{grid-template-columns:210px minmax(0,1fr);column-gap:36px}
- .top{grid-template-columns:210px 1fr 145px}
+ .top{grid-template-columns:210px 1fr 167px}
  .right{display:none}
  article{max-width:790px;margin:0 auto;width:100%}
 }
@@ -212,6 +222,7 @@ mark{background:#ffe3a3}
  aside{display:none}
  #contents{display:flex}
  .tools kbd,.tools .long{display:none}
+ .tools #index svg{display:block}
 }
 @media(max-width:760px){
  :root{--head:104px;--margin:20px}
@@ -237,7 +248,8 @@ mark{background:#ffe3a3}
  dialog{padding:21px}
  dialog h2{font-size:25px}
 }
-@media(max-width:370px){.tools #contents span{display:none}.switch button{font-size:11px}}
+@media(max-width:520px){.tools #contents span{display:none}.query{grid-template-columns:minmax(0,1fr)}#results{max-height:43dvh}.tools{gap:12px}}
+@media(max-width:370px){.switch button{font-size:11px}}
 @media print{aside,header,.step,.next,.expand,.options,.sample button,.figure-head nav,.lab input{display:none}main{display:block;padding:0}pre{white-space:pre-wrap;max-height:none;overflow-wrap:anywhere}figure,.sample{break-inside:avoid}.sample,pre,pre span{background:white!important;color:black!important}}
 </style>
 </head>
@@ -254,6 +266,7 @@ mark{background:#ffe3a3}
   <button data-level="designer" title="Show the whole chapter, including design">System designer</button>
  </nav>
  <div class="tools">
+  <button id="index" aria-label="Reference index" title="Find a stock command, setting or other declaration"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.65" stroke-linecap="round" d="M2 3h1m4 0h11M2 8h1m4 0h11M2 13h1m4 0h11M2 18h1m4 0h7"/></svg><span class="long">Index</span></button>
   <button id="contents" aria-label="Contents"><svg width="19" height="17" viewBox="0 0 19 17" aria-hidden="true"><path stroke="currentColor" stroke-width="1.7" d="M0 2h19M0 8h19M0 14h19"/></svg><span>Contents</span></button>
   <button id="search" aria-label="Search all chapters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="long">Search</span><kbd>/</kbd></button>
  </div>
