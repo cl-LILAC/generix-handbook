@@ -20,7 +20,7 @@ covers:
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/builtins.lisp
   - cmd:open-workbench-terminal
-verified: "2026-12-18 generix@9e4b33b glish@0997500"
+verified: "2026-12-18 generix@83b63cc glish@0997500"
 ---
 
 # What crossed the pipe?

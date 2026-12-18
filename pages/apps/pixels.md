@@ -28,7 +28,7 @@ covers:
   - file:generix/lisp/ui-widgets.lisp
   - file:generix/lisp/image-codec.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # What color is an invisible pixel?

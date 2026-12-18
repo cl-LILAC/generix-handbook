@@ -22,7 +22,7 @@ covers:
   - file:lilac-init/lisp/socket.lisp
   - file:generix/apps/service-manager/backends.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b lilac-os@80b7f3f lilac-init@a2d78a9"
+verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Who answers lilac-ctl?

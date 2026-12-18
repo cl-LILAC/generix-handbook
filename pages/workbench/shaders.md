@@ -25,7 +25,7 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-18 generix@9e4b33b glisp@4613e58"
+verified: "2026-12-18 generix@83b63cc glisp@4613e58"
 ---
 
 # Predict two pixels before pressing Compile

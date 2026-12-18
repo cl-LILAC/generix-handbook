@@ -15,7 +15,7 @@ covers:
   - sym:sprite-visible-p
   - sym:emit-entity-oam-sync
 requires: [libsameboy]
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Build a sprite inspector for CHROMA Studio

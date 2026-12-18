@@ -17,7 +17,7 @@ covers:
   - sym:page-id
   - sym:page-revision
   - cmd:open-workbench-notes
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # What will Save do to this note?

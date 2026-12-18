@@ -25,7 +25,7 @@ covers:
   - file:lilac-os/lisp/logd.lisp
   - file:lilac-os/lisp/log-store.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b lilac-os@80b7f3f lilac-init@a2d78a9"
+verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Why did the failure disappear from Logs?

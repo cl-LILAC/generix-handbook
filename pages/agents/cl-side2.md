@@ -19,7 +19,7 @@ covers:
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
   - file:side2d/daemon/ws_v2.cpp
-verified: "2026-12-18 generix@9e4b33b cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9"
 ---
 
 # What happened to the last keystroke?

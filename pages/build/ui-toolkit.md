@@ -25,7 +25,7 @@ covers:
   - file:generix/tests/test-ui-toolkit.lisp
   - file:generix/tests/test-ui-primitives.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Change a window while it's open
@@ -130,7 +130,7 @@ You leave Meta-Run open. Over 4,096 steps its layout stays put. There are no pai
 
 Ask who else can spend those bytes. `session-step` runs the desktop's pollers. In {file:generix/lisp/session-workspace.lisp}, find `poll-session-widgets`. Even if your hand never touches a key, the clock can require a new label. And SBCL's byte counter includes work by **other threads**, including finalizers that can still be finishing after collection.
 
-We saw that 32 KiB reading once. We couldn't identify its source from the number. We could make the allocation count change without touching the dialog by making the clock due for an update. In {file:generix/tests/test-wave-g2.lisp}, `check-meta-run-idle` now saves the next bar deadline, moves it past both samples and restores it afterwards. This asks a narrower question about steady state. It says nothing about the cost of updating the clock.
+We saw that 32 KiB reading once. We couldn't identify its source from the number. We could make the allocation count change without touching the dialog by making the clock due for an update. In {file:generix/tests/test-wave-g2.lisp}, `check-meta-run-idle` now saves the next bar deadline, moves it past both samples and restores it afterwards. This asks a narrower question about steady state. It says nothing about the cost of updating the clock. Compare [[quota#cache|the quota test]], which deliberately makes its poll due 128 times. There the cost of the poll is exactly what we want to measure.
 
 Check the instrument, too. Look up `settled-heap-bytes` in {file:generix/tests/test-helpers.lisp}. It closes the calling thread's unfinished allocation region at each end. Otherwise a small allocation can slip past the second reading or work you did during setup can appear in your sample.
 

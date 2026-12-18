@@ -29,7 +29,7 @@ covers:
   - sym:write-screenshot-png
   - file:generix/lisp/screenshot-overlay.lisp
   - file:generix/apps/image-studio/screenshot-studio.lisp
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Capture the part that matters

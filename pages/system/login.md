@@ -25,7 +25,7 @@ covers:
   - file:lilac-os/lisp/world-storage.lisp
   - file:lilac-os/lisp/generations.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b lilac-os@80b7f3f"
+verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f"
 ---
 
 # What starts after you sign in?

@@ -27,7 +27,7 @@ covers:
   - file:generix/lisp/front-panel.lisp
   - file:generix/c/hal.h
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # What opens when you click the clock?

@@ -4,7 +4,7 @@
 
 A useful test for a chapter is to put **two** of something in it. Two logins for one person. Two notes called Lamp. Two replies to the same story, delivered in reverse order. If the instructions still get you to the right object, there's usually a good explanation waiting in the code. If they don't, you may have found a bug.
 
-The following cases accompany [Generix 9e4b33b](https://github.com/cl-LILAC/generix/tree/9e4b33b4e243840b2c68546c71374b937a601301). The tests use sample data. The last section keeps the original desktop investigations and their earlier revisions.
+The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/generix/tree/83b63cc28ed3df465b24fe0563d4416ba9cd1557). The tests use sample data. The last section keeps the original desktop investigations and their earlier revisions.
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
@@ -16,7 +16,7 @@ Picture a locked login A on `gen-010`. You're at B on `gen-011`. The host looks 
 
 The discrepancy became visible on a round trip through Epoch. B offered **Reload** on 011, but **Back to working copy** could take you to 010. A subsequent Save World could succeed with a perfectly valid parent that lacked your edit. A direct save could also check one directory and let the host choose a different base.
 
-[Try the three possible parents](examples/SYSTEM.md#chapter-next-login). Every route can return `gen-012`. Check **Parent** in the resulting record. Epoch now distinguishes **This session** from **Host report**, and the local save paths name their base. [The UI test](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-epoch.lisp) follows the buttons. [The host test](tests/next-login.lisp) predicts the parent and child from the real command parser and a sample inventory. Neither starts a build. A separate [runtime test](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp) exercises the builder.
+[Try the three possible parents](examples/SYSTEM.md#chapter-next-login). Every route can return `gen-012`. Check **Parent** in the resulting record. Epoch now distinguishes **This session** from **Host report**, and the local save paths name their base. [The UI test](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-epoch.lisp) follows the buttons. [The host test](tests/next-login.lisp) predicts the parent and child from the real command parser and a sample inventory. Neither starts a build. A separate [runtime test](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp) exercises the builder.
 
 **Still worth asking.** Which session should a command-line client mean when you omit the parent? [The login trace](examples/SYSTEM.md#chapter-login) shows why a username, a process and a desktop ID answer three different questions. It uses a simulated launch. The shipped greeter targets one seat.
 
@@ -24,7 +24,7 @@ The discrepancy became visible on a round trip through Epoch. B offered **Reload
 
 Two sessions for one account can share a runtime directory. The first Agent Bus kept its socket. Workbench in B could remove A's socket name and bind its own. The next agent request could ask A about windows and B about buffers. Closing A could then unlink B's address. The same startup pattern in CHROMA Studio could even remove an ordinary file. The Nyxt event listener also changed permissions on the directory you gave it.
 
-[One listener implementation](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/lisp/local-listener.lisp) now handles these four desktop endpoints. It recovers an abandoned name after a refused connection, refuses a live one and checks the device and inode before unlinking on exit. [The test](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-local-listeners.lisp) deliberately gives the name to a successor before stopping the first process's listener. The new peer must still accept a connection.
+[One listener implementation](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/local-listener.lisp) now handles these four desktop endpoints. It recovers an abandoned name after a refused connection, refuses a live one and checks the device and inode before unlinking on exit. [The test](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-local-listeners.lisp) deliberately gives the name to a successor before stopping the first process's listener. The new peer must still accept a connection.
 
 That protects the existing listener. You can still talk to the wrong one. Choose distinct paths before starting the sessions. [Compare `server_pid` with the Listener](examples/SESSIONS.md#chapter-agent-tools-practice). [Two real clients](tests/status.py) make this check on a private test desktop. The number is a local observation at the time of the request. It can't authenticate the peer or distinguish two windows in one Lisp image.
 
@@ -38,7 +38,7 @@ New exports keep the keys with the layouts. [Check your old `settings.lisp` once
 
 ### The font button that saved a passphrase
 
-Changing one font can save every registered preference. A lock passphrase could turn up in a generated file, a shared excerpt or an inspection of the settings registry. [The privacy exercise](examples/DESKTOP.md#chapter-settings-private) follows a sample value through the desktop. New temporary and final settings exports are owner-only. Ordinary inspection and agent context hide the value. [Settings tests](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-settings.lisp) exercise the writer and [context tests](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-agentic.lisp) check the data prepared for an agent.
+Changing one font can save every registered preference. A lock passphrase could turn up in a generated file, a shared excerpt or an inspection of the settings registry. [The privacy exercise](examples/DESKTOP.md#chapter-settings-private) follows a sample value through the desktop. New temporary and final settings exports are owner-only. Ordinary inspection and agent context hide the value. [Settings tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-settings.lisp) exercise the writer and [context tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-agentic.lisp) check the data prepared for an agent.
 
 **The file still contains readable Lisp.** Trusted code running as you can read it. Existing files, backups and copies people already received have their own permissions. Treat the whole file as private.
 
@@ -46,7 +46,7 @@ Changing one font can save every registered preference. A lock passphrase could 
 
 When a remote note is open, an edit can start a sync timer. A tool promising to leave the buffer unsaved could still cause the edit to be published. [Workbench tools](examples/SESSIONS.md#chapter-agent-tools-dispatch) mark remote notes and reject generic buffer edits and saves on them. Resolve a conflict in Notes before publishing.
 
-For local notes try `Bench [1]/Run?.*` as an ID. Listing a result, opening that exact path and editing the right file are three separate tests. [Try the lookups](examples/WORKBENCH.md#chapter-notes-mcp) before reading [the writer tests](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-workbench-mcp.lisp). A newly created note and a [Calendar daily note](examples/DESKTOP.md#chapter-calendar-note) are published with a hard link. If another writer wins the name, its file survives. An existing MCP note keeps its owner, group and ordinary mode on replacement or the write fails.
+For local notes try `Bench [1]/Run?.*` as an ID. Listing a result, opening that exact path and editing the right file are three separate tests. [Try the lookups](examples/WORKBENCH.md#chapter-notes-mcp) before reading [the writer tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-workbench-mcp.lisp). A newly created note and a [Calendar daily note](examples/DESKTOP.md#chapter-calendar-note) are published with a hard link. If another writer wins the name, its file survives. An existing MCP note keeps its owner, group and ordinary mode on replacement or the write fails.
 
 New pages need a filesystem with hard links. Replacement doesn't copy every extended attribute or access control list. Two requests still have no shared revision check. A read followed by an edit is no guarantee that nobody else wrote between them.
 
@@ -56,9 +56,9 @@ New pages need a filesystem with hard links. Replacement doesn't copy every exte
 
 A slow Wayland client asks for a large image. Before it finishes, you copy the word `next`. Which bytes should it receive?
 
-The clipboard has one current selection and can have several readers of older selections. [The transfer test](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-clipboard-selection.c) fills the pipe, changes the current selection, then compares what the slow client received with the first image. The compositor keeps the requested data with the transfer and yields when the reader falls behind. There are four pending slots and an idle timeout of fifteen seconds. An early disconnect also has to free the transfer.
+The clipboard has one current selection and can have several readers of older selections. [The transfer test](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-clipboard-selection.c) fills the pipe, changes the current selection, then compares what the slow client received with the first image. The compositor keeps the requested data with the transfer and yields when the reader falls behind. There are four pending slots and an idle timeout of fifteen seconds. An early disconnect also has to free the transfer.
 
-Try the [text case](examples/DESKTOP.md#chapter-clipboard-line) on paper. Forty thousand copies of `é` take 80,000 UTF-8 bytes. The native clipboard accepts up to 65,535. After **Copy**, a **register only** message means the Editor has the new text locally. `Ctrl+V` can still paste something older. Recover the register with `Ctrl+Y` in Insert mode in that view. A rejected **Cut** leaves selection, text and register alone. [The Editor checks](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-clipboard-editor.lisp) exercise both paths.
+Try the [text case](examples/DESKTOP.md#chapter-clipboard-line) on paper. Forty thousand copies of `é` take 80,000 UTF-8 bytes. The native clipboard accepts up to 65,535. After **Copy**, a **register only** message means the Editor has the new text locally. `Ctrl+V` can still paste something older. Recover the register with `Ctrl+Y` in Insert mode in that view. A rejected **Cut** leaves selection, text and register alone. [The Editor checks](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-clipboard-editor.lisp) exercise both paths.
 
 ### Wait returned zero twice
 
@@ -84,13 +84,13 @@ Three variations are worth tracing.
 
 ### Two machines with the same model
 
-Ask a test double to identify itself. Ask the emulator. Both can say `cgb-e`. The [status call](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/apps/gbc-studio/mcp-server.lisp) now reports `backend` from the machine object as well as the requested model. [The Slime Arena experiment](examples/CHROMA.md#chapter-studio-automation-transport) checks the PID and requires `sameboy` before loading the game. Even a live server in the correct process can be attached to a different window. Check the ROM checksum, too.
+Ask a test double to identify itself. Ask the emulator. Both can say `cgb-e`. The [status call](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/gbc-studio/mcp-server.lisp) now reports `backend` from the machine object as well as the requested model. [The Slime Arena experiment](examples/CHROMA.md#chapter-studio-automation-transport) checks the PID and requires `sameboy` before loading the game. Even a live server in the correct process can be attached to a different window. Check the ROM checksum, too.
 
 ### The preview that should have turned red
 
 One shader compile can succeed in Lisp and fail in the graphics driver. The previous GPU handle can still be valid. That gave us a plausible picture with the name and revision of a program that didn't draw it.
 
-[The test](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-shader-desktop.lisp) registers a red shader, makes the driver reject it and checks the pixels, renderer and revision together. The new preview uses the registered CPU program on that path. A Lisp compile failure keeps the previous revision. [Read the two indicators together](examples/WORKBENCH.md#chapter-shaders-fault) before using the picture as evidence. A shared shader name can also affect the desktop backdrop.
+[The test](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-shader-desktop.lisp) registers a red shader, makes the driver reject it and checks the pixels, renderer and revision together. The new preview uses the registered CPU program on that path. A Lisp compile failure keeps the previous revision. [Read the two indicators together](examples/WORKBENCH.md#chapter-shaders-fault) before using the picture as evidence. A shared shader name can also affect the desktop backdrop.
 
 ### The eighty bytes that appeared in two idle windows
 
@@ -98,7 +98,7 @@ A quiet Settings test occasionally measured 80 bytes of allocation. Handbook saw
 
 Both step the desktop session. An allocation trace found a failed file lookup and a read of `WLR_BACKENDS`. Every five seconds the panel checked for a missing quota file, even with AI Quota closed. The missing-file case now uses an ordinary metadata result. The countdown reuses its label while the minute stays unchanged.
 
-[The regression](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-perf-apps.lisp) forces 128 polls with no file, publishes a snapshot, then repeats the measurement and removes the file. Both loops measured zero bytes here. The second half matters. Disabling the poll would make the first result look excellent. [The chapter](examples/APPS.md#chapter-quota-cache) also covers duplicate bucket keys, where the last value could hide the tightest limit.
+[The regression](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-perf-apps.lisp) forces 128 polls with no file, publishes a snapshot, then repeats the measurement and removes the file. Both loops measured zero bytes here. The second half matters. Disabling the poll would make the first result look excellent. [The chapter](examples/APPS.md#chapter-quota-cache) also covers duplicate bucket keys, where the last value could hide the tightest limit.
 
 A different measurement caught 32 KiB with Meta-Run open and zero repaints. The number alone couldn't tell us why. [Put a single cons cell into one sample](examples/BUILD.md#chapter-ui-toolkit-idle) to distinguish the window's work from a timed bar update. On our build this caught 16 bytes and left the second sample at zero.
 

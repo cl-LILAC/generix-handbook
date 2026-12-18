@@ -26,7 +26,7 @@ covers:
   - cmd:reconnect-side2-host
   - cmd:disconnect-side2-host
   - presentation:side2-forwarded-endpoint
-verified: "2026-12-18 generix@9e4b33b cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9"
 ---
 
 # A live hub and a missing host

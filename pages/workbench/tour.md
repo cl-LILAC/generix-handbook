@@ -21,7 +21,7 @@ covers:
   - file:generix/apps/workbench/workbench-eval.lisp
   - file:generix/apps/workbench/workbench.lisp
   - file:generix/lisp/worker.lisp
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Teach Lisp a function, then take it away

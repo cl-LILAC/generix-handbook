@@ -18,7 +18,7 @@ covers:
   - file:generix/apps/chroma/ir.lisp
   - file:generix/apps/chroma/linker.lisp
   - file:generix/apps/chroma/sm83-asm.lisp
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Follow a CHROMA instruction into a cartridge

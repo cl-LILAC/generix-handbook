@@ -29,7 +29,7 @@ covers:
   - file:lilac-os/lisp/world-storage.lisp
   - file:lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp
 requires: []
-verified: "2026-12-18 generix@9e4b33b lilac-os@80b7f3f herbarium@cfe2526"
+verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f herbarium@cfe2526"
 ---
 
 # What did Herbarium actually verify?

@@ -28,7 +28,7 @@ covers:
   - file:generix/lisp/json.lisp
   - file:generix/apps/llm-chat/backends.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Why did my quota go up while I was offline?
@@ -111,7 +111,7 @@ Follow {sym:poll-quota} from the panel pollers in {file:generix/lisp/session-wor
 
 What if two readings, **12%** and **67%**, share the same `key`? In older readers the second could change the object already in the first row. Both rows could then show **67%** and the summary could miss the tighter limit. The collector needs distinct provider IDs and distinct keys within each provider. Different providers can reuse a key. The current reader rejects the whole update on a duplicate and keeps the last accepted readings. The clock keeps moving. {file:generix/tests/test-wave-b-apps.lisp} tries a bad update and a correction.
 
-There's a cost even to looking for a file that hasn't arrived yet. An earlier poll built a Lisp error object when the collector was absent. That showed up as an intermittent allocation in a completely different window's idle test. The five-second deadline belonged to the panel. The current reader asks for the file's metadata as multiple values, handles a missing file on the normal return path and formats the countdown only when the visible minute changes. In {file:generix/tests/test-perf-apps.lisp}, look for `poll-bytes`. It advances the deadline 128 times with the window closed, adds a collector file and checks again. Skipping the poll while the file is missing would pass the first measurement and fail to notice the new collector.
+There's a cost even to looking for a file that hasn't arrived yet. An earlier poll built a Lisp error object when the collector was absent. That showed up as an intermittent allocation in [[ui-toolkit#idle|another window's idle test]]. The five-second deadline belonged to the panel. The current reader asks for the file's metadata as multiple values, handles a missing file on the normal return path and formats the countdown only when the visible minute changes. In {file:generix/tests/test-perf-apps.lisp}, look for `poll-bytes`. It advances the deadline 128 times with the window closed, adds a collector file and checks again. Skipping the poll while the file is missing would pass the first measurement and fail to notice the new collector.
 
 The Handbook’s `tests/quota.lisp` supplies a completed parse in memory, advances the timestamps above and checks the real labels. It then renders the same provider twice, first with a current zero and then with a current empty list. The two ring images match. The provider labels differ.
 

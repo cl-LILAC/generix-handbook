@@ -34,7 +34,7 @@ covers:
   - file:generix/lisp/session.lisp
   - file:generix/lisp/windows.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # What survives the close button?

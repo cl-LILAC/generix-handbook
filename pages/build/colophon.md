@@ -32,7 +32,7 @@ covers:
   - file:generix/c/font_ft.c
   - file:generix/apps/handbook/article.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b generix-font@21017a3"
+verified: "2026-12-18 generix@83b63cc generix-font@21017a3"
 ---
 
 # How wide is a word?

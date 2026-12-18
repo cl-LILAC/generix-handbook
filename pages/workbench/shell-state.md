@@ -19,7 +19,7 @@ covers:
   - file:glish/lisp/line-editor.lisp
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/c/term_emu.c
-verified: "2026-12-18 generix@9e4b33b glish@0997500"
+verified: "2026-12-18 generix@83b63cc glish@0997500"
 ---
 
 # What survives a glish subshell?

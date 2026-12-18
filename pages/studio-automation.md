@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 90
 covers:
+  - sym:gbc-backend
   - mcp:gbc_status
   - mcp:chroma_compile
   - mcp:gbc_step
@@ -27,7 +28,7 @@ covers:
   - file:generix/apps/chroma/semantic-debug.lisp
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Can one button press score twice?
@@ -60,7 +61,7 @@ Each command starts a separate headless server, loads the built-in Slime Arena c
 These are the rows to compare. The timer and score are decimal.
 
 ```text
-headless sameboy cgb-e SLIMEARENA $4E91E313 9e4b33b
+headless sameboy cgb-e SLIMEARENA $4E91E313 83b63cc
 
        Hold A                Tap A once
 turn   A   score  timer      A   score  timer
@@ -163,7 +164,7 @@ An MCP client launches {file:generix/scripts/generix-gbc-mcp} and exchanges mess
 
 **How can two machines with the same model disagree?** Both the real emulator and the test double can report `cgb-e`. The model names the hardware we asked for. The backend tells us what is answering. If the probe sees `mock`, a different PID or an old server that can't say, it stops before replacing the cartridge. For an old saved server, rebuild with `make gbc-mcp-core` from the matching Generix checkout.
 
-Closing the input stream ends the server loop and releases the private machine.
+In Lisp, ask {sym:gbc-backend} about the machine. A mock-only image can answer `:mock` even when no SameBoy class exists. A method in {file:generix/apps/gbc-studio/sameboy-backend.lisp} supplies `:sameboy` when that backend is loaded and running. The MCP server translates the answer into a string. Closing the headless client's input stream releases its private machine.
 
 There’s no desktop session poller in that process. Leave the client thinking for a minute and the timer holds its value. You can still request {mcp:gbc_screenshot} to inspect the emulated screen. You give up the window, its current selection, the editor buffer and the desktop’s input and rendering schedule. A headless pass establishes the cartridge’s behavior. It can’t establish that the keyboard reached the right window or that the desktop displayed every frame.
 

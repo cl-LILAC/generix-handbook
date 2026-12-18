@@ -32,7 +32,7 @@ covers:
   - file:generix/apps/diffusion-studio/backends.lisp
   - file:generix/apps/diffusion-studio/state.lisp
 requires: []
-verified: "2026-12-18 generix@9e4b33b"
+verified: "2026-12-18 generix@83b63cc"
 ---
 
 # Make a second print with one change
