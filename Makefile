@@ -47,7 +47,9 @@ system-offline:
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
-.PHONY: desktop-smoke world-test packaged-test try-desktop
+.PHONY: desktop-smoke world-test packaged-test try-desktop try-train
+try-train:
+	sh examples/try-train.sh
 try-desktop:
 	sh examples/try-desktop.sh
 desktop-smoke:

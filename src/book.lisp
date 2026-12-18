@@ -5,7 +5,8 @@
 (defparameter *volumes*
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
-     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world)
+     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world
+             escape names)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
               ("settings" . "Change the system") ("calendar" . "Applications")
@@ -102,6 +103,7 @@
 (defparameter *examples*
   '(("inside-generix" "try-desktop.sh" "try-desktop.lisp")
     ("live-lisp" "late-binding.lisp")
+    ("agent-bus" "try-train.sh" "train.lisp")
     ("architecture" "paint-meter.lisp")
     ("plugins" "paint-meter.lisp")
     ("studio-anatomy" "window-tour.lisp" "load-studio.lisp")
