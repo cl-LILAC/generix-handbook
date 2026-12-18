@@ -60,21 +60,21 @@
       (setf (generix.process-inspector:process-delta-cpu p) nil)
       (assert (not (matches "(> cpu 5)")))
       (assert (matches "(= delta-cpu 0)"))))
-  ;; Arithmetic model of SAMPLE-HOST-TELEMETRY at bb92f7f. The sampler
-  ;; itself opens host files, so supply synthetic host/process counters here.
-  (let ((cores 4) (host 0) (last-paired-host 0) (process 0))
-    (flet ((sample (total &optional ticks)
-             (flet ((pct (base) (min (* 100 cores) (/ (* 100 cores (- ticks process))
-                                                       (- total base)))))
-               (prog1 (when ticks (list (pct host) (pct last-paired-host)))
-                 (setf host total)
-                 (when ticks (setf process ticks last-paired-host total))))))
-      ;; First result uses the most recent host sample as in the pinned
-      ;; implementation. Second result uses aligned pairs as proposed.
-      (assert (equal '(50 50) (sample 400 50)))
-      (assert (null (sample 700)))
-      (assert (equal '(200 50) (sample 800 100)))
-      (assert (equal '(50 50) (sample 1200 150))))))
+  ;; Exercise the actual reducer without reading the machine's process list.
+  (let ((tel (generix.process-inspector:make-host-telemetry)))
+    (flet ((sample (total idle &optional ticks)
+             (let* ((rows (cons (list "cpu" total idle 0)
+                                (loop for i below 4 collect
+                                  (list (format nil "cpu~D" i) (floor total 4) (floor idle 4) 0))))
+                    (proc (and ticks (make-instance 'generix.process-inspector:os-process
+                                                    :pid 41 :start 1 :total-ticks ticks))))
+               (generix.process-inspector::sample-cpu-telemetry tel rows (when proc (list proc)))
+               (when proc (generix.process-inspector:process-delta-cpu proc)))))
+      (assert (null (sample 1000 500 10)))
+      (sample 1200 600)
+      (sample 1300 680)
+      (assert (= 50 (sample 1400 720 60)))
+      (assert (= 60 (generix.process-inspector:telemetry-cpu-pct tel))))))
 
 (defun check-apps-calculator ()
   (check-apps-listing "lispcalc" "(generix.lispcalc:rpn-step '(60 1000) :/)")

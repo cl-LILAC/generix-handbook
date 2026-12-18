@@ -56,9 +56,9 @@ Use **Stop** or Escape while a reply is streaming. **Stream cancelled** means th
 
 Before using **+ Buffer**, review the entire active Workbench buffer. It can include the URL and excerpt you brought in from [[nyxt]]. The attachment takes the buffer name and text, including unsaved material. **+ Screenshot** can pick an existing screenshot. Check the exact file before sending. Even after **ATTACHMENTS** clears, previous messages can carry those attachments into a later request or a fork.
 
-If a response includes code, choose **Workbench** to read it in a fresh editor buffer. Treat **Eval** as live execution even when the status says **Sandbox ready**. {sym:llm-eval-code-block-in-sandbox} reads forms with reader evaluation disabled and then calls the Lisp evaluator in this desktop. The one-second timeout in {file:generix/lisp/isolation.lisp} limits how long the attempt can run. Side effects can survive an error or timeout.
+If a response includes code, choose **Workbench** to inspect it in an editor buffer. **Eval...** asks **Trust and run**. Press Escape to cancel. Confirming evaluates Lisp **in the desktop process**. Despite the historical name, {sym:llm-eval-code-block-in-sandbox} disables reader evaluation and then calls the Lisp evaluator in this image. The one-second timeout in {file:generix/lisp/isolation.lisp} limits how long the attempt can run. Side effects can survive an error or timeout.
 
-To carry a short description into [[diffusion-studio]], manually transfer the reviewed words and verify the prompt there. **Illustrate** takes at most the first 360 characters after trimming. At this revision its default handoff can say it sent the prompt even when the destination never received it.
+To carry a short description into [[diffusion-studio]], open one Studio window and save any prompt draft you care about. **Illustrate** takes up to 360 characters after trimming. Review the text before choosing **Replace prompt**. Verify the prompt in Studio. This changes a draft. Rendering still takes a separate submission. If there are zero or several Studio windows, the default handoff refuses to guess.
 
 ## Under the hood
 
@@ -92,7 +92,7 @@ Look at {sym:llm-app-cancel-stream} and `%llm-drain-inbox` in {file:generix/apps
 
 A safer design would bind a stream to a conversation ID and a specific assistant turn until completion. A second check at send time could show the actual destination and count attachments across the whole outgoing history. These checks belong where the application assembles the request. A warning on **+ Screenshot** alone would miss images inherited through {sym:fork-conversation}.
 
-The illustration issue is smaller. In {file:generix/apps/llm-chat/state.lisp}, {sym:llm-illustrate-turn} can fall back to calling the studio opener with one positional string. That opener takes keyword arguments. The caller ignores the error and returns a success message. An explicit prompt setter that reports acceptance would give the caller something real to confirm.
+For a smaller handoff, follow {sym:llm-illustrate-turn} in {file:generix/apps/llm-chat/state.lisp}. A string of 400 letters becomes 360. A working destination must acknowledge the handoff. A successful result means the text reached the editor. It says nothing about whether the renderer is available or any image exists. If you're writing another receiver, return failure when there's nowhere to put the text.
 
 ## See also
 

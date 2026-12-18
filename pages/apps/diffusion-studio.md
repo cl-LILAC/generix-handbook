@@ -80,14 +80,14 @@ The prompt stays unchanged. {sym:diffusion-append-snippet} finds the letters of 
 
 ### Whose queue would you cancel? {#cancel}
 
-Both **Cancel Queued** and **Cancel** call the application without a job ID. Avoid both on shared infrastructure unless you intend the full effect. Read the methods for {sym:diff-cancel-queued} in {file:generix/apps/diffusion-studio/backends.lisp}.
+The two queue controls name the scope of the request. **Clear server queue** and **Interrupt server** both act without a job ID. Avoid them on shared infrastructure unless you intend the full effect. Read the methods for {sym:diff-cancel-queued} in {file:generix/apps/diffusion-studio/backends.lisp}.
 
 - The Playground adapter requests cancellation of queued work.
 - The ComfyUI adapter requests a queue clear.
 - The A1111 adapter requests an interrupt. That can affect running work. It can also return success to the application after a request error.
-- The mock keeps the running job in the experiment above.
+- The mock labels the action **Clear queue** and keeps the running job in the experiment above.
 
-Refresh and verify the queue after any intervention. The gallery selection doesn't narrow the cancel request. A safer interface would ask the backend which operations it supports and label each button with the affected jobs. A job-specific action should require an ID all the way through the adapter.
+Refresh and verify the queue after any intervention. The gallery selection doesn't narrow the cancel request. A future job-specific action would need to carry an ID all the way through the adapter.
 
 ### Which record survives a restart?
 

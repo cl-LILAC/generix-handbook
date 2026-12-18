@@ -5,10 +5,40 @@
 (defparameter *volumes*
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
+     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
               ("settings" . "Change the system") ("calendar" . "Applications")
               ("ownership" . "System investigation")))
+    (:id "workbench" :label "Workbench" :title "Working in the live desktop"
+     :files "pages/workbench/*.md" :output "WORKBENCH.md"
+     :intro "Look up a command, open its definition and follow the next keystroke to the right pane. Before saving anything, find out which copy you have."
+     :tests (bench-book workbench-languages)
+     :groups (("workbench" . "Follow the focus") ("notes" . "Keep your place")
+              ("glish" . "Other languages")))
+    (:id "apps" :label "Applications" :title "Everyday applications"
+     :files "pages/apps/*.md" :output "APPS.md"
+     :intro "Follow a playing song to the right speakers. Measure a window, a process and a frame. Then see what an application can tell you about a service it depends on."
+     :tests (desk-apps network-apps)
+     :groups (("hardware-rack" . "Devices and signals") ("lispcalc" . "Measurements")
+              ("hacker-news" . "Connected apps")))
+    (:id "sessions" :label "Sessions" :title "Sessions, agents and terminals"
+     :files "pages/agents/*.md" :output "SESSIONS.md"
+     :intro "Leave a mark in a shell and find it from another client. Then trace who owns the process, who can type, and where an approval goes."
+     :tests (agents-book)
+     :groups (("side2" . "Keep a session") ("cl-side2" . "Follow the connection")
+              ("agents-at-your-desk" . "Work with agents")))
+    (:id "system" :label "LILAC OS" :title "Running LILAC OS"
+     :files "pages/system/*.md" :output "SYSTEM.md"
+     :intro "Find the running generation. Follow an unhealthy service to its supervisor, look for evidence in the log, and learn which decisions survive a reboot."
+     :tests (system-book)
+     :groups (("generations" . "Read the running machine") ("lilac-ctl" . "Control and recovery")
+              ("herbarium" . "Decide what to install")))
+    (:id "build" :label "Building Generix" :title "Building Generix"
+     :files "pages/build/*.md" :output "BUILD.md"
+     :intro "Make a window that measures its own work. Use it to see what happens between a button press and the moment a new picture reaches the display."
+     :tests (lisp-machine)
+     :groups (("architecture" . "A working instrument") ("colophon" . "Type and pixels")))
     (:id "chroma" :label "CHROMA Studio" :title "Inside CHROMA Studio"
      :files "pages/*.md" :output "CHROMA.md"
      :intro "Start with a slime, build a cartridge, then find out what happens when two windows edit different games."
@@ -49,6 +79,8 @@
      ("review" "World" "A disposable desktop offers one REPL definition for review. The running generation is gen-001. Record would write the form to the fork."))
     ("calendar" "agenda"
      ("agenda" "Calendar" "Leap day with one appointment. The new daily note indicator means the note has yet to be created."))
+    ("architecture" "cancel"
+     ("paint-meter" "Paint Meter" "The Listener reports a 702 × 776 surface. Paint Meter sees 690 × 739 inside the frame. One layout, three paints and three uploads have occurred since the baseline."))
     ("chroma" "look"
      ("studio" "LAB · OAM" "Slime Arena paused on game turn 159. The selected slime is sprite 2. Read its row on the right."))
     ("chroma" "turn-yellow"
@@ -70,6 +102,8 @@
 (defparameter *examples*
   '(("inside-generix" "try-desktop.sh" "try-desktop.lisp")
     ("live-lisp" "late-binding.lisp")
+    ("architecture" "paint-meter.lisp")
+    ("plugins" "paint-meter.lisp")
     ("studio-anatomy" "window-tour.lisp" "load-studio.lisp")
     ("chroma-cartridge" "latch.chroma.lisp")
     ("chroma-game" "latch.chroma.lisp")

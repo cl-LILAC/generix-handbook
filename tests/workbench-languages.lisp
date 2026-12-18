@@ -1,0 +1,31 @@
+(in-package #:generix-handbook)
+
+(defun run-workbench-languages-tests ()
+  ;; The user's desktop and its registered programs are untouched.
+  (let* ((gx.shader:*shaders* (make-hash-table :test #'eq))
+         (line "(let ((gx.shader:*shaders* (make-hash-table :test #'eq))) (let ((p (gx.shader:compile-shader-from-string \"(vec4 (.x uv) 0.25 (- 1.0 (.x uv)) 1.0)\" :name :strip))) (loop for x in '(0.25 0.75) collect (multiple-value-list (gx.shader:shader-eval-cpu p x 0.5 2 1)))))")
+         (body (uiop:read-file-string (at-root "pages/workbench/shaders.md") :external-format :utf-8)))
+    (assert (search (format nil "~%```lisp~%~A~%```~%" line) body))
+    (multiple-value-bind (p ok error-message)
+        (gx.shader:compile-shader-from-string "(vec4 (.x uv) 0.25 (- 1.0 (.x uv)) 1.0)" :name :strip)
+      (assert (and p ok (null error-message)))
+      (let ((before (gx.shader:shader-revision p)) (glsl (gx.shader:shader-glsl p)))
+        (assert (search "#version 300 es" glsl))
+        (assert (equalp '((0.25 0.25 0.75 1) (0.75 0.25 0.25 1))
+                        (loop for x in '(0.25 0.75)
+                              collect (multiple-value-list (gx.shader:shader-eval-cpu p x 0.5 2 1)))))
+        (multiple-value-bind (last-good valid message)
+            (gx.shader:compile-shader-from-string "(vec4 missing 0.25 0.75 1.0)" :name :strip)
+          (assert (and (not valid) (plusp (length message)) (eq p last-good)
+                       (gx.shader:shader-faulted-p p) (= before (gx.shader:shader-revision p))
+                       (equal glsl (gx.shader:shader-glsl p)))))
+        ;; The editor supplies an explicit destination. Text on the first line
+        ;; cannot silently retarget that registration.
+        (multiple-value-bind (next valid)
+            (gx.shader:compile-shader-from-string
+              "(define-shader :other (:kind :effect) (vec4 0.0 1.0 0.0 1.0))" :name :strip)
+          (assert (and valid (eq :strip (gx.shader:shader-name next))
+                       (null (gx.shader:find-shader :other))
+                       (< before (gx.shader:shader-revision next))
+                       (not (gx.shader:shader-faulted-p next))))))))
+  t)

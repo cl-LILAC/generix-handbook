@@ -44,7 +44,15 @@ Press Escape to enter Normal. Try `gg` for the top, `j` to move down a logical l
 
 An ordinary Workbench text view starts in Insert and can retain its mode when you change documents. Look at the badge if letters move the cursor or `:` appears in your text. In Insert, `Ctrl+A` goes to line start and `Alt+F` moves forward a word. `Ctrl+C` and `Ctrl+X` are clipboard commands here. Use `Ctrl+Enter` for evaluation even if you're used to a two-stroke SLIME chord.
 
-You can leave these two expressions in scratch. [[repl|The live object experiment]] starts with an empty buffer of its own. Scratch has no backing file. In this version **avoid** `:w path` in Workbench. Its write handler ignores the argument. It can fail on a scratch buffer or write to the original file on a visiting buffer. Start with an existing disposable file via [[workbench-tools|Open File]] if you want to save with `Ctrl+S`.
+You can leave these expressions in scratch. [[repl|The live object experiment]] starts in an empty buffer of its own.
+
+## Give scratch a file {#save-as}
+
+A scratch buffer lives in memory. Pick an unused filename in a directory you can write to. Press Escape to enter Normal mode, type `:w ` and the **absolute** path, then Return. The title changes. Edit a line, press `Ctrl+S` and check that file from outside Workbench. The new path is now the file you're editing.
+
+Repeat the experiment from a file you opened in [[workbench-tools|Open File]]. Call it A. Change the first word and use `:write` with a new filename B. Read both files. A still has the old word. B has the edit. Another `:w` with no name writes B. With a name, the destination must be new. A refusal keeps the current file and your edits. The embedded file preview and Notes reject alternate paths.
+
+One more test on a disposable B. Change a word there in another program and try `Ctrl+S` in Workbench after making a different edit. Even a change the same length as the old word can trigger **File changed on disk**. Use `:w` with a third, unused path to preserve your buffer before comparing. `Ctrl+Shift+S` deliberately replaces an externally changed local file. See [[notes#conflict|Notes]] for the different rule on remote data.
 
 ## Follow a call and come back {#jump}
 

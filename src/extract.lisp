@@ -57,11 +57,14 @@
         (case kind
           ((:open :vector)
            (when (zerop depth) (setf protocol nil))
-           (when (and (eq kind :open) (not (eq previous :prefix))
-                      (or (zerop depth) (and protocol (= depth 1))))
+           (when (and (eq kind :open) (not (eq previous :prefix)))
              (multiple-value-bind (op after) (declaration-word text end)
-               (when (and op (if (zerop depth) (uiop:string-prefix-p "DEF" op)
-                                 (equal op "GENERIC")))
+               (when (and op (or (and (zerop depth) (uiop:string-prefix-p "DEF" op))
+                                 (and protocol (= depth 1) (equal op "GENERIC"))
+                                 ;; Modes and tour lessons are registered by calls
+                                 ;; inside an installer, sometimes in another app.
+                                 (equal op "DEFINE-WORKBENCH-MODE")
+                                 (equal op "CARD")))
                  (setf protocol (or protocol (equal op "DEFINE-PROTOCOL")))
                  (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT"))))
                    (when name
@@ -102,6 +105,8 @@
                     (:variable '("DEFVAR" "DEFPARAMETER"))
                     (:constant '("DEFCONSTANT"))
                     (:command '("DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
+                    (:mode '("DEFINE-WORKBENCH-MODE"))
+                    (:tour '("CARD"))
                     (:application '("DEFINE-APPLICATION"))
                     (:setting '("DEFINE-SETTING"))
                     (:protocol '("DEFINE-PROTOCOL"))))
@@ -236,6 +241,32 @@
                 records))))
     records))
 
+(defun workbench-mode-sources (root)
+  ;; Consult the registry for the installed modes and the app sources for
+  ;; their registration calls. Do not attribute every extension to the host.
+  (let ((names (uiop:split-string
+                (git-output root "ls-files" "-z" "--" "apps/*.lisp") :separator '(#\Nul))))
+    (loop for name in names
+          when (and (plusp (length name))
+                    (probe-file (merge-pathnames name root))
+                    (search "define-workbench-mode"
+                            (uiop:read-file-string (merge-pathnames name root)
+                                                   :external-format :utf-8)
+                            :test #'char-equal))
+            collect (concatenate 'string "generix/" name))))
+
+(defun mode-record (root sources mode)
+  (let* ((name (generix.workbench::extension-id mode))
+         (chord (generix.workbench::extension-key-chord mode))
+         (matches (loop for source in sources for n = (declaration-line root source name :mode)
+                        when n collect (cons source n))))
+    (unless (= (length matches) 1)
+      (error "Expected one registration for Workbench mode ~A, found ~S." name matches))
+    (append (registry-record "mode" name (generix.workbench::extension-label mode)
+                             (caar matches) (generix.workbench::extension-description mode)
+                             nil (cdar matches))
+            (list :chords (when chord (list chord))))))
+
 (defun extract-records (generix-root)
   "Return portable Handbook records for a freshly loaded Generix checkout."
   (let* ((*declaration-cache* (make-hash-table :test #'equal))
@@ -265,20 +296,16 @@
                                (generix.protocol:application-documentation app)
                                nil (declaration-line root source name :application))
               records)))
-    (dolist (card (generix.workbench-tour:tour-cards))
-      (push (registry-record "tour" (generix.workbench-tour:card-id card)
-                             (generix.workbench-tour:card-title card)
-                             "generix/apps/workbench/workbench-tour.lisp"
-                             (generix.workbench-tour:card-prompt card))
-            records))
-    (dolist (mode (generix.workbench:list-workbench-modes))
-      (let ((chord (generix.workbench::extension-key-chord mode)))
-        (push (append (registry-record "mode" (generix.workbench::extension-id mode)
-                                       (generix.workbench::extension-label mode)
-                                       "generix/apps/workbench/workbench.lisp"
-                                       (generix.workbench::extension-description mode))
-                      (list :chords (when chord (list chord))))
-              records)))
+    (let ((source "generix/apps/workbench/workbench-tour.lisp"))
+      (dolist (card (generix.workbench-tour:tour-cards))
+        (let ((id (generix.workbench-tour:card-id card)))
+          (push (registry-record "tour" id (generix.workbench-tour:card-title card)
+                                 source (generix.workbench-tour:card-prompt card)
+                                 nil (declaration-line root source id :tour))
+                records))))
+    (let ((sources (workbench-mode-sources root)))
+      (dolist (mode (generix.workbench:list-workbench-modes))
+        (push (mode-record root sources mode) records)))
     (mapcar (lambda (record)
               (let* ((table (gethash (getf record :source) *declaration-cache*))
                      (line (getf record :source-line))

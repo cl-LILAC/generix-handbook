@@ -51,7 +51,7 @@ For the [[terminals#marker|process experiment]], use a disposable host where you
 
 An agent can be waiting for input inside a terminal. Look in **Prompts** for a structured question. Select the row and read the card. If the list is empty, check the program's own screen. If a question or option is clipped, establish its full meaning and target before acting. **Dismiss question** sends a cancellation. Switch views to leave it unanswered.
 
-In builds with the original fleet-wide prompt lookup, a question from another host can appear in chat when session numbers coincide. Avoid answering from an ambiguous card. Check the agent on its owning host.
+Read the `@endpoint` on the prompt row and approval heading. Imagine two machines that both have session 41 and question 7. Those numbers only make sense inside their daemon. Open chat on the second machine while the first is asking. Its question should stay on the first host. A button left over from a previous connection should no longer be able to answer. On older builds that lack these labels, verify the owning host independently before acting on an ambiguous request.
 
 ## Under the hood
 

@@ -21,7 +21,7 @@ verified: "2026-12-18 generix@bb92f7f"
 
 You have two copies of a checklist with the same title. Look above the text. A name ending in `.md` identifies a local SilverBullet page. **Switchyard note** identifies a remote note. This distinction matters before the first keystroke. Remote edits can be sent automatically. Local page writes need an explicit save and may then be synchronised by another program.
 
-**On a conflict, pause before pressing Save.** `Ctrl+S` on a conflicted Switchyard note can replace the remote text with yours. **SYNC NOW** applies that policy to all eligible open notes. Even opening Notes can resume queued writes from a previous session. Use a clean practice profile for the exercise if you have outstanding work.
+Opening Notes can resume queued writes from a previous session. Use a clean practice profile if you have outstanding work. In this edition ordinary save, automatic retry and **SYNC NOW** leave conflicts for you to resolve one at a time. If your build says **SYNC NOW keeps your copy**, that earlier version can overwrite other edits. Preserve both copies before using it.
 
 ## Find a page without publishing anything {#pages}
 
@@ -52,10 +52,11 @@ If a local page changed on disk, an ordinary save can refuse to overwrite it. Pr
 ## Recover a remote edit {#conflict}
 
 1. Check the individual row. **queued** means a retry is pending. **conflict** pauses automatic retry for that entry. Another note being sent can temporarily take precedence on the header.
-2. Keep a separate copy of your text and retrieve the latest remote version independently. For an interrupted creation, first check whether the note was created. Sending a draft with no server ID can create another copy.
-3. Reconcile the texts while the conflicting entry is paused. If you've decided to replace the remote version, focus that note and press `Ctrl+S`. Verify the result remotely. Keep **SYNC NOW** for occasions when you've reviewed every open conflict.
+2. Click **REVIEW REMOTE** on the conflicted page. Workbench opens the current remote text in a separate Editor buffer. Check its title. The remote snapshot has no file, and edits to it stay separate. If fetching failed, return to the page and try again later.
+3. Return to Notes with `Ctrl+3`. Your original text should still be there. Bring across any changes you want to keep. For a longer comparison you can [[workbench#split|put the two views side by side]].
+4. **KEEP MINE** asks Switchyard to replace the revision you reviewed with the text in **Notes**. If someone else has saved in between, you're back at review. If you don't want to replace the remote note, leave the conflict paused. Closing and reopening can bring your draft back. There is no automatic three-way merge here.
 
-There is no three-way merge in this path. If you want to keep the remote version, leave the conflict paused until you can compare the versions and decide how to reconcile them. Closing and reopening can bring an unsent edit back.
+An interrupted creation has no known server ID. Check whether the draft already reached the server before choosing **RETRY CREATE**. Retrying can create a duplicate.
 
 ## Under the hood
 
@@ -81,4 +82,6 @@ With default timings, an edit at second zero is due at second ten. Edit again at
 
 Imagine you submit text B against server revision 7. The request reports an error. Did the write fail, or did the answer get lost? Look at `run-note-job`. For a known note ID it tries reading back. Finding B lets it accept the remote revision. Finding different text at a different revision produces a conflict. Other failures can be queued for retry. Even the words in an error message can influence this decision through `conflict-message-p`.
 
-That explains the high cost of an innocent-looking button. `sync-entry-now` passes a force flag on conflict. The provider then omits the expected revision for a known ID. If you add a **Refresh** action that should leave the remote store alone, trace `refresh-notes` separately from `sync-notes-now`. The latter sends pending work before listing. A useful regression test gives a provider a changed remote text, records every write attempt and checks both the base revision and the absence of automatic retries after conflict.
+Give the remote text a number. The editor read 7, somebody else wrote 8 and our attempt against 7 failed. `sync-entry-now` skips this entry, even when asked to sync the whole notebook. `resolve-current-note` requests a read. `show-note-review` puts the returned text in Editor and associates 8 with the **original** entry. Keep Mine sends our current Notes buffer with 8 as the expected revision. A server already at 9 can still refuse it. Closing the notebook forgets the permission to replace 8.
+
+A useful test records **every** call to the provider. Save and bulk sync must produce zero writes for the conflicted ID. Review produces a read. The first subsequent write for that ID must carry 8. Checking the final contents alone would miss an unconditional overwrite that happened to win the race.

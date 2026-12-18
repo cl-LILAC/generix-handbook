@@ -32,11 +32,21 @@ preview handbook-preview:
 	$(HANDBOOK) preview
 	mkdir -p build/figures
 	cp examples/figures/*.png build/figures/
-.PHONY: desktop-preview desktop-test chroma-preview chroma-test
-desktop-preview chroma-preview:
-	$(HANDBOOK) preview $(@:-preview=)
-desktop-test chroma-test: test
-	$(HANDBOOK) integration $(@:-test=)
+VOLUMES = desktop workbench apps sessions system build chroma
+.PHONY: $(addsuffix -preview,$(VOLUMES)) $(addsuffix -test,$(VOLUMES))
+$(addsuffix -preview,$(VOLUMES)): %-preview:
+	$(HANDBOOK) preview $*
+	mkdir -p build/figures
+	cp examples/figures/*.png build/figures/
+$(addsuffix -test,$(VOLUMES)): %-test: test
+	$(HANDBOOK) integration $*
+system-test: system-offline
+.PHONY: system-offline companion-test
+system-offline:
+	sbcl --noinform --no-sysinit --no-userinit --script tests/system-offline.lisp
+companion-test:
+	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
+	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
 .PHONY: desktop-smoke world-test packaged-test try-desktop
 try-desktop:
 	sh examples/try-desktop.sh
@@ -55,8 +65,10 @@ browser-test: preview
 edition-test: browser-test
 	node tests/edition.mjs
 edition: edition-test
-	cp build/CHROMA.md examples/CHROMA.md
-	cp build/DESKTOP.md examples/DESKTOP.md
+	@set -e; for volume in $(VOLUMES); do \
+	    name=$$(printf '%s' "$$volume" | tr 'a-z' 'A-Z'); \
+	    cp "build/$$name.md" "examples/$$name.md"; \
+	done
 	cp build/index.html examples/handbook.html
 	cp build/handbook.json examples/handbook.json
 	cmp build/handbook.json examples/handbook.json

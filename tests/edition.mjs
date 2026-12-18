@@ -15,7 +15,7 @@ const books=new Map(data.volumes.map(v=>[v.id,read("build/"+v.id.toUpperCase()+"
 const combined=[...books.values()].join("\n");
 const git=(repo,...args)=>execFileSync("git",["-C",roots[repo],...args],{encoding:"utf8"}).trim();
 assert.equal(data.schema,"generix-handbook-preview/2");
-assert.deepEqual([...books.keys()],["desktop","chroma"]);
+assert.deepEqual([...books.keys()],["desktop","workbench","apps","sessions","system","build","chroma"]);
 // Check the authoring tree independently of the Lisp volume registry.
 function chapters(directory) {
   return fs.readdirSync(directory,{withFileTypes:true}).flatMap(entry=>{

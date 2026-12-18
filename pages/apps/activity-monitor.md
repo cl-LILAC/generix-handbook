@@ -68,11 +68,11 @@ Try an unfinished `(> rss` in the window. The status says **Lisp filter: editing
 
 In {file:generix/apps/process-inspector/telemetry.lisp}, {sym:sample-host-telemetry} pairs a PID with its start time. That keeps a new process from inheriting the ticks of a previous occupant of that PID. On four cores with 400 new host ticks and 50 new process ticks, the calculation is `100 × 4 × 50 / 400`, or 50 percent. Multiple busy threads can take a process above 100 percent.
 
-There's a trap when changing tabs. {sym:poll-activity-monitors} samples the host on **Hardware** and **Lisp VM** without a fresh process list. The host baseline moves forward while the old process ticks remain. On returning to **Processes**, the first percentage can put several intervals of process work over a single short host interval. Wait for another complete sample on **Processes** before trusting a spike.
+Now switch to **Hardware**, wait for a few readings, then return to **Processes**. {sym:poll-activity-monitors} sampled the host while you were gone. It skipped the process table. Which of those readings belongs in the denominator?
 
-Imagine those 50 process ticks and 400 host ticks again. Insert a host-only sample at tick 300. The next process reading still spans 50 process ticks but now uses only the last 100 host ticks. The current formula gives **200 percent** for the same work that took **50 percent** over the full interval.
+Give the aggregate counter 1,000 ticks and the process 10 on the first visit. At 1,200 and 1,300 you look at Hardware. At 1,400 you're back, and the process is at 60. Comparing the process's 50 new ticks with the last **100** host ticks would show 200 percent. The process started its interval at **1,000**. There were **400** ticks, so the answer is still 50 percent.
 
-A repair belongs with the sampler. Store the aggregate tick count from the same reading as the process table and use that pair for the next comparison. To test it, insert a host-only reading between the same two process surveys and check that the percentage stays the same. Changing the table's column label would clarify lifetime CPU but leave this arithmetic untouched.
+`sample-cpu-telemetry` keeps a host baseline alongside the process table. Both advance on a process survey. The per-core plot has its own more recent baseline. This separation is what lets a single window display two true percentages covering different spans of time. You can test the design by inserting any number of host-only samples between the same two surveys. The process rate must stay the same.
 
 ## See also
 

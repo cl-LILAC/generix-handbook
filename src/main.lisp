@@ -22,7 +22,8 @@
   test                  Run standalone tests, no desktop required
   integration [VOLUME]  Verify registry, chapters, examples and available emulator
 
-VOLUME defaults to all volumes. Choose desktop or chroma to work on one book.~%"))
+VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
+          (mapcar (lambda (volume) (getf volume :id)) *volumes*)))
 
 (defun read-page (file)
   (let* ((stdin (equal "-" file))
@@ -80,10 +81,11 @@ VOLUME defaults to all volumes. Choose desktop or chroma to work on one book.~%"
                        (and emulator '(runtime window ruby))))))
 
 (defun run-chapter-tests (pages)
-  (when (volume-pages (volume-by-id "desktop") pages)
-    (run-tests '(desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world)))
-  (when (volume-pages (volume-by-id "chroma") pages)
-    (run-studio-tests)))
+  (dolist (volume *volumes*)
+    (when (volume-pages volume pages)
+      (if (equal (getf volume :id) "chroma")
+          (run-studio-tests)
+          (run-tests (getf volume :tests))))))
 
 (defun parse-depth (args)
   (cond ((null args) :user)
