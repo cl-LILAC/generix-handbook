@@ -1,0 +1,98 @@
+---
+id: diffusion-studio
+title: "Make a second print with one change"
+label: "Diffusion Studio"
+precis: "Compare two prompts at a fixed seed and follow the job from submission to a saved image."
+type: task
+reader: both
+status: draft
+part: apps
+order: 90
+covers:
+  - app:diffusion-studio
+  - cmd:open-diffusion-studio
+  - sym:diff-app-queue-render
+  - sym:diff-app-load-settings
+  - sym:diff-submit-job
+  - sym:diff-cancel-queued
+  - sym:poll-diffusion-studio
+  - sym:diffusion-append-snippet
+  - file:generix/apps/diffusion-studio/diffusion-studio.lisp
+  - file:generix/apps/diffusion-studio/backends.lisp
+  - file:generix/apps/diffusion-studio/state.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# Make a second print with one change
+
+Will changing “dawn” to “midnight” turn a pale print dark, move its shadows or change the whole composition? Make two small prints with the same seed. The seed fixes a starting number for the generator. You can still get different images as the words, model or workflow change.
+
+Opening {app:diffusion-studio} can contact a saved or default endpoint, retrieve history and cache images. Use the window exercise on a renderer you have permission to use, with room for two small jobs. To study queue behavior with no renderer or files, [[diffusion-studio#queue|start with the mock queue]].
+
+## Make the first print {#render}
+
+Open {key:open-meta-run}, enter `>open-diffusion-studio` and press Return. You can land in an existing window. Preserve any draft first. If a gallery item is selected, **Copy** can take that item's prompt in preference to the editor text. Check the actual text you've saved.
+
+1. Verify the endpoint and **MODEL**. Let the refresh finish. Stop on **OFFLINE**. Switching endpoints asks the new service for information and its queue. Make that choice before editing the fields. A mode or endpoint switch can overwrite a freshly typed seed with the last one the application recorded. For ComfyUI, record the **Workflow** too.
+2. Choose **txt2img** and **Qty** 1. Set a modest size supported by the model, for example 512 × 512. Note **Stp**, **CFG**, **Samp** and **Sched**. These are steps, guidance scale, sampler and scheduler. Keep them fixed for both runs. Clear **Negative Prompt** with **Clear Neg** or keep its existing text for both.
+3. Set **Seed** to `42`. **Rand** sets it to −1, a request for variation. Replace the prompt with `A blue footbridge at dawn, two color woodcut on cream paper`. If transferring text from [[llm-studio]], read the full field. **Return inside Prompt can submit immediately.** Use the mouse to leave the field.
+4. Check all the numbers once more. Click **Queue Render** once. Look for **Submitting** on an asynchronous backend and a queue or gallery update. **RENDERING · 0 QUEUED** can mean one job is already running with none waiting.
+5. Give the renderer time. Click **Refresh** to ask for current results. Look for a new thumbnail under **GALLERY**. Select it and read the job ID, size and seed under the preview. Check that the prompt belongs to your job. A shared server can show other people's results.
+
+If nothing changes, check the status and refresh before pressing Queue again. A lost response can leave a perfectly good job running. The session poller processes worker replies. It doesn't periodically request new server history.
+
+## Make the comparison {#repeat}
+
+Select the first result and click **Load**. Check for **Loaded settings** and compare the editor with the metadata. This restores the two prompts, dimensions, steps, guidance, sampler, scheduler, seed and denoise. Check the endpoint, model, workflow, mode, source and quantity yourself. **Reuse** or **Seed** alone copies only the selected seed.
+
+Change `dawn` to `midnight`, verify 42 and submit once more. Compare both thumbnails, then use **Viewer** for detail. A useful observation separates what stayed fixed from what moved. Did the bridge keep the same number of spans? Did the background change more than the subject? Keep both files if the difference matters. A seed alone can't reconstruct an old environment.
+
+For a different experiment, **From Selected** in **img2img** uses the selected render as source. Check the source filename before any submission. **From File** points you to the File Browser handoff. **From Screenshot** can capture the compositor output immediately, including unrelated windows. An image can leave the machine when you queue. The Playground and A1111 adapters can embed image bytes. The ComfyUI workflow builder adjusts denoise on recognized sampler nodes but doesn't upload the chosen file for you. Check what the workflow actually reads.
+
+## Keep the result {#keep}
+
+Use **Inspect** to find the generated image's path. Copy the image out of the cache to a durable location and open the copy before cleanup. The normal cache is `~/.cache/generix/diffusion-studio/`. **Notes** writes a Markdown clipping with settings and a link. Moving or removing the cached image can break that link. Clipping the same job again can replace the corresponding note. Keep your annotations separately.
+
+Submission tries to save parameters locally before the renderer answers. Treat even a rejected prompt as potentially present in `~/.local/share/generix/diffusion-studio.sexp`. The next window can restore some parameters while leaving out the seed. Record it yourself. **Delete** acts on the selected job's history and can send a deletion request to the server. It provides no guarantee about other copies.
+
+## Under the hood
+
+### Cancel two of three without rendering {#queue}
+
+Open the Listener with {key:open-listener} and submit this single line with **Eval**. Keep both flags set to `nil`. They suppress sample images and automatic rendering. The stock mock can otherwise write PNG files.
+
+```lisp
+(let* ((b (make-instance 'generix.diffusion-studio:mock-diffusion-backend :seed-demo-p nil :auto-complete-p nil)) (jobs (generix.diffusion-studio:diff-submit-job b '(:prompt "blue bridge" :seed 42) :batch-count 3))) (generix.diffusion-studio:diff-cancel-queued b) (mapcar (lambda (j) (list (generix.diffusion-studio:job-seed j) (generix.diffusion-studio:job-status j))) jobs))
+```
+
+Look at the `=>` line. Expect `((42 :RUNNING) (43 :CANCELLED) (44 :CANCELLED))`. The mock marks the first job running and increments the seed for each subsequent one. Cancel removes the waiting jobs from the queue. Your local list still refers to their job objects, so you can see the status change.
+
+Try a second local experiment with the text that goes into a prompt.
+
+```lisp
+(generix.diffusion-studio:diffusion-append-snippet "a footbridge at midnight" "night")
+```
+
+The prompt stays unchanged. {sym:diffusion-append-snippet} finds the letters of “night” inside “midnight” and suppresses the addition. A style button that appears to do nothing may have met this substring rule before the backend saw any text.
+
+## System design
+
+### Whose queue would you cancel? {#cancel}
+
+Both **Cancel Queued** and **Cancel** call the application without a job ID. Avoid both on shared infrastructure unless you intend the full effect. Read the methods for {sym:diff-cancel-queued} in {file:generix/apps/diffusion-studio/backends.lisp}.
+
+- The Playground adapter requests cancellation of queued work.
+- The ComfyUI adapter requests a queue clear.
+- The A1111 adapter requests an interrupt. That can affect running work. It can also return success to the application after a request error.
+- The mock keeps the running job in the experiment above.
+
+Refresh and verify the queue after any intervention. The gallery selection doesn't narrow the cancel request. A safer interface would ask the backend which operations it supports and label each button with the affected jobs. A job-specific action should require an ID all the way through the adapter.
+
+### Which record survives a restart?
+
+In {file:generix/apps/diffusion-studio/diffusion-studio.lisp}, {sym:diff-app-queue-render} saves a snapshot before calling {sym:diff-submit-job}. Completion updates history in memory. The next submission may persist that history. Closing the window unregisters the last poller without a final history write. The cache can therefore contain an image newer than the state file. A durable library needs to record completion alongside the saved pixels, with a separate recovery path for failed writes.
+
+## See also
+
+[[llm-studio]] · [[nyxt]]
