@@ -82,7 +82,10 @@ try {
   const countOf=id=>expected.pages.filter(p=>p.volume===id).length;
   assert.equal(await expr("$$('#page-list a').length"),countOf("desktop"));
   await check("depth===2 && page.id==='inside-generix' && allPages.length==="+expected.pages.length);
-  await check("!$('.review-note') && $$('#shelf a').length==="+expected.volumes.length);
+  // A working preview often includes changes past the last reviewed commit.
+  // edition.mjs separately insists that every page be current before publishing.
+  const firstChanged=expected.pages.find(p=>p.id==="inside-generix").verification!=="current";
+  await check("!!$('.review-note') === "+firstChanged+" && $$('#shelf a').length==="+expected.volumes.length);
   await check("$('.region.selected').title==='Clock'");
   await go("inside-generix#clock");
   await shot("desktop");
@@ -224,7 +227,12 @@ try {
   for (const width of [1340,1211,970,768,380,320]) {
     await size(width,820);
     for (const id of ids) {
-      await go(id);
+      // This is a layout sweep. Hundreds of synthetic history entries trigger
+      // Chromium's navigation throttle. Use the same renderer directly here.
+      // The search, deep link and back/forward tests above use real history.
+      await expr("displayRoute("+JSON.stringify("#"+id)+")");
+      await expr("new Promise(r=>requestAnimationFrame(()=>r(true)))");
+      assert.equal(await expr("page.id"),id);
       assert.ok(await expr("document.documentElement.scrollWidth<=innerWidth"),id+" overflow at "+width);
       if (width !== 1340) continue;
       await check("new Set($$('[id]',article).map(n=>n.id)).size===$$('[id]',article).length");
@@ -233,6 +241,7 @@ try {
       await check("allPages.flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(p=>p.kind==='link' && p.target.startsWith(page.id+'#')).every(p=>document.getElementById('p-'+p.target.split('#')[1]))");
     }
   }
+  await go(ids.at(-1));
   await size(380,820);
   await expr("$('#contents').click()");
   await check("dialog.open && $$('#details .book-nav a').length===12");

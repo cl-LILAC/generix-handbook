@@ -31,9 +31,16 @@
 ;; Intel's lexical scanner, which skips comments and strings without READ.
 (defvar *declaration-cache* nil)
 
-(defun declaration-word (text position &key wrapped)
+(defun declaration-word (text position &key wrapped tool)
   (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text position)
     (cond ((and wrapped (eq kind :open)) (declaration-word text end))
+          ;; A literal tool name can locate an anonymous handler. Accept a
+          ;; plain ASCII identifier only. No evaluation of source strings.
+          ((and tool (eq kind :literal) (> (- end start) 2)
+                (char= (char text start) #\") (char= (char text (1- end)) #\")
+                (loop for i from (1+ start) below (1- end)
+                      always (find (char text i) "abcdefghijklmnopqrstuvwxyz_0123456789-")))
+           (values (string-upcase (subseq text (1+ start) (1- end))) end))
           ((eq kind :symbol)
            (let ((colon (position #\: text :start start :end end :from-end t)))
              (values (string-upcase (subseq text (if colon (1+ colon) start) end))
@@ -57,16 +64,23 @@
         (case kind
           ((:open :vector)
            (when (zerop depth) (setf protocol nil))
-           (when (and (eq kind :open) (not (eq previous :prefix)))
+           (when (eq kind :open)
              (multiple-value-bind (op after) (declaration-word text end)
-               (when (and op (or (and (zerop depth) (uiop:string-prefix-p "DEF" op))
+               (when (and op (or (and (zerop depth) (not (eq previous :prefix))
+                                      (uiop:string-prefix-p "DEF" op))
                                  (and protocol (= depth 1) (equal op "GENERIC"))
+                                 ;; Some optional commands are installed by
+                                 ;; EVAL from a template when their app loads.
+                                 (and (plusp depth) (equal op "DEFINE-COMMAND"))
+                                 (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL") :test #'equal)
                                  ;; Modes and tour lessons are registered by calls
                                  ;; inside an installer, sometimes in another app.
                                  (equal op "DEFINE-WORKBENCH-MODE")
                                  (equal op "CARD")))
                  (setf protocol (or protocol (equal op "DEFINE-PROTOCOL")))
-                 (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT"))))
+                 (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT")
+                                              :tool (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL")
+                                                            :test #'equal))))
                    (when name
                      (incf line (count #\Newline text :start counted :end start))
                      (setf counted start)
@@ -105,6 +119,8 @@
                     (:variable '("DEFVAR" "DEFPARAMETER"))
                     (:constant '("DEFCONSTANT"))
                     (:command '("DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
+                    (:tool '("REGISTER-BUS-TOOL" "MERGE-TOOL"))
+                    (:presentation '("DEFINE-PRESENTATION-TYPE" "DEFINE-BUS-RECORD"))
                     (:mode '("DEFINE-WORKBENCH-MODE"))
                     (:tour '("CARD"))
                     (:application '("DEFINE-APPLICATION"))
@@ -205,8 +221,9 @@
                    (registry-source root (sb-introspect:definition-source-pathname location))))
          (fn (when source (nth-value 2 (function-lambda-expression handler)))))
     (registry-record "mcp" name name (or source fallback) doc server
-                     (when (and fn (symbolp fn))
-                       (declaration-line root source fn :function location)))))
+                     (or (when (and fn (symbolp fn))
+                           (declaration-line root source fn :function location))
+                         (declaration-line root (or source fallback) name :tool)))))
 
 (defun registry-mcp (root)
   ;; Match tools/call dispatch order. Built-ins name their functions
@@ -267,34 +284,87 @@
                              nil (cdar matches))
             (list :chords (when chord (list chord))))))
 
+(defun declaration-type (value)
+  ;; Type specifications and lambda-list names are declaration syntax.
+  ;; A descriptor, handler or arbitrary object is never printed into a book.
+  (typecase value
+    (symbol (concatenate 'string (if (keywordp value) ":" "") (string-downcase value)))
+    (integer (write-to-string value :base 10 :radix nil))
+    (cons (format nil "(~{~A~^ ~})" (mapcar #'declaration-type value)))
+    (t "…")))
+
+(defun stock-setting (setting)
+  ;; Restrict publication to simple, non-personal *defaults*. Settings also
+  ;; include secrets, user-specific directories, functions and path lists.
+  (let ((name (generix.protocol:setting-name setting))
+        (value (generix.protocol:setting-default-value setting)))
+    (cond ((eq name :lock-passphrase) "withheld")
+          ((or (integerp value) (keywordp value) (member value '(t nil)))
+           (declaration-type value))
+          ((equal value "") "empty string")
+          ((and (eq name :terminal-command) (equal value "alacritty")) "alacritty")
+          (t "see declaration"))))
+
+(defun protocol-records (root)
+  (let ((rows nil))
+    (dolist (descriptor (generix.protocol:list-protocols))
+      (let* ((name (generix.protocol:protocol-name descriptor))
+             (source (registry-source root (generix.protocol:protocol-source-location descriptor)))
+             (operations (loop for operation in (generix.protocol:protocol-operations descriptor)
+                               collect (declaration-type (getf operation :name)))))
+        (push (append (registry-record "protocol" name (string-downcase name) source
+                                       (generix.protocol:protocol-documentation descriptor)
+                                       (registry-owner name) (declaration-line root source name :protocol))
+                      (list :operations operations))
+              rows)))
+    (dolist (descriptor (generix.protocol:list-presentation-types))
+      (let* ((name (generix.protocol:presentation-type-name descriptor))
+             (source (registry-source root (generix.protocol:presentation-type-source-location descriptor))))
+        (push (append (registry-record "presentation" name (string-downcase name) source
+                                       (generix.protocol:presentation-type-documentation descriptor)
+                                       (registry-owner name) (declaration-line root source name :presentation))
+                      (list :parent (declaration-type
+                                     (generix.protocol:presentation-type-supertype descriptor))))
+              rows)))
+    rows))
+
 (defun extract-records (generix-root)
   "Return portable Handbook records for a freshly loaded Generix checkout."
   (let* ((*declaration-cache* (make-hash-table :test #'equal))
          (root (namestring (truename (uiop:ensure-directory-pathname generix-root))))
          (bindings (generix.protocol:keymap-default-bindings
                     (generix.protocol:find-keymap :global-wm)))
-         (records (nconc (registry-mcp root) (registry-symbols root))))
+         (records (nconc (registry-mcp root) (protocol-records root) (registry-symbols root))))
     (dolist (cmd (generix.protocol:list-commands))
       (let* ((name (generix.protocol:command-name cmd))
              (source (registry-source root (generix.protocol:command-source-location cmd)))
-             (line (declaration-line root source name :command)))
-        (push (registry-record "cmd" name (string-downcase name) source
-                               (generix.protocol:command-documentation cmd) (registry-owner name) line)
+             (line (or (declaration-line root source name :command)
+                       ;; A function may be registered explicitly as a command.
+                       (and (fboundp name) (eq (generix.protocol:command-function cmd) (fdefinition name))
+                            (declaration-line root source name :function)))))
+        (push (append (registry-record "cmd" name (string-downcase name) source
+                                       (generix.protocol:command-documentation cmd) (registry-owner name) line)
+                      (list :arguments
+                            (loop for arg in (generix.protocol:command-arg-specs cmd)
+                                  collect (declaration-type (getf arg :type)))))
               records)
         (setf records (nconc (registry-keys bindings cmd source line) records))))
     (dolist (setting (generix.protocol:list-settings))
       (let ((name (generix.protocol:setting-name setting))
             (source (registry-source root (generix.protocol:setting-source-location setting))))
-        (push (registry-record "setting" name (string-downcase name) source
-                               (generix.protocol:setting-documentation setting)
-                               nil (declaration-line root source name :setting))
+        (push (append (registry-record "setting" name (string-downcase name) source
+                                       (generix.protocol:setting-documentation setting)
+                                       nil (declaration-line root source name :setting))
+                      (list :type (declaration-type (generix.protocol:setting-value-type setting))
+                            :default (stock-setting setting)))
               records)))
     (dolist (app (generix.protocol:list-applications))
       (let ((name (generix.protocol:application-name app))
             (source (registry-source root (generix.protocol:application-source-location app))))
-        (push (registry-record "app" name (generix.protocol:application-title app) source
-                               (generix.protocol:application-documentation app)
-                               nil (declaration-line root source name :application))
+        (push (append (registry-record "app" name (generix.protocol:application-title app) source
+                                       (generix.protocol:application-documentation app)
+                                       nil (declaration-line root source name :application))
+                      (list :activity (declaration-type (generix.protocol:application-default-activity app))))
               records)))
     (let ((source "generix/apps/workbench/workbench-tour.lisp"))
       (dolist (card (generix.workbench-tour:tour-cards))

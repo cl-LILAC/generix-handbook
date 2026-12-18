@@ -632,8 +632,9 @@ function goTo(anchor) {
   }
   updateProgress();
 }
-function route() {
-  const [id,anchor]=location.hash.slice(1).split("#");
+function route() { displayRoute(location.hash); }
+function displayRoute(hash) {
+  const [id,anchor]=hash.slice(1).split("#");
   if (id==="chapter" && page) { article.focus({preventScroll:true});return; }
   const dest=allPages.find(p=>p.id===id)||allPages[0];
   if (dest!==page) {

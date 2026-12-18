@@ -239,7 +239,7 @@
                    ((gethash target (page-parser-anchors parser)) (fail "Duplicate anchor"))
                    (t (setf (gethash target (page-parser-anchors parser)) n))))
             ((not (member kind '("key" "kbd" "cmd" "app" "mode" "setting" "sym" "mcp" "file"
-                                 "tour" "cli" "glish" "svc") :test #'equal))
+                                 "tour" "protocol" "presentation" "cli" "glish" "svc") :test #'equal))
              (fail "Unknown reference kind")))
       (when (and kind target)
         (push (list :line n :column (1+ start) :kind kind :target target :label label

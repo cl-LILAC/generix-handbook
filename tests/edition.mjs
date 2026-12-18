@@ -174,8 +174,8 @@ for (const [id,md] of books) {
     }
     if (ref.kind==="file") continue;
     const identifier=ref.id?":"+ref.id:ref.target.split(" ")[0].split(":").at(-1);
-    const expected=ref.kind==="mcp"?identifier.replaceAll("_","-"):identifier;
-    assert.ok(sources.get(ref.source)[line-1]?.toLowerCase().includes(expected.toLowerCase()),
+    const expected=ref.kind==="mcp"?[identifier,identifier.replaceAll("_","-")]:[identifier];
+    assert.ok(expected.some(name=>sources.get(ref.source)[line-1]?.toLowerCase().includes(name.toLowerCase())),
               identifier+" missing at "+link);
     lines++;
   }
