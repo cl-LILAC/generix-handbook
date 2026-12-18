@@ -15,6 +15,19 @@ covers:
   - sym:gbc-rewind-push
   - sym:gbc-save-state
   - file:generix/apps/gbc-studio/gamepad-rewind.lisp
+  - presentation:gbc-breakpoint
+  - presentation:gbc-stop-event
+  - presentation:gbc-cpu-state
+  - presentation:gbc-oam-sprite
+  - presentation:gbc-machine
+  - presentation:gbc-symbol
+  - mcp:gbc_oam
+  - mcp:gbc_disassemble
+  - mcp:gbc_symbols
+  - mcp:chroma_disassemble_proc
+  - file:generix/apps/gbc-studio/sameboy-backend.lisp
+  - file:generix/apps/gbc-studio/mcp-server.lisp
+  - file:generix/apps/chroma/studio-bridge.lisp
 requires: [libsameboy]
 verified: "2026-12-18 generix@bb92f7f"
 ---
@@ -61,7 +74,11 @@ We know the counter changed. What’s the first thing the game does next?
 2. Return to **Breaks**, press **CLEAR ALL**, then **+BP @PC**. Verify that the table now shows a **BP** at the instruction you found. A breakpoint watches execution at a code address. We’ve stopped asking about writes to RAM.
 3. Press **+1F** again. Look for **BREAKPOINT**. On our run the stop record showed `$092B` and the value `$CD`. Look at the current CPU strip as well. It showed `$094E`. Both readings are useful. The stop record identifies the call. The CPU is now at its destination.
 
+Before clearing anything, click the **BP** row. The chip under the game now represents a {presentation:gbc-breakpoint}, the rule that can stop you again. Compare its number with **BP ID**. The chip below the stop details represents a {presentation:gbc-stop-event}, the record of what tripped that rule. If you need to know what will execute next, use the CPU strip. It takes a fresh {presentation:gbc-cpu-state} snapshot.
+
 So far the knight has had no input. Press **CLEAR ALL** while still on **Breaks**. Click the game screen once, hold the Right arrow, press **F6** (the shortcut for **+1F**) and release Right. You’ve let the CPU finish the interrupted frame with a direction held. In **Memory** → **WRAM**, the counter should still have the value from the watchpoint. The next two bytes should read `01 00`. The bytes at `$C005` and `$C006` should read `80 31`. That’s the knight’s new horizontal position, 49½.
+
+While paused, open **LAB** → **OAM**. This is the sprite table. Click row **0**, the knight. Look for `(41,48)` in the chip under the game. Leave that sprite selected for the replay.
 
 ### Play the same turn the other way
 
@@ -75,6 +92,15 @@ No direction        0D    00    00    00    00    00     30
 ```
 
 The game counted the same turn in both runs. You changed its outcome by pressing Right **after** the counter advanced. The half pixel lives in the low byte of X. [[studio-frame|How a key press becomes a frame]] shows how the next Right turns it into a whole pixel.
+
+### Why does the knight still say 41?
+
+Go back to **LAB** → **OAM**. Read row **0** before clicking it. X should now be **40**. The chip can still say **41**. Which one should we believe?
+
+1. In **Memory** → **OAM**, read the second byte of the first row at `$FE01`. Expect `30` in hexadecimal, or 48 in decimal. The game copies just the whole part of X into sprite memory. Subtract eight from X and sixteen from Y for screen coordinates. The raw position (48,64) puts the knight at (40,48).
+2. Return to the **OAM** table and click row **0** again. The chip should change to `(40,48)` without advancing the game. If it does, you’ve accounted for the difference simply by making a new selection.
+
+The chip holds the {presentation:gbc-oam-sprite} you picked. Loading **L0** and stepping gave the table new objects. You were still looking at the old one in the chip. If someone reports that a restore failed, ask which of these they checked.
 
 ### Go farther back
 
@@ -107,6 +133,17 @@ Try pressing Right one instruction too late. Pause, load **L0** and repeat the w
 
 Open **Memory** → **WRAM**. Click the game screen and hold Right through two presses of **F6**. Which turn gets the new bit? The first press finishes the turn with the zero already in memory. The second gives the game another chance to sample Right. Check for `01 00` at `$C001` and `$C002`, then release Right.
 
+### Check a name against the bytes
+
+In **Memory**, enter `ReadJoypad` in **Filter/$Addr** and press **FIND**. If you get a match, click the row. It selects a {presentation:gbc-symbol} and moves the memory view to the row containing its address. Check both **Bank** and **Addr**. A failed search can produce the same “no symbols loaded” row as an absent symbol table. Try clearing the filter and pressing **FIND** again. You can always enter `$094E` directly for this build.
+
+Here’s how to check an agent’s explanation of that call. These are tool arguments for the recorded stop, so you can work through them on paper. [[studio-automation]] explains how to isolate an experiment.
+
+- Ask {mcp:gbc_disassemble} for `{"address":2347,"count":1}`. That’s the stop PC in decimal. Look for `[205,78,9]` in the first instruction’s `bytes`. Using `"PC"` would follow the current CPU into the callee and skip the very instruction we want to verify.
+- Ask {mcp:gbc_symbols} for `{"address":2382,"bank":0}`, the destination. Check `loaded` first. Then look for a matching `symbol` with zero `offset`. A nearby label plus a distance is a clue about where to read next.
+
+Both tools work with the machine in {file:generix/apps/gbc-studio/mcp-server.lisp}. If an agent offers a listing from {mcp:chroma_disassemble_proc}, ask which build it used. That tool reads a named section of the assembled program in {file:generix/apps/chroma/studio-bridge.lisp}. [[studio-live]] shows how the two copies can diverge after an edit. Keep the bytes from the stop before rebuilding.
+
 ## System design
 
 ### A stop event describes one moment in an instruction
@@ -116,6 +153,12 @@ Follow `%studio-add-watch-at-mem` in {file:generix/apps/gbc-studio/studio-ui.lis
 In {file:generix/c/gbc_sameboy_shim.c}, compare `gx_write_mem_cb` with `gx_exec_cb`. Each records the first matching event during a step. The write callback records the address on the bus, the data and the CPU’s PC, then returns true so the write proceeds. The execution callback records the instruction address and opcode. That explains why **Val** changed meaning between the two stops.
 
 Neither callback unwinds the CPU in the middle of `GB_run`. The outer loop regains control when that call returns. It then sees the recorded stop and exits. The next CPU snapshot can therefore point into the called routine. If you investigate a write by disassembling only the instruction at the recorded PC, you can end up blaming the next instruction. Trace the data address and check the preceding control flow.
+
+### What does a selection own?
+
+At first the chip holds the {presentation:gbc-machine}. Inspecting that machine calls `gbc-snapshot-cpu` and reads the latest stop. After you pick a sprite, `%studio-select-object` puts that particular object and its formatted label in the chip. Look for `gbc-oam-entries` in {file:generix/apps/gbc-studio/sameboy-backend.lisp}. Every read constructs fresh objects. In Studio, `%studio-sync-oam-table` replaces the rows when the revision changes. A selection keyed by sprite number could follow row zero across time, but a game can reuse that number for an entirely different character.
+
+You can see the same distinction in a machine reading. For the Late Right turn, {mcp:gbc_oam} with `{}` should give `x` 49 and `screen_x` 41 for `index` 0. Save that reading alongside the turn number and input if you want to compare it with a later selection.
 
 ### What a rewind can restore
 

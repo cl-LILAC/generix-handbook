@@ -20,6 +20,12 @@ covers:
   - file:generix/scripts/generix-gbc-mcp
   - file:generix/apps/gbc-studio/mcp-stdio.lisp
   - file:generix/apps/gbc-studio/mcp-server.lisp
+  - mcp:chroma_inspect_struct
+  - mcp:gbc_save_state
+  - mcp:gbc_load_state
+  - presentation:gbc-save-slot
+  - file:generix/apps/chroma/semantic-debug.lisp
+  - file:generix/apps/gbc-studio/sameboy-backend.lisp
 requires: [libsameboy]
 verified: "2026-12-18 generix@bb92f7f"
 ---
@@ -100,6 +106,10 @@ Turn 1 starts ready to dash. On turn 11 the timer enters at 1, reaches zero, the
 
 You can test a different rule in your own copy of the game. Imagine requiring A to be clear in `prev-joypad` as well. Both runs would then end with one point. To distinguish that rule from a broken dash, add a third play in which you release A on turn 10 and press it again on turn 11.
 
+How could an agent check that we counted the bytes correctly? At the end of turn 11 in the held run, before closing that private machine, it could ask {mcp:chroma_inspect_struct} for `{"struct":"player"}`. Predict `fields.score.value` of 2 and `fields["dash-timer"].value` of 10. Compare their `address_hex` entries with `$C00A` and `$C00B`. The tool uses the compiled field layout to read the same RAM as the probe. Agreement checks our interpretation of the row. Both readings would miss the same brief zero.
+
+Keep the request that small. In {file:generix/apps/chroma/semantic-debug.lisp}, `%mcp-chroma-inspect-struct` treats a `field` argument as part of a write request. Giving just the field raises an error. Supplying the field and a valid `value` changes the running game. To read one field, select it from the reply.
+
 ### Catch the missing zero {#timer}
 
 We can see the zero even with A held. In [[studio-debug|the debugger chapter]], **+WP @MEM** watched the first byte of a row. The timer lives eleven bytes into that row, at `$C00B`. The tool {mcp:gbc_breakpoints} takes an exact address. Add `--watch` and predict how many times each run will stop for a write.
@@ -162,6 +172,14 @@ There’s no desktop session poller in that process. Leave the client thinking f
 Suppose a live client advances turn 10 with A held. Before it reads memory, a second client steps once with no buttons. The first client now reads score 1 and timer 0. It might conclude that a held A failed to restart the dash. The turn counter exposes the extra step. The same interference can happen with one client if the player leaves **RUN** active. The session loop in [[studio-frame]] can advance the shared machine while the client prepares its next request.
 
 The server locks individual requests. For a live desktop, socket workers send emulator work to the session’s main loop. Long frame requests can be split into slices of up to 200 frames so the desktop gets turns too. A lock on a request gives no exclusive ownership across a separate step and read. For live measurements, pause, agree on one operator, check the starting turn and reject unexpected jumps. For two independent hypotheses, give each its own headless process.
+
+### Could a failed save cost you a checkpoint?
+
+Work this one out on paper. A player presses **S0** after turn 10, score 1. An attached agent advances the held run to turn 11, score 2. It asks {mcp:gbc_save_state} to save `slot-0` and also write a file. The file write fails. What score will **L0** recover?
+
+**Two.** Studio spells the button’s slot `slot-0`. In {file:generix/apps/gbc-studio/sameboy-backend.lisp}, a successful in-memory save replaces the {presentation:gbc-save-slot} under that name in the machine’s table. The tool does that first. An error in the subsequent file operation leaves the replacement in place.
+
+Give an experiment its own unused slot name on a private machine. For {mcp:gbc_load_state}, supply just one source. A nonempty `file_path` takes precedence over `slot` even though the reply echoes both arguments. Read back the game’s score and timer before deciding which point you recovered.
 
 ### Which version of the game did you test?
 
