@@ -108,9 +108,14 @@ Type `>open-handbook` in Meta-Run. Check a deep link, a figure and the exact tex
 ```sh
 GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
+make check-staged
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. The third compares the staged files with the book. If you build from another checkout, set `GENERIX_DIR` to the same tree for the check.
+
+**Review the whole directory before building.** The desktop builder takes all of `generix/handbook/`, including files left from an older edition or a personal note placed beside it. `stage-handbook` overwrites the files it needs and leaves the rest alone. [The staging check](src/staged.py) reports unexpected files, links, missing images and changed bytes. It never removes anything. Inspect the reported paths or stage in a clean worktree.
+
+Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 

@@ -57,7 +57,7 @@ companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
 	sbcl --noinform --no-sysinit --no-userinit --script tests/shell-state.lisp
-.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train try-writers try-routing try-read
+.PHONY: desktop-smoke scenes-test world-test packaged-test check-staged try-desktop try-train try-writers try-routing try-read
 try-read:
 	python3 tests/terminal-read.py
 try-routing:
@@ -74,7 +74,10 @@ scenes-test: preview
 	GENERIX_HANDBOOK_DIR="$(CURDIR)/build" sh tests/workspace.sh scenes
 world-test:
 	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
+check-staged:
+	python3 -B src/staged.py "$(EDITION)" "$${GENERIX_DIR:-../generix}/handbook"
 packaged-test:
+	python3 -B src/staged.py "$(EDITION)" "$${LILAC_OS_DIR:-../lilac-os}/build/gen-001/handbook"
 	EDITION="$(EDITION)" sbcl --noinform --no-sysinit --no-userinit --script tests/packaged.lisp
 handbook-export export:
 	$(HANDBOOK) export
@@ -99,6 +102,7 @@ commands-test:
 .NOTPARALLEL: edition-test
 edition-test: verify-roots commands-test browser-test
 	python3 tests/roots.py
+	python3 tests/staged.py
 	$(MAKE) -j1 reading-test EDITION=build
 	node tests/edition.mjs
 edition: edition-test

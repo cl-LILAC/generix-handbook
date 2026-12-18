@@ -37,12 +37,6 @@
                            (loop for fig across (generix.json:json-field group \"images\") always
                              (generix.handbook::load-illustration book fig)))))
                 (length pages))" root))))
-  (dolist (file (cons (merge-pathnames "handbook.json" edition)
-                      (directory (merge-pathnames "figures/*.png" edition))))
-    (let ((relative (enough-namestring (truename file) edition)))
-      (uiop:run-program (list "cmp" (namestring file)
-                              (namestring (merge-pathnames relative (merge-pathnames "handbook/edition/" root))))
-                        :output t :error-output t)))
   (let* ((*read-eval* nil)
          (chapters (length (getf (uiop:read-file-form evidence) :pages))))
     (assert (and (plusp chapters) (equal (write-to-string chapters) answer)) () "~S" answer))
