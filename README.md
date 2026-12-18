@@ -1,65 +1,64 @@
 # Generix Handbook
 
-**[Read The Generix desktop](examples/DESKTOP.md) · [Download both books as one searchable HTML file](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html) · [Read Inside CHROMA Studio](examples/CHROMA.md)**
+**[Start at the clock](examples/DESKTOP.md#chapter-inside-generix) · [Download the offline reader](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html) · [Download the EPUB](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/Generix-Handbook.epub) · [Look up a name](examples/REFERENCE.md)**
 
-Click the clock in [Generix](https://github.com/cl-LILAC/generix). Pick a date. Open Calendar again from the keyboard. How many windows do you have? Which Lisp object remembers the date? What happens if you repeat the command on another workspace?
+[Generix](https://github.com/cl-LILAC/generix) is a Common Lisp desktop and a Wayland compositor. Click its clock and pick a date. Open Calendar again from the keyboard. Will there be two windows? Which Lisp object remembers the date? What happens if you do it from another workspace?
 
-[Start at the clock](examples/DESKTOP.md#chapter-inside-generix). By the end of the first chapter you can ask the running desktop those questions. In [the last chapter](examples/DESKTOP.md#chapter-ownership) you'll see how the clock, command and launcher can share a way to find a window and still do different things.
+You can try this with the pictures in the book. At a running desktop you can ask the object itself.
 
-## Read inside Generix
+## A first evening with the system
 
-Type `>open-handbook` in Meta-Run, or open **Workbench → Docs → Handbook**. Try [looking up a shortcut](examples/DESKTOP.md#chapter-first-steps-handbook). Search for `open-meta-run` in **Keys** and choose the command without an argument. Compare the live keys with the defaults in the book. **Find in Settings** takes you to the relevant rows. Why does Settings show a fourth key for this command?
+1. **Open one window twice.** [Follow the clock](examples/DESKTOP.md#chapter-inside-generix) to a running Calendar. Then [compare three ways of opening it](examples/DESKTOP.md#chapter-ownership). They share code for finding a window. Why would one close it?
+2. **Ask the desktop about itself.** [Put a command beside its source](examples/WORKBENCH.md#chapter-workbench). Use the command that opens Docs. The Examiner can take you to both the definition in your image and the passage in this book.
+3. **Leave a calculation waiting.** Predict what you'll get back after stowing Workbench, closing it and restoring its saved state. [Try all three](examples/BUILD.md#chapter-lifetimes). Then [mark a practice shell](examples/SESSIONS.md#chapter-terminals) and work out why a build running there might outlive the desktop.
+4. **Give two people the same tab.** [Run the two-writer experiment](examples/SESSIONS.md#chapter-two-writers). A stale layout is refused. A stale title wins. Trace the Rename button to the request it actually sends and decide where you'd fix it.
 
-[![The native Handbook beside Settings. Three keys open Meta-Run without arguments. A fourth opens it with an Apps filter.](examples/figures/native.png)](examples/DESKTOP.md#chapter-first-steps-handbook)
+For a much shorter trip, [change a spare shortcut and put it back](examples/DESKTOP.md#chapter-bindings-move). For a longer one, [build a tiny instrument](examples/BUILD.md#chapter-architecture), count the paints caused by a cancelled click and change it while it runs.
 
-The [Generix app](https://github.com/cl-LILAC/generix/tree/main/apps/handbook) reads [the published edition](examples/handbook.json) and local pictures. For a source session, put this checkout next to `generix` and press **Reload**. For a packaged desktop, [include the edition when you build it](CONTRIBUTING.md#read-a-preview-in-generix). With no edition you can still use the six built-in guides and look up live keys.
+## Seven books
 
-## Read offline
-
-[![The offline reader with the clock selected in a real Generix workspace.](examples/desktop.png)](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html)
-
-**Want to try it?** On a Linux Wayland desktop, [build the two native libraries](CONTRIBUTING.md#try-the-desktop) and run `make try-desktop` here. It opens Generix in a window with a temporary home and a Listener. Try a shortcut, change a font, then close the window. The next run starts fresh. Use sample data because programs can still reach files outside that home.
-
-## Read for a purpose
-
-For a first tour, try [the clock](examples/DESKTOP.md#chapter-inside-generix), [the launcher](examples/DESKTOP.md#chapter-first-steps), then [the object behind a button](examples/DESKTOP.md#chapter-presentations). Stop there and try predicting what a middle click in [File Browser](examples/DESKTOP.md#chapter-files-splice) will send and where it will go.
-
-| Question | Where to go |
+| Open the book | A question to take with you |
 | --- | --- |
-| How do I change this binding again? | [Look up a default](examples/DESKTOP.md#chapter-bindings-stock) · [Move a spare and undo it](examples/DESKTOP.md#chapter-bindings-move) · [Restore a missing key](examples/DESKTOP.md#chapter-bindings-restore) |
-| What does the red lamp mean? | [Read the Front Panel](examples/DESKTOP.md#chapter-front-panel-lamps) |
-| Where did my window go? | [Find it by name](examples/DESKTOP.md#chapter-first-steps-find) · [Ask the window manager](examples/DESKTOP.md#chapter-windows-inventory) |
-| Why did this setting change back? | [Check both startup files](examples/DESKTOP.md#chapter-settings-save) · [Recover from a load error](examples/DESKTOP.md#chapter-settings-partial) |
-| Can I reload this? | [Compare SANDBOX and LIVE](examples/DESKTOP.md#chapter-live-lisp) · [Follow a reload](examples/DESKTOP.md#chapter-world-reload) · [Check what survives login](examples/DESKTOP.md#chapter-world-precedence) |
-| Which component should own a change? | [Trace client and daemon responsibilities](examples/DESKTOP.md#chapter-world-handoff) · [Compare three openers](examples/DESKTOP.md#chapter-ownership-routes) · [See the investigations](INVESTIGATIONS.md) |
-| How do I use the everyday apps? | [Calendar and daily notes](examples/DESKTOP.md#chapter-calendar) · [File Browser](examples/DESKTOP.md#chapter-files) · [Screenshots](examples/DESKTOP.md#chapter-screenshots) |
+| [The desktop](examples/DESKTOP.md) | [Where did my window go?](examples/DESKTOP.md#chapter-first-steps-find) Why did [my setting change back](examples/DESKTOP.md#chapter-settings-save)? |
+| [Workbench](examples/WORKBENCH.md) | [Which Lisp image ran this form?](examples/WORKBENCH.md#chapter-repl) Which [copy of a note](examples/WORKBENCH.md#chapter-notes-mcp) can an agent edit? |
+| [Applications](examples/APPS.md) | How does [a passage in Nyxt](examples/APPS.md#chapter-nyxt) get to Workbench? What happens when I [stop an answer](examples/APPS.md#chapter-llm-studio)? |
+| [Sessions](examples/SESSIONS.md) | What will [an agent see](examples/SESSIONS.md#chapter-agents-at-your-desk)? Who knows [whether a request was answered](examples/SESSIONS.md#chapter-attention)? |
+| [LILAC OS](examples/SYSTEM.md) | What starts [when I log in twice](examples/SYSTEM.md#chapter-login)? How can a [service still be down](examples/SYSTEM.md#chapter-services) after I clear a fault? |
+| [Building Generix](examples/BUILD.md) | How do I [add a menu action](examples/BUILD.md#chapter-plugins)? Who [resizes the other half](examples/BUILD.md#chapter-compositor) of a split? |
+| [Inside CHROMA Studio](examples/CHROMA.md) | I edited one slime and all four changed. Why did they [turn green again on the cartridge](examples/CHROMA.md#chapter-chroma)? |
 
-**Using an older desktop?** Before editing, check [the changes to file previews, Settings and Calendar](INVESTIGATIONS.md). Earlier builds could save a partial document or configuration, or remove a whole series from more than one calendar.
+[The reference](examples/REFERENCE.md) connects application names, commands, settings, protocols, tools and command lines to their definitions and the chapters that use them. [Investigations](INVESTIGATIONS.md) collects bugs and open questions that came out of writing the book.
 
-## One reader, three depths
+## One chapter, three depths
 
-Open the downloaded file locally. **User** gives the steps and expected results. **Lisp hacker** adds experiments and implementation. **System designer** shows the whole chapter, including what can go wrong and where a change belongs. The GitHub books include all three in reading order.
+**User** gives the task, expected result and a way back. **Lisp hacker** adds the experiments and implementation. **System designer** includes the whole chapter, down to the points where one component hands responsibility to another. The reading copies here on GitHub include all three in order.
 
-Press **/** to search both books, including deeper sections and the stock global keymap. Try `Super+r`. Select a highlighted name for its definition, bindings or source. Explore the clock in the first picture, then try **Where will C go?** in the window chapter. Generix computes the example layouts when the book is built.
+**Inside Generix**, type `>open-handbook` in Meta-Run, or open **Workbench → Docs → Handbook**. Try **Read by question**. In **Keys**, [look up `open-meta-run` without an argument](examples/DESKTOP.md#chapter-first-steps-handbook). Compare the live bindings with the book, then choose **Find in Settings**. Can you explain the extra key there?
 
-The offline reader contains the pictures, examples and diagrams. It can’t execute Lisp or connect to your desktop. Following a source link opens GitHub. Read live examples before running them yourself.
+[![Native Handbook beside Settings. Three keys open Meta-Run without arguments. A fourth opens it with an Apps filter.](examples/figures/native.png)](examples/DESKTOP.md#chapter-first-steps-handbook)
 
-## Inside CHROMA Studio
+In a source session put this checkout beside `generix` and choose **Reload**. For a packaged desktop, [include the edition in the build](CONTRIBUTING.md#read-a-preview-in-generix). The [native app](https://github.com/cl-LILAC/generix/tree/main/apps/handbook) reads [a local edition](examples/handbook.json) and its figures. With no edition you can still look up live keys and use the built-in guides.
 
-Click one green slime and turn it yellow. All four change color. Export the cartridge and they come back green. Which copy did you edit?
+**Away from Generix**, save [the HTML file](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html) and open it in a browser. Choose **Guide** for reading paths and bookmarks. Press **/** to search every depth, including examples. Try `Super+r` or `defun make-meter`. The diagrams replay recorded experiments. The file neither runs Lisp nor connects to a desktop. Following a source link opens GitHub.
 
-[CHROMA Studio](examples/CHROMA.md) is the application. CHROMA is the language. In this second book, [pick a sprite](examples/CHROMA.md#chapter-chroma), [take the window apart](examples/CHROMA.md#chapter-studio-anatomy), [trace one press of Right](examples/CHROMA.md#chapter-studio-frame) and [build a game](examples/CHROMA.md#chapter-chroma-game). Then [add a Workbench tool](examples/CHROMA.md#chapter-studio-extension) and [follow an edit to the wrong program](examples/CHROMA.md#chapter-studio-design).
+[![Offline reader with the clock selected in a Generix workspace.](examples/desktop.png)](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html)
 
-[Download the standalone Studio reader](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html) · [See the interactive Studio window](examples/reader.png)
+The [EPUB](examples/Generix-Handbook.epub) includes the examples and outcomes for reading offline. You can also [make a printable PDF](CONTRIBUTING.md#reading-copies) or [download just the Studio reader](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html). CHROMA Studio is the application. CHROMA is the language.
+
+**Want to try it?** On Linux under Wayland, [build the two native libraries](CONTRIBUTING.md#try-the-desktop) and run `make try-desktop` here. It opens Generix in a window with a temporary home and a Listener. Use the inner λ menu. Programs can still reach your real files, so use sample data. Ordinary exit removes what you saved in that home.
 
 ## Using a different revision?
 
-These are draft books. This edition uses [Generix bb92f7f](https://github.com/cl-LILAC/generix/tree/bb92f7fc5d30ae69130832fee57c619232a9b6e3), [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
+These seven books are drafts. The descriptions and stock bindings refer to the revisions below. Your running image, settings and installed generation can differ. On an older desktop, [read the repair notes](INVESTIGATIONS.md) before experimenting with saves.
 
-From a Handbook checkout with SBCL, Git and sibling sources, use `make drift` for Generix or `make drift-os` for LILAC OS. The report compares commits with the [published source ranges](evidence.sexp) without loading the new code. For another project, use `make drift-repo REPO=side2d`. For a reverse lookup even without the sources, try `bin/lilac-handbook which lisp/world.lisp:157`.
+[Follow a change through the book](examples/BUILD.md#chapter-maintaining) or run `make drift` with the sibling Generix sources. For another project try `make drift-repo REPO=side2d`. These commands compare Git commits with [published source ranges](evidence.sexp) without loading the candidate. For a reverse lookup with just this checkout and SBCL, try `bin/lilac-handbook which lisp/world.lisp:157`.
 
-The following projects supply the other end of the examples. These links open the exact revisions used here.
+<details>
+<summary>Open the ten source revisions behind this edition</summary>
 
+- [generix 023ee1c](https://github.com/cl-LILAC/generix/tree/023ee1c0b628e87f6ddb9a875ac8b8831853fa74)
+- [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc)
+- [lilac-os 80b7f3f](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8)
 - [lilac-init a2d78a9](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7)
 - [herbarium cfe2526](https://github.com/cl-LILAC/herbarium/tree/cfe252660a02ac046a4a5e58867d3ba434ddc528)
 - [side2d 4ffd5c9](https://github.com/cl-LILAC/side2d/tree/4ffd5c9421a1cb672daa85edb82420dd05dcbd68)
@@ -68,4 +67,6 @@ The following projects supply the other end of the examples. These links open th
 - [glisp 4613e58](https://github.com/cl-LILAC/glisp/tree/4613e5899ab5fb0803ad2179d03ad843c779e0be)
 - [generix-font 21017a3](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6)
 
-[Build, test or update a book](CONTRIBUTING.md) · [Review the repairs and remaining questions](INVESTIGATIONS.md)
+</details>
+
+[Build, test or update the Handbook](CONTRIBUTING.md) · [Review the repairs and remaining questions](INVESTIGATIONS.md)
