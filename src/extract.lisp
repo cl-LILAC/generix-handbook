@@ -9,9 +9,14 @@
 
 (defun registry-source (root path)
   (when path
-    (let ((name (namestring path)))
-      (when (uiop:string-prefix-p root name)
-        (concatenate 'string "generix/" (subseq name (length root)))))))
+    ;; Registrations made by EVAL at load time can point into ASDF's
+    ;; mirrored FASL cache. Use a source only when it exists in this tree.
+    (let* ((fasl (equal "fasl" (pathname-type path)))
+           (name (namestring (if fasl (make-pathname :type "lisp" :defaults path) path)))
+           (start (if fasl (search root name :from-end t)
+                      (and (uiop:string-prefix-p root name) 0))))
+      (when (and start (or (not fasl) (probe-file (subseq name start))))
+        (concatenate 'string "generix/" (subseq name (+ start (length root))))))))
 
 (defun registry-owner (symbol)
   (package-name (symbol-package symbol)))

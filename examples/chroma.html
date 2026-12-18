@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Generix Handbook</title>
+<style>
+:root{--ink:#252037;--muted:#635e72;--paper:#fbf9f3;--line:#dfdbd3;--accent:#5b3aad;--soft:#eee9f9;--mono:ui-monospace,'DejaVu Sans Mono',monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:106px}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.65 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none;padding:0}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid #bc6217;outline-offset:4px}
+header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:3}
+.wrap{max-width:1220px;padding:0 5%;margin:auto}
+header .wrap,.switch,.brand,.logos,.rail a,.caption,.palette,.foot{display:flex;align-items:center}
+header .wrap,.caption,.foot{justify-content:space-between}
+header .wrap{height:82px}
+.brand{gap:12px;font-size:20px;letter-spacing:-.6px;font-weight:720;line-height:1.1}
+.brand span{font-weight:420}
+.brand svg{width:36px;height:36px}
+.switch{border:1px solid #cdc7d4;border-radius:10px;gap:3px;padding:4px;background:#f2efe9}
+.switch button{display:block;height:34px;padding:0 17px;font-size:14px;font-weight:570;border-radius:6px}
+.switch button:hover{background:#eae3f7}
+.switch button[aria-pressed=true]{background:var(--ink);color:white}
+main.wrap{display:grid;grid-template-columns:185px minmax(0,1fr);gap:5vw;padding-top:50px}
+aside{font-size:14px;position:sticky;top:126px;align-self:start}
+.small,.caption,.foot,dialog small{font:600 11px/1.4 var(--mono);letter-spacing:1.3px;text-transform:uppercase}
+.small,.caption,.foot{color:var(--muted)}
+#page-list{margin-bottom:32px}
+#page-list button{display:block;margin:12px 0 0;width:100%;font-size:15px;text-align:left;color:var(--accent);font-weight:640}
+.rail a{font-size:14px;line-height:1.4;gap:12px;min-height:40px;text-decoration:none;color:var(--muted)}
+.rail a span{font:11px var(--mono);color:var(--muted)}
+.rail a:hover,.rail a[aria-current]{color:var(--accent);font-weight:660}
+aside .guide{color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:17px;font-size:13px;line-height:1.6}
+article{min-width:0;padding-bottom:110px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:4.5%;padding-bottom:36px}
+.hero h1{font-family:Georgia,'Liberation Serif',serif;font-size:clamp(40px,4.05vw,59px);font-weight:500;letter-spacing:-.045em;line-height:1.05;margin:20px 0}
+.hero p{margin:0;line-height:1.55;font-size:18px;color:#50495d}
+.eyebrow{color:var(--accent);display:flex;align-items:center;gap:12px}
+.status{color:#794a16;background:#fae7bd;padding:3px 6px;border-radius:4px;font-size:10px}
+figure{margin:0;min-width:0;padding:14px;background:#e9e5f5;border-radius:14px;border:1px solid #d6d0e4;box-shadow:0 3px 0 #d6d0e4}
+figure svg{display:block;width:100%;border-radius:5px;background:#27223c;aspect-ratio:2/1;image-rendering:pixelated}
+.caption{margin:0 1px 10px;color:#564576;letter-spacing:1px}
+#swatch{width:20px;height:16px;display:inline-block;border:1px solid #29223c;border-radius:3px;flex-shrink:0}
+.palette{font:600 12px var(--mono);gap:9px;margin-top:12px}
+.palette input{min-width:0;flex:1;accent-color:var(--accent)}
+.palette button{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+figure figcaption{color:#534863;font-size:13px;margin-top:6px}
+section{border-top:1px solid var(--line);padding:29px 0 27px}
+section p,section ul,section ol{max-width:71ch;margin:0 0 18px}
+section :last-child{margin-bottom:0}
+h2,h3{line-height:1.25;letter-spacing:-.028em}
+h2{font:500 35px/1.15 Georgia,'Liberation Serif',serif;letter-spacing:-.03em;margin:0 0 20px}
+h2 .small{color:var(--accent);margin:0 14px 0 0;vertical-align:middle}
+h3{font-size:21px}
+p,li,code{overflow-wrap:anywhere}
+ol{counter-reset:step;list-style:none;padding-left:0}
+li{padding-left:5px;margin-bottom:14px}
+ol li{position:relative;padding-left:44px;counter-increment:step;min-height:32px}
+ol li:before{content:counter(step);display:grid;place-items:center;background:#e9e2fc;color:#4b3097;height:29px;width:29px;border-radius:50%;position:absolute;left:0;top:0;font:600 13px var(--mono)}
+ul{padding-left:20px}
+ul li::marker{color:var(--accent)}
+code{font: .87em/1.35 var(--mono);background:#efede5;padding:2px 4px;border-radius:4px}
+strong{font-weight:680}
+.chip{font:600 .84em/1.42 var(--mono);display:inline;color:#503299;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;max-width:100%;text-align:left}
+.chip:hover{text-decoration:underline}
+.chip.key,kbd{color:var(--ink);background:#fffef9;border:1px solid #bdb7ca;box-shadow:0 1px #ada7bd;border-radius:5px;padding:1px 6px}
+.sample{border-radius:10px;background:#29243e;overflow:hidden;margin-bottom:22px}
+pre{margin:0;overflow:auto;font:14px/1.7 var(--mono);color:#f1ebff;padding:18px}
+.sample .caption{padding:11px 18px;color:#e9c990;border-bottom:1px solid #524763;margin:0}
+.sample button{color:#f9f7ff;letter-spacing:.4px}
+.foot{border-top:1px solid var(--line);padding:22px 0 14px;flex-wrap:wrap;gap:14px}
+.trace{margin:0 0 26px;border:1px solid #d9d2e9;background:#f1edf8;border-radius:12px;padding:18px}
+.trace .small{color:var(--accent)}
+.trace nav{display:flex;gap:5px;padding:0;margin:12px 0}
+.trace nav button{border-radius:7px;font-size:14px;font-weight:610;padding:5px 13px;border:1px solid #cec3e1}
+.trace nav button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.flow{display:flex;align-items:center;gap:7px;color:#705694}
+.flow button{padding:10px;background:var(--paper);border:1px solid #d3c6ec;min-height:68px;text-align:left;border-radius:7px;flex:1;min-width:0}
+.flow button:hover{border-color:var(--accent)}
+.flow b,.flow span{display:block;overflow-wrap:anywhere}
+.flow b{font-size:14px;color:var(--ink)}
+.flow span{font:12px/1.45 var(--mono);margin-top:4px}
+@media(max-width:1120px){.flow{flex-direction:column}.flow button{width:100%;min-height:0}.flow i{transform:rotate(90deg);font-size:13px;line-height:1}}
+#deeper{color:var(--accent);font-size:16px;font-weight:600;padding:10px 0}
+dialog{width:min(510px,92vw);background:var(--paper);border:1px solid var(--ink);color:var(--ink);border-radius:12px;padding:28px;overflow-wrap:anywhere;box-shadow:0 10px 36px #15112930}
+dialog::backdrop{background:#231b3c69}
+dialog h2{font-size:29px;margin:15px 0}
+dialog a,dialog small{font-family:var(--mono);font-size:13px}
+#close{float:right;font-size:23px;line-height:1}
+@media(max-width:980px){main.wrap{display:block;max-width:840px}aside{display:none}.hero{gap:25px}article{padding-bottom:45px}}
+@media(max-width:680px){.hero{display:block;padding-bottom:25px}figure{margin:24px auto 3px;max-width:395px}header .wrap{height:auto;flex-direction:column;gap:12px;padding:13px 0}.brand{font-size:18px}.brand svg{width:27px;height:27px}.switch button{height:29px;padding:0 16px}main.wrap{padding-top:25px}html{scroll-padding-top:122px}body{font-size:16px}.hero p{font-size:17px}pre{font-size:12px}h2{font-size:30px}ol li{padding-left:38px}}
+@media print{aside,header,.palette,#deeper{display:none}main.wrap{display:block;padding:0}figure,pre{break-inside:avoid}pre{white-space:pre-wrap;color:black}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 36 36" role="img" aria-label="LILAC"><rect width="36" height="36" rx="8" fill="#332851"/><path d="M7 8h9l2 3 2-3h9v20h-9l-2 2-2-2H7z" fill="#ddd2ff"/><path d="M18 12v14" stroke="#332851" stroke-width="2"/><path d="M10 13h5m-5 4h5m6-4h5m-5 4h5m-5 4h4" stroke="#7353c1" stroke-width="2"/></svg>
+  <div>Generix <span>Handbook</span></div></div>
+  <nav class="switch" aria-label="Reading depth">
+    <button data-level="user">User</button><button data-level="hacker">Lisp hacker</button><button data-level="designer">Designer</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <aside><div class="small">In this edition</div><div id="page-list"></div>
+    <div class="small">On this page</div><nav class="rail" aria-label="On this page"></nav>
+    <div class="guide">Select a highlighted name or shortcut to inspect its definition and source.</div>
+  </aside>
+  <article id="chapter"></article>
+</main>
+<template id="palette-demo">
+<figure>
+  <div class="caption"><span>Sprite palette 01</span><span>Preview</span></div>
+  <svg viewBox="0 0 144 72" shape-rendering="crispEdges" role="img" aria-label="Four pixel creatures sharing one adjustable color"></svg>
+  <div class="palette">R5 <input type="range" value="7" min="0" max="31" step="1" aria-label="Red channel"><output>07</output><span id="swatch"></span><button type="button">Reset</button></div>
+  <figcaption>Move R5 to change all four slimes.</figcaption>
+</figure>
+</template>
+<dialog aria-labelledby="ref-title"><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
+<script id="data" type="application/json">
+{"schema":"generix-handbook-preview/1","repos":{"generix":"1cf91a471a40203c69682b15b456b4e270949ed8","cl-side2":"7bd0aa5175b1dfc2a360802c11b00df9cdf21ad2"},"pages":[{"id":"chroma","label":"CHROMA","title":"CHROMA: change a Game Boy game while it runs","part":"apps","status":"draft","precis":"Play, rewind and look inside Game Boy Color games, then recolor them as they run.","lines":[{"layer":"user","kind":"blank","line":30,"parts":[]},{"layer":"user","kind":"heading","line":31,"parts":["# CHROMA: change a Game Boy game while it runs"]},{"layer":"user","kind":"blank","line":32,"parts":[]},{"layer":"user","kind":"text","line":33,"parts":["Change one green slime and watch its three companions change with it. All four draw their colors from the same palette. You can try the same trick on the arena floor with five lines of Lisp."]},{"layer":"user","kind":"blank","line":34,"parts":[]},{"layer":"user","kind":"heading","line":35,"parts":["## Try it"]},{"layer":"user","kind":"blank","line":36,"parts":[]},{"layer":"user","kind":"text","line":37,"parts":["1. Press ",{"kind":"key","target":"open-meta-run","label":"Super+Space","source":"generix/lisp/palette.lisp","doc":"Open or dismiss Meta-Run, the unified launcher for applications, commands, windows, files, Nyxt and docs. A prefix such as \"!\" or \"\u003E\" opens it on that category.","owner":"generix.palette","chords":["Super+Space","Alt+x","Super+p"]},", type `CHROMA` and choose ",{"kind":"app","target":"gbc-studio","label":"CHROMA","source":"generix/apps/gbc-studio/studio-ui.lisp","doc":"CHROMA: Unified Game Boy Color creation toolkit, hardware emulator, debugger, and live presentation IDE.","owner":null,"chords":[]},". The separate ",{"kind":"app","target":"chroma-visual-studio","label":"CHROMA Visual Studio","source":"generix/apps/chroma/visual-editors.lisp","doc":"Native Motif visual editors for CHROMA CGB palettes, 8x8 2bpp tiles, and 20x18 rooms.","owner":null,"chords":[]}," window is for editing assets."]},{"layer":"user","kind":"text","line":38,"parts":["2. Click **OPEN**, then **CHROMA**. Select **Slime Arena**, click **LOAD** and press **RUN** if paused."]},{"layer":"user","kind":"text","line":39,"parts":["3. Click a green slime. Look for **SPR** in the strip below the screen. If you caught the floor, pause and try again. Click **EDIT PAL**. In **MAKE** → **PAL**, select swatch **2** (third from the left). Click near the right end of **R5** to add red. Resume if paused. All four slimes turn yellowish as they move. The knight keeps its gold."]},{"layer":"user","kind":"blank","line":40,"parts":[]},{"layer":"user","kind":"heading","line":41,"parts":["## Tips \u0026 tricks"]},{"layer":"user","kind":"blank","line":42,"parts":[]},{"layer":"user","kind":"text","line":43,"parts":["- Cycle the **DEBUG** button through **PLAY** to **BLINK**. Watch the registers and memory light up as they change."]},{"layer":"user","kind":"text","line":44,"parts":["- Click **REW** to step back one snapshot. A full buffer holds about 12 seconds of play."]},{"layer":"user","kind":"text","line":45,"parts":["- Double-click a sprite to open its tile in **MAKE** → **SPR**. Paint a pixel and watch for every copy of that tile on screen."]},{"layer":"user","kind":"blank","line":46,"parts":[]},{"layer":"user","kind":"heading","line":47,"parts":["## Sharp edges"]},{"layer":"user","kind":"blank","line":48,"parts":[]},{"layer":"user","kind":"text","line":49,"parts":["- **Moving squares instead of a game?** The mock emulator can draw a test pattern. To run the game you need libsameboy. For a source build, run `make lib` in SameBoy, then `make gbc SAMEBOY_DIR=\u003Cpath-to-SameBoy\u003E` in Generix and restart Generix. ",{"kind":"anchor","target":"no-libsameboy","label":"","source":null,"doc":null,"owner":null,"chords":[]}]},{"layer":"user","kind":"text","line":50,"parts":["- **Live colors last until the game writes its palettes again.** **RST** resets Slime Arena. **EXPORT** writes the compiled ROM, symbols and a single-file Lisp cart under `build/` in Generix’s working directory. To keep the new color, edit `#38E068` in `ArenaObjPalettes` in the game source, rebuild and export."]},{"layer":"user","kind":"text","line":51,"parts":["- **Save your code before using EMIT-\u003ECODE.** The command replaces the **HACK** → **CODE** buffer with Lisp for the selection."]},{"layer":"user","kind":"text","line":52,"parts":["- **Opening a ROM file?** On close, Studio saves patch history and bookmarks beside it in `\u003Crom\u003E.chroma-session.sexp`. For read-only folders, look under `generix/chroma-sessions/` in your XDG data directory."]},{"layer":"user","kind":"blank","line":53,"parts":[]},{"layer":"hacker","kind":"heading","line":54,"parts":["## Under the hood"]},{"layer":"hacker","kind":"blank","line":55,"parts":[]},{"layer":"hacker","kind":"text","line":56,"parts":["Open ",{"kind":"file","target":"generix/apps/chroma/goal-game.lisp","label":"generix/apps/chroma/goal-game.lisp","source":"generix/apps/chroma/goal-game.lisp","doc":null,"owner":null,"chords":[]}," and find `ArenaBgPalettes`. The first four colors belong to background palette 0. The floor alternates between palettes 0 and 1. Give the first one a lava glow."]},{"layer":"hacker","kind":"blank","line":57,"parts":[]},{"layer":"hacker","kind":"text","line":58,"parts":["With Slime Arena running in the active Studio, paste only this form into an empty Super-Workbench code buffer. Review it, switch **SANDBOX** to **LIVE** and click **EVAL BUFFER**. This runs in your desktop process. The sandbox has no access to the running game. The Handbook CLI and static preview do not execute live examples."]},{"layer":"hacker","kind":"blank","line":59,"parts":[]},{"layer":"hacker","kind":"fence","line":60,"parts":["```lisp try id=lava-floor live scope=snippet"]},{"layer":"hacker","kind":"code","line":61,"parts":["(generix.workbench-eval:queue-desktop-command"]},{"layer":"hacker","kind":"code","line":62,"parts":[" (lambda ()"]},{"layer":"hacker","kind":"code","line":63,"parts":["   (chroma:chroma-workbench-eval-and-patch"]},{"layer":"hacker","kind":"code","line":64,"parts":["    '(defpalette \"lava-floor\" :bg 0"]},{"layer":"hacker","kind":"code","line":65,"parts":["      '(\"#401808\" \"#F08A30\" \"#5A6C8E\" \"#161B28\")))))"]},{"layer":"hacker","kind":"fence","line":66,"parts":["```"]},{"layer":"hacker","kind":"blank","line":67,"parts":[]},{"layer":"hacker","kind":"text","line":68,"parts":["Orange lines appear on half the floor tiles. For a second pass without resetting the game, replace the first two colors with `#283044` and `#38445E` and run it again. Switch back to **SANDBOX** when done."]},{"layer":"hacker","kind":"blank","line":69,"parts":[]},{"layer":"hacker","kind":"text","line":70,"parts":[{"kind":"sym","target":"queue-desktop-command","label":"queue-desktop-command","source":"generix/apps/workbench/workbench-eval.lisp","doc":"From a trusted live job, enqueue a short desktop operation for the UI thread.","owner":"generix.workbench-eval","chords":[]}," schedules the change on the UI thread. Inside Studio, put the inner `(defpalette ...)` form, without its leading quote, in **HACK** → **CODE** and click **EVAL FORM** with the cursor inside it. Both routes call ",{"kind":"sym","target":"chroma-workbench-eval-and-patch","label":"chroma-workbench-eval-and-patch","source":"generix/apps/chroma/visual-editors.lisp","doc":"Read and evaluate a CHROMA Lisp form (or multi-form source string) in package","owner":"generix.chroma","chords":[]},". The dispatcher recognizes the form before ordinary Lisp evaluation and uses the palette kind and index to choose the destination."]},{"layer":"hacker","kind":"blank","line":71,"parts":[]},{"layer":"designer","kind":"heading","line":72,"parts":["## System design"]},{"layer":"designer","kind":"blank","line":73,"parts":[]},{"layer":"designer","kind":"text","line":74,"parts":["**Which change survives a restart?** Follow the colors from source to screen."]},{"layer":"designer","kind":"blank","line":75,"parts":[]},{"layer":"designer","kind":"text","line":76,"parts":["1. **The compiler builds the cartridge.** Inside ",{"kind":"sym","target":"defchroma-program","label":"defchroma-program","source":"generix/apps/chroma/macros.lisp","doc":"Define a zero-arg CHROMA program builder function NAME and register it in *CHROMA-PROGRAMS*.","owner":"generix.chroma","chords":[]},", ",{"kind":"sym","target":"defpalette","label":"defpalette","source":"generix/apps/chroma/assets.lisp","doc":"Compile 4 (or 4*N) CGB color specs into little-endian RGB555 bytes, register a","owner":"generix.chroma","chords":[]}," defines color data and ",{"kind":"sym","target":"deftile","label":"deftile","source":"generix/apps/chroma/assets.lisp","doc":"Compile a single 8x8 2bpp tile, register a CHROMA-TILE-ASSET, and emit bytes under NAME.","owner":"generix.chroma","chords":[]}," turns pixel rows into tile data. ",{"kind":"sym","target":"chroma-compile-and-load","label":"chroma-compile-and-load","source":"generix/apps/chroma/studio-bridge.lisp","doc":"Compile (or re-build) PROGRAM-OR-NAME and load its ROM octets and symbol table","owner":"generix.chroma","chords":[]}," in ",{"kind":"file","target":"generix/apps/chroma/studio-bridge.lisp","label":"generix/apps/chroma/studio-bridge.lisp","source":"generix/apps/chroma/studio-bridge.lisp","doc":null,"owner":null,"chords":[]}," loads ROM bytes and symbols into the emulator. Slime Arena’s startup code copies `ArenaObjPalettes` into palette RAM. Search for `emit-entity-oam-sync` to see why all four slimes use sprite palette 1."]},{"layer":"designer","kind":"text","line":77,"parts":["2. **Studio and MCP share the palette writer.** Follow the slider in ",{"kind":"file","target":"generix/apps/chroma/visual-editors.lisp","label":"generix/apps/chroma/visual-editors.lisp","source":"generix/apps/chroma/visual-editors.lisp","doc":null,"owner":null,"chords":[]}," or ",{"kind":"mcp","target":"chroma_hot_patch","label":"chroma_hot_patch","source":"generix/apps/chroma/semantic-debug.lisp","doc":"Live zero-reset hot-patch of a CGB BG or OBJ 4-color palette directly into the running emulator's palette RAM.","owner":"generix-gbc-studio","chords":[]}," in ",{"kind":"file","target":"generix/apps/chroma/semantic-debug.lisp","label":"generix/apps/chroma/semantic-debug.lisp","source":"generix/apps/chroma/semantic-debug.lisp","doc":null,"owner":null,"chords":[]},". Both reach ",{"kind":"sym","target":"chroma-hot-patch-palette","label":"chroma-hot-patch-palette","source":"generix/apps/chroma/studio-bridge.lisp","doc":"Live-patch 4 CGB palette entries into KIND (:BG or :OBJ) PALETTE-INDEX (0..7)","owner":"generix.chroma","chords":[]},". It updates matching in-memory palette assets and writes four RGB555 colors as eight bytes. Sprite palette 1 starts at byte 8 of `:obp`. The lava patch starts at byte 0 of `:bgp`. The compiled ROM stays intact."]},{"layer":"designer","kind":"text","line":78,"parts":["3. **The emulator owns the live bytes.** Find ",{"kind":"sym","target":"gbc-write-region","label":"gbc-write-region","source":"generix/apps/gbc-studio/protocol.lisp","doc":"Write OCTETS to REGION starting at OFFSET.","owner":"generix.gbc-studio","chords":[]}," in ",{"kind":"sym","target":"gbc-machine-protocol","label":"gbc-machine-protocol","source":"generix/apps/gbc-studio/protocol.lisp","doc":"Hardware-abstraction seam between a Game Boy Color emulator backend","owner":"generix.gbc-studio","chords":[]}," in ",{"kind":"file","target":"generix/apps/gbc-studio/protocol.lisp","label":"generix/apps/gbc-studio/protocol.lisp","source":"generix/apps/gbc-studio/protocol.lisp","doc":null,"owner":null,"chords":[]},". The SameBoy implementation in ",{"kind":"file","target":"generix/apps/gbc-studio/sameboy-backend.lisp","label":"generix/apps/gbc-studio/sameboy-backend.lisp","source":"generix/apps/gbc-studio/sameboy-backend.lisp","doc":null,"owner":null,"chords":[]}," calls `gx_gbc_write_region` in ",{"kind":"file","target":"generix/c/gbc_sameboy_shim.c","label":"generix/c/gbc_sameboy_shim.c","source":"generix/c/gbc_sameboy_shim.c","doc":null,"owner":null,"chords":[]},". If the bytes changed but the next frame still looks wrong, check the palette cache refresh there. Capture the frame with ",{"kind":"mcp","target":"gbc_screenshot","label":"gbc_screenshot","source":"generix/apps/gbc-studio/mcp-server.lisp","doc":"Capture the GBC screen (160x144), tileset (256x192), or tilemap (256x256) as a PNG, returning metadata plus an inline MCP image/png content block by default.","owner":"generix-gbc-studio","chords":[]},"."]},{"layer":"designer","kind":"blank","line":79,"parts":[]},{"layer":"designer","kind":"text","line":80,"parts":["**Where do the editors and MCP diverge?** ",{"kind":"mcp","target":"chroma_eval","label":"chroma_eval","source":"generix/apps/chroma/studio-bridge.lisp","doc":"Live-evaluate a CHROMA Lisp form (defpalette zero-reset hot-patch, defproc/defdata ROM hot-patch, defchroma-program rebuild, or general expression) against the live emulator.","owner":"generix-gbc-studio","chords":[]}," calls ",{"kind":"sym","target":"chroma-eval-form","label":"chroma-eval-form","source":"generix/apps/chroma/studio-bridge.lisp","doc":"Evaluate FORM-OR-STRING safely in package :GENERIX.CHROMA and apply live","owner":"generix.chroma","chords":[]}," directly. It shares the palette writer, but the editor dispatcher adds live tile and scene patches. Try tracing a ",{"kind":"sym","target":"defproc","label":"defproc","source":"generix/apps/chroma/macros.lisp","doc":"Open a code section for NAME, record its source form, emit global label NAME, and assemble BODY.","owner":"generix.chroma","chords":[]}," that outgrows its ROM slot. ",{"kind":"sym","target":"try-patch-section","label":"try-patch-section","source":"generix/apps/chroma/linker.lisp","doc":"Attempt an in-place live hot-patch of SECTION-NAME in PROGRAM with NEW-SECTION.","owner":"generix.chroma","chords":[]}," in ",{"kind":"file","target":"generix/apps/chroma/linker.lisp","label":"generix/apps/chroma/linker.lisp","source":"generix/apps/chroma/linker.lisp","doc":null,"owner":null,"chords":[]}," checks the fit. MCP can report `reload_required`. The editor can reload the registered game and lose the oversized change. To include it, evaluate the whole updated game definition."]}]}]}</script><script>
+"use strict";
+const book = JSON.parse(document.getElementById("data").textContent);
+const $ = selector => document.querySelector(selector);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const levels = ["user", "hacker", "designer"];
+const article = $("#chapter");
+const nav = $(".rail");
+const buttons = [...document.querySelectorAll("[data-level]")];
+const revision = book.repos.generix || "";
+let page, depth = 0;
+try { depth = Math.max(0, levels.indexOf(localStorage.getItem("generix-reading-depth"))); }
+catch { /* Some file viewers disable storage. */ }
+
+function details(part) {
+  const content = $("#details");
+  const heading = el("h2", part.label);
+  heading.id = "ref-title";
+  content.replaceChildren(el("small", [part.kind, part.owner].filter(Boolean).join(" / ")), heading);
+  if (part.kind === "key") content.append(el("p", part.target), el("p", part.chords.join("  ·  ")));
+  if (part.doc) content.append(el("p", part.doc));
+  if (part.source && part.source.startsWith("generix/")) {
+    const anchor = el("a", part.source + " ↗");
+    if (/^[0-9a-f]{40}$/.test(revision)) {
+      const path = part.source.split("/").slice(1).map(encodeURIComponent).join("/");
+      anchor.href = "https://github.com/cl-LILAC/generix/blob/" + revision + "/" + path;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      content.append(anchor);
+    } else content.append(el("code", part.source));
+  }
+  $("dialog").showModal();
+}
+$("#close").onclick = () => $("dialog").close();
+
+// Render by creating elements. Page text, metadata and registry strings never
+// become executable HTML, even for the local preview.
+function inline(node, parts) {
+  for (const part of parts) {
+    if (typeof part === "string") {
+      for (const piece of part.split(/(\*\*[^*]+\*\*|\x60[^\x60]+\x60|\*[^*]+\*)/g)) {
+        if (piece.startsWith("**") && piece.endsWith("**")) node.append(el("strong", piece.slice(2, -2)));
+        else if (piece.startsWith("\x60") && piece.endsWith("\x60")) node.append(el("code", piece.slice(1, -1)));
+        else if (piece.startsWith("*") && piece.endsWith("*")) node.append(el("em", piece.slice(1, -1)));
+        else node.append(piece);
+      }
+    } else if (part.kind === "anchor") {
+      node.id = part.target;
+    } else if (part.kind === "link") {
+      const link = el("a", part.label);
+      link.href = "#" + part.target;
+      node.append(link);
+    } else {
+      const chip = el("button", part.label, "chip " + part.kind);
+      chip.title = "Inspect " + part.target;
+      chip.onclick = () => details(part);
+      node.append(chip);
+    }
+  }
+}
+
+function paletteDemo() {
+  const figure = $("#palette-demo").content.firstElementChild.cloneNode(true);
+  const svg = figure.querySelector("svg");
+  const rect = (x,y,w,h,color) => {
+    const box = document.createElementNS(svg.namespaceURI, "rect");
+    for (const [key, value] of Object.entries({x,y,width:w,height:h,fill:color})) box.setAttribute(key, value);
+    svg.append(box);
+  };
+  for (let i = 0; i < 18; i++) {
+    for (let j = 0; j < 3; j++) rect(i*8, 48+j*8, 8, 8, (i+j)%2 ? "#55476e" : "#695889");
+    rect(i*8, 46, 8, 2, "#b8a5d6");
+    if (i%3) rect(i*8+2, (i*19)%25+3, 1, 1, "#ad98da");
+  }
+  const pixel = ["...####...", "..#++++#..", ".#++oooo#.", ".#+ooooo#.", "#oo#oo#oo#",
+                 "#oo#oo#oo#", "#oooooooo#", ".########."];
+  const inks = {"#":"#151324", "+":"#fff8d9", o:"var(--slime)"};
+  for (let i=0; i<4; i++) {
+    const x = 10+i*34, y = [30,22,17,29][i];
+    rect(x+2,49,16,2,"#382d51");
+    pixel.forEach((line,j) => [...line].forEach((ch,k) => {
+      if (ch in inks) rect(x+k*2,y+j*2,2,2,inks[ch]);
+    }));
+  }
+  const slider = figure.querySelector("input");
+  slider.oninput = () => {
+    const color = "rgb(" + Number(slider.value)*8 + ",224,104)";
+    svg.style.setProperty("--slime", color);
+    figure.querySelector("#swatch").style.background = color;
+    figure.querySelector("output").value = slider.value.padStart(2,"0");
+  };
+  figure.querySelector("button").onclick = () => { slider.value = 7; slider.oninput(); };
+  slider.oninput();
+  return figure;
+}
+
+// Both paths are drawn from the page's own checked references. Clicking a
+// stage inspects the same record as the corresponding inline chip.
+function paletteTrace() {
+  const refs = new Map(page.lines.flatMap(l => l.parts)
+    .filter(p => p.target).map(r => [r.target,r]));
+  const entries = [
+    ["Studio", "generix/apps/chroma/visual-editors.lisp"],
+    ["MCP", "chroma_hot_patch"]
+  ];
+  const shared = [
+    ["Shared writer", "chroma-hot-patch-palette"],
+    ["Machine protocol", "gbc-write-region"],
+    ["SameBoy", "generix/c/gbc_sameboy_shim.c"]
+  ];
+  const card = el("div", null, "trace");
+  if (![...entries,...shared].every(pair => refs.has(pair[1]))) return card;
+  const bar = el("nav"), flow = el("div", null, "flow");
+  bar.setAttribute("aria-label", "Palette edit origin");
+  card.append(el("div","Trace a palette write","small"),bar,flow);
+  const select = entry => {
+    [...bar.children].forEach(b => b.setAttribute("aria-pressed", String(b.textContent === entry[0])));
+    flow.replaceChildren();
+    for (const [label,id] of [entry,...shared]) {
+      if (flow.children.length) flow.append(el("i","→"));
+      const node = el("button");
+      node.append(el("b",label),el("span",id.split("/").at(-1)));
+      node.onclick = () => details(refs.get(id));
+      flow.append(node);
+    }
+  };
+  for (const entry of entries) {
+    const button = el("button",entry[0]);
+    button.onclick = () => select(entry);
+    bar.append(button);
+  }
+  select(entries[0]);
+  return card;
+}
+
+function render() {
+  document.title = page.label + " · Generix Handbook";
+  nav.replaceChildren();
+  buttons.forEach((b,i) => b.setAttribute("aria-pressed", String(i===depth)));
+  const sections = [];
+  const oldDemo = article.querySelector("figure");
+  article.replaceChildren();
+  const hero = el("div", null, "hero"), intro = el("div");
+  const tag = el("div", page.part, "small eyebrow");
+  tag.append(el("span", page.status, "status"));
+  intro.append(tag, el("h1", page.title));
+  hero.append(intro);
+  if (page.id === "chroma") hero.append(oldDemo || paletteDemo());
+  else hero.style.display = "block";
+  article.append(hero);
+  let parent = intro, list = null, code = null;
+  for (const line of page.lines) {
+    const parts = [...line.parts];
+    const text = typeof parts[0] === "string" ? parts[0] : "";
+    if (line.kind === "blank") { list = null; continue; }
+    if (line.kind === "fence") {
+      if (code) { code = null; continue; }
+      const sample = el("div",null,"sample");
+      const cap = el("div", text.includes(" live ") ? "Lisp / LIVE · manual example" : text.slice(3).split(" ")[0], "caption");
+      const copy = el("button", "Copy");
+      const block = el("pre");
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(block.textContent); copy.textContent = "Copied"; }
+        catch { const r = document.createRange(); r.selectNodeContents(block);
+          getSelection().removeAllRanges(); getSelection().addRange(r); copy.textContent = "Selected"; }
+      };
+      code = block;
+      cap.append(copy);
+      sample.append(cap,block);
+      parent.append(sample);
+      continue;
+    }
+    if (line.kind === "code") { if (code) code.append(text + "\n"); continue; }
+    if (line.kind === "heading") {
+      if (text.startsWith("# ")) continue;
+      if (text.startsWith("## ")) {
+        parent = el("section");
+        parent.id = "s-" + line.line;
+        parent.dataset.depth = Math.max(0, levels.indexOf(line.layer));
+        parent.hidden = Number(parent.dataset.depth) > depth;
+        article.append(parent);
+        sections.push(parent);
+        parts[0] = text.slice(3);
+        const h = el("h2");
+        const num = String(sections.length).padStart(2, "0");
+        h.append(el("span",num,"small"));
+        const title = el("span");
+        inline(title,parts);
+        h.append(title);
+        parent.append(h);
+        if (page.id === "chroma" && line.layer === "designer") parent.append(paletteTrace());
+        const link = el("a");
+        link.append(el("span",num),title.textContent);
+        link.href = "#" + page.id + "#" + parent.id;
+        link.onclick = e => { e.preventDefault(); jump(parent.id); };
+        nav.append(link);
+      } else {
+        parts[0] = text.slice(4);
+        const sub = el("h3"); inline(sub,parts); parent.append(sub);
+      }
+      list = null;
+      continue;
+    }
+    const item = text.match(/^(\d+\. |- )/);
+    if (item) {
+      const tag = text.startsWith("-") ? "ul" : "ol";
+      if (!list || list.localName !== tag) { list = el(tag); parent.append(list); }
+      parts[0] = text.slice(item[0].length);
+      const li = el("li"); inline(li,parts); list.append(li);
+    } else {
+      list = null;
+      const para = el("p"); inline(para,parts); parent.append(para);
+    }
+  }
+  const next = sections.find(s => s.hidden);
+  if (next) {
+    const more = el("button", "Read on · " + next.querySelector("h2 span:last-child").textContent + " ↓");
+    more.id = "deeper";
+    more.onclick = () => jump(next.id);
+    article.append(more);
+  }
+  const foot = el("div",null,"foot");
+  foot.append("Generix " + (revision ? revision.slice(0,7) : "source snapshot"), "Handbook / " + page.label);
+  article.append(foot);
+}
+function changeDepth(level) {
+  depth = level;
+  try { localStorage.setItem("generix-reading-depth",levels[level]); } catch {}
+  render();
+}
+function jump(id) {
+  const target = document.getElementById(id);
+  if (!target || !article.contains(target)) return;
+  const required = Number(target.closest("section")?.dataset.depth || 0);
+  if (required > depth) changeDepth(required);
+  document.getElementById(id)?.scrollIntoView({block:"start"});
+}
+function loadPage() {
+  const [id,anchor] = location.hash.slice(1).split("#");
+  page = book.pages.find(p => p.id===id) || book.pages[0];
+  render();
+  if (anchor) jump(anchor);
+  else window.scrollTo(0,0);
+}
+for (const p of book.pages) {
+  const button = el("button",p.label);
+  button.onclick = () => { if (location.hash === "#"+p.id) window.scrollTo(0,0); else location.hash = p.id; };
+  $("#page-list").append(button);
+}
+buttons.forEach((b,i) => b.onclick = () => {
+  const previous = depth;
+  changeDepth(i);
+  if (i > previous) article.querySelector('section[data-depth="' + i + '"]')?.scrollIntoView();
+});
+window.addEventListener("hashchange",loadPage);
+loadPage();
+</script></body></html>

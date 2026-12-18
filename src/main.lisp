@@ -1,0 +1,116 @@
+;;;; SBCL script entry point. The fast path does not load desktop packages.
+(require :asdf)
+(load (merge-pathnames "package.lisp" *load-truename*))
+(in-package #:generix-handbook)
+(dolist (file '("parser" "snapshot" "resolver" "export"))
+  (load (at-root (format nil "src/~a.lisp" file))))
+
+(defun help ()
+  (format t "Usage: lilac-handbook COMMAND~%~%
+  lint [PATH ...]       Lint local pages or - for stdin, no desktop required
+  snapshot              Refresh the registry from Generix and cl-side2
+  check                 Check all page references in a fresh Generix image
+  show ID [--reader user|hacker|designer]
+  which FILE[:LINE] | SYMBOL | KIND:NAME
+  lookup QUERY          Find text, page IDs and references
+  preview               Build a self-contained local reader in build/index.html
+  export                Write build/handbook.json for the preview reader
+  test                  Run standalone tests, no desktop required
+  integration           Run the stock registry and page checks~%"))
+
+(defun read-page (file)
+  (let* ((stdin (equal "-" file))
+         (text (if stdin (uiop:slurp-stream-string *standard-input*)
+                   (uiop:read-file-string file :external-format :utf-8)))
+         (page (parse-page text)))
+    (list* :path (if stdin "<stdin>" (namestring file))
+           :raw-lines (cons "" (uiop:split-string text :separator '(#\Newline)))
+           page)))
+
+(defun report-pages (pages index stale)
+  (let ((errors 0) (warnings 0) (refs 0))
+    (dolist (page pages)
+      (incf refs (length (getf page :refs)))
+      (dolist (d (page-issues page index :stale stale))
+        (if (eq (getf d :severity) :error) (incf errors) (incf warnings))
+        (format *error-output* "~a:~d:~d: ~(~a~) ~a ~a~%" (getf page :path)
+                (getf d :line) (getf d :column) (getf d :severity)
+                (getf d :code) (getf d :message))))
+    (format *error-output* "~d page~:p, ~d inline reference~:p, ~d error~:p, ~d warning~:p~%"
+            (length pages) refs errors warnings)
+    (zerop errors)))
+
+(defun page-list (args)
+  (let ((files (or args (directory (at-root "pages/*.md")))))
+    (unless files (error "No Handbook pages found"))
+    (mapcar #'read-page files)))
+
+(defun parse-depth (args)
+  (cond ((null args) :user)
+        ((and (= 2 (length args)) (equal (first args) "--reader"))
+         (find (second args) '(:user :hacker :designer) :test #'string-equal))))
+
+(defun main (args)
+  (let* ((cmd (first args)) (rest (rest args))
+         (full (member cmd '("snapshot" "check" "integration" "preview" "export") :test #'equal)))
+    (cond ((or (not cmd) (member cmd '("-h" "--help" "help") :test #'equal))
+           (help) (return-from main 0))
+          ((not (or (and full (null rest))
+                    (and (equal cmd "test") (null rest))
+                    (equal cmd "lint")
+                    (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
+                    (and (equal cmd "show") rest (parse-depth (cdr rest)))))
+           (help) (return-from main 2))
+          ((equal cmd "test")
+           (dolist (file '("tests/parser.lisp" "tests/resolver.lisp"))
+             (load (at-root file)))
+           (funcall (symbol-function 'run-parser-tests))
+           (funcall (symbol-function 'run-resolver-tests))
+           (format t "Standalone parser, resolver and renderer checks passed.~%")
+           (return-from main 0)))
+    (let* ((snapshot
+             (handler-case
+                 (cond (full (refresh-snapshot :test (equal cmd "integration")))
+                       ((not (equal cmd "lookup")) (load-snapshot)))
+               (error (c)
+                 (format *error-output* "Registry unavailable. ~a~%" c)
+                 (return-from main 3))))
+           (stale (and snapshot (not full) (stale-p snapshot))))
+      (when (equal cmd "snapshot") (return-from main 0))
+      (when stale
+        (format *error-output* "Warning: snapshot may be stale. Run lilac-handbook snapshot.~%"))
+      (let* ((pages (page-list (and (equal cmd "lint") rest)))
+             (index (make-index pages snapshot)))
+        (cond
+          ((member cmd '("lookup" "which") :test #'equal)
+           (let* ((query (first rest))
+                  (matches (if (equal cmd "which") (which-pages pages query index)
+                               (remove-if-not
+                                (lambda (page)
+                                  (some (lambda (line) (search query line :test #'char-equal))
+                                        (getf page :raw-lines)))
+                                pages))))
+             (dolist (page matches)
+               (format t "~a  ~a  [~a]~%" (page-id page) (field page "title") (field page "status")))
+             (if matches 0 1)))
+          ((equal cmd "show")
+           (let ((page (first (gethash (first rest) (index-pages index)))))
+             (unless page (format *error-output* "Unknown page ~a~%" (first rest)) (return-from main 1))
+             (unless snapshot
+               (format *error-output* "No snapshot. Showing original references.~%"))
+             (write-string (render-text page index (parse-depth (cdr rest)))) 0))
+          (t
+           (unless snapshot
+             (format *error-output* "Syntax lint only. Run lilac-handbook check to verify registry references.~%"))
+           (unless (report-pages pages index stale) (return-from main 1))
+           (when (equal cmd "integration")
+             (load (at-root "tests/chroma.lisp"))
+             (uiop:symbol-call :generix.handbook-chroma-tests :run-palette-test
+                               (at-root "pages/chroma.md")))
+           (when (member cmd '("export" "preview") :test #'equal)
+             (write-preview pages index snapshot :html (equal cmd "preview")))
+           0))))))
+
+(uiop:quit (handler-case (main (uiop:command-line-arguments))
+             (error (condition)
+               (format *error-output* "lilac-handbook: ~a~%" condition) 2)))

@@ -25,7 +25,7 @@ covers:
   - file:generix/apps/chroma/**
   - file:generix/apps/gbc-studio/**
 requires: [libsameboy]
-verified: "2026-12-17 generix@3c43739"
+verified: "2026-12-17 generix@1cf91a4"
 ---
 
 # CHROMA: change a Game Boy game while it runs
@@ -53,7 +53,7 @@ Change one green slime and watch its three companions change with it. All four d
 
 ## Under the hood
 
-Open {file:generix/apps/chroma/goal-game.lisp} and find `ArenaBgPalettes`. The first four colors belong to background palette 0. The floor alternates between palettes 0 and 1. Give just the first one a lava glow.
+Open {file:generix/apps/chroma/goal-game.lisp} and find `ArenaBgPalettes`. The first four colors belong to background palette 0. The floor alternates between palettes 0 and 1. Give the first one a lava glow.
 
 With Slime Arena running in the active Studio, paste only this form into an empty Super-Workbench code buffer. Review it, switch **SANDBOX** to **LIVE** and click **EVAL BUFFER**. This runs in your desktop process. The sandbox has no access to the running game. The Handbook CLI and static preview do not execute live examples.
 
@@ -67,7 +67,7 @@ With Slime Arena running in the active Studio, paste only this form into an empt
 
 Orange lines appear on half the floor tiles. For a second pass without resetting the game, replace the first two colors with `#283044` and `#38445E` and run it again. Switch back to **SANDBOX** when done.
 
-{sym:queue-desktop-command} schedules the change on the UI thread. Inside Studio you can instead put just the inner `(defpalette ...)` form, without its leading quote, in **HACK** → **CODE** and click **EVAL FORM** with the cursor inside it. Both routes call {sym:chroma-workbench-eval-and-patch}. The dispatcher recognizes the form before ordinary Lisp evaluation and uses the palette kind and index to choose the destination.
+{sym:queue-desktop-command} schedules the change on the UI thread. Inside Studio, put the inner `(defpalette ...)` form, without its leading quote, in **HACK** → **CODE** and click **EVAL FORM** with the cursor inside it. Both routes call {sym:chroma-workbench-eval-and-patch}. The dispatcher recognizes the form before ordinary Lisp evaluation and uses the palette kind and index to choose the destination.
 
 ## System design
 
