@@ -69,6 +69,9 @@
 
 (defun preview-data (pages index snapshot)
   (check-figures pages)
+  (when (or (find "windows" pages :key #'page-id :test #'equal)
+            (find "dividing" pages :key #'page-id :test #'equal))
+    (load (at-root "src/tiles.lisp")))
   (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
         :volumes (coerce (loop for v in *volumes*
                                for chapters = (volume-pages v pages)
@@ -80,9 +83,11 @@
         :shortcuts (if (find "bindings" pages :key #'page-id :test #'equal)
                        (stock-shortcuts snapshot) #())
         :layout (if (find "windows" pages :key #'page-id :test #'equal)
-                    (progn (load (at-root "src/tiles.lisp"))
-                           (uiop:symbol-call :generix-handbook :tile-frames))
+                    (uiop:symbol-call :generix-handbook :tile-frames :windows)
                     #())
+        :moves (if (find "dividing" pages :key #'page-id :test #'equal)
+                   (uiop:symbol-call :generix-handbook :tile-frames :dividing)
+                   #())
         :widgets (if (find "studio-anatomy" pages :key #'page-id :test #'equal)
                      (captured-widgets) #())
         :pages (map 'vector

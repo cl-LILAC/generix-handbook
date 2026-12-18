@@ -485,20 +485,25 @@ function shortcutLookup(box) {
   input.oninput();
 }
 
-function layoutWalk(box) {
+function layoutWalk(box, frames=book.layout) {
   // Measurements are captured from Generix when the Handbook is built.
-  const diagram=el("div",null,"tile-area"), info=el("output");
+  const diagram=el("div",null,"tile-area"), info=el("output"), clue=el("p");
   diagram.setAttribute("aria-hidden","true");
   info.setAttribute("aria-live","polite");
-  const controls=options(book.layout.map(f=>f.step),i=>{
-    const f=book.layout[i], label=f.activity.toUpperCase()+" · focus "+(f.focus||"none");
+  clue.setAttribute("aria-live","polite");
+  const controls=options(frames.map(f=>f.step),i=>{
+    const f=frames[i], label=f.activity.toUpperCase()+" · focus "+(f.focus||"none");
+    diagram.style.aspectRatio=f.width+"/"+f.height;
+    clue.textContent=f.clue||"";
+    clue.hidden=!f.clue;
     diagram.replaceChildren();
     const rows=[];
     for (const {name,rect} of f.tiles) {
       const [x,y,w,h]=rect;
       const tile=el("div",null,"tile"+(name===f.focus?" focused":""));
       tile.append(el("b",name),el("span",w+"×"+h));
-      Object.assign(tile.style,{left:x/10+"%",top:y/7+"%",width:w/10+"%",height:h/7+"%"});
+      Object.assign(tile.style,{left:100*x/f.width+"%",top:100*y/f.height+"%",
+                                width:100*w/f.width+"%",height:100*h/f.height+"%"});
       rows.push(name+"  ("+rect.join(" ")+")");
       diagram.append(tile);
     }
@@ -507,7 +512,7 @@ function layoutWalk(box) {
   controls.setAttribute("aria-label","Choose a recorded step");
   const frame=el("div",null,"layout-frame");
   frame.append(diagram,info);
-  box.append(controls,frame);
+  box.append(controls,frame,clue);
 }
 
 function insertExperiments() {
@@ -515,6 +520,8 @@ function insertExperiments() {
     "Clear the search to see all global bindings. Check Settings for your own changes.", shortcutLookup);
   if (page.id==="windows") lab("third","Where will C go?",
     "Choose a step. These rectangles come from the window manager with a 1000 × 700 work area. The dark tile has focus.", layoutWalk);
+  if (page.id==="dividing") lab("exchange","Can you get the Listener back?",
+    "Step through a recording from Generix. A is Settings, B the Inspector and C the Listener. Each row gives x, y, width and height in a 1236 × 836 workspace.", box=>layoutWalk(box,book.moves));
   if (page.id==="chroma") lab("turn-yellow","Which byte moved?",
     "The captures above are fixed. This calculator changes the red channel in swatch 2 and shows all eight bytes of sprite palette 1.",box=>{
       const label=el("p"), swatch=el("span",null,"swatch"), output=el("output");

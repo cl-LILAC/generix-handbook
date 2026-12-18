@@ -140,6 +140,14 @@ try {
   await check("$('.tile.focused b').textContent==='C' && $('.tile.focused').style.left==='25%'");
   await expr("$$('.lab button')[6].click()");
   await check("$$('.tile').length===1 && $('.layout-frame output').textContent.includes('WEB · focus C')");
+  await go("dividing#exchange");
+  await check("$$('.tile').length===3 && $('.tile.focused b').textContent==='C' && $('.layout-frame output').textContent.includes('B  (624 12 600 400)')");
+  for(const [step,rect] of [[1,'624 504 600 320'],[2,'12 12 600 812'],[3,'624 12 600 480'],[4,'12 12 600 812'],[5,'624 504 600 320']]) {
+    await expr("$$('.lab button')["+step+"].click()");
+    await check("$('.tile.focused b').textContent==='C' && $('.layout-frame output').textContent.includes('C  ("+rect+")')");
+    if(step===2) await shot("exchange");
+  }
+  await check("JSON.stringify(book.moves[1].tiles)===JSON.stringify(book.moves[5].tiles)");
   await go("live-lisp#binding");
   await expr("$('#materials button').click()");
   await check("dialog.open && $('#details pre').textContent===files.get('late-binding.lisp')");
