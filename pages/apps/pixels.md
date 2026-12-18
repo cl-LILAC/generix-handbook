@@ -24,7 +24,7 @@ covers:
   - file:generix/lisp/ui-widgets.lisp
   - file:generix/lisp/image-codec.lisp
 requires: []
-verified: "2026-12-18 generix@e2e1734"
+verified: "2026-12-18 generix@e34a7cd"
 ---
 
 # What color is an invisible pixel?
@@ -65,9 +65,9 @@ The bottom band looks empty. Move across it from right to left. Watch the big ch
 
 Click the coral tip as a fourth sample. In **Picked Swatches** the newest row comes first. Click the row for `(13,9)` to recover its alpha. Move the pointer from the history directly to the swatch buttons. Crossing the picture can replace the chip with a fresh hover reading.
 
-**Copy #HEX** gives the same six digits for all three turquoise samples. It writes to the clipboard, and the **Copied** message can appear even if that write failed. For a comparison that preserves alpha, read the eight digits next to `#x`. **Splice #x** appends a reference like `(%obj 1)` to the Listener input. The number inside the parentheses is a lookup key for the eight-digit color value. Save any unfinished input before trying it. The toolbar's **Splice** acts on the whole image.
+**Copy #HEX** gives the same six digits for all three turquoise samples. It replaces the clipboard contents. **Copied** means the desktop accepted the full string. If you see **Copy failed**, the readout still gives you the value to type by hand. For a comparison that preserves alpha, read the eight digits next to `#x`. **Splice #x** appends a reference like `(%obj 1)` to the Listener input. The number inside the parentheses is a lookup key for the eight-digit color value. Save any unfinished input before trying it. The toolbar's **Splice** acts on the whole image.
 
-To sample while panning, switch back with `e` and right-click a cell. Stay inside the image. In this revision a left click in Pick mode on the empty margin can silently record an edge pixel. A right click there skips the sample. Use the loupe coordinates to check your target before pressing.
+To sample while panning, switch back with `e` and right-click a cell. Try the empty margin beside the image too. Neither a right click nor a left click in Pick mode adds a row there. Inside the transparent band both can pick a color. Watch for coordinates in the loupe to tell the difference.
 
 Close the specimen with {key:close-window} while the viewer is focused. The picks belong to that window. Nothing in the exercise requires saving an image.
 
@@ -87,7 +87,7 @@ For the point (192, 126), subtract that origin, divide by 8 and round down. You 
 (list (floor (- 192 (+ 84 16)) 8) (floor (- 126 (- 50 8)) 8))
 ```
 
-Expect `(11 10)`, back on coral. The test sends the press, captured motion and release to the widget, then checks the hover channels. Trace {sym:viewport-screen-to-image} in {file:generix/lisp/ui-widgets.lisp}. It returns a validity flag **and** coordinates clamped to the image. At x = 83 before the drag, the flag is false and the column is zero. The left eyedropper ignores the flag. Right-click checks for a valid hover first. That one branch explains the extra sample.
+Expect `(11 10)`, back on coral. The test sends the press, captured motion and release to the widget, then checks the hover channels. Trace {sym:viewport-screen-to-image} in {file:generix/lisp/ui-widgets.lisp}. It returns a validity flag **and** coordinates clamped to the image. At x = 83 before the drag, the flag is false and the column is zero. A click here used to produce a plausible pick at column zero. The left eyedropper now consumes the press and returns before reading the clamped pixel. Right-click checks for a valid hover first. Drag a crop beyond the edge in Screenshot Studio and you'll find the other use for that zero. The crop can extend to the first column and stop there.
 
 ### Compare the three colors {#paint}
 
@@ -114,7 +114,11 @@ Expect `#20C0C0  #x8020C0C0  #x20C0C080`. {cmd:copy-swatch-hex} discards alpha. 
 
 In {file:generix/apps/image-studio/image-viewer.lisp}, {sym:view-image} opens the standalone viewer. Motion updates one reusable hover object. {sym:viewer-record-swatch} makes a fresh object on each pick and retains the last 24. If history saved references to the hover object, the entire comparison would change when you moved the pointer. If you step to a different file, the history survives and its rows carry coordinates without a source filename. Use separate windows when provenance matters.
 
-The embedded {sym:make-image-viewer-panel} shares the viewport but wires a pick directly to clipboard copying. A fix for an out-of-bounds pick belongs in the shared viewport. Keep clamping available for a crop dragged beyond an edge. Check validity before dispatching an eyedropper press, and test both callers. A change to what the viewer remembers belongs in the standalone application. That separation keeps a change to sample history from changing another app's clipboard behavior.
+The embedded {sym:make-image-viewer-panel} shares the viewport but wires a pick directly to clipboard copying. The same margin click that once added an unexpected history row in one window could overwrite your clipboard in another. Checking the position in the shared viewport protects both callers. Deciding how many old samples to keep still belongs to the standalone viewer.
+
+There is a second boundary after a valid pick. Follow `copy-text-to-clipboard` in {file:generix/apps/image-studio/presentations.lisp}. The C backends return the number of UTF-8 bytes accepted. The Lisp framebuffer returns the stored string. What would a test for a true value alone tell you in Lisp? Even −1 and zero count as true.
+
+The chapter test gives the viewer a private backend that accepts six bytes of `#20C0C0`. The hash sign makes seven, so the status must say **Copy failed**. Change the answer to seven and the same action succeeds. That still leaves the receiving application's paste behavior to check separately.
 
 ## See also
 
