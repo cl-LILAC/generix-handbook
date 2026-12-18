@@ -47,6 +47,13 @@
     (loop
       (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text pos)
         (unless kind (return))
+        ;; In a character literal the backslash and vertical bar are
+        ;; characters themselves. The symbol scanner can consume the
+        ;; following parenthesis as an escape or part of a quoted name.
+        (when (and (eq kind :literal) (char= (char text start) #\#)
+                   (< (+ start 2) (length text))
+                   (member (char text (+ start 2)) '(#\\ #\|)))
+          (setf end (+ start 3)))
         (case kind
           ((:open :vector)
            (when (zerop depth) (setf protocol nil))
@@ -186,22 +193,28 @@
                        (declaration-line root source fn :function location)))))
 
 (defun registry-mcp (root)
-  ;; JSON descriptors omit source metadata. Prefer the extension handler's
-  ;; definition and fall back to the catalog for built-in tools.
+  ;; Match tools/call dispatch order. Built-ins name their functions
+  ;; and extension registrations generally store function objects.
   (let ((records nil))
-    (flet ((catalog (tools server extensions source)
+    (flet ((catalog (tools server builtins extensions source)
              (map nil (lambda (tool)
                         (let* ((name (gethash "name" tool))
-                               (handler (cddr (assoc name extensions :test #'equal))))
+                               (entry (assoc name builtins :test #'equal))
+                               (target (if entry (cdr entry)
+                                           (cddr (assoc name extensions :test #'equal))))
+                               (handler (if (and (symbolp target) (fboundp target))
+                                            (symbol-function target) target)))
                           (push (mcp-record root name server (gethash "description" tool) handler source)
                                 records)))
                   tools)))
       (catalog (generix.gbc-studio::gbc-mcp-tool-definitions)
                generix.gbc-studio::*%mcp-server-name*
+               generix.gbc-studio::*%mcp-tool-dispatch*
                generix.gbc-studio::*%extra-mcp-tools*
                "generix/apps/gbc-studio/mcp-server.lisp")
       (catalog (generix.workbench:list-workbench-mcp-tools)
                generix.workbench::*%wb-mcp-server-name*
+               generix.workbench::*%wb-mcp-tool-dispatch*
                generix.workbench::*%wb-extra-mcp-tools*
                "generix/apps/workbench/workbench-mcp.lisp"))
     (dolist (tool (generix.agent-bus:list-bus-tools))
