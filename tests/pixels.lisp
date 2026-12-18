@@ -44,8 +44,27 @@
              (assert (= #xff444444 (sample 12 15)))))
       (generix.canvas:destroy-rgba-canvas canvas))))
 
+(defclass pixels-clipboard ()
+  ((accepted :initform 6 :accessor pixels-accepted)
+   (text :initform nil :accessor pixels-text)))
+
+(defmethod generix.hal:backend-clipboard-set ((b pixels-clipboard) text)
+  (setf (pixels-text b) text)
+  (pixels-accepted b))
+
+(defun check-pixels-copy (app)
+  (let* ((backend (make-instance 'pixels-clipboard))
+         (generix.session:*active-session* (make-instance 'generix.session:desktop-session :backend backend))
+         (status (generix.image-studio::viewer-status-label app)))
+    (pixels-key app #\c)
+    (assert (equal "#20C0C0" (pixels-text backend)))
+    (assert (equal "Copy failed — #20C0C0" (generix.ui:ui-label-text status)))
+    (setf (pixels-accepted backend) 7)
+    (pixels-key app #\c)
+    (assert (equal "Copied #20C0C0" (generix.ui:ui-label-text status)))))
+
 (defun run-pixels-tests ()
-  "Exercise the standalone image viewer with no files, clipboard or display."
+  "Exercise the standalone image viewer with no files, system clipboard or display."
   (let* ((generix.sound:*sound-player-command* nil)
          (generix.session:*active-session* nil)
          (img (handbook-pixels-image))
@@ -70,12 +89,14 @@
                       (multiple-value-list (generix.ui::viewport-image-rect vp 20 10))))
       (generix.ui:ui-handle-pointer vp :motion 192 126 0 0)
       (assert (equal (hover) '(t 13 9 32 192 192 128)))
-      ;; A margin press has no valid hover. Only the left eyedropper clamps.
+      (check-pixels-copy app)
+      ;; The transform clamps to column zero. Neither button should pick it.
+      (assert (equal '(nil 0 9) (multiple-value-list (generix.ui::viewport-screen-to-image vp 83 126))))
       (pixels-click vp 83 126 273)
       (assert (and (null (first (hover))) (= 4 (length (history)))))
       (pixels-click vp 83 126)
-      (assert (= 5 (length (history))))
-      (assert (zerop (generix.image-studio:swatch-x (first (history)))))
+      (assert (= 4 (length (history))))
+      (assert (= 12 (generix.image-studio:swatch-x (first (history)))))
       (pixels-key app #\e)
       (assert (eq :pan (generix.ui:viewport-mode vp)))
       (generix.ui:ui-handle-pointer vp :press 192 126 272 0)
