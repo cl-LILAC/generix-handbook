@@ -69,6 +69,39 @@
     (assert (equal method (c:jget req "type")))
     req))
 
+(defun check-rename (wire client tab)
+  (check-snippet "two-writers" "text" "A and B read Index at the same revision.
+B updates from Index. revision_conflict leaves Proof.
+B sends only a rename. Plate wins.
+A renames the space. Same tab, new revision, another conflict.
+A fresh reader sees Cover. No terminal sessions.")
+  ;; The same live tab survived a workspace change. A bar opened on the old
+  ;; revision still refuses it. No UI session, daemon or shell is needed here.
+  (let ((app (allocate-instance (find-class 'mc::mission-control-app)))
+        (bar (make-instance 'mc::side2-rename-bar :visible-p t)))
+    (setf (mc::rename-bar-target bar) tab (mc::rename-bar-revision bar) 61)
+    (assert (equal "RENAME TAB:" (mc::%rename-target-kind-label tab)))
+    (assert (not (mc::current-rename-target app bar)))
+    (assert (equal "Workspace changed. Reopen Rename to verify the target."
+                   (mc::layout-note app)))
+    (setf (mc::rename-bar-revision bar) 62)
+    (assert (eq tab (mc::current-rename-target app bar)))
+    (c:mock-transport-clear-sent wire)
+    (mc:side2-rename-object tab "Plate")
+    (let* ((sent (next-request wire "tab.update"))
+           (nodes (c:jget sent "nodes")))
+      (assert (equal "3" (c:jget sent "tab_id")))
+      (assert (equal "Plate" (c:jget sent "title")))
+      (assert (equal "62" (c:jget sent "workspace_rev")))
+      (assert (= 1 (length nodes)))
+      (assert (= 0 (c:jget (aref nodes 0) "origin"))))
+    (c:rename-tab client 3 "Plate")
+    (let ((sent (next-request wire "tab.rename")))
+      (assert (equal "3" (c:jget sent "tab_id")))
+      (assert (equal "Plate" (c:jget sent "title")))
+      (assert (not (nth-value 1 (gethash "workspace_rev" sent))))
+      (assert (not (nth-value 1 (gethash "nodes" sent)))))))
+
 (defun check-projection ()
   (let* ((wire (c:make-mock-transport))
          (ep (make-instance 's::side2-cl-endpoint :socket-path "mock" :cl-transport wire))
@@ -101,6 +134,7 @@
       (assert (= 42 (s::side2-tab-active-session-id tab)))
       (assert (not (s::side2-object-current-p before)))
       (assert (not (s::side2-close-shell before)))
+      (check-rename wire client tab)
       (deliver wire client
                (c:jhash "type" "event" "event" "terminal.detached" "epoch" "9" "cursor" "6"
                         "payload" (c:jhash "session_id" "41" "alive" :true)))

@@ -79,6 +79,8 @@ This gives you two different checks for a blank terminal. Look for the correct s
 
 ### Four ways of counting
 
+For a concrete use of the workspace revision, [[two-writers#run|try replacing the title of one tab from two different clients]]. A single change elsewhere in the workspace can invalidate an edit.
+
 A **request ID** pairs one call with a reply. A **workspace revision** describes a layout. An **epoch and cursor** locate events in a stream. A **frame generation** belongs to a terminal picture. Collapsing them into a single "last updated" number would let a successful resize hide a missed edit.
 
 Read `%update-continuity`. An explicit replay gap or an incompatible epoch can request resynchronisation. A jump in a scalar cursor alone is insufficient. The `cursor` object inside a terminal snapshot can even mean screen coordinates. Generix responds to `:resync-required` by asking for fresh state. Refresh is a read, so it can repair missing knowledge without duplicating a keystroke.

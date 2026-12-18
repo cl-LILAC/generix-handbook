@@ -107,6 +107,8 @@ Here's a test for that view. Put session 41 on each of two daemons and open a qu
 
 ### Give the view a job it can finish
 
+You can see both sides of that division by [[two-writers#rename|renaming a tab while a second client edits it]]. The desktop and the daemon can each stop the edit, using information from different points in time.
+
 The interface can prevent submission against a visibly stale selection. It can't make a chain of requests atomic. When adding a new sidebar action, trace which steps the daemon commits, the identity returned at each step and what the client will show after a reconnect. A title alone makes a poor receipt. Two spaces on different hosts can have the same title.
 
 Try applying that test to **Delete**. Removing a tab changes the workspace. Sending a signal changes the life of a process. [[terminals#close|The distinction matters even for a tab containing only one shell.]]

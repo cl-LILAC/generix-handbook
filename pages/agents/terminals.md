@@ -79,6 +79,8 @@ If you see **Pane removal unconfirmed** or **Close outcome unknown**, dismiss th
 
 ## Under the hood
 
+Try counting actual sessions in [[two-writers#run|a workspace containing a single terminal pane]]. The answer depends on what the creator asked the daemon to do.
+
 ### Why does my preferred terminal never start? {#external}
 
 From the desktop Listener ask for the argument list. This expression launches nothing.

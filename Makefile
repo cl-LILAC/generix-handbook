@@ -52,7 +52,9 @@ system-offline:
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
-.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train
+.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train try-writers
+try-writers:
+	python3 examples/try-writers.py
 try-train:
 	sh examples/try-train.sh
 try-desktop:
