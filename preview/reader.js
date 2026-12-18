@@ -354,7 +354,7 @@ function sectionLink(entry, parent) {
   if (entry.level>depth) a.className = "pending";
   parent.append(a);
 }
-let sections = [];
+let sections = [], headings = [];
 function render() {
   const p = page;
   document.body.dataset.volume=volume.id;
@@ -378,6 +378,7 @@ function render() {
     for (const f of p.examples) materials.append(button("↗ "+f, () => showFile(f), "download"));
   }
   sections = [];
+  headings = [];
   let parent = intro, list = null, code = null;
   for (const line of p.lines) {
     const parts = [...line.parts], text = typeof parts[0] === "string" ? parts[0] : "";
@@ -409,7 +410,9 @@ function render() {
       const name=node.textContent.trim();
       const slug=node.id.slice(2) || name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
       node.id="p-"+slug;
-      if (main) sections.push({node,level,slug,text:name});
+      const entry={node,level,slug,text:name};
+      headings.push(entry);
+      if (main) sections.push(entry);
       const anchor=link("#","#"+p.id+"#"+slug);
       anchor.className="perma";
       anchor.setAttribute("aria-label","Link to "+name);
@@ -423,6 +426,8 @@ function render() {
         if (!list || list.localName!==type) { list=el(type); parent.append(list); }
         parts[0]=text.slice(item[0].length);
         node=el("li");
+        // A code block can interrupt a sequence between steps two and three.
+        if (type==="ol") node.value=parseInt(item[0],10);
         list.append(node);
       } else {
         list=null;
@@ -672,7 +677,7 @@ function insertExperiments() {
   if (page.id==="nyxt") lab("excerpt","Follow the highlighted text",
     "Try both routes from the same page. These invented browser messages went through the Generix decoders and Workbench note formatter.",spliceWalk);
   if (page.id==="attention") lab("count","One prompt, two local numbers",
-    "Step through a recorded question from a disconnected test client. No answer was sent.",attentionWalk);
+    "Follow a question in an isolated test model as it disconnects. No answer was sent.",attentionWalk);
   if (page.id==="services") lab("ack","When does a failed service disappear from the count?",
     "Each choice replays a separate copy of the same Mock fault. These controls have no connection to a supervisor.",serviceWalk);
   if (page.id==="colophon") lab("strike","Which pixels make the tick?",
@@ -804,9 +809,9 @@ function applyDepth(level) {
     button(labels[next.level]+"  ↓",()=>navigate("#"+page.id+"#"+next.slug)));
   updateProgress();
 }
-function currentSection() {
+function currentSection(entries=sections) {
   const top=$("header").offsetHeight+52;
-  return sections.filter(s=>s.level<=depth && s.node.getBoundingClientRect().top<=top).at(-1);
+  return entries.filter(s=>s.level<=depth && s.node.getBoundingClientRect().top<=top).at(-1);
 }
 function updateProgress() {
   const current=currentSection();
@@ -891,7 +896,7 @@ function savePlaces() {
   } catch { persistent=false; }
 }
 $("#guide").onclick=()=>{
-  const current=currentSection(), slug=current?.slug||"";
+  const current=currentSection(headings), slug=current?.slug||"";
   const title=page.label+(current?" · "+current.text:"");
   openDialog("Reading guide");
   const saved=el("div");

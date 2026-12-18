@@ -146,6 +146,52 @@ class Reading:
         if pair in [('windows', 'third'), ('dividing', 'exchange')]:
             yield self.diagram('moves' if page['id'] == 'dividing' else 'layout')
 
+    def observation(self, ident, anchor):
+        """Print a run after the experiment, leaving space to predict the answer."""
+        pair = ident, anchor
+        samples = self.d['recordings']
+        if pair == ('editor', 'point'):
+            state = samples[ident]
+            caption = 'Forms captured by the editor, before evaluation'
+            columns = 'Position', 'EVAL FORM'
+            rows = [('Inside the sum', state['forms'][0][6]),
+                    ('Sum selected', state['marked']),
+                    ('Inside the subtraction', state['forms'][1][2])]
+        elif pair == ('nyxt', 'excerpt'):
+            state = samples[ident]
+            prefix = state['prefix']
+            caption = 'Notes from the test messages, with the filler folded'
+            columns = 'Route', 'Excerpt'
+            rows = []
+            for name, key in [('Desk button', 'desk'), ('Space g w', 'preset'),
+                              ('Space g w without a selection', 'empty')]:
+                # These three recordings contain only plain ASCII in the excerpt.
+                excerpt = re.search(r':excerpt "([^"]*)"', state[key]).group(1)
+                if excerpt == prefix:
+                    excerpt = prefix.split('.')[0] + ' […]'
+                rows.append((name, excerpt))
+        elif pair == ('attention', 'drop'):
+            caption = 'Prompt 7 in the test model. No answer was sent.'
+            columns = 'Event', 'Pending', 'Newest local item'
+            rows = []
+            for state in samples[ident]:
+                item = state['history'][0]
+                status = item['resolution'] or item['status']
+                rows.append((state['step'], state['pending'], f"#{item['id']} · {status}"))
+        elif pair == ('services', 'ack'):
+            caption = 'Each choice starts with a fresh copy of the same mock fault.'
+            columns = 'Choice', 'State', 'Failed / faults'
+            rows = [((s['choice'] or 'before').replace('-', ' ').capitalize(),
+                     s['state'], f"{s['failed']} / {s['faults']}") for s in samples[ident]]
+        else:
+            return
+        yield '<table class="observation"><caption>' + esc(caption) + '</caption><thead><tr>'
+        yield ''.join('<th scope="col">' + esc(cell) + '</th>' for cell in columns)
+        yield '</tr></thead><tbody>'
+        for row in rows:
+            yield '<tr>' + ''.join('<td>' + esc(str(cell)) + '</td>' for cell in row) + '</tr>'
+        yield '</tbody></table>'
+
     def chapter(self, p, volume):
         ident = p['id']
         doc = 'ch-' + ident
@@ -154,7 +200,7 @@ class Reading:
         yield f'<p class="lead">{esc(p["precis"])}</p>'
         if p['verification'] != 'current':
             yield '<p class="alert">Working copy. Sources may have changed since review.</p>'
-        items, code, live = None, None, False
+        items, code, live, section = None, None, False, None
         for line in p['lines']:
             kind, parts = line['kind'], list(line['parts'])
             first = parts[0] if parts and isinstance(parts[0], str) else ''
@@ -185,6 +231,8 @@ class Reading:
                            if isinstance(q, dict) and q['kind'] == 'anchor'), None)
             attr = f' id="{doc}--{slug(anchor)}"' if anchor else ''
             if kind == 'heading':
+                yield from self.observation(ident, section)
+                section = anchor
                 if first.startswith('# '):
                     continue
                 tag = 'h2' if first.startswith('## ') else 'h3'
@@ -193,6 +241,8 @@ class Reading:
                     attr += ' class="layer"'
             elif match:
                 tag = 'li'
+                if group == 'ol':
+                    attr += f' value="{int(first[:match.end()-2])}"'
                 parts[0] = first[match.end():]
             elif first.startswith('> '):
                 tag = 'blockquote'
@@ -207,6 +257,7 @@ class Reading:
                 yield from self.supplement(p, anchor)
         if items:
             yield f'</{items}>'
+        yield from self.observation(ident, section)
         if code is not None:
             raise ValueError(f'Unclosed listing in {ident}')
         if p['examples']:

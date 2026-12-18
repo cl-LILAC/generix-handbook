@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 import zipfile
@@ -56,7 +57,11 @@ def check_archive(data, folder):
             assert [e.get('src') for e in tree.iter(HTML + 'img')] == [
                 'figures/' + image['name'] + '.png' for f in p['figures'] for image in f['images']]
             blocks, current = [], None
+            numbers = []
             for line in p['lines']:
+                if line['kind'] == 'text' and line['parts'] and isinstance(line['parts'][0], str):
+                    if match := re.match(r'^(\d+)\. ', line['parts'][0]):
+                        numbers.append(match[1])
                 if line['kind'] == 'fence':
                     if current is None:
                         current = []
@@ -69,6 +74,11 @@ def check_archive(data, folder):
                     if isinstance(part, dict) and part['kind'] == 'anchor':
                         assert 'ch-' + p['id'] + '--' + part['target'] in ids[name]
             assert [''.join(e.itertext()) for e in tree.iter(HTML + 'pre')] == blocks, name
+            assert [e.get('value') for e in tree.iter(HTML + 'li') if e.get('value')] == numbers, name
+            if p['id'] in data['recordings']:
+                observations = [e for e in tree.iter(HTML + 'table') if e.get('class') == 'observation']
+                assert len(observations) == 1, name
+                assert len(list(observations[0].iter(HTML + 'tr'))) >= 4, name
         for n, f in enumerate(data['files'], 1):
             tree = pages[f'listing-{n:02d}.xhtml']
             assert ''.join(tree.find('.//' + HTML + 'pre').itertext()) == f['text'], f['name']

@@ -111,6 +111,7 @@ try {
   await expr("$('#strike-row').value='8'; $('#strike-row').oninput()");
   await check("$$('.strike-grid .on.selected').length===8 && $('.strike-view output').textContent.includes('FF   11111111')");
   await go("editor#point");
+  await check("$$('#chapter ol li[data-line]').slice(0,3).map(x=>x.value).join()==='1,2,3'");
   await expr("$$('.lab button')[1].click()");
   await check("$('.sample-buffer').value.slice(5,12)==='(+ 3 4)' && $('.lab output').textContent.endsWith('(* 2 (+ 3 4))')");
   await expr("$$('.lab button')[2].click()");
@@ -149,6 +150,11 @@ try {
   await waitFor("page.id==='nyxt' && !dialog.open && location.hash==='#nyxt#excerpt'");
   await expr("$('#guide').click(); $('.place button').click()");
   await check("!$('.place') && !localStorage.getItem(bookmarkKey)");
+  await expr("$('#close').click()");
+  await go("two-writers#button");
+  await expr("$('#guide').click(); $('.remember').click()");
+  await check("$('.place a').hash==='#two-writers#button'");
+  await expr("$('.place button').click()");
   await expr("$('#close').click()");
   await go("live-lisp#binding");
   await expr("$('#materials button').click()");

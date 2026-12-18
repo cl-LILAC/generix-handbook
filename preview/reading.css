@@ -58,6 +58,8 @@ figcaption { font-size: .88em; line-height: 1.4; text-align: left; }
 .refs { font-size: .9em; }
 .refs a:first-child { font-weight: bold; }
 table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.observation { margin: 1.2em 0; font-size: .91em; break-inside: avoid; }
+.observation caption { font-weight: bold; text-align: left; margin-bottom: .45em; }
 tr { break-inside: avoid; }
 td, th { text-align: left; vertical-align: top; border-bottom: 1px solid; padding: .35em; }
 .tile { display: inline-block; width: 43%; margin: .5em 4% .5em 0; vertical-align: top; }
