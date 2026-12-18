@@ -1,0 +1,123 @@
+;;;; Offline Handbook cases for CLI parsing, permissions, recovery, log paging
+;;;; and service restart budgets. Run from the Handbook root with trusted sources:
+;;;;   sbcl --noinform --no-sysinit --no-userinit --script tests/system-offline.lisp
+;;;; LILAC_OS_DIR and LILAC_INIT_DIR override the two sibling repositories.
+;;;; No CLI entry point, supervisor loop, daemon socket or child service.
+(require :asdf)
+(defparameter *system-book-os*
+  (uiop:ensure-directory-pathname (or (uiop:getenvp "LILAC_OS_DIR") "../lilac-os/")))
+(defparameter *system-book-init*
+  (uiop:ensure-directory-pathname (or (uiop:getenvp "LILAC_INIT_DIR") "../lilac-init/")))
+(let ((*compile-verbose* nil) (*load-verbose* nil))
+  (dolist (file (list (merge-pathnames "cl-lblm.asd" *system-book-os*)
+                      (merge-pathnames "cl-init.asd" *system-book-init*)))
+    (asdf:load-asd (truename file)))
+  (asdf:load-system :cl-lblm)
+  (asdf:load-system :cl-init))
+
+(in-package #:cl-lblm)
+
+(let* ((args (parse-ctl-args '("--user" "--init-sock" "/example/user.sock" "--sexp"
+                              "service" "inspect" "wireplumber")))
+       (logs (parse-ctl-args '("logs" "--level" "warn" "--contains" "lock")))
+       (global (parse-ctl-args '("services")))
+       (personal (parse-ctl-args '("--user" "services"))))
+  (assert (equal "/example/user.sock" (getf args :init-sock)))
+  (assert (and (getf args :sexp) (eq :service (getf args :command))
+               (eq :inspect (getf args :subcommand)) (eq :wireplumber (getf args :name))))
+  (assert (and (eq :warn (getf logs :level)) (equal "lock" (getf logs :contains))))
+  (assert (equal (getf personal :logd-sock) (getf global :logd-sock)))
+  (assert (equal (getf personal :hostd-sock) (getf global :hostd-sock)))
+  (assert (eq :error (getf (parse-ctl-args '("services" "--user")) :command))))
+
+(assert (eq :error (getf (parse-ctl-args '("--socket" "/example/init.sock" "list")) :command)))
+
+(let ((rules (load-hostd-policy :path (merge-pathnames "image/hardware/mkosi.extra/etc/lilac/policy.sexp"
+                                                          cl-user::*system-book-os*)))
+      (seat '(:uid 1700 :groups ("seat")))
+      (wheel '(:uid 1701 :groups ("wheel"))))
+  (assert (eq :allow (evaluate-policy rules seat :world-status)))
+  (assert (eq :allow (evaluate-policy rules seat :os-list)))
+  (assert (eq :deny (evaluate-policy rules seat :os-rollback)))
+  (assert (eq :auth-required (evaluate-policy rules wheel :os-rollback))))
+
+(let* ((ledger (list :active "gen-011" :trial "gen-011" :known-good "gen-010"))
+       (snap (make-instance 'os-snapshot :id "os-004" :subvol "@snapshots/os-004"
+                            :metadata '(:restore-id "local" :restore-subvol "@restore-points/os-004"))))
+  ;; GETF can extend a sparse plist at the front. %READ-STATE normally
+  ;; supplies those missing keys. Capture the full returned ledger here.
+  (setf ledger (%world-promote ledger "gen-011"))
+  (assert (and (equal (getf ledger :previous-good) "gen-010")
+               (equal (getf ledger :known-good) "gen-011")
+               (null (getf ledger :trial))))
+  (flet ((match (tag &optional (points (list snap)))
+           (%world-restore-point (list :os-snapshot "os-004" :os-restore-id tag) points)))
+    (assert (eq :matched (match "local")))
+    (assert (eq :different (match "elsewhere")))
+    (assert (eq :missing (match "local" nil)))
+    (assert (eq :untracked (match nil)))))
+
+;; The store assigns real sequence numbers. Make a burst longer than one tail page.
+(ensure-directories-exist "build/")
+(let* ((dir (uiop:ensure-directory-pathname
+             (sb-posix:mkdtemp (namestring (merge-pathnames "build/system-XXXXXX" (truename "."))))))
+       (store (make-log-store :dir (namestring dir))))
+  (unwind-protect
+       (progn
+         (append-log-entry store :level :warn :source :cl-init :subsystem :service
+                           :message "Scheduling restart 3/3 for :SYNCTHING")
+         (append-log-entry store :level :error :source :service-event :subsystem :syncthing
+                           :message "service-fault" :data '(:exit-code 2))
+         (assert (= 2 (length (query-log-store store :min-level :warn))))
+         (assert (= 1 (length (query-log-store store :contains "syncthing"))))
+         (let ((cursor (getf (first (query-log-store store :limit 1)) :seq)))
+           (dotimes (i 205)
+             (append-log-entry store :message (format nil "sample ~D" i)))
+           (let ((batch (query-log-store store :after-seq cursor :limit 200)))
+             (assert (= 200 (length batch)))
+             (assert (= (+ cursor 6) (getf (first batch) :seq)))
+             (assert (= (+ cursor 205) (getf (car (last batch)) :seq))))))
+    (close-log-store store)
+    (uiop:delete-directory-tree dir :validate t)))
+
+(in-package #:cl-init)
+
+;; Repeat the pure initrd decision on invented descriptors and paths.
+(let ((state '(:active "os-005" :known-good "os-004" :trial "os-005" :max-trial-boots 2))
+      (descriptors '((:id "os-005" :subvol "@snapshots/os-005")
+                     (:id "os-004" :subvol "@snapshots/os-004"))))
+  (dolist (expected '("os-005" "os-005" "os-004"))
+    (multiple-value-bind (choice subvol next event)
+        (resolve-os-generation-boot state descriptors :available-subvols '("@snapshots/os-004" "@snapshots/os-005"))
+      (declare (ignore subvol event))
+      (assert (equal expected choice))
+      (setf state next)))
+  (assert (equal '("os-005") (getf state :unhealthy)))
+  (assert (null (getf state :trial))))
+
+;; Use only data transitions. In particular, never run START-SERVICE or poll the due retries.
+(let* ((*services* (make-hash-table :test #'eq))
+       (*log-ring* (make-log-ring))
+       (*console-log-stream* nil)
+       (*log-event-hook* nil)
+       (sup (make-supervisor :reap-orphans-p nil))
+       (svc (first (load-service-manifest-string
+                    "(:name :syncthing :command (\"/example/never-run\") :autostart nil
+                      :max-restarts 3 :backoff-seconds 0.5 :restart-policy :on-failure)"))))
+  (assert (null (service-generation-slot svc)))
+  (dotimes (i 4)
+    (%record-service-failure sup svc :exit-nonzero "exited with code 2" 2)
+    (if (< i 3)
+        (progn
+          (assert (eq :backoff (service-state svc)))
+          (assert (= (1+ i) (service-restart-count svc)))
+          (assert (null (list-pending-faults sup))))
+        (assert (eq :failed (service-state svc)))))
+  (assert (= 1 (length (list-pending-faults sup))))
+  (assert (equal '(0.5 1.0 2.0)
+                 (loop for record in (recent-logs :limit 50)
+                       for delay = (getf (getf (log-record->plist record) :data) :delay)
+                       when delay collect delay)))
+  (resolve-pending-fault sup 1 :mark-failed)
+  (assert (and (eq :failed (service-state svc)) (null (list-pending-faults sup)))))
+(format t "~&[PASS] Offline CLI, policy, generation and OS identity, log paging and supervisor failures.~%")
