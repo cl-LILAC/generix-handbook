@@ -37,7 +37,7 @@ covers:
   - cmd:select-side2-tab
   - cmd:focus-side2-pane
   - cmd:rename-side2-space
-verified: "2026-12-18 generix@cc259c1 cl-side2@227b01d"
+verified: "2026-12-18 generix@2f70796 cl-side2@227b01d"
 ---
 
 # Which machine owns this shell?

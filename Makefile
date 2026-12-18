@@ -98,6 +98,7 @@ commands-test:
 	python3 src/commands.py
 .NOTPARALLEL: edition-test
 edition-test: verify-roots commands-test browser-test
+	python3 tests/roots.py
 	$(MAKE) -j1 reading-test EDITION=build
 	node tests/edition.mjs
 edition: edition-test

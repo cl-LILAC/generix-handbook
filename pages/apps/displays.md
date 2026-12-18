@@ -25,7 +25,7 @@ covers:
   - file:generix/apps/displays/displays.lisp
   - file:generix/c/hal_outputs.c
 requires: []
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Make two monitors meet at the right edge

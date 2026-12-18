@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Run one Handbook command with the local sources for the published edition."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJECTS = ("generix", "cl-side2", "lilac-os", "lilac-init", "herbarium",
+            "side2d", "cadrlet", "glish", "glisp", "generix-font")
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], check=True,
+                          env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+                          text=True, stdout=subprocess.PIPE).stdout.strip()
+
+
+def sources():
+    pins = json.loads((ROOT / "examples/handbook.json").read_text(encoding="utf-8"))["repos"]
+    if set(pins) != set(PROJECTS):
+        raise ValueError("Unexpected source list in examples/handbook.json")
+    for name in PROJECTS:
+        key = name.upper().replace("-", "_") + "_DIR"
+        repo = Path(os.environ.get(key) or ROOT.parent / name).resolve()
+        sha = pins[name]
+        if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
+            raise ValueError(f"Invalid published revision for {name}")
+        try:
+            if git(repo, "rev-parse", "--show-toplevel") != str(repo):
+                raise ValueError(f"Set {key} to a repository root")
+            if git(repo, "cat-file", "-t", sha) != "commit":
+                raise ValueError(f"Expected a commit for {name}")
+        except subprocess.CalledProcessError as exc:
+            raise ValueError(f"Need {name} at {sha} in {repo}. Check {key} and local history.") from exc
+        yield name, key, repo, sha
+
+
+def main(argv):
+    if not argv or argv[0] in ("--help", "-h"):
+        print("Usage: bin/with-edition-roots COMMAND [ARG ...]\n"
+              "Example: bin/with-edition-roots make verify-published check")
+        return 0 if argv else 2
+    # Check every local commit before adding the first worktree.
+    inputs = list(sources())
+    env = os.environ.copy()
+    build = ROOT / "build"
+    build.mkdir(exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="edition-", dir=build))
+    added = []
+    try:
+        for name, key, repo, sha in inputs:
+            tree = directory / name
+            git(repo, "worktree", "add", "--quiet", "--detach", tree, sha)
+            added.append((repo, tree, sha))
+            env[key] = str(tree)
+        status = subprocess.run(argv, cwd=ROOT, env=env).returncode
+    finally:
+        for repo, tree, sha in reversed(added):
+            try:
+                if (not (tree / ".git").is_file() or git(tree, "branch", "--show-current")
+                        or git(tree, "rev-parse", "HEAD") != sha):
+                    raise ValueError("Worktree or revision changed")
+                # Git refuses tracked edits and ordinary untracked files.
+                git(repo, "worktree", "remove", tree)
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                print(f"Inspect {tree} before removing it. {exc}", file=sys.stderr)
+        try:
+            directory.rmdir()
+        except OSError:
+            print(f"Temporary source directory retained at {directory}", file=sys.stderr)
+            status = 1
+    return status if status >= 0 else 128 - status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

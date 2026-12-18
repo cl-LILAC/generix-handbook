@@ -26,7 +26,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # What did I click?

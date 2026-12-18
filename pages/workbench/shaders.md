@@ -9,6 +9,7 @@ status: draft
 part: workbench
 order: 70
 covers:
+  - file:generix/tests/test-shader-desktop.lisp
   - cmd:cycle-backdrop-shader
   - mode:shaders
   - cmd:open-shader-playground
@@ -24,7 +25,7 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-18 generix@cc259c1 glisp@4613e58"
+verified: "2026-12-18 generix@2f70796 glisp@4613e58"
 ---
 
 # Predict two pixels before pressing Compile
@@ -69,9 +70,23 @@ The left pixel is blue with a little red and green. The right has swapped the re
 
 ### What does a failed edit leave behind? {#fault}
 
-Try this only in a disposable desktop or with a preset whose **current** source you have copied somewhere else. Make sure that preset isn't your background. In **Plasma**, replace the entire editor text with the short shader body above. Press `Ctrl+Enter`. Look for a blue-to-red gradient. Replace the red channel's `(.x uv)` with `missing` and compile again. The error should appear, but you should still see the previous gradient. Restore the original source you copied and compile it. Clicking the preset again loads the registered version, which may now be your gradient.
+Use a disposable desktop for this edit. Before touching the source or applying a backdrop, read the current name in the [[inside-generix#query|Listener]].
 
-Trace {sym:shader-playground-compile} in {file:generix/apps/workbench/workbench-shaders.lisp}. The editor passes the **selected name** into the compiler. Even writing a different name in a `define-shader` form won't protect the selected preset. A Lisp compilation error on an existing name keeps the previous program and revision and records a fault. Check the diagnostic before treating the pixels as a successful result. A driver error can occur later, after registration. Look at the backend badge too. **CPU** tells you the fallback produced the picture.
+```lisp
+(setting-value :backdrop-shader)
+```
+
+Write down the result. `NIL` means classic. If it's `:PLASMA-PRISM`, skip the shared edit below. Your desktop is using the program we're about to change. The [[shaders#strip|two-pixel test]] above is safe to repeat in its private registry.
+
+In **Plasma**, copy the current source somewhere else and note the revision beside the preview time. Now replace the entire editor text with the short shader body above. Press `Ctrl+Enter`. Look for a blue-to-red gradient. Replace the red channel's `(.x uv)` with `missing` and compile again. The error should appear, but you should still see the previous gradient. Restore the original source you copied and compile it. Clicking the preset again loads the registered version, which may now be your gradient.
+
+Trace {sym:shader-playground-compile} in {file:generix/apps/workbench/workbench-shaders.lisp}. The editor passes the **selected name** into the compiler. Even writing a different name in a `define-shader` form won't protect the selected preset. Read two places together. The badge says what failed. The line with the revision and time tells you which renderer supplied the picture.
+
+- **FAULT · LAST GOOD** means the Lisp compiler rejected your edit. The registered program and its revision survived. You should still see the gradient after typing `missing`.
+- **GLES3 FAULT** can occur after the new program has registered. A different revision and **CPU** mean the new Lisp code produced the picture. **PENDING** means the preview hasn't caught up yet.
+- **OK · CPU** can be a normal result on a system without a GPU backend.
+
+Why check the revision? The old preview could keep drawing a cached GPU program after a driver rejected its replacement. Its label showed the new revision. In {file:generix/tests/test-shader-desktop.lisp} the test registers a red program and simulates that rejection twice, once with a previous GPU handle and once without it. It checks the pixels as well as the label.
 
 ## System design
 
@@ -79,7 +94,9 @@ Trace {sym:shader-playground-compile} in {file:generix/apps/workbench/workbench-
 
 The Playground calls {cmd:set-backdrop-shader} with the registered name. The command writes {setting:backdrop-shader}. In {file:generix/lisp/session-chrome.lisp}, `%sync-backdrop` looks that name up again and builds the desktop draw using the active theme. The slider list and preview clock stay in Workbench. If the desktop already uses that name, recompiling it can change the live background without another click on Apply.
 
-The unbound {cmd:cycle-backdrop-shader} command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To restore a different previous backdrop, select its original program and apply it again. To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:generix/lisp/shader-library.lisp}.
+The unbound {cmd:cycle-backdrop-shader} command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To put a preset back, select its original program and apply it again. A custom name might have no button. If your original program is still registered, call `(generix.session:set-backdrop-shader :my-name)` in the Listener, replacing `:my-name` with the keyword you wrote down. Check the setting again. Changing the background can save your preference immediately.
+
+To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:generix/lisp/shader-library.lisp}.
 
 ### Where would you add a new operator?
 

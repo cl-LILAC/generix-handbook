@@ -9,6 +9,7 @@ status: draft
 part: system
 order: 15
 covers:
+  - file:generix/lisp/local-listener.lisp
   - app:epoch
   - sym:report-trial-ready
   - file:generix/lisp/world.lisp
@@ -24,7 +25,7 @@ covers:
   - file:lilac-os/lisp/world-storage.lisp
   - file:lilac-os/lisp/generations.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
+verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f"
 ---
 
 # What starts after you sign in?
@@ -41,7 +42,7 @@ On a managed desktop open the [[inside-generix#query|Listener]]. Evaluate this o
 (list (uiop:getenvp "XDG_SESSION_ID") (generix.world:generation-id) (sb-posix:getpid))
 ```
 
-Read the result as **login**, **build**, **process**. One possible answer is `("sess-8" "gen-011" 2307)`. That tells you which desktop is interpreting this question. Compare the middle item with **RUNNING DESKTOP** and **NEXT LOGIN** in [[generations#status|Epoch]]. In a source checkout expect `NIL` for the middle item. A nested practice desktop can inherit a session name from the outside. A name by itself is weak evidence.
+Read the complete result in the **=>** footer as **login**, **build**, **process**. A chip for `NIL` can represent one item in a longer list. One possible answer is `("sess-8" "gen-011" 2307)`. That tells you which desktop is interpreting this question. Compare the middle item with **RUNNING DESKTOP** and **NEXT LOGIN** in [[generations#status|Epoch]]. In a source checkout expect `NIL` for the middle item. The Handbook's `make try-desktop` starts with a fresh environment. Both login and build should be `NIL` there. A manual nested launch can inherit the outer session name. A name by itself is weak evidence.
 
 Away from LILAC, use the letters and numbers below. The experiment starts **after** account selection. The desktop image ships a greeter for one seat. We're giving the session provider three hypothetical seats so we can keep the first login alive through the next two.
 
@@ -110,6 +111,10 @@ The recorder replaces the final spawn via `:spawn-fn`. Its numeric replies stand
 
 Suppose a trial at B needs to report a successful first frame. Using the supervisor's login name would identify A. Using the user ID could identify **either** A or B. Using the build would confuse B with C. Follow {sym:report-trial-ready} in {file:generix/lisp/world-session.lisp} to `%session-world-ready` in the host. The host can check the session ID, generation, user and sending process against the compositor it launched. The [[generations#ready|stability test]] comes later.
 
-Now look at `workbench-mcp-socket-path` in {file:generix/apps/workbench/workbench-mcp.lisp}. One default is a fixed name beneath `XDG_RUNTIME_DIR`. Our A and B share that directory. A path chosen that way can't tell those two desktops apart. Before handing an agent either desktop, give the servers distinct paths, configure the clients to match and [[agent-tools#practice|verify which one answers]]. If you can't disambiguate the sessions, keep the agent out of both.
+Now look at `workbench-mcp-socket-path` in {file:generix/apps/workbench/workbench-mcp.lisp}. One default is a fixed name beneath `XDG_RUNTIME_DIR`. Our A and B share that directory. A path chosen that way can't tell those two desktops apart. On older images the second Workbench server could remove the first one's address. The first Agent Bus could still be answering at its usual address. One agent could now be reading A's windows and B's files.
+
+The current listeners share the checks in {file:generix/lisp/local-listener.lisp}. The second server refuses a live socket. This preserves the first listener. It still leaves a client pointed at A when you may be looking at B. Each service starts independently.
+
+Give each session distinct private paths for `GENERIX_MCP_SOCKET` and `GENERIX_WORKBENCH_MCP_SOCKET` **before either desktop starts**. Configure each client to match. [[agent-tools#practice|Compare the serving process with the Listener]] before giving an agent a task. If you can't tell the sessions apart, keep the agent out of both.
 
 Here's a useful review question for a new background tool. Would you expect a second copy when the same person signs in at another seat? A file synchronizer might reasonably cover both sessions. An input controller needs a particular desktop. A tool that shows you both needs separate records for the account and each session, and a way to report when one of those sessions has disappeared.

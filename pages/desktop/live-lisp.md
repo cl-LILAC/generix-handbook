@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/workbench/workbench-eval.lisp
   - file:generix/apps/workbench/workbench.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Which Lisp am I changing?

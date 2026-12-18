@@ -31,7 +31,7 @@ covers:
   - file:lilac-os/lisp/world-provenance.lisp
   - file:lilac-os/lisp/world-storage.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
+verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f"
 ---
 
 # Which fork made this desktop?
@@ -131,7 +131,9 @@ Compare `row-state` in {file:generix/apps/epoch/model.lisp} with `%ctl-print-wor
 
 In {file:generix/apps/epoch/views.lisp} the top tile and the working copy Inspector now agree about which desktop is in front of you. Follow {sym:generix.epoch:running|running} and {sym:fork-info}. Both consult the packaged image. The second uses that ID to decide whether to offer **Reload**.
 
-A quick regression test is to start a [[world#review|LIVE review]] in B and choose **Back to working copy**. You should land on B's fork, 011. Older builds could show 010 as **Current session** and return you to that fork after recording source in 011. The next save could build a perfectly good child of the wrong desktop. In {file:generix/tests/test-epoch.lisp}, `two-login-test` follows the buttons built by {sym:live-review}, then checks the proposed parent in the Save World review without ever starting a build.
+For a regression check, use only a disposable [[world#review|LIVE review]] of your own in B. Choose **Back to working copy**. You should land on B's fork, 011. The proposal stays open and can still block a save. Reopen **Review LIVE definition…** on 011 and choose **Keep transient** to clear your test proposal without recording it. The evaluation itself remains live. Leave an existing review to its author.
+
+Older builds could show 010 as **Current session** and return you to that fork after recording source in 011. The next save could build a perfectly good child of the wrong desktop. In {file:generix/tests/test-epoch.lisp}, `two-login-test` follows the buttons built by {sym:live-review}, then checks the proposed parent in the Save World review without ever starting a build.
 
 ## System design
 

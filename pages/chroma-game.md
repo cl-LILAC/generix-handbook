@@ -15,7 +15,7 @@ covers:
   - file:generix/apps/chroma/macros.lisp
   - file:generix/apps/chroma/code-editor.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Build Latch, a one-button timing game

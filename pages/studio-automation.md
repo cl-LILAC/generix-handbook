@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/chroma/semantic-debug.lisp
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Can one button press score twice?
@@ -163,7 +163,7 @@ An MCP client launches {file:generix/scripts/generix-gbc-mcp} and exchanges mess
 
 There’s no desktop session poller in that process. Leave the client thinking for a minute and the timer holds its value. You can still request {mcp:gbc_screenshot} to inspect the emulated screen. You give up the window, its current selection, the editor buffer and the desktop’s input and rendering schedule. A headless pass establishes the cartridge’s behavior. It can’t establish that the keyboard reached the right window or that the desktop displayed every frame.
 
-**Attach** (`--mode attach`) connects to a running Unix socket and fails if it can’t connect. In the toolbar, **MCP** passes that window’s machine to {sym:start-gbc-mcp-server}. A client expecting to inspect the visible game should first check for `live-studio`, `studio_attached` true and the expected ROM checksum. For a test of the label, imagine starting MCP on machine A and opening Studio B. The socket still belongs to A. The label can change to `live-socket` because the check compares the server’s machine with the [[studio-extension#active|active Studio]], now B. Clicking back into A does not make it active for that comparison. A starred MCP button in B can stop the server attached to A. An open socket alone is weak evidence about which game you’re looking at. Stop a listener you started with the toolbar button when finished. Closing the window can leave its machine retained by the server.
+**Attach** (`--mode attach`) connects to a running Unix socket and fails if it can’t connect. In the toolbar, **MCP** passes that window’s machine to {sym:start-gbc-mcp-server}. If another process is already listening there, expect **MCP start failed**. Compare `server_pid` in the status reply with the [[agent-tools#practice|Listener's process number]]. This can distinguish a separate emulator from your desktop. A client expecting to inspect the visible game should also check for `live-studio`, `studio_attached` true and the expected ROM checksum. For a test of the label, imagine starting MCP on machine A and opening Studio B. The socket still belongs to A. The label can change to `live-socket` because the check compares the server’s machine with the [[studio-extension#active|active Studio]], now B. Clicking back into A does not make it active for that comparison. A starred MCP button in B can stop the server attached to A. An open socket alone is weak evidence about which game you’re looking at. Stop a listener you started with the toolbar button when finished. Closing the window can leave its machine retained by the server.
 
 **Auto** (`--mode auto`) can choose either route. Without a ROM, symbols, model or backend override, it tries the socket first. A different window or a listener started since yesterday can change where the same command goes. Choose an explicit mode whenever the identity of the game matters.
 

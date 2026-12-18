@@ -17,7 +17,7 @@ covers:
   - sym:export-user-config
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Give CHROMA Studio a launch shortcut

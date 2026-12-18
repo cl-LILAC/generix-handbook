@@ -15,7 +15,7 @@ covers:
   - file:lilac-init/lisp/manifest.lisp
   - file:lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f lilac-init@a2d78a9"
+verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Why the greeter is waiting

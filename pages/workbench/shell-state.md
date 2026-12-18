@@ -19,7 +19,7 @@ covers:
   - file:glish/lisp/line-editor.lisp
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/c/term_emu.c
-verified: "2026-12-18 generix@cc259c1 glish@0997500"
+verified: "2026-12-18 generix@2f70796 glish@0997500"
 ---
 
 # What survives a glish subshell?
@@ -97,6 +97,8 @@ Follow `eval-lisp-source` back in the evaluator. It reads the expression in `GLI
 Wait for the prompt in the first tab. Click **+ GLISH**. In the second tab try `pwd` and the [[shell-state#trial|two initial probes]]. With stock prompt reporting and a successful launch, expect `/usr`, `absent` and `empty`. Switch back to the first tab and repeat. You should find `/usr`, `amber` and `blue`.
 
 The desktop starts both shells independently. The first shell can suggest where to start the second. At the prompt, {file:glish/lisp/line-editor.lisp} sends a terminal escape sequence called **OSC 7** carrying the directory. The emulator in {file:generix/c/term_emu.c} remembers the path. In {file:generix/apps/workbench/workbench-terminal.lisp}, `add-terminal-tab` looks for that report when no explicit directory was given. An empty report sends it back to the desktop process's directory. A failed directory change at launch can also leave the child there.
+
+Before writing a relative filename, check `/usr/bin/pwd` in the new tab. The emulator starts with a copy of the launch path which can go stale. There's also a disagreement about escaping. At this revision glish sends the path verbatim. The emulator decodes percent escapes. A directory named `demo%20run` could suggest a different directory named `demo run`. If the path is wrong, change to the intended absolute path and verify it again.
 
 Suppose you add a **Preview lamp** button beside **+ GLISH**. Opening a new tab in the right directory would still lose the lamp setting. Pass the color explicitly to the job or ask the user to launch it from the shell that exported the value. If a Lisp experiment needs fresh definitions, give it a fresh process. A matching path tells you where a program can look for files. It says little about which values it can see.
 

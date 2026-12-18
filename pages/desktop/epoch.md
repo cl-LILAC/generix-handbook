@@ -27,7 +27,7 @@ covers:
   - file:generix/lisp/world-session.lisp
   - file:lilac-os/lisp/hostd-session.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
+verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f"
 ---
 
 # Which desktop will I get tomorrow?

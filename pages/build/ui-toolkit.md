@@ -22,7 +22,7 @@ covers:
   - file:generix/tests/test-ui-toolkit.lisp
   - file:generix/tests/test-ui-primitives.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Change a window while it's open

@@ -30,7 +30,7 @@ covers:
   - mcp:wb_set_fonts
   - file:generix/apps/workbench/workbench-marginalia.lisp
   - file:generix/lisp/session-input.lisp
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Which expression did I run?

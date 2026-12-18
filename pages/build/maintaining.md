@@ -17,7 +17,7 @@ covers:
   - file:generix/apps/agent-bus/bus.lisp
   - file:generix/lisp/session.lisp
   - file:generix/tests/test-agent-bus.lisp
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Does the Handbook still describe my desktop?
@@ -117,6 +117,14 @@ bin/lilac-handbook drift-repo lilac-init
 ```
 
 The first compares each checkout with the published book. Look for `!!` by the repository name, a different hash, a `+dirty` suffix or an unavailable checkout. The second compares the book to committed changes only. An unsaved edit in Workbench can be absent from **both** reports. Check the buffer and the file before trying to explain an unexpected result.
+
+With all ten projects and the published commits available locally, try the same test against the edition you're reading. Use trusted checkouts. This loads Lisp from them.
+
+```sh
+bin/with-edition-roots make verify-published system-offline
+```
+
+The helper creates temporary detached Git worktrees for the ten source projects. It passes the directory settings to the whole command, including the test. Your Handbook files stay on the current branch. If the two test runs disagree, you have a narrower question. Which project's revision changed the answer? Compare one directory override at a time. Git removes the temporary worktrees on a clean exit and can discard ignored build products there. The helper reports any changed tree it couldn't remove.
 
 For a new edition, `make verify-roots` accepts new clean Generix and cl-side2 revisions and checks the companion checkouts against `src/snapshot.lisp`. Use the directory overrides it prints to point at separate worktrees. For example, `LILAC_INIT_DIR` should point to the root of the reviewed lilac-init tree. Repeat that override for the test itself. Rebuild any required native library too. Git can confirm the source revision without saying which version of a shared library your running image has already loaded.
 

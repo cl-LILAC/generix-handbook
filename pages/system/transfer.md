@@ -20,7 +20,7 @@ covers:
   - file:lilac-os/lisp/replica-envelope.lisp
   - file:lilac-os/lisp/replica-storage.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
+verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f"
 ---
 
 # How much of this machine should travel?

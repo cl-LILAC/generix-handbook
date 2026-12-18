@@ -374,6 +374,36 @@
   (generix-handbook::run-lisp-machine-workspace
    session (lambda (s win) (declare (ignore win)) (capture s "paint-meter"))))
 
+(defun check-serving-process (session)
+  ;; These are separate clients of the same desktop. Use explicit paths for
+  ;; both ends and keep this session processing the marshalled requests.
+  (let* ((dir (uiop:ensure-directory-pathname
+               (sb-posix:mkdtemp (namestring (merge-pathnames "handbook-status-XXXXXX"
+                                                             (uiop:temporary-directory))))))
+         (prefix (merge-pathnames "run/generix/" dir))
+         (generix.side2-ui:*side2-auto-connect* nil)
+         (generix.workbench:*switchyard-notes-provider* nil))
+    (unwind-protect
+         (progn
+           (generix.agent-bus:start-agent-bus-server
+            :socket-path (merge-pathnames "generix-mcp.sock" prefix))
+           (generix.workbench:start-workbench-mcp-server
+            :socket-path (merge-pathnames "workbench-mcp.sock" prefix))
+           (open-workbench nil)
+           (advance session)
+           (let ((child (sb-ext:run-program
+                         "/usr/bin/timeout"
+                         (list "-k" "2" "30" "python3"
+                               (namestring (generix-handbook::at-root "tests/status.py"))
+                               (namestring dir) (write-to-string (sb-posix:getpid)))
+                         :wait nil :output t :error t :input nil)))
+             (loop while (sb-ext:process-alive-p child) do (advance session 1))
+             (sb-ext:process-wait child)
+             (assert (eql 0 (sb-ext:process-exit-code child)))))
+      (generix.workbench:stop-workbench-mcp-server)
+      (generix.agent-bus:stop-agent-bus-server)
+      (uiop:delete-directory-tree dir :validate t))))
+
 (defun run-desktop-checks ()
   (let* ((generix.sound:*sound-player-command* nil)
          (generix.settings:*auto-save-config-p* nil)
@@ -390,7 +420,8 @@
     (unwind-protect
          (progn (run-meter session)
                 (generix-handbook::run-clipboard-tests session)
-                (generix-handbook::run-lifetimes-tests session))
+                (generix-handbook::run-lifetimes-tests session)
+                (check-serving-process session))
       (destroy-desktop-session session))))
 
 (if (equal (uiop:command-line-arguments) '("scenes"))

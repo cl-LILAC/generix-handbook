@@ -61,7 +61,7 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach cc259c1
+git -C ../generix checkout --detach 2f70796
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
@@ -110,7 +110,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/cc259c13553423030af035affc83bd46435db2c9/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/2f70796a1c2bebcddb51d6782f2981cc9ae992a6/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -150,7 +150,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/cc259c13553423030af035affc83bd46435db2c9/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [The launcher test](tests/status.py) asks the actual system and Workbench clients for status on private sockets and checks that both report the same desktop process. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/2f70796a1c2bebcddb51d6782f2981cc9ae992a6/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 
@@ -197,44 +197,16 @@ This requires the emulator. It runs [the local MCP client](examples/studio_probe
 
 The [edition data](examples/handbook.json) lists the exact commits in `repos`. The default layout has one sibling per project. To use a separate checkout, set the uppercased name with hyphens converted to underscores and a suffix of `_DIR`. For example, export `LILAC_OS_DIR` for lilac-os and `GENERIX_FONT_DIR` for generix-font. Use absolute paths.
 
-To reproduce the published edition away from working repositories, the following commands show the pins and optionally create **new detached worktrees** in an empty directory. They expect all ten repositories as siblings with those commits already present. The second step writes Git worktree metadata in each repository. Skip it if `make verify-published` passes or if you only need a preview.
+Try `make verify-published` to compare your working trees with the reading copies. To see whether a recent change explains a discrepancy, repeat the check at the published commits. Run the following from a trusted Handbook checkout with Python 3.10 or newer, Git and local copies of all ten repositories. The second command loads Lisp.
 
 ```sh
-python3 -c 'import json
-for project, sha in json.load(open("examples/handbook.json"))["repos"].items():
-    print(project, sha)'
 make verify-published
+bin/with-edition-roots make verify-published check
 ```
 
-Use a separate shell for the temporary overrides. The shell functions below work in Bash.
+[The helper](bin/with-edition-roots) checks for the commits locally and creates detached Git worktrees in a private directory under `build/`. Each source repository gains temporary worktree metadata. The command runs here with ten directory overrides. The Handbook itself stays on your current branch. For historical work, use the Handbook revision that goes with the edition.
 
-```bash
-edition_roots=$(mktemp -d)
-edition_pins() {
-  python3 -c 'import json
-for project, sha in json.load(open("examples/handbook.json"))["repos"].items():
-    print(project, sha)'
-}
-while read -r project sha; do
-  target="$edition_roots/$project"
-  git -C "../$project" worktree add --detach "$target" "$sha" || break
-  name=$(printf '%s' "$project" | tr '[:lower:]-' '[:upper:]_')
-  export "$name"_DIR="$target"
-done < <(edition_pins)
-make verify-published
-```
-
-Use the environment in this shell for the checks. Build any required shims in those worktrees. When finished, before changing editions, remove only the temporary worktrees you made. Git will refuse a worktree with ordinary uncommitted changes. Save any ignored build outputs you want to keep.
-
-```bash
-while read -r project sha; do
-  target="$edition_roots/$project"
-  if test -f "$target/.git"; then
-    git -C "../$project" worktree remove "$target"
-  fi
-done < <(edition_pins)
-rmdir "$edition_roots"
-```
+The helper asks Git to remove its worktrees when the command exits, including on failure. It reports the path if you edit a tracked file, leave an ordinary untracked file, switch branches or move a revision. Save your work there before removing the tree with `git worktree remove`. Ignored build products are disposable. To keep them, use your own worktrees. Native dependencies that live under a project's `build/` directory need rebuilding inside the new tree.
 
 `make verify-published` expects the exact ten revisions recorded with the edition. `make verify-roots` is for developing a new edition. It accepts clean local Generix and cl-side2 commits and requires the other eight checkouts to match the pins in [snapshot.lisp](src/snapshot.lisp). Neither command fetches or builds anything.
 

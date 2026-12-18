@@ -30,7 +30,7 @@ covers:
   - file:generix/lisp/settings.lisp
   - file:generix/lisp/overview.lisp
   - file:generix/c/hal_xwayland.c
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Why did that dialog float?

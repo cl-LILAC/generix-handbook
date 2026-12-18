@@ -58,7 +58,7 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 <details>
 <summary>Open the ten source revisions behind this edition</summary>
 
-- [generix cc259c1](https://github.com/cl-LILAC/generix/tree/cc259c13553423030af035affc83bd46435db2c9)
+- [generix 2f70796](https://github.com/cl-LILAC/generix/tree/2f70796a1c2bebcddb51d6782f2981cc9ae992a6)
 - [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc)
 - [lilac-os 80b7f3f](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8)
 - [lilac-init a2d78a9](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7)

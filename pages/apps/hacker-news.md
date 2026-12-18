@@ -28,7 +28,7 @@ covers:
   - file:generix/apps/hacker-news/state.lisp
   - file:generix/apps/hacker-news/hacker-news.lisp
 requires: []
-verified: "2026-12-18 generix@cc259c1"
+verified: "2026-12-18 generix@2f70796"
 ---
 
 # Find one story worth revisiting
