@@ -11,6 +11,7 @@ order: 63
 covers:
   - key:open-settings
   - key:open-listener
+  - key:lock-session
   - cmd:lock-session
   - cmd:unlock-session
   - sym:keysym-character
@@ -63,7 +64,7 @@ For another XKB layout or variant, type its identifier in the corresponding box.
 
 ## Check the lock shortcut before you need it {#lock}
 
-Type `lock-session` in **Keybindings**. Compare the rows with `open-listener`. On a stock desktop **Super+l** opens the Listener. **Super+Ctrl+l** and **Super+Shift+l** invoke {cmd:lock-session}. You may see both upper and lower case spellings of a letter. Read the modifiers in each row. The **Lock Screen** button in **Input & Power** acts immediately. Leave it alone for this exercise.
+Type `lock-session` in **Keybindings**. Compare the rows with `open-listener`. On a stock desktop {key:open-listener} opens the Listener. Add Ctrl or Shift to invoke {cmd:lock-session}. Look for {key:lock-session}. You may see both upper and lower case spellings of a letter. Read the modifiers in each row. The **Lock Screen** button in **Input & Power** acts immediately. Leave it alone for this exercise.
 
 Before relying on the prompt, check your keyboard layout with ordinary text. A changed layout can move the punctuation you need. The default {setting:lock-passphrase} is empty, so Return alone dismisses the stock prompt. With a passphrase, Escape clears the entry and Backspace removes one character. Return or keypad Enter checks what you've typed. A mismatch clears the entry and leaves the screen locked. Read [[settings#save|what gets saved]] before considering any change to this setting.
 
@@ -99,7 +100,7 @@ This Listener form takes four **keysyms**, the numbers XKB uses to identify a ke
 
 Expect the characters `a`, `é` and `λ`, followed by `NIL`. The first two numbers give the character directly. The third carries a Unicode value under a marker bit. The last means Return. {sym:keysym-character} leaves that one to the receiver.
 
-Now imagine Return arriving with the screen locked. {file:generix/lisp/session-input.lisp} checks the entry and calls {cmd:unlock-session} on success. In a text field the same key can submit a search. The editor might insert a line break. That division lets the session lock, toolkit, editor and [[terminals|terminal]] share character decoding while keeping their own rules for actions and modifiers. A dead key followed by a letter is a sequence. This decoder handles just one symbol at a time.
+Now imagine Return arriving with the screen locked. {file:generix/lisp/session-input.lisp} checks the entry and calls {cmd:unlock-session} on success. In a text field the same key can submit a search. The editor might insert a line break. That division lets the session lock, toolkit, editor and [[terminals|terminal]] share character decoding while keeping their own rules for actions and modifiers. A dead key followed by a letter is a sequence. This decoder handles one symbol at a time.
 
 ### What can the backend reach? {#backend}
 
