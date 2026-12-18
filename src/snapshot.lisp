@@ -21,7 +21,9 @@
   (when (probe-file root)
     (ignore-errors
       (let ((sha (git-output root "rev-parse" "--verify" "HEAD")))
-        (if (zerop (length (git-output root "status" "--porcelain" "--untracked-files=normal" "--" "*.lisp" "*.asd" "*.sexp" "*.c" "*.h" "*.cpp")))
+        ;; The book also cites build files and launchers with no extension.
+        ;; Let Git exclude ignored artifacts, never filter evidence by suffix.
+        (if (zerop (length (git-output root "status" "--porcelain" "--untracked-files=normal")))
             sha (concatenate 'string sha "+dirty"))))))
 
 (defun sources ()

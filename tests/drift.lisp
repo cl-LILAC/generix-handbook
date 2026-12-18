@@ -1,6 +1,17 @@
 (in-package #:generix-handbook)
 
 (defun run-drift-tests ()
+  (let* ((sha (make-string 40 :initial-element #\a))
+         (record (format nil "2026-12-17 generix@aaaaaaa lilac-os@~A" (subseq *os-revision* 0 7)))
+         (page (list :meta (list (cons "verified" record)))))
+    (assert (eq :current (verification-state page sha)))
+    (assert (eq :changed (verification-state page (concatenate 'string sha "+dirty"))))
+    (assert (eq :changed (verification-state page (make-string 40 :initial-element #\b))))
+    (let ((*os-revision* (make-string 40 :initial-element #\f)))
+      (assert (eq :changed (verification-state page sha))))
+    (setf (cdar (getf page :meta)) (format nil "2026-12-17 lilac-os@~A" *os-revision*))
+    (assert (eq :changed (verification-state page sha)))
+    (assert (eq :unverified (verification-state nil sha))))
   ;; Hunk positions refer to the old file. An insertion immediately before
   ;; or after a definition moves lines, but doesn't edit that definition.
   (let ((claim '(6 9 "sym:inspect")))

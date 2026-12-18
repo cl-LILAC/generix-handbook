@@ -23,7 +23,13 @@ assert.deepEqual(Object.keys(data.repos),Object.keys(roots));
 for (const [repo,sha] of Object.entries(data.repos)) {
   assert.match(sha,/^[0-9a-f]{40}$/,repo+" needs a clean revision");
   assert.ok(evidence.includes(sha),repo+" evidence has a different revision");
-  if (repo!=="lilac-os") assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
+  assert.ok(read("README.md").includes("https://github.com/cl-LILAC/"+repo+"/tree/"+sha),
+            "Update the public source link for "+repo);
+  if (repo!=="lilac-os") {
+    assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
+    assert.equal(git(repo,"status","--porcelain","--untracked-files=normal"),"",
+                 repo+" changed before publication");
+  }
 }
 function embedded(source) {
   const match=source.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);

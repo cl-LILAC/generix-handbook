@@ -26,6 +26,8 @@ make drift-os
 
 These commands read Git data. They don't fetch, check out, build or evaluate the candidate. With no `REV` the endpoint is the local repository's HEAD. Uncommitted changes are excluded. If your checkout is shallow, fetch the edition commit and the target first.
 
+A preview does load the local sources. Any tracked change or untracked file reported by Git in Generix, including a Makefile or launcher, marks the preview for review. Git ignores the normal build products. Before publication the edition check requires clean Generix and cl-side2 checkouts and matching revision links in the README.
+
 1. Start with **definition**. The diff touched lines inside a cited declaration, including its body. The report uses the old coordinates, so deletion still works. A key contributes its command and the global map. A renamed file counts as losing the old path.
 2. Check **file**. A chapter cites the whole file or a more precise location was unavailable. A C backend, a method implementing a protocol, or an OS handoff often needs this review.
 3. Scan **nearby**. The file changed elsewhere. The report groups these chapters so a large shared file doesn't bury direct evidence.

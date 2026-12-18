@@ -188,10 +188,12 @@
                 (getf widget :class))))))
 
 (defun verification-state (page revision)
-  (let ((recorded (field page "verified")))
+  (let* ((recorded (field page "verified"))
+         (revisions (when recorded (cdr (page-tokens recorded)))))
     (cond ((null recorded) :unverified)
           ((and (= (length revision) 40)
-                (loop for token in (cdr (page-tokens recorded))
+                (some (lambda (token) (starts-with "generix@" token)) revisions)
+                (loop for token in revisions
                       always (multiple-value-bind (repo short) (split-first #\@ token)
                                (let ((sha (cond ((equal repo "generix") revision)
                                                 ((equal repo "lilac-os") *os-revision*))))
