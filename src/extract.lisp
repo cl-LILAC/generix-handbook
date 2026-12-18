@@ -85,6 +85,8 @@
                      (incf line (count #\Newline text :start counted :end start))
                      (setf counted start)
                      (push (cons depth line) pending)
+                     (when (equal op "DEFSTRUCT")
+                       (push (list name pos start line) (gethash :structures names)))
                      (push (list op pos start line) (gethash name names)))))))
            (incf depth))
           (:close
@@ -97,6 +99,22 @@
                    (gethash (cdr (pop pending)) names) line))))
         (setf previous kind pos end)))
     names))
+
+(defun structure-accessor-line (symbol offset index)
+  "Link a default DEFSTRUCT reader to the form that generated it.
+The compiler must point to that exact form. A shared name prefix or a
+reference in the file is insufficient. Leave custom prefixes unlocated."
+  (when (and offset (symbolp symbol) (symbol-package symbol))
+    (loop for (name lower upper line) in (gethash :structures index)
+          when (<= lower offset upper) do
+            (let* ((type (find-symbol name (symbol-package symbol)))
+                   (class (and type (find-class type nil))))
+              (when (and (typep class 'structure-class)
+                         (loop for slot in (sb-mop:class-direct-slots class)
+                               thereis (equal (symbol-name symbol)
+                                              (concatenate 'string name "-"
+                                               (symbol-name (sb-mop:slot-definition-name slot))))))
+                (return line))))))
 
 (defun declaration-line (root source name kind &optional location)
   (when (and source (uiop:string-suffix-p source ".lisp"))
@@ -131,7 +149,9 @@
            (offset (when location (sb-introspect:definition-source-character-offset location)))
            (exact (and offset (find-if (lambda (entry) (<= (second entry) offset (third entry))) hits))))
       ;; A fallback needs a unique declaration of the right kind and name.
-      (fourth (or exact (and (null (rest hits)) (first hits)))))))
+      (or (fourth exact)
+          (and (eq kind :function) (structure-accessor-line name offset index))
+          (and (null (rest hits)) (fourth (first hits)))))))
 
 (defun registry-source (root path)
   (when path

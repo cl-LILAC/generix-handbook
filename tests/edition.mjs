@@ -51,7 +51,19 @@ for (const p of data.pages) {
 }
 assert.ok(data.pages.find(p=>p.id==="first-steps").covers.includes("cmd:open-handbook"));
 const studio=embedded(standalone);
-assert.deepEqual(studio.pages,data.pages.filter(p=>p.volume==="chroma"));
+// A single-volume download has no destination for a cross-volume link.
+// Check the exact text left in its place as well as the surrounding lesson.
+const studioPages=structuredClone(data.pages.filter(p=>p.volume==="chroma"));
+for (const p of studioPages) for (const line of p.lines) {
+  line.parts=line.parts.map(part=>{
+    if (part.kind!=="link") return part;
+    const target=data.pages.find(page=>page.id===part.target.split("#")[0]);
+    assert.ok(target,part.target);
+    if (target.volume==="chroma") return part;
+    return part.label+" (in "+data.volumes.find(v=>v.id===target.volume).label+")";
+  });
+}
+assert.deepEqual(studio.pages,studioPages);
 assert.deepEqual(studio.volumes,data.volumes.filter(v=>v.id==="chroma"));
 assert.deepEqual(studio.files,data.files.filter(f=>studio.pages.some(p=>p.examples.includes(f.name))));
 assert.deepEqual(studio.widgets,data.widgets);
@@ -64,7 +76,15 @@ assert.equal(data.files.length,new Set(data.pages.flatMap(p=>p.examples)).size);
 const anchors=new Map([["REFERENCE.md", new Set(
   [...reference.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m=>m[1]))]]);
 for (const [id,md] of books) {
-  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|mode|setting|tour|protocol|presentation|file|sym|glish|cli):|\{#[\w-]+\}/);
+  // Workbench teaches wiki links. The authoring lesson actually writes a
+  // reference and demonstrates a bad anchor. These examples must stay literal.
+  if (id==="workbench") assert.ok(md.includes("```text\n[[Lab/Run#checks|Run the checks]]\n```"));
+  if (id==="build") {
+    assert.ok(md.includes("After reading the title, {sym:%check-window-target}"));
+    assert.ok(md.includes("`[[windows]]` to `[[windows#invented-stop]]`"));
+  }
+  const prose=md.replace(/^```[^\n]*\n[\s\S]*?^```$/gm,"").replace(/`[^`\n]+`/g,"");
+  assert.doesNotMatch(prose, /\[\[|\{(?:cmd|key|app|mcp|mode|setting|tour|protocol|presentation|file|sym|glish|cli):|\{#[\w-]+\}/);
   // A chapter can explain this message. Only a generated block quote flags drift.
   assert.doesNotMatch(md, /^> \*\*Needs review\.\*\*/m);
   assert.equal(md.split("```").length%2,1);
@@ -218,7 +238,15 @@ for (const [id,md] of books) {
           ref.kind==="glish"?ref.target:ref.target.split(" ")[0].split(":").at(-1);
     assert.ok(identifier,"Empty declaration identifier at "+link);
     const expected=ref.kind==="mcp"?[identifier,identifier.replaceAll("_","-")]:[identifier];
-    assert.ok(expected.some(name=>sources.get(ref.source)[line-1]?.toLowerCase().includes(name.toLowerCase())),
+    const src=sources.get(ref.source), head=src[line-1]?.toLowerCase();
+    // An accessor can be defined by a simple DEFSTRUCT. Check both the
+    // structure at the reported line and its actual slot, skipping strings.
+    const def=ref.kind==="sym" && head?.match(/^\(defstruct\s+([\w-]+)\b/);
+    const fields=def && src.slice(line-1).join("\n").match(
+      /^\(defstruct\s+[\w-]+\s+(?:"(?:\\.|[^"\\])*"\s+)?([\s\w-]+)\)/i);
+    const generated=fields && fields[1].trim().toLowerCase().split(/\s+/)
+      .some(slot=>def[1]+"-"+slot===identifier.toLowerCase());
+    assert.ok(generated || expected.some(name=>head?.includes(name.toLowerCase())),
               identifier+" missing at "+link);
     lines++;
   }

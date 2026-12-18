@@ -22,7 +22,7 @@ covers:
   - file:lilac-init/lisp/socket.lisp
   - file:generix/apps/service-manager/backends.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be lilac-init@a2d78a9"
+verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Who answers lilac-ctl?
@@ -64,7 +64,7 @@ Read `parse-ctl-args` in {file:lilac-os/lisp/ctl.lisp}. The parser can turn argu
  :command :service :subcommand :inspect :name :wireplumber)
 ```
 
-The explicit socket wins. Without it the system default is `/run/cl-init/control.sock`. The user option normally uses `$XDG_RUNTIME_DIR/cl-init.sock`. If the helper can't supply a path, this parser even has a fallback of `/run/user/1000/cl-init.sock`. That numeric assumption is worth checking on a multi-user machine. The `--sexp` option requests a Lisp-readable reply.
+The explicit socket wins. Without it the system default is `/run/cl-init/control.sock`. The user option normally uses `$XDG_RUNTIME_DIR/cl-init.sock`. If the helper can't supply a path, the parser falls back to `cl-init.sock` in the runtime directory for UID `1000`. On a shared machine, compare that assumption with `id -u` before treating a reply as yours. The `--sexp` option requests a Lisp-readable reply.
 
 Put global options first. Swapping `--user services` to `services --user` produces a parser error. No permission change can make that input valid. You can use the parser to check a desktop client, too. Suppose [[services|Service Manager]] has picked the user supervisor. The direct connection breaks during a refresh. In {file:generix/apps/service-manager/backends.lisp}, `%lilac-cli-args-for-op` can rebuild the service listing as `--init-sock PATH --sexp services`. The socket is the one Service Manager chose. The switch for Lisp output tells the CLI to return a list the desktop can read. An empty list is a valid reply.
 
