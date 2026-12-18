@@ -16,7 +16,7 @@ covers:
   - sym:gbc-save-state
   - file:generix/apps/gbc-studio/gamepad-rewind.lisp
 requires: [libsameboy]
-verified: "2026-12-17 generix@1cf91a4"
+verified: "2026-12-17 generix@91d4aed"
 ---
 
 # Catch the knight before he moves
@@ -30,7 +30,7 @@ We’ll stop Slime Arena after it counts a new turn, watch the CPU enter the rou
 Use a fresh session of CHROMA Studio for this exercise. You’ll need the SameBoy emulator, an unused save slot and an empty list of debugger stops. **CLEAR ALL** removes every breakpoint and watchpoint. **S0** replaces any state in slot zero. If you have work in progress, use a separate machine or finish that work first.
 
 1. Choose **OPEN** → **CHROMA** → **Slime Arena** → **LOAD**. Press **RUN** if needed and let the four slimes move for a couple of seconds at **1x** without touching a direction. This fills some rewind history and gets us past the game’s startup writes.
-2. **PAUSE** and select **DEBUG** → **LAB** → **Memory** → **WRAM**. Find the row that begins `$C000`. Write down the first three bytes. The first is the game’s turn counter. The next two record the latest button sample and the one before it. Both should be zero.
+2. Press **PAUSE**. If the mode button already reads **DEBUG**, leave it there. Otherwise click it until it reads **DEBUG**. Open **LAB** → **Memory** → **WRAM**. Find the row that begins `$C000`. Write down the first three bytes. The first is the game’s turn counter. The next two record the latest button sample and the one before it. Both should be zero.
 3. Open **Breaks**. Check that the table is empty and press **S0**. Leave the game paused. We’ll come back to this exact point with **L0**.
 
 Here’s the prediction. If your first byte was `$0C`, its next value should be `$0D`. If yours was `$FF`, a one-byte counter rolls over to `$00`. We can let the debugger find the instruction that makes that change, even if we have never read the game code.
@@ -74,7 +74,7 @@ Late Right          0D    01    00    00    00    80     31
 No direction        0D    00    00    00    00    00     30
 ```
 
-The game counted the same turn in both runs. You changed its outcome by pressing Right **after** the counter advanced. The half pixel lives in the low byte of X. [[studio-frame]] shows how the next Right turns it into a whole pixel.
+The game counted the same turn in both runs. You changed its outcome by pressing Right **after** the counter advanced. The half pixel lives in the low byte of X. [[studio-frame|How a key press becomes a frame]] shows how the next Right turns it into a whole pixel.
 
 ### Go farther back
 
@@ -101,7 +101,11 @@ Find these lines in `MainLoop`. They are part of the cartridge definition.
 
 The watched write completes the increment. The following call goes to `ReadJoypad`. The instruction encoding explains the two PCs. In this build the bytes at `$092B` are `CD 4E 09`. The opcode `CD` means an unconditional call. The address comes low byte first, so `4E 09` means `$094E`. Execution will return to `$092E`, past those three bytes. Look at the stack pointer in **CPU** before and after the call. It should drop by two as the CPU saves that return address.
 
-At `$094E` the routine still has to copy the old sample into `prev-joypad` and read the joypad register. That’s why the late key press works. For a harder experiment, step through the routine with **STEP** until it has stored its sample in `$C001`. Start pressing Right only then. Predict which turn will first show the new bit before pressing **+1F**.
+At `$094E` the routine still has to copy the old sample into `prev-joypad` and read the joypad register. That’s why the late key press works.
+
+Try pressing Right one instruction too late. Pause, load **L0** and repeat the watchpoint and breakpoint steps to reach `$094E`. Press **CLEAR ALL**. Open **CPU** and use **STEP** with no direction held until the next instruction is the `RET` at the end of `ReadJoypad`. The preceding instruction has stored zero at `$C001`.
+
+Open **Memory** → **WRAM**. Click the game screen and hold Right through two presses of **F6**. Which turn gets the new bit? The first press finishes the turn with the zero already in memory. The second gives the game another chance to sample Right. Check for `01 00` at `$C001` and `$C002`, then release Right.
 
 ## System design
 
