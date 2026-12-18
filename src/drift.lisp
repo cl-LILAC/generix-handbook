@@ -8,8 +8,7 @@
   ;; cites the file as a whole, and any known definition ranges.
   (let ((files (make-hash-table :test #'equal)))
     (labels ((include-file (path &optional claim)
-               (unless (and path (or (starts-with "generix/" path)
-                                     (starts-with "lilac-os/" path)))
+               (unless (and path (project-key (split-first #\/ path)))
                  (error "Untracked source for ~a in ~a" claim (page-id page)))
                (let ((row (or (gethash path files)
                               (setf (gethash path files) (list path nil)))))
@@ -52,7 +51,7 @@
       (git-output root "rev-parse" "--verify" "--end-of-options"
                   (concatenate 'string name "^{commit}"))
     (error ()
-      (error "Cannot resolve ~S in ~A. Fetch the source history or set GENERIX_DIR or LILAC_OS_DIR." name root))))
+      (error "Cannot resolve ~S in ~A. Check the project directory and fetch the source history." name root))))
 
 (defun diff-git (root from to &rest args)
   ;; Use endpoints, not the merge base. Coordinates refer to the exact
@@ -117,17 +116,8 @@
         (dolist (path outside) (format out "  ~A~%" path)))
       (values direct whole outside (length nearby)))))
 
-(defun read-evidence (&optional (path (at-root "evidence.sexp")))
-  (with-open-file (in path :external-format :utf-8)
-    (with-standard-io-syntax
-      (let* ((*read-eval* nil) (data (read in)))
-        (unless (and (eql 1 (getf data :version)) (getf data :pages)
-                     (getf (getf data :sources) :generix) (eq :eof (read in nil :eof)))
-          (error "Invalid Handbook evidence file ~A" path))
-        data))))
-
 (defun report-drift (target &key (repo :generix) (path (at-root "evidence.sexp"))
-                                 (root (ecase repo (:generix *generix*) (:lilac-os *lilac-os*))))
+                                 (root (project-root repo)))
   (let* ((data (read-evidence path))
          (sources (getf data :sources))
          (pages (getf data :pages)))
@@ -144,7 +134,7 @@
       (when (eq repo :generix)
         (let ((side (revision *side2*)))
           (unless (equal side (getf sources :cl-side2))
-            (format t "cl-side2 is ~A (edition ~A). Check dependent code separately.~%"
+            (format t "cl-side2 is ~A (edition ~A). Check with drift-repo cl-side2.~%"
                     (or side "unavailable") (getf sources :cl-side2)))))
       (dolist (file (uiop:split-string diff :separator '(#\Nul)))
         (when (plusp (length file))

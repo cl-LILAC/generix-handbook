@@ -51,7 +51,7 @@ dialog.addEventListener("click", e => {
 function sourceLink(part,label) {
   const line=part["source-line"];
   const [repo,...parts]=part.source.split("/"), rev=book.repos[repo];
-  if (!["generix","lilac-os"].includes(repo) || !/^[a-f0-9]{40}$/.test(rev)) return el("code",label);
+  if (!Object.hasOwn(book.repos,repo) || !/^[a-z][a-z0-9-]*$/.test(repo) || parts.some(s=>!s || s==="." || s==="..") || !/^[a-f0-9]{40}$/.test(rev)) return el("code",label);
   const path=parts.map(encodeURIComponent).join("/");
   const a=link(label+" ↗", "https://github.com/cl-LILAC/"+repo+"/blob/"+rev+"/"+path+(line?"#L"+line:""));
   a.target="_blank";

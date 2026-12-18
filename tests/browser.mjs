@@ -78,9 +78,11 @@ try {
   await send("Page.navigate",{url:pathToFileURL("./build/index.html").href});
   await waitFor("document.querySelector('#chapter h1')");
   await delay(450);
-  assert.equal(await expr("$$('#page-list a').length"),13);
-  await check("depth===2 && page.id==='inside-generix' && allPages.length===25");
-  await check("!$('.review-note') && $$('#shelf a').length===2");
+  const expected=JSON.parse(fs.readFileSync("build/handbook.json","utf8"));
+  const countOf=id=>expected.pages.filter(p=>p.volume===id).length;
+  assert.equal(await expr("$$('#page-list a').length"),countOf("desktop"));
+  await check("depth===2 && page.id==='inside-generix' && allPages.length==="+expected.pages.length);
+  await check("!$('.review-note') && $$('#shelf a').length==="+expected.volumes.length);
   await check("$('.region.selected').title==='Clock'");
   await go("inside-generix#clock");
   await shot("desktop");
@@ -201,7 +203,7 @@ try {
 
   // Search every layer even from the shortest view. The link must reveal its result.
   await expr("buttons[0].click(); dispatchEvent(new KeyboardEvent('keydown',{key:'/'}))");
-  await check("dialog.open && $$('#results a').length===25");
+  await check("dialog.open && $$('#results a').length==="+expected.pages.length);
   await expr("const field=$('#details input'); field.value='<img src=x>'; field.oninput()");
   await check("!$('#details img') && !$('#results a')");
   await expr("field.value='chroma-hot-patch-palette'; field.oninput()");
@@ -239,7 +241,7 @@ try {
   await expr("$('#contents').click(); $('#details .shelf a:first-child').click()");
   await waitFor("page.id==='inside-generix' && !dialog.open");
   await expr("$('#contents').click()");
-  await check("dialog.open && $$('#details .book-nav a').length===13");
+  await check("dialog.open && $$('#details .book-nav a').length==="+countOf('desktop'));
   await expr("$('#close').click()");
   await shot("mobile");
   await expr("page.verification='changed';render()");
@@ -248,7 +250,7 @@ try {
   await waitFor("document.querySelector('#chapter h1') && allPages.length===12");
   await check("volume.id==='chroma' && $('#red') && !screens.has('clock') && !book.shortcuts.length");
   assert.deepEqual(faults,[]);
-  console.log("All 25 chapters passed at six widths. Search, history, layers, two volumes, maps, examples, diagrams and source links passed offline.");
+  console.log("All "+ids.length+" chapters passed at six widths. Search, history, layers, "+expected.volumes.length+" volumes, maps, examples, diagrams and source links passed offline.");
 } finally {
   for (const p of pending.values()) clearTimeout(p.timer);
   if (browser.pid && browser.exitCode===null && browser.signalCode===null) {

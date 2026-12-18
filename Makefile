@@ -6,8 +6,10 @@ export REV
 .PHONY: test lint snapshot check integration preview export show browser-test handbook-lint handbook-snapshot test-handbook handbook-preview handbook-export
 test:
 	$(HANDBOOK) test
-.PHONY: drift drift-os
-drift drift-os:
+.PHONY: drift drift-os drift-repo drift-all
+drift-repo:
+	$(HANDBOOK) $@ "$(REPO)" $${REV:+"$$REV"}
+drift drift-os drift-all:
 	$(HANDBOOK) $@ $${REV:+"$$REV"}
 lint handbook-lint:
 	$(HANDBOOK) lint

@@ -5,11 +5,9 @@ import path from "node:path";
 import {execFileSync} from "node:child_process";
 
 const read = name => fs.readFileSync(name,"utf8");
-const roots = {
-  generix:process.env.GENERIX_DIR || "../generix",
-  "cl-side2":process.env.CL_SIDE2_DIR || "../cl-side2",
-  "lilac-os":process.env.LILAC_OS_DIR || "../lilac-os"
-};
+const projects = ["generix","cl-side2","lilac-os","lilac-init","herbarium","side2d","cadrlet","glish","glisp","generix-font"];
+const roots = Object.fromEntries(projects.map(name=>[name,
+  process.env[name.replaceAll("-","_").toUpperCase()+"_DIR"] || "../"+name]));
 const data = JSON.parse(read("build/handbook.json"));
 const html = read("build/index.html"), standalone=read("build/chroma.html");
 const evidence=read("build/evidence.sexp");
@@ -18,14 +16,27 @@ const combined=[...books.values()].join("\n");
 const git=(repo,...args)=>execFileSync("git",["-C",roots[repo],...args],{encoding:"utf8"}).trim();
 assert.equal(data.schema,"generix-handbook-preview/2");
 assert.deepEqual([...books.keys()],["desktop","chroma"]);
-assert.equal(data.pages.length,25);
+// Check the authoring tree independently of the Lisp volume registry.
+function chapters(directory) {
+  return fs.readdirSync(directory,{withFileTypes:true}).flatMap(entry=>{
+    const source=path.join(directory,entry.name);
+    if (entry.isDirectory()) return chapters(source);
+    if (!entry.name.endsWith(".md")) return [];
+    return [read(source).match(/^id: ([a-z0-9-]+)$/m)[1]];
+  });
+}
+assert.deepEqual(data.pages.map(p=>p.id).sort(),chapters("pages").sort(),
+  "A page was skipped or included more than once");
+assert.equal(data.pages.length,new Set(data.pages.map(p=>p.id)).size);
+for (const v of data.volumes) assert.equal(data.pages.find(p=>p.volume===v.id)?.id,v.start,v.id);
 assert.deepEqual(Object.keys(data.repos),Object.keys(roots));
 for (const [repo,sha] of Object.entries(data.repos)) {
   assert.match(sha,/^[0-9a-f]{40}$/,repo+" needs a clean revision");
   assert.ok(evidence.includes(sha),repo+" evidence has a different revision");
   assert.ok(read("README.md").includes("https://github.com/cl-LILAC/"+repo+"/tree/"+sha),
             "Update the public source link for "+repo);
-  if (repo!=="lilac-os") {
+  git(repo,"cat-file","-e",sha+"^{commit}");
+  if (["generix","cl-side2"].includes(repo)) {
     assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
     assert.equal(git(repo,"status","--porcelain","--untracked-files=normal"),"",
                  repo+" changed before publication");
@@ -46,7 +57,8 @@ assert.deepEqual(studio.volumes,data.volumes.filter(v=>v.id==="chroma"));
 assert.deepEqual(studio.files,data.files.filter(f=>studio.pages.some(p=>p.examples.includes(f.name))));
 assert.deepEqual(studio.widgets,data.widgets);
 assert.equal(studio.layout.length+studio.shortcuts.length,0);
-assert.doesNotMatch(html+standalone+combined+evidence,/\/home\/|\/Users\/|\/run\/user\/|gbc\s+studio\b|chroma (lisp|visual studio)\b/i);
+const unsafe=(html+standalone+combined+evidence).match(/\/home\/|\/Users\/|\/run\/user\/|gbc\s+studio\b|chroma (lisp|visual studio)\b/i);
+assert.ok(!unsafe,"Check public text near "+unsafe?.[0]);
 for (const {name,text} of data.files) assert.equal(text,read("examples/"+name));
 assert.equal(data.files.length,new Set(data.pages.flatMap(p=>p.examples)).size);
 
@@ -73,7 +85,7 @@ for (const [id,md] of books) {
   assert.equal(here.length,md.split("[Back to contents]").length-1,id);
   for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
-const generated=new Set(["CHROMA.md","DESKTOP.md","reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp"]);
+const generated=new Set([...anchors.keys(),"reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp"]);
 function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (url.startsWith("https://")) continue;
@@ -133,23 +145,31 @@ for (const row of data.shortcuts) {
   assert.ok(line && row.chords.every(c=>line.includes(c)),row.label);
 }
 
-const sources=new Map(), osFiles=new Set();
+// Covers can cite a source without ever printing it in the Markdown.
+const sources=new Map();
+const trees=new Map(projects.map(name=>[name,new Set(
+  git(name,"ls-tree","-rz","--name-only",data.repos[name]).split("\0"))]));
+for (const [,source] of evidence.matchAll(/^\s+\("([a-z0-9-]+\/[^"]+)" (?:NIL|:WHOLE)/gm)) {
+  const [repo,...parts]=source.split("/");
+  assert.ok(trees.get(repo)?.has(parts.join("/")), "Missing evidence file "+source);
+}
+const cited=new Set();
 let total=0, lines=0;
 for (const [id,md] of books) {
   const refs=data.pages.filter(p=>p.volume===id).flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(t=>t.kind);
   const located=refs.filter(r=>!["anchor","link"].includes(r.kind));
-  const extras=id==="chroma"?[...new Map(data.widgets.map(w=>[w.id,w])).values()]:data.shortcuts;
+  const extras=id==="chroma"?[...new Map(data.widgets.map(w=>[w.id,w])).values()]:id==="desktop"?data.shortcuts:[];
   const expectedUrls=new Map();
   for (const ref of [...located,...extras]) {
-    assert.match(ref.source,/^(generix|lilac-os)\/[\w./-]+$/);
+    assert.match(ref.source,/^[a-z0-9-]+\/[\w./-]+$/);
     const [repo,...parts]=ref.source.split("/"), file=parts.join("/");
+    assert.ok(trees.get(repo)?.has(file),ref.source);
+    cited.add(repo);
     const line=ref["source-line"];
     const link="https://github.com/cl-LILAC/"+repo+"/blob/"+data.repos[repo]+"/"+file+(line?"#L"+line:"");
     expectedUrls.set(link,(expectedUrls.get(link)||0)+1);
     assert.ok(evidence.includes('"'+ref.source+'"'),"No evidence for "+ref.source);
     if (!sources.has(ref.source)) {
-      git(repo,"cat-file","-e",data.repos[repo]+":"+file);
-      if (repo==="lilac-os") osFiles.add(file);
       sources.set(ref.source,repo==="generix"?read(path.join(roots[repo],file)).split("\n"):[]);
     }
     if (ref.kind==="file") continue;
@@ -160,12 +180,12 @@ for (const [id,md] of books) {
     lines++;
   }
   const actualUrls=new Map();
-  for (const [,url] of md.matchAll(/\]\((https:\/\/github\.com\/cl-LILAC\/(?:generix|lilac-os)\/blob\/[^)]+)\)/g))
+  for (const [,url] of md.matchAll(/\]\((https:\/\/github\.com\/cl-LILAC\/[a-z0-9-]+\/blob\/[^)]+)\)/g))
     actualUrls.set(url,(actualUrls.get(url)||0)+1);
   assert.deepEqual(actualUrls,expectedUrls,id+" citation targets or counts");
   total+=refs.length;
 }
-assert.equal(osFiles.size,7);
+assert.ok(cited.has("lilac-os"));
 console.log(data.pages.length+" chapters, "+images.size+" captures, "+data.files.length+
             " example files, "+chords.length+" shortcuts, "+total+" references, "+lines+
-            " declaration links. Both books match their sources.");
+            " declaration links. Verified "+books.size+" books against "+projects.length+" source trees.");

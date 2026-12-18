@@ -13,7 +13,9 @@
   show ID [--reader user|hacker|designer]
   which FILE[:LINE] | SYMBOL | KIND:NAME
   drift [REV]           Compare the published edition to a Generix commit without loading it
-  drift-os [REV]        Compare World references to a lilac-os commit
+  drift-os [REV]        Compare against a lilac-os commit
+  drift-repo REPO [REV] Compare against a specific project, e.g. side2d
+  drift-all             Compare all cited projects to local HEADs
   lookup QUERY          Find text, page IDs and references
   preview [VOLUME]      Build build/index.html and GitHub editions
   export [VOLUME]       Write build/handbook.json for the preview reader
@@ -98,10 +100,23 @@ VOLUME defaults to all volumes. Choose desktop or chroma to work on one book.~%"
           ((not (or (and full (or (null rest) volume))
                     (and (equal cmd "test") (null rest))
                     (and (member cmd '("drift" "drift-os") :test #'equal) (<= (length rest) 1))
+                    (and (equal cmd "drift-repo") (<= 1 (length rest) 2) (project-key (first rest)))
+                    (and (equal cmd "drift-all") (null rest))
                     (equal cmd "lint")
                     (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
                     (and (equal cmd "show") rest (parse-depth (cdr rest)))))
            (help) (return-from main 2))
+          ((equal cmd "drift-repo")
+           (report-drift (second rest) :repo (project-key (first rest)))
+           (return-from main 0))
+          ((equal cmd "drift-all")
+           (let ((missing nil))
+             (dolist (repo (projects))
+               (handler-case (report-drift nil :repo repo)
+                 (error (e)
+                   (format *error-output* "~&~(~a~) unavailable. ~a~%" repo e)
+                   (push repo missing))))
+             (return-from main (if missing 1 0))))
           ((member cmd '("drift" "drift-os") :test #'equal)
            (report-drift (first rest) :repo (if (equal cmd "drift") :generix :lilac-os))
            (return-from main 0))
@@ -120,8 +135,9 @@ VOLUME defaults to all volumes. Choose desktop or chroma to work on one book.~%"
       (when (equal cmd "snapshot") (return-from main 0))
       (when stale
         (format *error-output* "Warning: snapshot may be stale. Run lilac-handbook snapshot.~%"))
-      (let* ((pages (page-list (and (equal cmd "lint") rest) volume))
-             (index (make-index pages snapshot)))
+      (let* ((all (page-list (and (equal cmd "lint") rest)))
+             (pages (if volume (volume-pages volume all) all))
+             (index (make-index all snapshot)))
         (cond
           ((member cmd '("lookup" "which") :test #'equal)
            (let* ((query (first rest))

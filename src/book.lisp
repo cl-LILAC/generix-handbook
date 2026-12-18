@@ -142,29 +142,33 @@
                       name (remove #\Newline (remove #\Return encoded))))))))
     (write-line "</template>" out)))
 
-(defun source-url (record generix-revision)
-  ;; The repo comes from the checked registry or the pinned World sources.
-  (let* ((source (getf record :source))
-         (os (member source *os-files* :test #'equal))
-         (revision (if os *os-revision* generix-revision)))
-    (when (and source (or os (starts-with "generix/" source))
-               (= 40 (length revision)) (every (lambda (c) (digit-char-p c 16)) revision)
-               (every (lambda (c) (or (alphanumericp c) (find c "/._-"))) source))
+(defun source-url (record revisions)
+  (let ((source (getf record :source)))
+    (when source
       (multiple-value-bind (repo path) (split-first #\/ source)
-        (format nil "https://github.com/cl-LILAC/~a/blob/~a/~a~@[#L~D~]"
-                repo revision path (getf record :source-line))))))
+        (let ((sha (getf revisions (project-key repo))))
+          (when (and (commit-id-p sha) path
+                     (every (lambda (c) (or (alphanumericp c) (find c "/._-"))) path)
+                     (not (intersection '("." ".." "") (uiop:split-string path :separator '(#\/))
+                                        :test #'equal)))
+            (format nil "https://github.com/cl-LILAC/~a/blob/~a/~a~@[#L~D~]"
+                    repo sha path (getf record :source-line))))))))
 
 (defun md-anchor (id &optional anchor)
   (format nil "chapter-~A~@[-~A~]" id anchor))
 
-(defun md-reference (ref index revision out)
+(defun md-reference (ref index revision out volume)
   (let* ((kind (getf ref :kind)) (target (getf ref :target))
          (record (resolve-reference index kind target))
          (label (or (getf ref :label) (getf record :label) target)))
     (cond
       ((equal kind "anchor"))
       ((equal kind "link")
-       (format out "[~A](#~A)" label (md-anchor (getf record :page) (getf record :anchor))))
+       (let ((destination (getf record :volume)))
+         (format out "[~A](~A#~A)" label
+                 (if (equal volume destination) ""
+                     (getf (volume-by-id destination) :output))
+                 (md-anchor (getf record :page) (getf record :anchor)))))
       (t
        (let ((url (source-url record revision))
              (show (if (and (not (getf ref :label)) (not (equal "app" kind)))
@@ -189,17 +193,21 @@
                 (if url (format nil "[`:~A`](~A)" id url) (format nil "`:~A`" id))
                 (getf widget :class))))))
 
-(defun verification-state (page revision)
+(defun verification-state (page sources)
+  "Check every recorded revision and require one for each project cited."
   (let* ((recorded (field page "verified"))
-         (revisions (when recorded (cdr (page-tokens recorded)))))
+         (pins (when recorded (cdr (page-tokens recorded))))
+         (refs (append (mapcar #'cover-ref (covers page)) (getf page :refs)))
+         (required (cons "generix"
+                         (loop for ref in refs when (equal "file" (getf ref :kind))
+                               collect (split-first #\/ (getf ref :target))))))
     (cond ((null recorded) :unverified)
-          ((and (= (length revision) 40)
-                (some (lambda (token) (starts-with "generix@" token)) revisions)
-                (loop for token in revisions
+          ((and (subsetp required (mapcar (lambda (token) (split-first #\@ token)) pins)
+                         :test #'equal)
+                (loop for token in pins
                       always (multiple-value-bind (repo short) (split-first #\@ token)
-                               (let ((sha (cond ((equal repo "generix") revision)
-                                                ((equal repo "lilac-os") *os-revision*))))
-                                 (and sha short (>= (length short) 7)
+                               (let ((sha (getf sources (project-key repo))))
+                                 (and (commit-id-p sha) short (>= (length short) 7)
                                       (starts-with short sha)))))) :current)
           (t :changed))))
 
@@ -256,7 +264,7 @@
            (when heading (write-char #\# out))
            (let ((body (with-output-to-string (s)
                          (map-inline (lambda (part ref)
-                                       (if ref (md-reference ref index revision s)
+                                       (if ref (md-reference ref index revision s (getf page :volume))
                                            (write-string part s)))
                                      page line))))
              (write-line (if anchors (string-right-trim " " body) body) out))))
@@ -272,15 +280,15 @@
 
 (defun write-book (volume pages index snapshot widgets)
   "Produce a GitHub edition next to the offline edition, from the same checked pages."
-  (let ((revision (getf (getf snapshot :sources) :generix))
+  (let ((revision (getf snapshot :sources))
         (seen (make-hash-table :test 'equal)))
     (write-atomically (at-root (concatenate 'string "build/" (getf volume :output)))
       (lambda (out)
         (format out "<!-- Generated from pages/ by make preview. Edit the chapter sources. -->~%~%")
         (format out "# ~A~%~%" (getf volume :title))
-        (format out "Generix Handbook · Draft · Generix `~A`" (subseq (or revision "unknown") 0 7))
+        (format out "Generix Handbook · Draft · Generix `~A`" (subseq (or (getf revision :generix) "unknown") 0 7))
         (when (equal "desktop" (getf volume :id))
-          (format out " · LILAC OS `~A`" (subseq *os-revision* 0 7)))
+          (format out " · LILAC OS `~A`" (subseq (getf revision :lilac-os) 0 7)))
         (format out "~%~%")
         (format out "~A " (getf volume :intro))
         (format out "Each chapter begins at the controls. **Under the hood** follows the Lisp. **System design** asks where the behavior belongs.~%~%")

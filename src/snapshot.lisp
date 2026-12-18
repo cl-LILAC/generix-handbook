@@ -1,14 +1,38 @@
 (in-package #:generix-handbook)
 
-;; World crosses a repository boundary. Reference these public files at a
-;; fixed revision, without loading a host daemon or requiring a third checkout
-;; for a preview. The release test verifies the paths with git cat-file.
-(defparameter *os-revision* "04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b")
-(defparameter *os-files*
-  '("lilac-os/lisp/world-client.lisp" "lilac-os/lisp/world-commands.lisp"
-    "lilac-os/lisp/hostd.lisp" "lilac-os/lisp/world-storage.lisp"
-    "lilac-os/lisp/build.lisp" "lilac-os/scripts/build-generix-core.lisp"
-    "lilac-os/docs/save-world.md"))
+;; The only projects loaded into the registry process are Generix and its
+;; Lisp client. Read the other trees as Git objects at the reviewed commits.
+(defparameter *companion-revisions*
+  '(:lilac-os "04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b"
+    :lilac-init "a2d78a9887461ca42d15274c1058ac412aad4fa7"
+    :herbarium "cfe252660a02ac046a4a5e58867d3ba434ddc528"
+    :side2d "4ffd5c9421a1cb672daa85edb82420dd05dcbd68"
+    :cadrlet "d8acd8967f9d8f109877c924e6abb4a5213da50e"
+    :glish "099750024ea4c99141be79d551ba6fdd9a472d27"
+    :glisp "4613e5899ab5fb0803ad2179d03ad843c779e0be"
+    :generix-font "21017a38765e1bda5b551de32589a9eb17b606c6"))
+
+(defun projects ()
+  (list* :generix :cl-side2
+         (loop for (name) on *companion-revisions* by #'cddr collect name)))
+
+(defun project-key (name)
+  ;; Do not turn an arbitrary command-line argument or file prefix into
+  ;; a pathname, environment variable or interned symbol.
+  (find name (projects) :test #'equal :key #'string-downcase))
+
+(defun project-root (key)
+  (case key
+    (:generix *generix*)
+    (:cl-side2 *side2*)
+    (:lilac-os *lilac-os*)
+    (otherwise
+     (unless (member key (projects)) (error "Unknown project ~S" key))
+     (repo-dir (format nil "~A_DIR" (substitute #\_ #\- (symbol-name key)))
+               (format nil "../~(~A~)/" key)))))
+
+(defun commit-id-p (id)
+  (and (stringp id) (= 40 (length id)) (every (lambda (c) (digit-char-p c 16)) id)))
 
 ;; One private, derived cache per checkout. Never put printed Lisp objects,
 ;; absolute paths, or the runtime setting values into web output.
@@ -27,7 +51,40 @@
             sha (concatenate 'string sha "+dirty"))))))
 
 (defun sources ()
-  (list :generix (revision *generix*) :cl-side2 (revision *side2*) :lilac-os *os-revision*))
+  (list* :generix (revision *generix*) :cl-side2 (revision *side2*) *companion-revisions*))
+
+(defun read-evidence (&optional (path (at-root "evidence.sexp")))
+  (with-open-file (in path :external-format :utf-8)
+    (with-standard-io-syntax
+      (let* ((*read-eval* nil) (data (read in)))
+        (unless (and (eql 1 (getf data :version)) (getf data :pages)
+                     (getf (getf data :sources) :generix) (eq :eof (read in nil :eof)))
+          (error "Invalid Handbook evidence file ~A" path))
+        data))))
+
+(defun published-files (data repo sha)
+  "In a minimal checkout, admit only paths previously checked at the very same commit."
+  (when (equal sha (getf (getf data :sources) repo))
+    (let ((prefix (format nil "~(~A~)/" repo)))
+      (remove-duplicates
+       (loop for (nil . rows) in (getf data :pages)
+             append (loop for (path) in rows when (starts-with prefix path) collect path))
+       :test #'equal))))
+
+(defun project-files (key paths)
+  (loop for file in (uiop:split-string paths :separator '(#\Nul))
+        when (plusp (length file)) collect (format nil "~(~A~)/~A" key file)))
+
+(defun source-files ()
+  (let ((evidence (when (probe-file (at-root "evidence.sexp")) (read-evidence))))
+    (append
+     (loop for key in '(:generix :cl-side2) append
+       (project-files key (git-output (project-root key) "ls-files" "-z")))
+     (loop for (key sha) on *companion-revisions* by #'cddr
+           for root = (project-root key)
+           for files = (and (probe-file root)
+                            (ignore-errors (git-output root "ls-tree" "-rz" "--name-only" sha)))
+           append (if files (project-files key files) (published-files evidence key sha))))))
 
 (defun stale-p (snapshot)
   ;; Two different edits can both look like HEAD+dirty. Warn for either one.
@@ -62,12 +119,8 @@
       (asdf:load-system :generix :verbose nil)
       (load (at-root "src/extract.lisp")))
     (let* ((records (funcall (symbol-function 'extract-records) (truename *generix*)))
-           (files (uiop:split-string (git-output *generix* "ls-files" "-z")
-                                     :separator '(#\Nul)))
            (snapshot (list :version 1 :sources before :records records
-                           :files (append *os-files*
-                                          (loop for f in files when (plusp (length f))
-                                                collect (concatenate 'string "generix/" f))))))
+                           :files (source-files))))
       (unless (equal before (sources))
         (error "Source versions changed during extraction. Retry with a consistent checkout."))
       (when test

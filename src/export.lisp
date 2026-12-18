@@ -30,20 +30,25 @@
                    (emit-json key out) (write-char #\: out) (emit-json datum out))
           (write-char #\} out))))
 
-(defun preview-line (page line index)
+(defun preview-line (page line index included)
   (let ((parts nil))
     (map-inline
      (lambda (text ref)
        (if ref
            (let* ((kind (getf ref :kind)) (target (getf ref :target))
                   (record (resolve-reference index kind target)))
-             (push (list :kind kind :target target
+             ;; A one-volume reader cannot navigate outside its own data.
+             (if (and (equal kind "link")
+                      (not (find (getf record :page) included :key #'page-id :test #'equal)))
+                 (push (format nil "~A (in ~A)" (or (getf ref :label) (getf record :label))
+                               (getf (volume-by-id (getf record :volume)) :label)) parts)
+                 (push (list :kind kind :target target
                          :label (or (getf ref :label) (getf record :label) text)
                          :source (getf record :source)
                          :source-line (getf record :source-line)
                          :doc (getf record :doc) :owner (getf record :owner)
                          :chords (coerce (getf record :chords) 'vector))
-                   parts))
+                       parts)))
            (push text parts)))
      page line)
     (list :layer (getf line :layer) :kind (getf line :kind)
@@ -81,13 +86,13 @@
                       (list :id (page-id page) :label (field page "label")
                             :volume (getf page :volume) :group (volume-group page)
                             :verified (field page "verified")
-                            :verification (verification-state page (getf (getf snapshot :sources) :generix))
+                            :verification (verification-state page (getf snapshot :sources))
                             :title (field page "title") :part (field page "part")
                             :status (field page "status") :precis (field page "precis")
                             :covers (coerce (covers page) 'vector)
                             :examples (coerce (examples-for (page-id page)) 'vector)
                             :figures (preview-figures (page-id page))
-                            :lines (map 'vector (lambda (l) (preview-line page l index))
+                            :lines (map 'vector (lambda (l) (preview-line page l index pages))
                                         (getf page :lines))))
                     pages)))
 

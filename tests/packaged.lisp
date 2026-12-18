@@ -34,5 +34,7 @@
       (uiop:run-program (list "cmp" (namestring file)
                               (namestring (merge-pathnames relative (merge-pathnames "handbook/edition/" root))))
                         :output t :error-output t)))
-  (assert (equal "25" answer) () "~S" answer)
+  (let ((chapters (count-if (lambda (line) (uiop:string-prefix-p " (\"" line))
+                             (uiop:read-file-lines "evidence.sexp"))))
+    (assert (and (plusp chapters) (equal (write-to-string chapters) answer)) () "~S" answer))
   (format t "PASS relocated desktop loads all ~A chapters and decodes every figure in its own generation.~%" answer))

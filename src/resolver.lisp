@@ -45,7 +45,7 @@
        (multiple-value-bind (id anchor) (split-first #\# target)
          (let ((page (first (gethash id (index-pages index)))))
            (if (and page (or (null anchor) (page-has-anchor-p page anchor)))
-               (list :label (field page "label") :page id :anchor anchor)
+               (list :label (field page "label") :page id :anchor anchor :volume (getf page :volume))
                (missing)))))
       ((not (index-snapshot-p index)) (values nil nil))
       ((equal kind "file")

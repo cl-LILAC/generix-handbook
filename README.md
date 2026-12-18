@@ -56,6 +56,16 @@ Click one green slime and turn it yellow. All four change color. Export the cart
 
 These are draft books. This edition uses [Generix bb92f7f](https://github.com/cl-LILAC/generix/tree/bb92f7fc5d30ae69130832fee57c619232a9b6e3), [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
 
-From a Handbook checkout with SBCL, Git and sibling sources, use `make drift` for Generix or `make drift-os` for LILAC OS. The report compares commits with the [published source ranges](evidence.sexp) without loading the new code. For a reverse lookup even without the sources, try `bin/lilac-handbook which lisp/world.lisp:157`.
+From a Handbook checkout with SBCL, Git and sibling sources, use `make drift` for Generix or `make drift-os` for LILAC OS. The report compares commits with the [published source ranges](evidence.sexp) without loading the new code. For another project, use `make drift-repo REPO=side2d`. For a reverse lookup even without the sources, try `bin/lilac-handbook which lisp/world.lisp:157`.
+
+The following projects supply the other end of the examples. These links open the exact revisions used here.
+
+- [lilac-init a2d78a9](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7)
+- [herbarium cfe2526](https://github.com/cl-LILAC/herbarium/tree/cfe252660a02ac046a4a5e58867d3ba434ddc528)
+- [side2d 4ffd5c9](https://github.com/cl-LILAC/side2d/tree/4ffd5c9421a1cb672daa85edb82420dd05dcbd68)
+- [cadrlet d8acd89](https://github.com/cl-LILAC/cadrlet/tree/d8acd8967f9d8f109877c924e6abb4a5213da50e)
+- [glish 0997500](https://github.com/cl-LILAC/glish/tree/099750024ea4c99141be79d551ba6fdd9a472d27)
+- [glisp 4613e58](https://github.com/cl-LILAC/glisp/tree/4613e5899ab5fb0803ad2179d03ad843c779e0be)
+- [generix-font 21017a3](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6)
 
 [Build, test or update a book](CONTRIBUTING.md) · [Review the repairs and remaining questions](INVESTIGATIONS.md)
