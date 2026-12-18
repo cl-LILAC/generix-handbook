@@ -48,13 +48,15 @@ system-offline:
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
-.PHONY: desktop-smoke world-test packaged-test try-desktop try-train
+.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train
 try-train:
 	sh examples/try-train.sh
 try-desktop:
 	sh examples/try-desktop.sh
 desktop-smoke:
 	sh tests/workspace.sh
+scenes-test:
+	sh tests/workspace.sh scenes
 world-test:
 	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
 packaged-test:

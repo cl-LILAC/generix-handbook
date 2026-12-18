@@ -80,6 +80,37 @@
      ("review" "World" "A disposable desktop offers one REPL definition for review. The running generation is gen-001. Record would write the form to the fork."))
     ("calendar" "agenda"
      ("agenda" "Calendar" "Leap day with one appointment. The new daily note indicator means the note has yet to be created."))
+    ("workbench" "examiner"
+     ("examiner" "Examiner" "The filter leaves one command. Its documentation and the Open Source button come from the running Workbench."))
+    ("workbench" "split"
+     ("workbench-split" "Find the call" "Read down from the highlighted definition at left to (display-docs app (docs-section app)). The right pane still has the same filter."))
+    ("epoch" "map"
+     ("epoch-map" "A sample inventory" "The selected desktop is local-008. The two desktop headings still read gen-007. Which change is actually scheduled?"))
+    ("pixels" "bands"
+     ("pixels" "Two inks" "The fourth pick lands on a single coral square at (12, 9). Read A:128 beside the swatch. The other three samples share one RGB value."))
+    ("lispcalc" "stack"
+     ("divide" "Divide by zero" "The error appears at the foot of the window. The input still says 0, X still holds 50/3 and the paper tape still has just one entry."))
+    ("hardware-rack" "mock"
+     ("mixer" "Mock hardware" "Studio monitors are at 72%. Music Player has its own 85% slider. Voice Chat is silent with a level of 65%."))
+    ("lispamp" "demo"
+     ("deck" "Demo deck" "MOCK identifies the source. The deck is paused 2 minutes and 47 seconds into a simulated track."))
+    ("quota" "reset"
+     ("quota-before" "Before reset" "Short has 12% and Long has 67% left. Reserve shows zero. Which value reached the panel ring?")
+     ("quota-after" "61 seconds later" "Short now shows 100%. The ring takes 67% from Long and the label warns that the sample is stale. No new data arrived."))
+    ("switchyard" "cedar"
+     ("cedar" "Three status words" "On this invented fleet, the host name contains lab. Follow the same device into Leases.")
+     ("leases-filtered" "Where did Cedar go?" "The Filter field still contains LaB. It hides both rows on this tab.")
+     ("leases" "Filter cleared" "Cedar is held by Team Blue. Pocket has a suspect lease. Neither row is an invitation to connect."))
+    ("switchyard" "offline"
+     ("lease-read" "A failed read" "The two rows look just like the previous sample. The line below them says they came from the last successful read."))
+    ("services" "find"
+     ("failed" "One failed service" "On the mock machine Syncthing is enabled. Its process ID is missing. The last log line ties the failed starts to fault 1."))
+    ("services" "ack"
+     ("pending" "Before Mark Failed" "The simulated supervisor has one decision pending. Note the 1 FAIL in the top strip.")
+     ("acknowledged" "After Mark Failed" "The pending list is empty. The top strip still says 1 FAIL."))
+    ("hacker-news" "identity"
+     ("waiting" "Before the current reply" "The first response for the invented compiler story has arrived. The reader refused to clip it and still says Loading.")
+     ("replies" "After the current reply" "Two replies are visible. The second is a child of the first, so the count of top-level comments is one."))
     ("architecture" "cancel"
      ("paint-meter" "Paint Meter" "The Listener reports a 702 × 776 surface. Paint Meter sees 690 × 739 inside the frame. One layout, three paints and three uploads have occurred since the baseline."))
     ("chroma" "look"

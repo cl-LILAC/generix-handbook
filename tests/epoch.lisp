@@ -1,5 +1,20 @@
 (in-package #:generix-handbook)
 
+(defun epoch-inventory ()
+  (copy-tree
+   '(:provider :world
+     :status (:running "gen-007" :active "gen-007" :known-good "gen-007"
+              :os-snapshot "os-001")
+     :desktops ((:id "gen-007" :running-p t :active-p t :known-good-p t
+                 :metadata (:origin :image))
+                (:id "local-008" :scope :user :metadata
+                 (:origin :local :parent "gen-007" :os-snapshot "os-001"
+                  :os-restore-id "tag-a")))
+     :forks ((:id "gen-007" :path "/example/gen-007/"))
+     :snapshots ((:id "os-001" :boot-mode :writable :restore-mode :read-only
+                  :metadata (:restore-subvol "@restore-points/os-001" :restore-id "tag-a"))
+                 (:id "os-002" :active-p t :boot-mode :writable)))))
+
 (defun run-epoch-tests ()
   "Inspect real Epoch controls over a private inventory. Never apply a host plan."
   (let* ((generix.session:*active-session* nil)
@@ -14,20 +29,7 @@
          (generix.world::*world-message* "")
          (generix.world::*world-error-p* nil)
          (generix.world::*world-revision* 0)
-         (inventory
-           (copy-tree
-            '(:provider :world
-              :status (:running "gen-007" :active "gen-007" :known-good "gen-007"
-                       :os-snapshot "os-001")
-              :desktops ((:id "gen-007" :running-p t :active-p t :known-good-p t
-                          :metadata (:origin :image))
-                         (:id "local-008" :scope :user :metadata
-                          (:origin :local :parent "gen-007" :os-snapshot "os-001"
-                           :os-restore-id "tag-a")))
-              :forks ((:id "gen-007" :path "/example/gen-007/"))
-              :snapshots ((:id "os-001" :boot-mode :writable :restore-mode :read-only
-                           :metadata (:restore-subvol "@restore-points/os-001" :restore-id "tag-a"))
-                          (:id "os-002" :active-p t :boot-mode :writable)))))
+         (inventory (epoch-inventory))
          (app (make-instance 'generix.epoch:epoch-app :snapshot inventory :auto-load nil))
          (child (generix.epoch::desktop app "local-008"))
          (point (generix.epoch::os-row app "os-001")))

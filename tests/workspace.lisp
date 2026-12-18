@@ -343,16 +343,21 @@
   (generix-handbook::run-lisp-machine-workspace
    session (lambda (s win) (declare (ignore win)) (capture s "paint-meter"))))
 
-(let* ((generix.sound:*sound-player-command* nil)
-       (generix.settings:*auto-save-config-p* nil)
-       (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
-                                        :launch-inspector-p nil :launch-listener-p t)))
-  (unwind-protect (progn (run-through session) (check-nested session) (check-reader session))
-    (destroy-desktop-session session)))
+(defun run-desktop-checks ()
+  (let* ((generix.sound:*sound-player-command* nil)
+         (generix.settings:*auto-save-config-p* nil)
+         (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
+                                          :launch-inspector-p nil :launch-listener-p t)))
+    (unwind-protect (progn (run-through session) (check-nested session) (check-reader session))
+      (destroy-desktop-session session)))
 
-;; Use a fresh Listener with the stock layout for the area comparison.
-(let* ((generix.sound:*sound-player-command* nil)
-       (generix.settings:*auto-save-config-p* nil)
-       (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
-                                        :launch-inspector-p nil :launch-listener-p t)))
-  (unwind-protect (run-meter session) (destroy-desktop-session session)))
+  ;; Use a fresh Listener with the stock layout for the area comparison.
+  (let* ((generix.sound:*sound-player-command* nil)
+         (generix.settings:*auto-save-config-p* nil)
+         (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
+                                          :launch-inspector-p nil :launch-listener-p t)))
+    (unwind-protect (run-meter session) (destroy-desktop-session session))))
+
+(if (equal (uiop:command-line-arguments) '("scenes"))
+    (load (generix-handbook::at-root "tests/scenes.lisp"))
+    (run-desktop-checks))

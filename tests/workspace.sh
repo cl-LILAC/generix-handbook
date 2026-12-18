@@ -18,4 +18,4 @@ env -u DISPLAY -u WAYLAND_DISPLAY -u GENERIX_MCP_SOCKET -u DBUS_SESSION_BUS_ADDR
     HOME="$private" XDG_CONFIG_HOME="$private/config" XDG_RUNTIME_DIR="$private/run" \
     XDG_DATA_HOME="$private/data" XDG_CACHE_HOME="$root/build/workspace-cache" \
     GENERIX_DIR="$generix" CL_SIDE2_DIR="$side2" GENERIX_HANDBOOK_DIR="${GENERIX_HANDBOOK_DIR:-$root}" WLR_RENDERER=pixman \
-    sbcl --noinform --no-sysinit --no-userinit --script "$root/tests/workspace.lisp"
+    sbcl --noinform --no-sysinit --no-userinit --script "$root/tests/workspace.lisp" "$@"

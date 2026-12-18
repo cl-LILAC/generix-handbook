@@ -1,5 +1,20 @@
 (in-package #:generix-handbook)
 
+(defun quota-sample-data ()
+  "{\"schema_version\":1,\"providers\":[
+                  {\"id\":\"codex\",\"model\":\"Demo\",\"plan\":\"Test\",\"source_host\":\"oak\",
+                   \"quota_captured_at\":1000,\"captured_at\":8199,\"items\":[
+                    {\"key\":\"short\",\"label\":\"Short\",\"kind\":\"percent\",\"available\":true,
+                     \"remaining_pct\":55,\"raw_remaining_pct\":12,\"resets_at\":8260},
+                    {\"key\":\"long\",\"label\":\"Long\",\"kind\":\"percent\",\"available\":true,
+                     \"remaining_pct\":67,\"resets_at\":9000},
+                    {\"key\":\"reserve\",\"label\":\"Reserve\",\"kind\":\"percent\",\"available\":true,
+                     \"remaining_pct\":0,\"primary\":false},
+                    {\"key\":\"unknown\",\"label\":\"Other\",\"kind\":\"percent\",\"available\":false,
+                     \"remaining_pct\":0},
+                    {\"key\":\"credits\",\"label\":\"Credits\",\"kind\":\"credits\",\"available\":true,
+                     \"display_value\":\"8 units\"}]}]}")
+
 (defun run-quota-tests ()
   "Use only in-memory JSON, a private model and offscreen rendering."
   (let* ((provider (make-instance 'generix.ai-quota:ai-quota-provider
@@ -12,19 +27,7 @@
          (generix.ai-quota::*snapshot-ino* -1)
          (generix.ai-quota::*snapshot-mtime* -1)
          (generix.ai-quota::*snapshot-size* -1)
-         (text "{\"schema_version\":1,\"providers\":[
-                  {\"id\":\"codex\",\"model\":\"Demo\",\"plan\":\"Test\",\"source_host\":\"oak\",
-                   \"quota_captured_at\":1000,\"captured_at\":8199,\"items\":[
-                    {\"key\":\"short\",\"label\":\"Short\",\"kind\":\"percent\",\"available\":true,
-                     \"remaining_pct\":55,\"raw_remaining_pct\":12,\"resets_at\":8260},
-                    {\"key\":\"long\",\"label\":\"Long\",\"kind\":\"percent\",\"available\":true,
-                     \"remaining_pct\":67,\"resets_at\":9000},
-                    {\"key\":\"reserve\",\"label\":\"Reserve\",\"kind\":\"percent\",\"available\":true,
-                     \"remaining_pct\":0,\"primary\":false},
-                    {\"key\":\"unknown\",\"label\":\"Other\",\"kind\":\"percent\",\"available\":false,
-                     \"remaining_pct\":0},
-                    {\"key\":\"credits\",\"label\":\"Credits\",\"kind\":\"credits\",\"available\":true,
-                     \"display_value\":\"8 units\"}]}]}"))
+         (text (quota-sample-data)))
     (labels ((install (json)
                (generix.ai-quota::install-snapshot (generix.ai-quota:parse-json json)))
              (advance (now) (generix.ai-quota::update-provider provider now))

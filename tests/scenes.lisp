@@ -1,0 +1,226 @@
+;;;; Loaded by tests/workspace.lisp in the private HOME created by workspace.sh.
+;;;; The pictures come from the real compositor. Providers and histories are fixtures.
+(in-package #:handbook.workspace)
+
+(dolist (name '("pixels" "quota" "switchyard" "epoch"))
+  (load (generix-handbook::at-root (format nil "tests/~A.lisp" name))))
+
+(defpackage #:handbook.scenes
+  (:use #:cl #:generix.ui #:generix.windows #:generix.protocol #:generix.session)
+  (:import-from #:handbook.workspace #:advance #:capture #:press #:click-node)
+  (:local-nicknames (#:book #:generix-handbook) (#:wb #:generix.workbench)
+                    (#:sy #:generix.switchyard-app) (#:hn #:generix.hacker-news)
+                    (#:sm #:generix.service-manager) (#:q #:generix.ai-quota)
+                    (#:calc #:generix.lispcalc) (#:epoch #:generix.epoch)))
+(in-package #:handbook.scenes)
+
+(defun picture (session name)
+  (assert (some #'native-window-live-p (session-native-windows session)))
+  (capture session name)
+  (format t "~&[PASS] ~A~%" name))
+
+(defun close-shot (session win)
+  (when (native-window-live-p win)
+    (invoke-command 'close-window (window-entry win))
+    (advance session 3))
+  (assert (not (native-window-live-p win))))
+
+(defun call-with-window (session app id visit)
+  (let ((win (make-native-lisp-window (session-engine session) app :app-id id)))
+    (unwind-protect
+         (progn
+           (push win (session-native-windows session))
+           (assert (reveal-window win))
+           (advance session 6)
+           (funcall visit win))
+      (close-shot session win))))
+
+(defun show (session app id &optional (name id))
+  (call-with-window session app id (lambda (win) (declare (ignore win)) (picture session name))))
+
+(defun measurements (session)
+  (let* ((app (make-instance 'generix.image-studio:image-viewer-app :image (book::handbook-pixels-image))))
+    (call-with-window
+     session app "image-viewer"
+     (lambda (win)
+       (book::prepare-pixels-shot app)
+       (setf (native-window-dirty-p win) t)
+       (assert (= 4 (length (generix.image-studio::viewer-swatches app))))
+       (picture session "pixels"))))
+  (let ((app (make-instance 'calc:lispcalc-app)))
+    (assert (eql 50/3 (calc:calc-submit app "1000/60")))
+    (calc::toggle-rpn app)
+    (calc::set-input app "0")
+    (assert (null (calc::operate app :/)))
+    (assert (equal '(50/3) (calc:calc-stack app)))
+    (show session app "lispcalc" "divide"))
+  (let ((mock (make-instance 'generix.hardware-rack:mock-hardware-backend)))
+    (show session (make-instance 'generix.hardware-rack:hardware-rack-app :backend mock)
+          "hardware-rack" "mixer"))
+  (let ((win (generix.lispamp:open-lispamp
+              :backend (make-instance 'generix.lispamp:mock-audio-deck-backend
+                                      :playing-p nil :clock (constantly 0)))))
+    (unwind-protect (picture session "deck") (close-shot session win))))
+
+(defun counters (session)
+  (let* ((provider (make-instance 'q:ai-quota-provider :id "codex" :name "Codex"))
+         (q::*providers* (list provider))
+         (q::*quota-windows* nil)
+         (q:*stale-seconds* 7200)
+         (q::*blink-lit* nil)
+         (q::*snapshot-message* "Collector snapshot"))
+    (q::install-snapshot (q:parse-json (book::quota-sample-data)))
+    (q::update-provider provider 8199)
+    (let ((app (make-instance 'q:ai-quota-app)))
+      (call-with-window
+       session app "ai-quota"
+       (lambda (win)
+         (declare (ignore win))
+         (picture session "quota-before")
+         (q::update-provider provider 8260)
+         (q::update-quota-view app)
+         (advance session)
+         (picture session "quota-after")))))
+  (book::call-with-switchyard-fixture
+   (lambda (app)
+     (call-with-window
+      session app "switchyard-desk"
+      (lambda (win)
+        (declare (ignore win))
+        (picture session "cedar")
+        (setf (ui-value (sy::desk-filter-input app)) "LaB"
+              (ui-selected-index (sy::desk-tabs app)) 1)
+        (assert (null (ui-rows (second (sy::desk-tables app)))))
+        (picture session "leases-filtered")
+        (setf (ui-value (sy::desk-filter-input app)) "")
+        (assert (= 2 (length (ui-rows (second (sy::desk-tables app))))))
+        (picture session "leases")))))
+  (book::call-with-switchyard-fixture
+   (lambda (app) (show session app "switchyard-desk" "lease-read"))
+   :tab 1 :failed-leases t))
+
+(defun supervisor (session)
+  (let* ((backend (sm:detect-service-backend :prefer :mock))
+         (app (make-instance 'sm:service-manager-app :backend backend :backend-choice :mock)))
+    (assert (eq :mock (sm:svc-backend-kind backend)))
+    (call-with-window
+     session app "service-manager"
+     (lambda (win)
+       (declare (ignore win))
+       (sm:svc-app-select-filter app :failed)
+       (let ((failed (sm:svc-app-filtered-services app)))
+         (assert (equal '("syncthing") (mapcar #'sm:service-name failed)))
+         (sm:svc-app-select-service app (first failed)))
+       (picture session "failed")
+       (sm:svc-app-select-tab app :faults)
+       (let ((fault (first (sm:svc-app-faults app))))
+         (assert (eql 1 (sm:fault-id fault)))
+         (picture session "pending")
+         (assert (sm:svc-app-invoke-fault-restart app :mark-failed fault)))
+       (assert (null (sm:svc-app-faults app)))
+       (assert (= 1 (length (sm:svc-app-filtered-services app))))
+       (picture session "acknowledged"))))
+  (let* ((epoch::*apps* nil)
+         (app (make-instance 'epoch:epoch-app :auto-load nil :snapshot (book::epoch-inventory))))
+    (epoch::show-page app :map :desktop "local-008")
+    (assert (equal "local-008" (second (epoch::selection app))))
+    (show session app "epoch" "epoch-map")))
+
+(defun news (session)
+  ;; Deliver a reply for 5 after the reader has already selected 8. Switch
+  ;; back to 5 first so the ID matches but the request number doesn't.
+  (let* ((now (hn::hn-now-unix))
+         (threads (make-hash-table))
+         (stories
+           (loop for id in '(5 8)
+                 for title in '("Writing a Lisp compiler in a notebook" "Where the type checker goes")
+                 for who in '("maple" "ash")
+                 for score in '(42 18)
+                 collect (hn:make-hn-story :id id :title title :by who :domain "example.org"
+                                           :score score :time (- now (* id 600))
+                                           :descendants (if (= id 5) 2 0))))
+         (backend (make-instance 'hn:mock-hn-backend :stories stories :comments threads :sync-p nil))
+         (jobs nil)
+         (hn::*hn-submit-job* (lambda (job &key name) (declare (ignore name)) (push job jobs)))
+         (app (make-instance 'hn:hacker-news-app :backend backend :state (hn:make-hn-local-state))))
+    (setf (gethash 5 threads)
+          (list (hn:make-hn-comment :id 21 :story-id 5 :parent-id 5 :by "willow"
+                                    :time (- now 840) :text "How did you check the output?"
+                                    :kids '(22))
+                (hn:make-hn-comment :id 22 :story-id 5 :parent-id 21 :by "maple"
+                                    :depth 1 :op-p t :time (- now 420)
+                                    :text "I kept the interpreter. Each example has to give the same answer both ways.")))
+    (labels ((receive (work)
+               (funcall work)
+               (hn::%hn-drain-inbox app)))
+      (call-with-window
+       session app "hacker-news"
+       (lambda (win)
+         (declare (ignore win))
+         (assert (receive (pop jobs)))
+         (press session #x6a)
+         (press session #x6b)
+         (assert (= 3 (length jobs)))
+         (assert (= 5 (hn:story-id (hn:hn-app-selected-story app))))
+         (assert (not (receive (third jobs))))
+         (assert (null (hn:hn-app-selected-comment app)))
+         (assert (null (hn:hn-app-clip-notes app :directory :must-not-write)))
+         (picture session "waiting")
+         (assert (receive (first jobs)))
+         (assert (not (receive (second jobs))))
+         (assert (= 21 (hn:comment-id (hn:hn-app-selected-comment app))))
+         (picture session "replies"))))))
+
+(defun studio (session)
+  (let* ((app (make-instance 'wb:workbench-app))
+         (cmd (find-command 'wb:open-workbench-docs)))
+    (call-with-window
+     session app "lisp-workbench"
+     (lambda (win)
+       (declare (ignore win))
+       (wb::display-docs app :commands :clear-filter t)
+       (let ((field (wb::widget app :docs-filter)))
+         (setf (ui-value field) "open-workbench-docs")
+         (wb::refresh-docs app)
+         (wb::select-doc app cmd)
+         (assert (ui-enabled-p (wb::widget app :doc-source)))
+         (picture session "examiner")
+         (wb::open-doc-source app)
+         (assert (equal "workbench.lisp"
+                        (file-namestring (generix.editor:buffer-pathname
+                                          (wb:code-buffer (wb:workbench-code app))))))
+         (when (wb:drawer-open-p app) (wb:toggle-drawer app))
+         (wb:workbench-split-open app :docs :direction :right)
+         ;; Wait for the narrower pane to rewrap, then scroll far enough
+         ;; to see both the definition and the call that opens Docs.
+         (advance session)
+         (let ((view (wb:workbench-code app)))
+           (wb::reveal-cursor view)
+           (generix.editor:buffer-scroll-by (wb:code-buffer view)
+                                            (floor (wb::visible-rows view) 2)
+                                            (wb::visible-rows view) (wb::wrap-cols view))
+           (assert (find (generix.editor:buffer-cursor-line (wb:code-buffer view))
+                         (wb::display-rows view) :key #'first))
+           (ui-invalidate view))
+         (ui-focus (ui-app-root app) field)
+         (assert (eq :code (wb:workbench-mode app)))
+         (picture session "workbench-split"))))))
+
+(let* ((generix.sound:*sound-player-command* nil)
+       (generix.settings:*auto-save-config-p* nil)
+       (generix.side2-ui:*side2-auto-connect* nil)
+       (wb:*switchyard-notes-provider* nil)
+       (generix.session::*session-step-pollers* nil)
+       (generix.session::*panel-pollers* nil)
+       (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
+                                        :launch-inspector-p nil :launch-listener-p nil)))
+  (unwind-protect
+       (progn
+         (setf (generix.session::next-widget-poll session) most-positive-fixnum)
+         (advance session)
+         (measurements session)
+         (counters session)
+         (supervisor session)
+         (news session)
+         (studio session))
+    (destroy-desktop-session session)))
