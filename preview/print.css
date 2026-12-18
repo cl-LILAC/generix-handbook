@@ -1,0 +1,62 @@
+@media print {
+  @page {
+    size: A4;
+    margin: 19mm 23mm 20mm;
+    @top-left { content: "GENERIX   /   HANDBOOK"; font: 600 8pt "Noto Sans"; color: #655f73; }
+    @top-right { font: 600 8pt "Noto Sans"; color: #655f73; }
+    @bottom-left { content: "cl-LILAC"; font: 9pt "Noto Sans"; color: #655f73; }
+    @bottom-right { content: counter(page); font: bold 10pt "Noto Sans"; color: #174d49; }
+  }
+  @page :first {
+    @top-left { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: #292337; font: 11pt/1.49 "Noto Serif", serif; }
+  section { break-before: page; }
+  #cover { border-top: 3mm solid #553c96; padding-top: 6mm; }
+  #cover .imprint { color: #176157; margin: 0; }
+  #cover h1 { font-size: 48pt; letter-spacing: -.055em; margin: 9mm 0 5mm; }
+  #cover img { width: 100%; margin: 10mm 0; }
+  #cover .subtitle { font-size: 19pt; margin: 0; color: #176157; }
+  #cover .edition { font-size: 10pt; }
+  #cover .edition + p { font: 11pt "Noto Sans"; }
+  #cover .blurb { max-width: 90%; border-top: .3mm solid #ddd5ec; padding-top: 6mm;
+    margin-top: 12mm; font: 13.5pt/1.55 "Noto Serif"; color: #564d69; }
+  h1, h2, h3 { color: #221d33; }
+  h1 { font-size: 24pt; letter-spacing: -.025em; margin-bottom: 2mm; }
+  h2 { font-size: 15pt; margin-top: 6mm; }
+  h3 { font-size: 12pt; margin-top: 5mm; }
+  h2.layer { margin-top: 7mm; color: #563f96; border-color: #d4c8ea; }
+  .lead { color: #504660; font-size: 12.5pt; }
+  .eyebrow, .group { color: #126057; }
+  .eyebrow { margin-top: 0; border-top: .5mm solid #126057; padding-top: 4mm; }
+  section:nth-child(n+2) > .eyebrow { break-before: avoid; }
+  p { orphans: 3; widows: 3; }
+  a { color: #543897; text-decoration: none; }
+  a code, a span, kbd { color: #145e56; }
+  pre, blockquote, .alert { background: #f5f3f9; border-color: #8774b5; padding: 2.7mm 4mm; }
+  pre { break-inside: avoid; line-height: 1.45; font-size: 9pt; }
+  pre.listing { break-inside: auto; font-size: 8.5pt; }
+  .alert { background: #f7f1e4; color: #633e19; border-color: #b87e3e; }
+  figure { margin: 4mm 0; }
+  figure img { max-height: 96mm; }
+  figcaption { color: #564e63; font-size: 9.1pt; padding-top: 1mm; }
+  .tile { width: 30%; margin: 1mm 3% 3mm 0; }
+  .tile figcaption { font-size: 8.6pt; }
+  .back, .more { font-size: 9pt; margin: 4mm 0 0; border-color: #c9bfda; break-before: avoid; }
+  .toc { font-size: 11pt; }
+  .toc li { margin: 0; }
+  .toc .group { margin: 2.65mm 0 1mm; }
+  .toc a { border-bottom: .2mm solid #ded9e7; color: #352b4b; padding: .65mm 0; }
+  .toc .num, .toc .folio { color: #543897; font-variant-numeric: tabular-nums; }
+  .folio { display: block; float: right; text-align: right; width: 3em; font-weight: bold; }
+  .shelf a { padding: 3mm 0; font-size: 13.5pt; }
+  .refs { columns: 2; column-gap: 7mm; }
+  .refs li { margin: 0; border-bottom: 1px solid #e8e4ee; padding: .18em 0; font-size: 9.4pt; }
+  .refs a:first-child { color: #303043; font-weight: normal; }
+  .refs a + a { font-variant-numeric: tabular-nums; font-weight: bold; }
+  td, th { border-color: #ded8e8; }
+  th { color: #145e56; font-size: 10pt; }
+}

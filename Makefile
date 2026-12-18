@@ -71,6 +71,15 @@ show:
 	$(HANDBOOK) show "$(PAGE)" --reader "$(READER)"
 browser-test: preview
 	node tests/browser.mjs
+.PHONY: epub pdf reading-test
+EDITION ?= examples
+epub:
+	python3 src/reading.py epub --edition "$(EDITION)"
+pdf:
+	python3 src/reading.py print --edition "$(EDITION)"
+	node tests/print.mjs
+reading-test: epub pdf
+	python3 tests/reading.py --edition "$(EDITION)"
 .NOTPARALLEL: edition-test
 edition-test: verify-roots browser-test
 	node tests/edition.mjs

@@ -1,0 +1,73 @@
+/* Shared by reflowable XHTML and the continuous print document. */
+body {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+h1, h2, h3, .eyebrow, .lead, .imprint, .subtitle, .edition, .back,
+.more, figcaption, table, .group, .alert, .refs, .toc {
+  font-family: "Noto Sans", sans-serif;
+}
+h1, h2, h3 {
+  line-height: 1.17;
+  text-align: left;
+  page-break-after: avoid;
+  break-after: avoid;
+  margin: 1.35em 0 .55em;
+}
+h1 { margin-top: .22em; font-size: 1.9em; }
+h2 { font-size: 1.36em; }
+h2.layer { padding-top: .6em; border-top: .1em solid currentColor; }
+h3 { font-size: 1.09em; }
+p, pre, ul, ol { margin: 0 0 .85em; }
+p, li, pre { orphans: 2; widows: 2; }
+ul, ol { padding-left: 1.35em; }
+li { padding-left: .18em; margin: .5em 0; }
+blockquote, .alert { margin: 1.2em 0; padding-left: .85em; border-left: .18em solid; }
+.alert { font-size: .92em; }
+code, pre, kbd {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: .86em;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+pre { white-space: pre-wrap; border-left: .1em solid; padding: .4em 0 .4em 1em; }
+pre code { font-size: 1em; }
+kbd { font-weight: bold; }
+img { display: block; max-width: 100%; height: auto; margin: .4em auto; }
+figure { margin: 1.25em 0; break-inside: avoid; page-break-inside: avoid; }
+figcaption { font-size: .88em; line-height: 1.4; text-align: left; }
+.eyebrow, .imprint, .edition, .group {
+  margin: 1.25em 0 .4em;
+  font-weight: bold;
+  font-size: .8em;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+.lead { line-height: 1.4; font-size: 1.12em; margin: .4em 0 1.3em; }
+.route { break-inside: avoid; }
+.back, .more { font-size: .95em; }
+.back { padding-top: 1em; margin-top: 1.2em; border-top: 1px solid; }
+.toc, .refs, .versions { margin: .5em 0; list-style: none; padding-left: 0; }
+.toc li, .refs li, .versions li { padding: 0; break-inside: avoid; }
+.toc .group { margin: 1.1em 0 .3em; }
+.toc a { display: block; }
+.toc .num { display: inline-block; width: 2.6em; font-weight: bold; }
+.shelf li { margin: 1em 0; }
+.refs { font-size: .9em; }
+.refs a:first-child { font-weight: bold; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+tr { break-inside: avoid; }
+td, th { text-align: left; vertical-align: top; border-bottom: 1px solid; padding: .35em; }
+.tile { display: inline-block; width: 43%; margin: .5em 4% .5em 0; vertical-align: top; }
+.map { position: relative; height: 0; padding-bottom: 68%; margin-bottom: .3em; }
+.map span {
+  position: absolute; display: flex; justify-content: center; align-items: center;
+  box-sizing: border-box; border: 2px solid white;
+  font: bold 1em "Noto Sans", sans-serif;
+}
+.window { color: #302554; background: #e0dcf7; }
+.focused { color: white; background: #145f59; }
+#cover h1 { font-size: 2.65em; line-height: 1.01; }
+#cover .subtitle { font-size: 1.15em; }

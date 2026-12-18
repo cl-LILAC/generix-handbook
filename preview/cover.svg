@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700">
+  <title>Generix Handbook</title>
+  <desc>A diagram of a Generix workspace. Settings has the left column. The Inspector sits above the Listener in the right column.</desc>
+  <rect width="1200" height="1700" fill="#231f39"/>
+  <g font-family="sans-serif" fill="#fbfaf7">
+    <text x="96" y="136" font-weight="bold" font-size="36" letter-spacing="7" fill="#78e7cd">cl-LILAC</text>
+    <path d="M94 197H1106" stroke="#70668f" stroke-width="3"/>
+    <text x="81" y="422" font-size="181" font-weight="bold" letter-spacing="-9">Generix</text>
+    <text x="81" y="600" font-size="181" font-weight="bold" letter-spacing="-9">Handbook</text>
+    <text x="94" y="717" font-size="48" fill="#dfd5ff">From a click to a live Lisp system</text>
+  </g>
+  <!-- The three tiles of the opening layout of the split exercise. -->
+  <g transform="translate(94,864) scale(.835)" font-family="monospace">
+    <rect width="600" height="812" fill="#dcd2fb"/>
+    <rect x="612" width="600" height="400" fill="#aa96e0"/>
+    <rect x="612" y="412" width="600" height="400" fill="#63d6b9"/>
+    <g fill="#231f39" font-size="32" font-weight="bold">
+      <text x="40" y="66">Settings</text>
+      <text x="652" y="66">Inspector</text>
+      <text x="652" y="478">Listener</text>
+    </g>
+    <path d="M0 106H600 M612 106H1212 M612 518H1212" fill="none" stroke="#231f39" stroke-width="4"/>
+    <g stroke="#5c458f" stroke-width="14">
+      <path d="M55 232H545 M55 380H545 M55 528H545 M55 676H545"/>
+    </g>
+    <g fill="#231f39">
+      <circle cx="373" cy="232" r="32"/><circle cx="203" cy="380" r="32"/>
+      <circle cx="464" cy="528" r="32"/><circle cx="285" cy="676" r="32"/>
+      <text x="648" y="272" font-size="54">window-gap</text>
+      <text x="648" y="689" font-size="68">CL-USER&gt;</text>
+      <rect x="1000" y="630" width="38" height="70"/>
+    </g>
+  </g>
+  <path d="M94 1605H1106" stroke="#70668f" stroke-width="3"/>
+</svg>
