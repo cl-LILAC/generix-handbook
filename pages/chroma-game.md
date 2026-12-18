@@ -15,7 +15,7 @@ covers:
   - file:generix/apps/chroma/macros.lisp
   - file:generix/apps/chroma/code-editor.lisp
 requires: [libsameboy]
-verified: "2026-12-17 generix@1cf91a4"
+verified: "2026-12-17 generix@91d4aed"
 ---
 
 # Build Latch, a one-button timing game
@@ -24,11 +24,13 @@ A lilac spark runs along a rail. Hold the Game Boy **A** button to catch it. If 
 
 ## Set up the cartridge
 
-Press {key:open-meta-run}, type `CHROMA` and choose CHROMA Studio. In **DEBUG**, open **HACK** → **CODE**. Save any work you want to keep, including the running cartridge. A build evaluates Common Lisp in your desktop and replaces the game on the machine. Use only code you trust. For play you need the emulator described in [[chroma#no-libsameboy|the setup notes]].
+Press {key:open-meta-run}, type `CHROMA Studio` and choose CHROMA Studio. In **DEBUG**, open **HACK** → **CODE**. Save any work you want to keep, including the running cartridge. A build evaluates Common Lisp in your desktop and replaces the game on the machine. Use only code you trust. For play you need the emulator described in [[chroma#no-libsameboy|the setup notes]].
 
 To play first, open `examples/latch.chroma.lisp` in the Handbook checkout with a text editor. To write your own, make a new file and append the five listings below in order, leaving a blank line between them. The first listing opens one large expression. The final parenthesis arrives in the fifth listing.
 
-To load either file, click inside Studio’s code editor. With the default editor keys, press `Esc`, then `gg` to go to the top. Press `V`, then `G` to select through the last line. Check the selection and press `d` to clear the buffer. This replaces the clipboard, so copy your complete file **after** clearing. Return to the empty buffer, press `i` and paste with `Ctrl+V`. Press `Esc`, then **BUILD & RUN**. Keep your source file separate, especially if the buffer previously held a demo with its own save path.
+Keep your edits in the external file. If **CODE** still holds **DEMO** or **QUEST**, replacing the text leaves the original file path in place. **SAVE** in **CODE** or `:w` can overwrite that source. The main toolbar’s **SAVE** saves a Studio session.
+
+To load either file, click inside Studio’s code editor. With the default editor keys, press `Esc`, then `gg` to go to the top. Press `V`, then `G` to select through the last line. Check the selection and press `d` to clear the buffer. This replaces the clipboard, so copy your complete file **after** clearing. Return to the empty buffer, press `i` and paste with `Ctrl+V`. Press `Esc`. Check that the first two forms begin with `in-package` and `defchroma-program latch` before you build. If the old text came back, clear the buffer and copy the file again. Repeat this transfer after each edit to the external file.
 
 ```lisp
 (in-package #:generix.chroma)
@@ -130,7 +132,7 @@ The screen shows twenty tiles across. We lay twenty pieces of rail on row 8, the
     (ret))
 ```
 
-Read this as a rule for the next position. Add one. Keep the result if it is below 161. Otherwise return to 8. The visible left edge starts eight pixels behind the hardware coordinate, so those limits give a complete trip between the edges of a 160-pixel screen. [[chroma-cartridge]] follows the fourteen bytes of this procedure through the assembler.
+Read this as a rule for the next position. Add one. Keep the result if it is below 161. Otherwise return to 8. The visible left edge starts eight pixels behind the hardware coordinate, so those limits give a complete trip between the edges of a 160-pixel screen. [[chroma-cartridge|Follow a CHROMA instruction into a cartridge]] follows the fourteen bytes of this procedure through the assembler.
 
 ## Add the button
 
@@ -173,7 +175,7 @@ The first branch is the game’s central decision. With **A** released, move and
 
 Move the three-tile strip four columns to the right. Change `#x9908` to `#x990C` and build again. Try a catch in the new gate. Amber? Try the empty rail where the old gate stood. A green spark there tells you the drawing moved while the scoring rule stayed behind.
 
-Each column spans eight pixels, so add 32 to both comparisons in `LatchFrame`. Replace `76` with `108` and `84` with `116`. Rebuild. Test both locations again. Keep the change if the new gate awards green and the old spot awards amber.
+Each column spans eight pixels, so add 32 to both comparisons in `LatchFrame`. Replace `76` with `108` and `84` with `116`. Rebuild. Test both locations again. The new gate should award green and the old spot amber. Save that version separately. For the remaining experiments return to the original file with the gate strip at `#x9908` and comparisons against `76` and `84`.
 
 ## Sharp edges
 
@@ -194,9 +196,9 @@ To separate drawing from movement, temporarily replace the whole fifth listing w
     (jp LatchFrame)))
 ```
 
-Build. You now have a test card. A misplaced gate here rules out the button logic. A correct rail with a missing spark points to the sprite setup. Check the four bytes starting at `$FE00` in object attribute memory, or OAM. You want `50 08 03 00` in hex. They mean Y=80, X=8, tile 3, palette 0. Subtract 16 from Y and 8 from X to place the top left pixel at screen position (0, 64). The rail also begins at Y=64 because row 8 starts eight tiles down.
+Paste the revised file, press **BUILD & RUN** and press **RUN** if paused. When the stationary spark appears, press **PAUSE**. You now have a test card. A misplaced gate here rules out the button logic. A correct rail with a missing spark points to the sprite setup. Open **LAB** → **Memory** → **OAM**. Check the four bytes starting at `$FE00` in object attribute memory, or OAM. You want `50 08 03 00` in hex. They mean Y=80, X=8, tile 3, palette 0. Subtract 16 from Y and 8 from X to place the top left pixel at screen position (0, 64). The rail also begins at Y=64 because row 8 starts eight tiles down.
 
-Restore the original loop. Pause and step a frame at a time. At an ordinary moving frame the value at `$C000` increases by one. The same value reaches `$FE01` when the frame paints. The wrap goes from `A0` to `08`. See [[studio-debug]] for the difference between a frame and one instruction.
+Restore the original loop and paste the complete file back into **HACK** → **CODE**. Press **BUILD & RUN**, then **RUN** if paused. Once the spark moves, press **PAUSE**. Open **LAB** → **Memory** → **WRAM** and step with **+1F**. On an ordinary moving frame the value at `$C000` increases by one. Switch to **OAM** without stepping again. The same value reaches `$FE01` when the frame paints. The wrap goes from `A0` to `08`. See [[studio-debug|the debugger exercise]] for the difference between a frame and one instruction.
 
 ### Derive the hit test
 
@@ -230,7 +232,7 @@ The moving-gate exercise exposes one design flaw. The tile address and both comp
 
 ## See also
 
-- [[chroma-cartridge]] follows the actual bytes in this game.
-- [[studio-frame]] traces a frame on the desktop side.
-- [[studio-palette]] follows a palette through the display.
-- [[studio-live]] explores which edits can survive a running game.
+- [[chroma-cartridge|Follow a CHROMA instruction into a cartridge]] follows the actual bytes in this game.
+- [[studio-frame|How a key press becomes a frame]] traces a frame on the desktop side.
+- [[studio-palette|Studio palettes]] follows a palette through the display.
+- [[studio-live|Live editing]] explores which edits can survive a running game.

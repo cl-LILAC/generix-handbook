@@ -17,7 +17,7 @@ covers:
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
   - file:generix/c/gbc_sameboy_shim.c
 requires: [libsameboy]
-verified: "2026-12-17 generix@1cf91a4"
+verified: "2026-12-17 generix@91d4aed"
 ---
 
 # How a key press becomes a frame
@@ -28,7 +28,7 @@ You can work this out with the game paused. You’ll need a running copy of Slim
 
 ## Walk two frames
 
-1. Open CHROMA Studio and choose **OPEN** → **CHROMA** → **Slime Arena** → **LOAD**. If you see moving squares on a checkerboard, see [[chroma#no-libsameboy]]. Wait for the knight and four slimes to appear. Leave the controls alone so the knight stays at his starting position.
+1. Open CHROMA Studio and choose **OPEN** → **CHROMA** → **Slime Arena** → **LOAD**. Press **RUN** if the machine is paused. If you see moving squares on a checkerboard, see [[chroma#no-libsameboy|the emulator setup notes]]. Wait for the knight and four slimes to appear. Leave the controls alone so the knight stays at his starting position.
 2. In **DEBUG** view, press **PAUSE**. The button now says **RUN**. Find **FR** in the strip under the game and write down the number. Click the game screen once. You can change the selection, move the window or change its scale. Check **FR** again. You’ve seen the window draw the same instant several ways.
 3. Hold the **Right arrow**. Count to two without touching the transport controls. The knight stays still. Keep holding Right and press **F6** once. This is the keyboard equivalent of **+1F**. Watch **FR** advance by one. Press **F6** a second time, then release Right.
 4. The knight should now be three game pixels farther right. Press **+1F** twice with no direction held. The slimes carry on with their patrol. The knight keeps his new position.
@@ -37,11 +37,15 @@ If the motion is hard to see, repeat with more magnification. To return to the s
 
 ### Measure the movement in memory
 
-On a fresh run, pause as before and select **LAB** → **Memory** → **WRAM**. The first line starts at `$C000`. These are hexadecimal addresses. The two-digit numbers after the address are the bytes the game can read and write. Count from zero. The first byte is the game’s frame counter and the next two hold the current and previous button samples.
+After **RST**, press **RUN**, let the slimes move for a few seconds without touching a direction, pause and select **LAB** → **Memory** → **WRAM**. The first line starts at `$C000`. These are hexadecimal addresses. The two-digit numbers after the address are the bytes the game can read and write. Count from zero. The first byte is the game’s frame counter and the next two hold the current and previous button samples.
 
 Click once on the game to give it keyboard focus. Hold Right through two separate presses of **F6**. Watch the second and third bytes change from `00 00` to `01 00` to `01 01`. The knight moved twice although you only pressed Right once. On the same row, look five bytes past the start, at `$C005` and `$C006`. Those two bytes went from `00 30` through `80 31` to `00 33`. That disappearing `80` is the half pixel. Release Right and step twice more. You should see `00 01` and then `00 00`.
 
 That last pair explains why a short tap can disappear. If you press and release Right while paused, then advance a frame, the game samples a released button. A recording of desktop key events would prove that you tapped it. A recording of the game’s button samples would show no press at all.
+
+### Compare the counters
+
+While paused, write down **FR** and the first byte at `$C000`. Press **REW** twice, checking both readings after each press. The second snapshot should take the game counter back four turns from the first. **FR** stays put. The snapshot restores the cartridge’s work RAM. The emulator keeps its own count of display frames it has completed. [[studio-debug|Catch the knight before he moves]] uses this distinction to replay a turn.
 
 ## Under the hood
 
@@ -49,7 +53,7 @@ That last pair explains why a short tap can disappear. If you press and release 
 
 Look up `MainLoop` in {file:generix/apps/chroma/goal-game.lisp}. This is CHROMA source. The calls in that loop turn into instructions for the Game Boy CPU, the SM83. The desktop can be busy redrawing windows while that CPU is waiting in `HALT`.
 
-The display enters vertical blanking, or VBlank, after drawing the visible lines. Slime Arena arranges for a VBlank interrupt to run `VBlankHandler`. The handler sets a flag in work RAM and returns. The main loop checks that flag, clears it and increments `game.frame` before calling `ReadJoypad`. This gives us a place to stop between counting a turn and taking input. We’ll use it in [[studio-debug]].
+The display enters vertical blanking, or VBlank, after drawing the visible lines. Slime Arena arranges for a VBlank interrupt to run `VBlankHandler`. The handler sets a flag in work RAM and returns. The main loop checks that flag, clears it and increments `game.frame` before calling `ReadJoypad`. This gives us a place to stop between counting a turn and taking input. We’ll use it in [[studio-debug|the debugger exercise]].
 
 Inside `ReadJoypad`, the previous button sample moves into `prev-joypad`. The code emitted by `read-joypad-mask` in {file:generix/apps/chroma/macros.lisp} selects the direction keys and the action buttons in turn through the joypad register at `$FF00`. A pressed switch reads low. The code complements the bits and combines the two groups into a byte in which a set bit means pressed. Right occupies bit zero. That explains the `01` at `$C001`.
 

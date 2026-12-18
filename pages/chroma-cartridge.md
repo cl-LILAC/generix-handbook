@@ -16,7 +16,7 @@ covers:
   - file:generix/apps/chroma/ir.lisp
   - file:generix/apps/chroma/linker.lisp
   - file:generix/apps/chroma/sm83-asm.lisp
-verified: "2026-12-17 generix@1cf91a4"
+verified: "2026-12-17 generix@91d4aed"
 ---
 
 # Follow a CHROMA instruction into a cartridge
@@ -25,9 +25,13 @@ A spark races across the screen. Every time it reaches the right edge, it reappe
 
 CHROMA is a language for describing a cartridge in Common Lisp. CHROMA Studio is the application that builds it and runs it in an emulator. We’ll use Latch, the one-button game from the next chapter. You can do the arithmetic here on paper.
 
-For a copy you can inspect, open `examples/latch.chroma.lisp` from the Handbook checkout or use the complete listing in [[chroma-game]]. Follow that chapter’s loading directions to replace the **HACK** → **CODE** buffer in CHROMA Studio with the reviewed source. Click **BUILD & RUN**, then **EXPORT**.
+For a copy you can inspect, open `examples/latch.chroma.lisp` from the Handbook checkout or use the complete listing in [[chroma-game|Build Latch]]. Use one CHROMA Studio window. Follow that chapter’s loading directions to replace the **HACK** → **CODE** buffer with the reviewed source.
 
-Keep your source outside the export directory. Export writes `build/latch.gbc`, `build/latch.sym` and `build/latch.chroma.lisp` under the desktop’s working directory and can replace previous exports.
+Keep your source outside the export directory. Export writes `build/latch.gbc`, `build/latch.sym` and `build/latch.chroma.lisp` under the desktop’s working directory and can replace previous exports. Copy any files you want to keep first.
+
+Click **BUILD & RUN**. Check that the editor reports `Built & loaded LATCH` and 65,536 bytes before pressing **EXPORT**. With no machine attached, `Built & assembled LATCH` also gives you a cartridge to inspect. Look for `Exported build/latch.gbc` in Studio. Export uses the active CHROMA program shared across windows. A failed build can leave an earlier program active.
+
+Keep a copy of this first export. Start each experiment below from the original source. After each edit, paste the complete file again, build, check the program name and export again before comparing files.
 
 ## Read the first jump
 
@@ -102,7 +106,7 @@ Trace two trips through this table. Start with 159 in memory. After `3C`, A hold
 
 Start again with that 160. This time the increment yields 161. Comparing equal clears carry. Fall through to `$0308`, load 8 and write it back. Those two paths share a single store. There’s no need for a second procedure to reset the spark.
 
-Can you predict the effect of changing `(cp-a 161)` to `(cp-a 81)`? The threshold byte at `$0305` goes from `A1` to `51`. The last position written before wrapping becomes 80. Rebuild from the changed source and compare the fourteen bytes. Elsewhere in the file the cartridge checksum will change too.
+Can you predict the effect of changing `(cp-a 161)` to `(cp-a 81)`? The threshold byte at `$0305` goes from `A1` to `51`. The last position written before wrapping becomes 80. Build and export the changed source, then compare the fourteen bytes. Elsewhere in the file the cartridge checksum will change too.
 
 ## Find the gate in the third bank
 
@@ -124,7 +128,7 @@ bytes at $8120       01 02 01
 
 These are tile numbers. They mean rail, gate, rail. Go to file offset `$4120` by mistake and you’ll read bank 1. Go to address `$4120` in a running machine and the result depends on which bank is selected at that instant.
 
-Try the same reasoning with `00:C000 SPARKX`. Can you locate the spark by reading file offset `$C000`? That offset is the beginning of ROM bank 3. Processor address `$C000` belongs to work RAM. The spark’s position changes while the cartridge bytes stay still. To find its current value, pause the game and inspect the machine’s memory.
+Try the same reasoning with `00:C000 SPARKX`. Can you locate the spark by reading file offset `$C000`? That offset is the beginning of ROM bank 3. Processor address `$C000` belongs to work RAM. The spark’s position changes while the cartridge bytes stay still. To find its current value, pause the running game and open **LAB** → **Memory** → **WRAM**. Read the first byte at `$C000`.
 
 ## Under the hood
 
@@ -144,7 +148,7 @@ In {file:generix/apps/chroma/linker.lisp}, the first pass measures sections, pla
 
 The second pass encodes the ROM sections. For the load, the symbol table supplies `$C000`. The linker writes `00 C0` into the two reserved bytes. Now inspect the branch. It began as `38 00` with a signed relative fixup. The processor will already have consumed the branch when it applies the displacement. Its reference point is `$0306 + 2 = $0308`. Subtract that from `$030A` to get `02`.
 
-Insert a `nop` immediately before `.keep` and predict the new branch. The label moves to `$030B`, so you get `38 03`. A signed byte can reach from 128 bytes back to 127 bytes ahead. When a growing procedure exceeds that reach, use an absolute conditional jump like `(jp :c .keep)` within the mapped bank. Allow an extra byte for the larger instruction.
+Insert `(nop)` immediately before `(label .keep)`. Predict the branch before you build and export again. The label moves to `$030B`, so you get `38 03`. A signed byte can reach from 128 bytes back to 127 bytes ahead. When a growing procedure exceeds that reach, use an absolute conditional jump like `(jp :c .keep)` within the mapped bank. Allow an extra byte for the larger instruction.
 
 ### Watch the bank switch
 
@@ -165,7 +169,7 @@ The implementation of {sym:with-rom-bank} switches back to bank 1 after the body
 
 ### Why keep records after building the ROM?
 
-A raw cartridge can tell an emulator how to play the game. The builder also knows which section owns each instruction and which source form produced it. Look at the program and section records in {file:generix/apps/chroma/ir.lisp}. A section has a resolved bank, starting address, byte length and slot capacity. When you edit a procedure, {sym:try-patch-section} can use that capacity to decide whether the replacement fits in place. A larger replacement may force a rebuild because other sections can already point to the code beside it.
+A raw cartridge can tell an emulator how to play the game. The builder groups instructions by section. For `LatchStep`, the section also keeps the enclosing `defproc` form. Look at the program and section records in {file:generix/apps/chroma/ir.lisp}. A section has a resolved bank, starting address, byte length and slot capacity. When you edit a procedure, {sym:try-patch-section} can use that capacity to decide whether the replacement fits in place. A larger replacement may force a rebuild because other sections can already point to the code beside it.
 
 The builder also emits a sorted symbols listing. The linker parses that listing into a symbol table for CHROMA Studio. The debugger can therefore point at `LATCHSTEP` while the machine fetches `FA`. A standalone export through {sym:write-rom-files} preserves the names in a companion file. Keep the ROM and symbols from the same build. Adding a byte can move an entire run of labels.
 
@@ -173,11 +177,11 @@ The builder also emits a sorted symbols listing. The linker parses that listing 
 
 The example deliberately places three bytes in bank 2 to make bank selection visible. To include that bank the image needs at least three 16 KiB banks. The linker rounds up to the next supported size, four banks. It fills unused ROM with `FF`, stamps the header and calculates the checksums. {sym:program-bank-report} shows how much of each bank the sections reserve.
 
-Try a smaller layout. Move `GateRow` to `(:bank :rom0)`, remove the surrounding bank switch and keep the three-byte copy. Its source address can now move with the other fixed-bank data. Rebuild and expect a 32 KiB image with the same gate. The spark exercise taught us to ask which instruction changed. This experiment asks which placements made an entire bank necessary.
+Try a smaller layout. Move `GateRow` to `(:bank :rom0)`, remove the surrounding bank switch and keep the three-byte copy. Its source address can now move with the other fixed-bank data. Build and export again. Expect a 32 KiB image with the same gate. The spark exercise taught us to ask which instruction changed. This experiment asks which placements made an entire bank necessary.
 
 ## See also
 
-- [[chroma-game]] builds Latch from the first line to the last.
-- [[studio-anatomy]] shows where the editor and machine meet.
-- [[studio-debug]] follows the processor through a running game.
-- [[studio-live]] explores replacing a section while the game runs.
+- [[chroma-game|Build Latch]] builds Latch from the first line to the last.
+- [[studio-anatomy|Studio anatomy]] shows where the editor and machine meet.
+- [[studio-debug|Catch the knight before he moves]] follows the processor through a running game.
+- [[studio-live|Live editing]] explores replacing a section while the game runs.
