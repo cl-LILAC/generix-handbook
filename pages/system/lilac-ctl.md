@@ -63,7 +63,9 @@ Read `parse-ctl-args` in {file:lilac-os/lisp/ctl.lisp}. The parser can turn argu
 
 The explicit socket wins. Without it the system default is `/run/cl-init/control.sock`. The user option normally uses `$XDG_RUNTIME_DIR/cl-init.sock`. If the helper can't supply a path, this parser even has a fallback of `/run/user/1000/cl-init.sock`. That numeric assumption is worth checking on a multi-user machine. The `--sexp` option requests a Lisp-readable reply.
 
-Put global options first. Swapping `--user services` to `services --user` produces a parser error. No permission change can make that input valid. There's a similar trap inside the desktop at these revisions. If the direct supervisor request fails, the optional fallback in {file:generix/apps/service-manager/backends.lisp} can construct `--socket PATH list`. This CLI expects `--init-sock PATH services`. An argument error following a socket error can describe two distinct failures.
+Put global options first. Swapping `--user services` to `services --user` produces a parser error. No permission change can make that input valid. You can use the parser to check a desktop client, too. Suppose [[services|Service Manager]] has picked the user supervisor. The direct connection breaks during a refresh. In {file:generix/apps/service-manager/backends.lisp}, `%lilac-cli-args-for-op` can rebuild the service listing as `--init-sock PATH --sexp services`. The socket is the one Service Manager chose. The switch for Lisp output tells the CLI to return a list the desktop can read. An empty list is a valid reply.
+
+Try three other cases on paper. The same fallback can list `faults` and `gen list desktop`. It won't retry a restart. A missing reply can mean the first restart succeeded and only the acknowledgment got lost. Check the service's state and PID before deciding whether to act again. Logs have their own reason to stay off this fallback, which the next example exposes.
 
 ### Predict the destination {#route}
 

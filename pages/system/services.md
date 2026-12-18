@@ -61,7 +61,7 @@ Two different programs have spoken. The first describes the problem it encounter
 
 Choose **2 Faults & Restarts** and select fault 1. On this sample machine, what would **Mark Failed** do to the list of services? Write down your guess before you try it.
 
-With **Mock** still selected, click **Mark Failed**. The list of pending faults empties. The summary even says **all supervised services are healthy**. Go back to Services and choose **Failed**. The synchronizer is still there. You've answered the supervisor's question about what to do next. You haven't started a process.
+With **Mock** still selected, click **Mark Failed**. The summary reads **No pending faults reported**. Look up at the header. It still counts **1 FAIL**. Go back to Services and choose **Failed**. The synchronizer is still there. You've answered the supervisor's question about what to do next. You haven't started a process.
 
 Now return to the Listener and evaluate the same line again. It supplies a fresh sample backend even if the window is already open. Check **Mock**, return to fault 1 and choose **Retry Service**. Check **All** and select **syncthing**. This time the sample has given it a PID and moved it to running. The sample never launched a synchronizer or moved any files. Close the focused sample window with {key:close-window}.
 

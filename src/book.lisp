@@ -20,7 +20,7 @@
     (:id "apps" :label "Applications" :title "Everyday applications"
      :files "pages/apps/*.md" :output "APPS.md"
      :intro "Follow a playing song to the right speakers. Measure a window, a process and a frame. Then see what an application can tell you about a service it depends on."
-     :tests (desk-apps network-apps)
+     :tests (desk-apps network-apps quota)
      :groups (("hardware-rack" . "Devices and signals") ("lispcalc" . "Measurements")
               ("hacker-news" . "Connected apps")))
     (:id "sessions" :label "Sessions" :title "Sessions, agents and terminals"

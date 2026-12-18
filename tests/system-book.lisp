@@ -46,8 +46,9 @@
              (assert (generix.service-manager:svc-app-invoke-fault-restart app :mark-failed fault)))
            (assert (null (generix.service-manager:svc-app-faults app)))
            (assert (= 1 (length (generix.service-manager:svc-app-filtered-services app))))
-           (assert (search "healthy" (generix.ui:ui-label-text
-                                      (generix.service-manager::%w-fault-summary app))))
+           (assert (equal "No pending faults reported"
+                          (generix.ui:ui-label-text
+                           (generix.service-manager::%w-fault-summary app))))
            ;; A fresh in-memory backend starts with the same unresolved fault.
            (let ((fresh (generix.service-manager:detect-service-backend :prefer :mock)))
              (assert (generix.service-manager:svc-invoke-restart fresh 1 :retry-service))
@@ -56,10 +57,17 @@
                                    (find "syncthing" (generix.service-manager:svc-list-services fresh)
                                          :test #'equal :key #'generix.service-manager:service-name))))))
       (generix.windows:app-window-closing app nil)))
-  ;; The pinned Service Manager still constructs an older fallback dialect.
-  (assert (equal '("--socket" "/example/init.sock" "list")
-                 (generix.service-manager::%lilac-cli-args-for-op
-                  "/example/init.sock" :list-services nil)))
+  ;; A lost reply doesn't tell us whether a mutation already ran.
+  (flet ((fallback (op &optional args)
+           (generix.service-manager::%lilac-cli-args-for-op "/example/init.sock" op args)))
+    (assert (equal '("--init-sock" "/example/init.sock" "--sexp" "services")
+                   (fallback :list-services)))
+    (assert (equal '("--init-sock" "/example/init.sock" "--sexp" "faults")
+                   (fallback :list-faults)))
+    (assert (equal '("--init-sock" "/example/init.sock" "--sexp" "gen" "list" "desktop")
+                   (fallback :list-generations '(:slot :desktop))))
+    (dolist (op '(:ping :logs :start-service :stop-service :restart-service :invoke-restart))
+      (assert (null (fallback op)))))
   (let* ((record (generix.workbench::plist->logd-record
                   '(:seq 42 :timestamp 4006125868 :source :service-event
                     :level :error :subsystem :syncthing :message "service-fault"
@@ -97,7 +105,7 @@
          (channel "desktop/x86_64")
          (row (list :registry "sample" :slot :desktop :channel channel
                     :id "gen-011" :sha256 sha :abi-compatible-p t))
-         (registry '(:name "sample")))
+         (registry '(:name "sample" :epoch-config "/example/registries.sexp")))
     (flet ((simulate (&key (plan-sha sha) (installed-sha sha) (integrity :intact) (verified t))
              (setf calls nil)
              (generix.epoch::herb-pull
@@ -118,9 +126,11 @@
                       (t (error "Unexpected command ~S" args)))))))
       (assert (getf (simulate) :installed))
       (assert (equal (reverse calls)
-                     (list '("pull" "desktop" "--registry" "sample" "--channel" "desktop/x86_64"
+                     (list '("pull" "desktop" "--registry" "sample"
+                             "--registries-config" "/example/registries.sexp" "--channel" "desktop/x86_64"
                              "--id" "gen-011" "--plan")
-                           (list "pull" "--registry" "sample" "--channel" channel
+                           (list "pull" "--registry" "sample"
+                                 "--registries-config" "/example/registries.sexp" "--channel" channel
                                  "--id" "gen-011" "--sha256" sha)
                            '("verify" "gen-011"))))
       (dolist (options (list (list :plan-sha other) (list :verified nil)))

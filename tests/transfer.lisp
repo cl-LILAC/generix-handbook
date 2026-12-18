@@ -36,10 +36,12 @@
     (unwind-protect
          (labels ((node (key) (generix.ui:ui-find-node (generix.ui:ui-app-root app) key))
                   (click (key)
-                    (assert (member key '(:cancel :recipient :capture :home-choice)))
+                    (assert (member key '(:cancel :recipient :capture :home-choice :herb-registry)))
                     (funcall (generix.ui::button-on-click (node key)))
                     (assert (not (generix.epoch::problem-p app)))))
-           (setf (generix.epoch::registries app) '((:name "sample" :kind :herbarium)))
+           (setf (generix.epoch::registries app)
+                 '((:name "sample" :kind :herbarium :epoch-config "/example/registries.sexp")
+                   (:name "other" :kind :herbarium :epoch-config "/example/registries.sexp")))
            (generix.epoch::start-transfer app "gen-011")
            (assert (and (node :copy-reference) (not (node :publish))))
            (assert (equal (generix.epoch::pull-command "sample" "desktop/x86_64" "gen-011" a)
@@ -55,6 +57,17 @@
                            :test #'equal))
            (click :cancel)
            (assert (null (generix.epoch::pending-plan app)))
+           (generix.epoch::send-plan app)
+           (click :herb-registry)
+           (assert (and (null (generix.epoch::pending-plan app))
+                        (equal "other" (generix.epoch::registry-name app))))
+           (generix.epoch::send-plan app)
+           (setf (generix.ui:ui-value (node :channel)) "other/channel")
+           ;; Prevent job submission even on a regression in the destination check.
+           (let ((generix.world::*pending-job* '("Fixture")))
+             (assert (handler-case
+                         (progn (generix.epoch::accept-plan app (generix.epoch::pending-plan app)) nil)
+                       (error (e) (search "Publication destination changed" (princ-to-string e))))))
 
            ;; Same archive selection, different stores.
            (setf (generix.epoch::transfer-kind app) :replica)

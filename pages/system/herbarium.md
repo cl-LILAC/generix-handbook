@@ -96,9 +96,19 @@ There's a narrower guarantee in `index-upsert-entry` in {file:herbarium/lisp/sex
 
 The public hardware image includes a configuration example at {file:lilac-os/image/hardware/mkosi.extra/etc/lilac/registries.sexp}. It describes that image's registry. It gives no evidence about the keys or reachability of a particular installation. Our `sample` registry exists only in the exercise.
 
-In {file:generix/apps/epoch/herbarium.lisp}, Epoch checks `$XDG_CONFIG_HOME/lilac/registries.sexp` when configured, then `~/.config/lilac/registries.sexp`, then `/etc/lilac/registries.sexp`. It lists enabled supported entries with trusted keys. {sym:herb-standalone} verifies the index against those pinned public keys before reading its contents, using the OpenSSH signing namespace `lilac-generation-registry`. With the CLI available the desktop asks it for the remote list by registry name. The CLI can also take an explicit configuration path or honor `LILAC_REGISTRIES_CONFIG` ahead of the user and system files. When two listings disagree, check configuration scope alongside the channel and the catalog time.
+Imagine a user registry called `sample` that points to your testing server. A system registry has the same name and points to production. Which public key is going to verify the next download?
 
-There are two **Refresh** controls on the Herbarium page. The one beside the registry name reuses the selected registry list. The footer button reloads the configuration and the reader starts with its first registry. Check the selected name again before comparing two digests. This difference is in `refresh-view` in {file:generix/apps/epoch/epoch.lisp} and `fetch-index` in the operations file.
+In {file:generix/apps/epoch/herbarium.lisp}, a nonempty `LILAC_REGISTRIES_CONFIG` names the configuration file. A missing explicit file stops the lookup. Otherwise Epoch takes the first file it finds in the following order.
+
+1. `$XDG_CONFIG_HOME/lilac/registries.sexp` if that directory is configured.
+2. `~/.config/lilac/registries.sexp`.
+3. `/etc/lilac/registries.sexp`.
+
+Epoch keeps the resolved path with each eligible registry and passes it to its command-line tools as `--registries-config`. It uses one file. A second definition with the same name inside that file is an error. Without the CLI, {sym:herb-standalone} checks the index with the pinned public keys under the OpenSSH signing namespace `lilac-generation-registry`.
+
+Now move `sample` from first to second in that file. **Refresh** in the footer, or **R** on Herbarium, reloads the configuration and looks up `sample` again by its exact name. It takes the new entry, including any changes to the URL and keys. If you removed it, disabled it or took away its keys, Epoch clears the releases and stops. Refresh again after repairing the file or use **Find registries** to choose anew. It won't fetch whichever registry happens to be first.
+
+The **Refresh** beside the name uses the choices already in memory. The CLI can still reread the file at the saved path. After an edit, use the footer before relying on the list. Compare `refresh-view` in {file:generix/apps/epoch/epoch.lisp} with `fetch-index` in the operations file. A path fixes which file to use. The contents can still change.
 
 ### Follow a confirmed install {#pull}
 

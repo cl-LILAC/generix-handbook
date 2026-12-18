@@ -32,6 +32,37 @@
 
 (assert (eq :error (getf (parse-ctl-args '("--socket" "/example/init.sock" "list")) :command)))
 
+;; Check the argument vectors with the real parsers, without dispatching them.
+(dolist (case '((:services "services") (:faults "faults") (:gen "gen" "list" "desktop")))
+  (let ((options (parse-ctl-args (append '("--init-sock" "/example/init.sock" "--sexp") (cdr case)))))
+    (assert (equal "/example/init.sock" (getf options :init-sock)))
+    (assert (and (getf options :sexp) (eq (car case) (getf options :command))))
+    (when (eq :gen (car case))
+      (assert (and (eq :list (getf options :subcommand)) (eq :desktop (getf options :slot)))))))
+
+(let* ((file "/example/registries.sexp")
+       (sha (make-string 64 :initial-element #\a))
+       (opts (list "--registries-config" file "--channel" "desktop/x86_64"))
+       (reg (append '("--registry" "sample") opts))
+       (id '("--id" "gen-011"))
+       (remote (parse-ctl-args (append '("--sexp" "gen" "remote-list" "desktop") reg '("--arch" "x86_64"))))
+       (plan (parse-ctl-args (append '("--sexp" "gen" "pull" "desktop") reg id '("--plan"))))
+       (pull (parse-ctl-args (append '("--sexp" "world" "pull") reg id (list "--sha256" sha))))
+       (publish (parse-ctl-args (append '("--sexp" "world" "publish" "gen-011") reg '("--no-latest"))))
+       (build (parse-build-cli-args
+               (append '("desktop" "--generix-dir" "/example/generix" "--lilac-os-dir" "/example/os")
+                       id '("--push" "sample") opts '("--no-latest" "--sexp")))))
+  (dolist (command (list remote plan pull publish build))
+    (assert (and (equal file (getf command :registries-config))
+                 (equal "desktop/x86_64" (getf command :channel)))))
+  (assert (eq :remote-list (getf remote :subcommand)))
+  (assert (getf plan :plan-only))
+  (assert (equal sha (getf pull :sha256)))
+  (assert (getf publish :no-latest))
+  (assert (and (eq :desktop (getf build :mode)) (equal "sample" (getf build :push-target))
+               (not (getf build :set-latest t)))))
+
+
 (let ((rules (load-hostd-policy :path (merge-pathnames "image/hardware/mkosi.extra/etc/lilac/policy.sexp"
                                                           cl-user::*system-book-os*)))
       (seat '(:uid 1700 :groups ("seat")))
