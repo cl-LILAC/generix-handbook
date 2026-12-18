@@ -19,6 +19,17 @@ covers:
   - file:generix/apps/workbench/workbench-tour.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/windows.lisp
+  - cmd:pop-out-super-workbench
+  - cmd:dock-super-workbench
+  - mcp:wb_status
+  - mcp:wb_select_mode
+  - mcp:wb_layout
+  - protocol:window-protocol
+  - presentation:desktop-application
+  - presentation:desktop-protocol
+  - presentation:desktop-setting
+  - presentation:worker-handle
+  - file:generix/apps/workbench/workbench-mcp.lisp
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -55,7 +66,9 @@ Quick Split picks the previous distinct mode. With no suitable history it can op
 
 With Workbench focused, press {key:toggle-super-workbench} twice, pausing between presses. The first **stows** it. The second brings back the same work. If another window had focus the first press would have brought Workbench forward instead.
 
-Use **POP OUT** to float it across Activity switches. The drawer closes to give you room. **DOCK** tiles it in the current Activity and opens the drawer. Closing the window normally tears down live resources. Save work you need before doing that. Stowing keeps it in memory and gives you no protection against losing the session.
+**POP OUT** invokes {cmd:pop-out-super-workbench}. The window floats across Activity switches and the drawer closes to give you room. **DOCK** invokes {cmd:dock-super-workbench}, tiles the window in the current Activity and opens the drawer.
+
+Closing the window normally tears down live resources. Save work you need before doing that. Stowing keeps it in memory and gives you no protection against losing the session.
 
 ## Under the hood
 
@@ -69,11 +82,33 @@ Look up {cmd:open-workbench-docs} in {file:generix/apps/workbench/workbench.lisp
 
 Try narrowing the filter until your selected row disappears. Both buttons above the results should turn grey. The Examiner holds onto the descriptor until the selection goes away. Source navigation asks the running definition where it came from. The Handbook asks the edition for a declaration with that kind and name. For commands and protocols it checks the Lisp package too. A newly loaded definition might have source but no passage in the published book.
 
+### Find the registration behind a control {#registrations}
+
+Go back to the Examiner and pick **Apps**. Filter for `lisp-workbench`. The row gives the default Activity from a {presentation:desktop-application}. Move the window to another Activity and the registration still says the same thing. A change of location belongs to the window.
+
+Try **Settings** with `editor-font-size`. This {presentation:desktop-setting} row includes a value and who last set it. Switch to **Protocols** and replace the filter with `window-protocol`. The number beside this {presentation:desktop-protocol} counts the generic operations in {protocol:window-protocol}. Open a second window and predict what will happen to that count.
+
+Clear the filter and choose **Workers** before and after a sandbox evaluation in [[editor#point|scratch]]. If a {presentation:worker-handle} appears, look for its PID and job count. Compare them after a second evaluation. A rising count on the same PID helps explain why a definition can still be there on the next run. The row can disappear when the worker exits.
+
 ### Following the pane {#owner}
 
 Find {sym:workbench-split-open} and `%mount-secondary-split-pane`. The Workbench keeps a deck of mode widgets. To split, it leaves a placeholder in the deck and reparents the chosen widget under a second frame. Closing restores the widget. This is how the filter, cursor and selection can travel together. A second Editor would require another view and a decision about which view receives operations on the current document.
 
 There are three separate answers to "where am I?" The deck index selects the primary mode and its header actions. `workbench-focused-split` records which side to keep. The UI root's focused node receives ordinary typing. The Workbench's `app-handle-key` around method gets a chance before that last step. For example, `Alt+P` can toggle the Notes sidebar even while you work in the opposite pane, because it checks **both** visible modes.
+
+### Ask a client which side owns the header {#mode}
+
+With a trusted client already connected to a practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call {mcp:wb_status} with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
+
+To promote Docs, give {mcp:wb_select_mode} these arguments. The [[notes-mcp#choose|notes exchange]] shows where the arguments fit into a complete request.
+
+```json
+{"mode":"docs"}
+```
+
+Expect `previous_mode` to be `code` and `mode` to be `docs`. Look for the swapped panes. Select `code` again to reverse the swap. Choose from the published modes deliberately. Entering Notes can resume sync and entering a shell can start a process.
+
+For a narrower experiment outside Zen, read {mcp:wb_layout} with empty arguments. Record `rail_mode`, send `{"rail_mode":"slim"}` if the rail was full, then restore `full`. Leave the other fields out. The tool changes the surrounding controls. It has no operation to put a second mode beside the first. In {file:generix/apps/workbench/workbench-mcp.lisp}, compare the call to `select-mode` with the separate setters for the rail and drawer.
 
 ## System design
 

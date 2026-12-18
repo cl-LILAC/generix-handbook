@@ -22,6 +22,14 @@ covers:
   - file:generix/lisp/editor.lisp
   - sym:buffer-form-at-point
   - sym:workbench-evaluate
+  - cmd:toggle-semantic-marginalia
+  - cmd:toggle-probe-mode
+  - key:toggle-inspection-mode
+  - cmd:open-workbench-inspector
+  - cmd:open-inspector
+  - mcp:wb_set_fonts
+  - file:generix/apps/workbench/workbench-marginalia.lisp
+  - file:generix/lisp/session-input.lisp
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -88,6 +96,24 @@ Try `>open-editor` in Meta-Run. The {cmd:open-editor} command finds a standalone
 Find `editor-core` in {file:generix/lisp/editor.lisp}. Both the standalone app and the Workbench's `ui-code-view` inherit cursor movement and display preferences from this class. To see one shared decision, look for **Soft Line Wrap** in **Editor & Notes** under {mode:settings} (`Ctrl+7`). Read {setting:editor-line-wrap} before and after toggling it. A long line breaks across rows without acquiring any newlines. Restore the original value. This is a desktop setting and can be saved as soon as you change it.
 
 Font size follows a different rule. In {file:generix/apps/workbench/workbench-settings.lisp}, compare the `:code` and `:notes` branches of `workbench-set-font-size`. Setting Editor size there updates both its view and {setting:editor-font-size}. Adjusting Notes changes its view. Each view can keep a local override, including one restored with Workbench state. `editor-effective-font-size` consults that override before it falls back to the desktop value. To diagnose two sizes, compare the views before changing the default again.
+
+To diagnose a size difference from an attached client, call {mcp:wb_set_fonts} with `{}` and compare `code` and `notes`. With permission to change a practice profile, send only `{"notes":16}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
+
+### Read the margin without running the buffer {#margin}
+
+Make another scratch buffer and type this line. Leave the evaluation target alone.
+
+```lisp
+(cl:mapcar #'cl:1+ '(2 3))
+```
+
+Place the cursor inside `mapcar` and open **Margin** with `Ctrl+Alt+M` or **Toggle Semantic Marginalia** in the Workbench palette. Look for **SYMBOL UNDER CURSOR**, **FUNCTION** and **COMMON-LISP**. Move the cursor to the first column. **BUFFER & FILE** counts the line from 1 and the column from 0. Move back into the name. If the card seems stuck, move the mouse out of the drawer.
+
+Try **Inspect Symbol**. Expect the symbol in the Workbench Inspector. This is the same destination as {cmd:open-workbench-inspector} with a supplied object. The nearby **Eval Buffer** chip runs the entire buffer. Even with **SANDBOX** selected, the margin takes its symbol information from the desktop image. A function defined only inside a worker can run successfully there and remain unresolved here.
+
+Reopen Margin and try a different inspection path. Arm one-shot inspection with {key:toggle-inspection-mode}. Press Escape to practise cancelling it. Arm it again, release the modifiers and left-click the `mapcar` chip. Look for the separate Inspector opened by {cmd:open-inspector}. If you encounter {cmd:toggle-probe-mode} in older instructions, it calls the same one-shot toggle. Calling both in succession disarms it. Follow `inspect-at-point` in {file:generix/lisp/session-input.lisp} to see how the desktop intercepts the press and asks the widget for its object.
+
+Follow {cmd:toggle-semantic-marginalia} into {file:generix/apps/workbench/workbench-marginalia.lisp}. In Editor, `%marginalia-signature-values` tracks the buffer, revision, cursor, modified flag and evaluation target. `refresh-marginalia-pane` can skip an unchanged card or defer a rebuild while you're pointing into it. Otherwise a button could disappear between press and release. With Margin selected, the toggle closes the drawer.
 
 ### Where a key went {#keys}
 

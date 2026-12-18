@@ -19,6 +19,7 @@ covers:
   - file:glish/lisp/line-editor.lisp
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/builtins.lisp
+  - cmd:open-workbench-terminal
 verified: "2026-12-18 generix@bb92f7f glish@0997500"
 ---
 
@@ -29,6 +30,8 @@ Someone gave you a list of devices. One is called **Desk lamp**. You need to pas
 ## Establish which prompt has the keyboard {#prompt}
 
 Open Workbench with {key:open-workbench} and press `Ctrl+5`. Choose **+ GLISH** for a new tab. The {mode:lisp-shell} workspace also accepts programs from pins. An existing tab might be busy running one.
+
+The command {cmd:open-workbench-terminal} is an alias for the glish workspace. A client selecting `terminal` through [[workbench#mode|the mode tool]] gets `lisp-shell` back. Selecting `shell` there goes to the [[repl|REPL]]. Check the actual prompt before sending a line, especially on a restored tab.
 
 Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. {file:generix/lisp/terminal.lisp} checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. Open a fresh tab after fixing discovery.
 
