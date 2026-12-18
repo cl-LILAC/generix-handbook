@@ -64,6 +64,21 @@ VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
         (volume (read-volume volume))
         (t (mapcan #'read-volume *volumes*))))
 
+(defun targeted-lint-index (pages snapshot)
+  "Resolve links against the rest of the book, reporting only requested pages.
+An editor buffer (stdin or a standalone draft) replaces its on-disk ID.
+Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
+  (let* ((index (make-index pages snapshot))
+         (table (index-pages index)))
+    ;; Standalone lint also works in a partial checkout with missing volumes.
+    (dolist (volume *volumes*)
+      (dolist (path (directory (at-root (getf volume :files))))
+        (let* ((page (read-page path))
+               (id (page-id page)))
+          (when (and (stringp id) (not (gethash id table)))
+            (setf (gethash id table) (list (list* :volume (getf volume :id) page)))))))
+    index))
+
 (defun run-tests (tests)
   (dolist (test tests)
     (load (at-root (format nil "tests/~(~A~).lisp" test)))
@@ -146,9 +161,10 @@ VOLUME defaults to all volumes. Choose one of ~{~A~^, ~}.~%"
       (when (equal cmd "snapshot") (return-from main 0))
       (when stale
         (format *error-output* "Warning: snapshot may be stale. Run lilac-handbook snapshot.~%"))
-      (let* ((all (page-list (and (equal cmd "lint") rest)))
+      (let* ((targets (and (equal cmd "lint") rest))
+             (all (page-list targets))
              (pages (if volume (volume-pages volume all) all))
-             (index (make-index all snapshot)))
+             (index (if targets (targeted-lint-index pages snapshot) (make-index all snapshot))))
         (cond
           ((equal cmd "catalog") (catalog-report pages index snapshot rest))
           ((member cmd '("lookup" "which") :test #'equal)
