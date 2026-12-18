@@ -56,6 +56,15 @@
   (cdr (assoc (page-id page) (getf (volume-by-id (getf page :volume)) :groups)
               :test #'equal)))
 
+;; Recorded rows at eight pixels with a primary font containing only M.
+;; tests/typography.lisp checks every bit against the running C renderer.
+(defparameter *fallback-strikes*
+  #((:name "Checked" :char "☑" :rows #(#xff #x81 #x83 #x85 #xc9 #xb1 #x81 #xff))
+    (:name "Empty" :char "☐" :rows #(#xff #x81 #x81 #x81 #x81 #x81 #x81 #xff))
+    (:name "Arrow" :char "↗" :rows #(#x00 #x3e #x06 #x0a #x12 #x22 #x40 #x00))
+    (:name "Lambda" :char "λ" :rows #(#x60 #x10 #x10 #x18 #x28 #x24 #x44 #x42))
+    (:name "Half" :char "½" :rows #(#x41 #xc2 #x44 #xe8 #x16 #x21 #x42 #x87))))
+
 ;; Only these local files may be embedded. An author cannot use Markdown to
 ;; read arbitrary paths from the build machine. No generated art or mock UI.
 (defparameter *figures*

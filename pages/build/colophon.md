@@ -1,7 +1,7 @@
 ---
 id: colophon
 title: "How wide is a word?"
-label: "Colophon"
+label: "Fonts and glyphs"
 precis: "Measure a label, follow one glyph to the screen and find out who drew a missing letter."
 type: task
 reader: both
@@ -12,6 +12,10 @@ covers:
   - key:open-listener
   - setting:ui-font-mode
   - setting:ui-font-size
+  - cmd:reload-desktop-fonts
+  - sym:reload-fonts
+  - sym:load-font-library
+  - file:generix/tests/test-wave-g1a.lisp
   - sym:active-font-paths
   - sym:ensure-fonts-loaded
   - sym:measure-text
@@ -134,9 +138,11 @@ U+10FFFF             0          7      60
 
 A space can take room without leaving ink. A missing character can leave plenty of ink. Even a positive coverage result doesn't name the font that drew the character.
 
-To see why, the fixture writes a tiny bitmap font with exactly one letter, **M**, into a temporary file. It opens that file alone and asks the C helper `generix_font_has_glyph` about **M**, **λ** and **é**. Predict the answers before you read on.
+To see why, the fixture writes a tiny bitmap font with exactly one letter, **M**, into a temporary file. It opens that file alone and asks the C helper `generix_font_has_glyph` about **M**, **λ**, **é** and **U+00F1** (n with a tilde). Predict the answers.
 
-The result is **1, 1, 0**. The C helper searches the primary face and any registered fallbacks. It also has a small built-in collection of symbols, including a bitmap lambda. For a miss beyond those sources, it can draw a replacement and mark the result as a substitute. The fixture adds CADR Mono as a fallback. Now **é** is covered too, and its advance changes from six pixels to seven. Registering a fallback clears the cached Unicode lookups so the earlier miss gets another chance.
+The result is **1, 1, 1, 0**. The helper looks in the primary face and any registered fallbacks. It also has a small built-in collection of bitmaps, including lambda and e with an acute accent. For a complete miss, it can draw a replacement and mark the result as a substitute.
+
+Add CADR Mono as a fallback. Now the result is **1, 1, 1, 1**. But **é** changed too. Its advance grew from six pixels to seven. Registering the face clears the cached Unicode lookups. The next lookup finds the letter in CADR Mono before it reaches the built-in copy. Imagine a line that fit the window exactly before that change.
 
 To ask about a suspect character in your own desktop, try this one line in the Listener with the current Generix font shim. It checks the 13-pixel regular mono handle. The double colon reaches a private interface. Change `#\λ` to the single character you want to investigate.
 
@@ -148,6 +154,24 @@ A zero for a printable character points to a coverage problem in that handle. A 
 
 To reproduce the offscreen readings, use a separate SBCL test process with Generix and the Handbook loaded. The fixture needs Generix's `make font` target already built, FreeType with bitmap BDF support and a sibling `generix-font` checkout. Set `GENERIX_DIR` and `GENERIX_FONT_DIR` before starting the process if the checkouts are elsewhere. From the Handbook root load `tests/typography.lisp` and call `(generix-handbook::run-typography-tests)`. It opens private regular faces without discovering system fallbacks.
 
+### Turn a box into a check mark {#strike}
+
+On a machine with no matching symbol font, how does the desktop draw a to-do item? Find `0x2610` and `0x2611` in {file:generix/c/font_ft.c}. Each picture fits in eight bytes. Read from the top down, one byte per row. The high bit is the left edge.
+
+```text
+                  1  2  3  4  5  6  7  8
+Empty box    ☐   FF 81 81 81 81 81 81 FF
+Checked box  ☑   FF 81 83 85 C9 B1 81 FF
+```
+
+What changes in row five? Try this in the Listener.
+
+```lisp
+(format nil "~8,'0B" (logxor #x81 #xc9))
+```
+
+You get `"01001000"`. Counting from one, the second and fifth pixels changed. Both border pixels stayed on. The {file:generix/tests/test-wave-g1a.lisp|small-font test} draws the symbols from the Lisp sources at eight and sixteen pixels, with a deliberately sparse primary font. It catches a missing symbol even if your workstation has a fallback that hides the problem.
+
 ## System design
 
 ### Who chose the face? {#origin}
@@ -155,6 +179,12 @@ To reproduce the offscreen readings, use a separate SBCL test process with Gener
 Generix CADR is built from Iosevka. The {file:generix-font/Containerfile} selects version 34.9.2 by default. The family carries the SIL Open Font License 1.1 in {file:generix-font/LICENSE}. Read {file:generix-font/private-build-plans.toml} to see why these letters look related. Both plans specify slab serifs, a dotted zero, large parentheses and a curly-tailed lambda. Mono has fixed spacing and contextual ligatures. UI inherits design choices from Etoile, uses quasi-proportional spacing and disables ligatures.
 
 At startup {sym:ensure-fonts-loaded} looks for the native shim and preferred font files. `GENERIX_FONT_DIR` can point at a directory of TTF files, its parent or the font checkout. The search also includes installed and sibling paths, exact family matches via Fontconfig and other available faces. The fallback list can include DejaVu and Noto Symbols. When no FreeType handle is available, the canvas has its own Lisp bitmap path with eight-pixel steps at the ordinary scale. That's a different fallback from the C helper filling a single missing symbol.
+
+### Which change needs a fresh process? {#rebuild}
+
+Installing another face and editing one of those eight bytes are two different experiments. To pick up new font files, invoke {cmd:reload-desktop-fonts} through [[first-steps#commands|Meta-Run]]. {sym:reload-fonts} closes the cached faces and resolves paths again. If you've saved a font handle from the Listener, discard it and ask for a new one.
+
+The built-in rows live inside `libgenerix_font.so`. Look at the guard in {sym:load-font-library}. Once the library is loaded, resolving the fonts again leaves that machine code in place. From the Generix checkout, `make font test-wave-g1a` builds the library and checks it in fresh processes. Test the changed strike in a new desktop session before concluding that your C edit had no effect.
 
 ### Read the page you're holding {#reader}
 

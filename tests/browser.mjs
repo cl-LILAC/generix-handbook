@@ -148,6 +148,13 @@ try {
     if(step===2) await shot("exchange");
   }
   await check("JSON.stringify(book.moves[1].tiles)===JSON.stringify(book.moves[5].tiles)");
+  await go("colophon#strike");
+  await check("$$('.strike-grid .on.selected').length===4 && $('.strike-view output').textContent.includes('C9   11001001')");
+  await shot("strike");
+  await expr("$$('.lab button')[1].click()");
+  await check("$$('.strike-grid .on.selected').length===2 && $('.strike-view output').textContent.includes('81   10000001')");
+  await expr("$('#strike-row').value='8'; $('#strike-row').oninput()");
+  await check("$$('.strike-grid .on.selected').length===8 && $('.strike-view output').textContent.includes('FF   11111111')");
   await go("live-lisp#binding");
   await expr("$('#materials button').click()");
   await check("dialog.open && $('#details pre').textContent===files.get('late-binding.lisp')");

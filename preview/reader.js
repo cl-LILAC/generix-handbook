@@ -515,7 +515,41 @@ function layoutWalk(box, frames=book.layout) {
   box.append(controls,frame,clue);
 }
 
+function strikeWalk(box) {
+  // Each of the 64 pixels was checked against the native font shim.
+  const body=el("div",null,"strike-view"), grid=el("div",null,"strike-grid");
+  const panel=el("div"), result=el("output"), title=el("strong");
+  grid.setAttribute("aria-hidden","true");
+  const dots=Array.from({length:64},()=>grid.appendChild(el("span")));
+  panel.append(title);
+  const row=range(panel,"strike-row","Inspect row",1,8,5);
+  result.setAttribute("for","strike-row");
+  result.setAttribute("aria-live","polite");
+  panel.append(result);
+  body.append(grid,panel);
+  let active;
+  function paint(){
+    const y=Number(row.value)-1, mask=active.rows[y];
+    const binary=mask.toString(2).padStart(8,"0");
+    for(const [i,dot] of dots.entries()){
+      const line=i>>3, bit=7-(i%8);
+      dot.className=(active.rows[line]&(1<<bit)?"on":"off")+(line===y?" selected":"");
+    }
+    title.textContent=active.name+" · U+"+hex(active.char.codePointAt(0),4);
+    row.setAttribute("aria-valuetext","Row "+(y+1)+" of 8");
+    const ink=Array.from(binary,(b,x)=>b==="1"?x+1:null).filter(Boolean);
+    result.textContent="Row "+(y+1)+"   "+hex(mask)+"   "+binary+
+      "\nInk in columns "+(ink.length?ink.join(", "):"none");
+  }
+  row.oninput=paint;
+  const controls=options(book.strikes.map(s=>s.name),i=>{active=book.strikes[i];paint()});
+  controls.setAttribute("aria-label","Choose a built-in glyph");
+  box.append(controls,body);
+}
+
 function insertExperiments() {
+  if (page.id==="colophon") lab("strike","Which pixels make the tick?",
+    "Switch between Checked and Empty. Keep the same row selected and watch its eight bits. These samples come from the desktop renderer with only the letter M in the primary font.", strikeWalk);
   if (page.id==="bindings") lab("stock","Find a stock shortcut",
     "Clear the search to see all global bindings. Check Settings for your own changes.", shortcutLookup);
   if (page.id==="windows") lab("third","Where will C go?",

@@ -24,26 +24,26 @@
                            count (plusp (sb-sys:sap-ref-32 sap (* p 4)))))))
       (generix.canvas:destroy-rgba-canvas canvas))))
 
-(defun typography-fallback (mono-path)
-  "Open a tiny bitmap font with exactly one letter, M, as the primary."
+(defun call-with-solo-font (height width descent fn)
+  "Create a bitmap font containing one letter, M. The advance of M sets the cell width."
   (ensure-directories-exist (at-root "build/"))
   (uiop:with-temporary-file (:directory (at-root "build/") :type "bdf" :pathname path :stream out)
-    (write-string "STARTFONT 2.1
-FONT -Handbook-Solo-Medium-R-Normal--13-130-72-72-C-60-ISO10646-1
-SIZE 13 72 72
-FONTBOUNDINGBOX 5 13 0 -2
+    (format out "STARTFONT 2.1
+FONT -Handbook-Solo-Medium-R-Normal--~D-~D-72-72-C-~D-ISO10646-1
+SIZE ~D 72 72
+FONTBOUNDINGBOX 5 ~D 0 ~D
 STARTPROPERTIES 5
-FONT_ASCENT 11
-FONT_DESCENT 2
-PIXEL_SIZE 13
+FONT_ASCENT ~D
+FONT_DESCENT ~D
+PIXEL_SIZE ~D
 CHARSET_REGISTRY \"ISO10646\"
 CHARSET_ENCODING \"1\"
 ENDPROPERTIES
 CHARS 1
 STARTCHAR M
 ENCODING 77
-SWIDTH 462 0
-DWIDTH 6 0
+SWIDTH 1000 0
+DWIDTH ~D 0
 BBX 5 7 0 0
 BITMAP
 88
@@ -55,20 +55,47 @@ A8
 88
 ENDCHAR
 ENDFONT
-" out)
+" height (* height 10) (* width 10) height height (- descent)
+      (- height descent) descent height width)
     (finish-output out)
-    (let ((face (generix.canvas::%open-ft-checked (namestring path) 13)))
+    (let ((face (generix.canvas::%open-ft-checked (namestring path) height)))
       (assert face () "FreeType must support the BDF bitmap font format for this test.")
-      (unwind-protect
-           (flet ((has (ch) (generix.canvas::%ft-has-glyph face (char-code ch))))
-             (assert (= 1 (has #\M) (has #\λ)))
-             (assert (zerop (has #\é)))
-             (let ((before (generix.canvas::%ft-measure face "é")))
-               (assert (plusp (generix.canvas::%ft-add-fallback face mono-path)))
-               (assert (= 1 (has #\é)))
-               (format t "~&Solo M / built-in lambda / missing e-acute: 1 1 0. After CADR Mono: e-acute 1, advance ~D -> ~D.~%"
-                       before (generix.canvas::%ft-measure face "é"))))
+      (unwind-protect (funcall fn face)
         (generix.canvas::%ft-close face)))))
+
+(defun typography-fallback (mono-path)
+  (call-with-solo-font
+   13 6 2
+   (lambda (face)
+     (flet ((has (cp) (generix.canvas::%ft-has-glyph face cp)))
+       (assert (= 1 (has #x4d) (has #x3bb) (has #xe9)))
+       (assert (zerop (has #xf1)))
+       (assert (= 6 (generix.canvas::%ft-measure face "é")))
+       (assert (plusp (generix.canvas::%ft-add-fallback face mono-path)))
+       (assert (= 1 (has #xf1) (has #xe9)))
+       (assert (= 7 (generix.canvas::%ft-measure face "é")))
+       (format t "~&Solo M, lambda, e-acute, n-tilde: 1 1 1 0. With CADR Mono: 1 1 1 1. E-acute advance 6 -> 7.~%")))))
+
+(defun typography-strikes ()
+  (call-with-solo-font
+   8 8 0
+   (lambda (face)
+     (let ((generix.canvas::*font-regular* face)
+           (canvas (generix.canvas:make-rgba-canvas 8 8)))
+       (unwind-protect
+            (loop for strike across *fallback-strikes*
+                  for text = (getf strike :char)
+                  for rows = (getf strike :rows) do
+              (assert (= 8 (length rows)))
+              (assert (= 1 (generix.canvas::%ft-has-glyph face (char-code (char text 0)))))
+              (generix.canvas:canvas-clear canvas 0)
+              (assert (= 8 (generix.canvas:canvas-draw-text canvas text 0 0 #xffffffff)))
+              (loop for y below 8 for mask across rows do
+                (loop for x below 8 for offset = (* 4 (+ x (* y 8))) do
+                  (assert (eq (logbitp (- 7 x) mask)
+                              (plusp (sb-sys:sap-ref-32 (generix.canvas:canvas-sap canvas) offset)))
+                          () "Unexpected pixel in ~A at (~D, ~D)" text x y))))
+         (generix.canvas:destroy-rgba-canvas canvas))))))
 
 (defun run-typography-tests ()
   "Use the built Generix shim in a test process. No Fontconfig or live display."
@@ -123,6 +150,7 @@ ENDFONT
                    (assert (= found (if (= cp #x10ffff) 0 1)))
                    (assert (and (plusp advance) (if (= cp #x20) (zerop ink) (plusp ink))))))))
            (typography-fallback generix.canvas::*mono-font-path*)
+           (typography-strikes)
            (format t "~&[PASS] CADR widths, label size, scaling, clipping and substitution.~%")
            t)
       (dolist (f (list generix.canvas::*font-regular* generix.canvas::*font-ui-regular*))

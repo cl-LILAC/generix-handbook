@@ -88,6 +88,8 @@
         :moves (if (find "dividing" pages :key #'page-id :test #'equal)
                    (uiop:symbol-call :generix-handbook :tile-frames :dividing)
                    #())
+        :strikes (if (find "colophon" pages :key #'page-id :test #'equal)
+                     *fallback-strikes* #())
         :widgets (if (find "studio-anatomy" pages :key #'page-id :test #'equal)
                      (captured-widgets) #())
         :pages (map 'vector
