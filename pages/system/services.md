@@ -1,0 +1,80 @@
+---
+id: services
+title: "A failed service with no pending faults"
+label: "Service Manager"
+precis: "Diagnose a sample sync failure and try two different responses in memory."
+type: task
+reader: both
+status: draft
+part: system
+order: 20
+covers:
+  - cmd:open-service-manager
+  - key:open-listener
+  - key:close-window
+  - sym:detect-service-backend
+  - sym:svc-app-select-tab
+  - sym:svc-app-invoke-fault-restart
+  - file:generix/apps/service-manager/backends.lisp
+  - file:generix/apps/service-manager/service-manager.lisp
+  - file:generix/apps/service-manager/protocol.lisp
+  - file:lilac-init/lisp/supervisor.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f lilac-init@a2d78a9"
+---
+
+# A failed service with no pending faults
+
+A file hasn't arrived. The desktop works and the network icon looks fine. Is the synchronizer even alive? We'll use a built-in simulation of a broken machine. Two ways of dealing with the same failure will teach us how much we can infer from a healthy-looking screen.
+
+## Open the sample machine {#mock}
+
+The ordinary command {cmd:open-service-manager} can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
+
+In the practice desktop open the Listener with {key:open-listener}. Evaluate this as one line.
+
+```lisp
+(generix.service-manager:open-service-manager :backend (generix.service-manager:detect-service-backend :prefer :mock) :backend-choice :mock)
+```
+
+Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Generations, Workbench Logs and agent tools can contact other systems independently. We'll use only the sample rows and fault buttons here.
+
+### Find the missing process {#find}
+
+Choose **All** on the Services tab. There are 13 services. The header accounts for 12. Which one is missing from those counts?
+
+Look for **sshd**. It's stopped. The header counts running and failed services, leaving stopped ones out. Choose **Failed** to narrow the list to **syncthing**. Click that row and read the unit details.
+
+- **Enabled** tells us it's meant to start under the sample configuration.
+- **PID** has no number. The supervisor has no current process to show us.
+- The dependency **iwd** is running. That gives us a reason to investigate the synchronizer first. It doesn't establish that any peer is reachable.
+
+In **RECENT LOGS**, read from the start message at 01:41:00. A warning mentions a database lock. At 01:41:02 the program reports lock contention and exits with code 2. Two seconds later the supervisor reports an exhausted restart budget and registers fault number 1.
+
+Two different programs have spoken. The first describes the problem it encountered. The second explains why waiting for another automatic attempt may get you nowhere. Even a warning that calls a lock stale can't tell you whether another writer currently holds the database. Leave the files alone. In a real incident you'd want to identify any other instance and the database it owns.
+
+### Make a prediction {#ack}
+
+Choose **2 Faults & Restarts** and select fault 1. On this sample machine, what would **Mark Failed** do to the list of services? Write down your guess before you try it.
+
+With **Mock** still selected, click **Mark Failed**. The list of pending faults empties. The summary even says **all supervised services are healthy**. Go back to Services and choose **Failed**. The synchronizer is still there. You've answered the supervisor's question about what to do next. You haven't started a process.
+
+Now return to the Listener and evaluate the same line again. It supplies a fresh sample backend even if the window is already open. Check **Mock**, return to fault 1 and choose **Retry Service**. Check **All** and select **syncthing**. This time the sample has given it a PID and moved it to running. The sample never launched a synchronizer or moved any files. Close the focused sample window with {key:close-window}.
+
+## Under the hood
+
+### What changed between attempts? {#backend}
+
+The form passed a new object into a window that can be reused. Switching tabs with {sym:svc-app-select-tab} leaves that object in place. The object owns the sample services, log lines and pending faults. In {file:generix/apps/service-manager/backends.lisp}, follow {sym:detect-service-backend} through its `:mock` branch. Compare the default path. Auto tries a LILAC supervisor, then picks **systemd User** if it finds `systemctl`, then falls back to sample data. Finding the command on disk doesn't prove the user manager is reachable. A real machine can even display these exact sample failures if detection falls through to Mock.
+
+Read {file:generix/apps/service-manager/protocol.lisp} for the questions every implementation has to answer. Listing services and listing faults are separate calls. In {file:generix/apps/service-manager/service-manager.lisp}, the header counts service states. The empty-fault summary looks at the other list. A failed fault query can also yield an empty list on the LILAC backend. When the two disagree, record the backend, connection status and individual service state before interpreting the summary.
+
+### Whose restart is it? {#restart}
+
+{sym:svc-app-invoke-fault-restart} sends a choice associated with a particular fault. Mock handles it immediately. Real work can finish asynchronously. On LILAC, the supervisor in {file:lilac-init/lisp/supervisor.lisp} can start another process for **Retry Service**, suppress future automatic retries for **Disable Service**, or acknowledge the failure. Disabling at runtime doesn't edit the installed service declaration. The ordinary Start, Stop and Restart controls act on a service directly and can affect a live machine.
+
+## System design
+
+A service is a named responsibility. A process is one attempt to fulfill it. A pending fault is a request for a decision after attempts have gone wrong. The sample left the same service name in place, supplied a new process only on retry and removed the fault in both cases.
+
+That distinction matters when writing a monitor. Count failed services if you're answering “what's down?” and pending faults if you're answering “who needs a decision?” To find out what happened before either count changed, follow the [[logs|two paths to the logs]].

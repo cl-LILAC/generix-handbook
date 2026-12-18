@@ -1,0 +1,73 @@
+---
+id: logs
+title: "Why did the failure disappear from Logs?"
+label: "Following a log record"
+precis: "Read two sample events, test three filters and find the gap in a live tail."
+type: task
+reader: both
+status: draft
+part: system
+order: 30
+covers:
+  - cmd:open-workbench-logs
+  - sym:svc-read-logs
+  - file:generix/apps/service-manager/backends.lisp
+  - file:generix/apps/workbench/workbench-logs.lisp
+  - file:generix/apps/workbench/workbench.lisp
+  - file:lilac-init/lisp/log.lisp
+  - file:lilac-os/lisp/logd.lisp
+  - file:lilac-os/lisp/log-store.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be lilac-init@a2d78a9"
+---
+
+# Why did the failure disappear from Logs?
+
+You found a lock warning under **RECENT LOGS** in [[services|Service Manager]]. You'd like to see what happened around it. The obvious next button is **Workbench Logs**. Will the same warning be there?
+
+In our sample case there's a good reason to expect it to be missing. Service Manager got those four lines from a simulated machine. Workbench has its own connection to a log daemon. The button can open a window on the real host, even while Service Manager says Mock. Leave it closed for this exercise. We'll read a small invented extract instead.
+
+## Find the fault {#filters}
+
+On a configured desktop, {cmd:open-workbench-logs} opens the Logs mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
+
+```text
+#42  ERROR  service-event/syncthing  service-fault
+#41  WARN   cl-init/service          Scheduling restart 3/3 for :SYNCTHING
+```
+
+Read from the bottom up. One row reports an intention to try again. The next records a fault. The **Origin** column joins two fields. The part before the slash identifies the source of the record. The part after it identifies the subsystem.
+
+Imagine starting with **CLEAR FILTERS** before each of the following inquiries. Predict the rows you'd see after **APPLY**.
+
+- Set **Level** to **WARN**. Both rows qualify. It's a minimum severity.
+- Enter `syncthing` in **Search**. Only 41 remains. Case doesn't matter, but the word has to occur in the message. Look carefully at which column contains the name on row 42.
+- Put `syncthing` in **Subsys** instead. Only 42 remains. Row 41 belongs to `service`, even though it names the program.
+
+Selecting a row opens its record in the Inspector. The extra data on our sample row 42 includes `(:name :syncthing :exit-code 2)`. That's where to look for a machine-readable field before trying to split a message into words. We deliberately shortened the message in this example. The current event converter usually prints the event data in the message too, so both rows could match a real text search.
+
+**A practical search order.** Start with the connection indicator and **Source: All**. Clear old filters, refresh and find the time window. Narrow to **service-event** to see decisions about services. Widen again to see what preceded them. The warning that best explains a failure might have a different source and lower severity. Keep the sequence numbers and origins with a report. Read the message and Inspector data for private paths, arguments and credentials before sharing anything.
+
+## Under the hood
+
+### Two paths from one window {#stores}
+
+Follow {sym:svc-read-logs} in {file:generix/apps/service-manager/backends.lisp}. The systemd implementation consults the journal. The LILAC implementation requests up to 80 recent records from the supervisor and looks for the service name in the subsystem or message. **If none match, it can show the whole batch.** A line beneath a service's name can concern an unrelated program. The supervisor keeps a bounded in-memory ring, by default 1,024 records, in {file:lilac-init/lisp/log.lisp}.
+
+Now follow the Logs mode through {file:generix/apps/workbench/workbench.lisp}. The manager can pass the selected service along when opening Workbench, but switching to this mode doesn't set the filters from it. Check the fields yourself. In {file:generix/apps/workbench/workbench-logs.lisp}, a background worker asks **lilac-logd** through `/run/lilac/logd.sock` by default. An offline indication can coexist with earlier rows still on screen.
+
+In {file:lilac-os/lisp/logd.lisp}, `%ingest-init-event` converts an ordinary supervisor log into a `:cl-init` record. It turns a service fault event into a `:service-event` error. A report and the event it describes can both appear. Count distinct incidents by correlating the service, time and fault details. Counting every red row can double the estimate. This feed also depends on what the daemon subscribed to. A per-user supervisor can have records outside the system feed.
+
+### Where did the first five go? {#tail}
+
+**LIVE TAIL** polls roughly once a second while active. Imagine the last sequence number on screen is 42. Between polls, 205 records arrive and all pass the filters. Their numbers run from 43 through 247.
+
+The next request asks for entries strictly after 42, with a limit of 200. In {file:lilac-os/lisp/log-store.lisp}, `query-log-store` takes the newest matching entries and returns them in chronological order. The answer begins at **48** and ends at **247**. The Workbench remembers 247 for the next request. Entries 43 through 47 never crossed the screen. The Handbook's [[lilac-ctl#offline|offline exercise]] checks this arithmetic against the real store.
+
+A second limit applies after the reply. Workbench keeps up to 400 rows and reverses them for display. It can send a recognized subsystem keyword to the daemon. For a name handled as a plain string it filters the returned rows locally. An older match can fall outside the batch before the client checks the name.
+
+## System design
+
+The supervisor needs recent context even during early startup. A separate log daemon can combine sources and retain more history on disk. The default store keeps 2,048 recent entries in memory and rotates files under `/var/log/lilac`. Retention still has a limit.
+
+When a line goes missing, reconstruct the path in order. Which supervisor observed it? Did the daemon ingest it? Did it survive retention and the query limit? Did the interface filter it out? A gap in a filtered view alone settles none of those questions. Next we'll work out [[lilac-ctl|which program receives a request]] when you use the command line.
