@@ -120,7 +120,5 @@ edition: edition-test
 	cp build/REFERENCE.md examples/REFERENCE.md
 	cmp build/handbook.json examples/handbook.json
 	cp build/chroma.html examples/chroma.html
-	cp build/anatomy.png examples/reader.png
-	cp build/desktop.png examples/desktop.png
 	cp build/Generix-Handbook.epub examples/Generix-Handbook.epub
 	cp build/evidence.sexp evidence.sexp

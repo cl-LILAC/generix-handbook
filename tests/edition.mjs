@@ -106,7 +106,14 @@ for (const [id,md] of books) {
   for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
 const articles=["README.md","CONTRIBUTING.md","INVESTIGATIONS.md"];
-const generated=new Set([...anchors.keys(),"reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp","Generix-Handbook.epub"]);
+const generated=new Set([...anchors.keys(),"handbook.html","handbook.json","chroma.html","evidence.sexp","Generix-Handbook.epub"]);
+// Browser anti-aliasing varies between runs. Review these two illustrations
+// alongside the other captures before replacing the published PNGs.
+for (const [fresh,published] of [["desktop","desktop"],["anatomy","reader"]]) {
+  const header=file=>fs.readFileSync(file).subarray(0,24);
+  assert.deepEqual(header("build/"+fresh+".png"),header("examples/"+published+".png"),
+    "Check dimensions before refreshing examples/"+published+".png");
+}
 function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (url.startsWith("https://")) continue;
@@ -115,7 +122,7 @@ function links(source, base, current) {
     if (file) {
       const local=path.resolve(base,file);
       if (generated.has(dest)) {
-        const from=dest==="reader.png"?"anatomy.png":dest==="handbook.html"?"index.html":dest;
+        const from=dest==="handbook.html"?"index.html":dest;
         assert.ok(fs.existsSync("build/"+from),url);
         const parent=base==="build" && anchors.has(dest)?"build":"examples";
         assert.equal(local,path.resolve(dest==="evidence.sexp"?dest:parent+"/"+dest),url);
