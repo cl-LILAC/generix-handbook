@@ -32,7 +32,9 @@ verified: "2026-12-18 generix@bb92f7f"
 
 Look at a row of buttons, then at a line of Lisp. With the default pairing, a narrow letter like **i** takes less room than **m** on the buttons. In code they each occupy one cell. Let's give the buttons the same spacing as the code.
 
-**Look for “Live changes only.”** If Settings shows that warning after a load error, a font change can be visible now and gone at the next login. [[settings#partial|Check which file failed]] before relying on autosave. To preview without requesting a save, see [[settings#preview]].
+**A font change can replace the whole generated configuration.** The export can include unrelated settings and a [[settings#private|readable lock passphrase]]. Inspect the file in private. For a rehearsal use a [[inside-generix#practice|practice desktop]] or [[settings#preview|preview without requesting a save]].
+
+**Look for “Live changes only.”** If Settings shows that warning after a load error, a font change can be visible now and gone at the next login. [[settings#partial|Check which file failed]] before relying on autosave.
 
 1. Open {app:wm-settings} with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
 2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.

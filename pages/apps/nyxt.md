@@ -35,7 +35,9 @@ After following an article from [[hacker-news]], you have two similar tabs open.
 
 ## Check the connection {#connect}
 
-Open {key:open-meta-run} and enter `>open-nyxt-bridge`. {app:nyxt-bridge} asks a separate Nyxt process for a snapshot, including recent history, bookmarks, open pages and potentially text from the active page. Pick a harmless test page in Nyxt before trying this on a shared screen.
+Opening {app:nyxt-bridge} can reveal recent history, bookmarks, open pages and text from the active page. Choosing a harmless page in Nyxt limits the active excerpt. Other titles and URLs can still appear. On a shared screen use the [[nyxt#reply|offline example]] or wait until you have privacy.
+
+Open {key:open-meta-run} and enter `>open-nyxt-bridge`. The Desk asks a separate Nyxt process for a snapshot.
 
 **WORKING** means a request is in flight. Wait for **CONNECTED** and read the counts at the bottom. **Refresh** asks again. Old rows can remain visible when the browser goes **OFFLINE**. An oversized reply can even leave **CONNECTED** showing above an old list. Check the message as well as the lamp.
 

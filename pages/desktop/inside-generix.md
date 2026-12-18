@@ -9,6 +9,8 @@ status: draft
 part: start
 order: 10
 covers:
+  - key:open-meta-run
+  - key:open-listener
   - setting:hud-height
   - app:calendar
   - cmd:open-calendar
@@ -56,9 +58,11 @@ Look again at the two window lists in the picture above. We ran Generix inside G
 
 ## Open a practice desktop {#practice}
 
-On Linux with Wayland, use a Handbook checkout with Generix and cl-side2 beside it. After building the wlroots and font libraries in Generix, run this from the Handbook directory.
+On Linux with Wayland, use a Handbook checkout with Generix and cl-side2 beside it. From the Handbook directory, check the dependencies and build the two libraries once. If a check fails, resolve the missing dependency before continuing.
 
 ```sh
+make -C ../generix check-wlroots-deps check-font-deps
+make -C ../generix wlroots font
 make try-desktop
 ```
 
@@ -66,9 +70,44 @@ The first launch compiles Lisp. The terminal prints a temporary home. In the new
 
 **Use sample data.** This changes the home directory for the exercise. Lisp, programs and the file browser still run as you and can reach real files outside that directory. Use your installed desktop for the [[world|packaged World]] controls.
 
+To bring an example into this window, open the Handbook **inside** it. Press {key:open-meta-run}, type `>open-handbook`, check the command name and press Return. If the outer desktop takes the shortcut, try `Alt+x` inside. Choose **Inside Generix**. Use **Continue into Lisp** to reach the date example below. Copying from an outer browser can leave the inner [[clipboard#paste|clipboard]] unchanged.
+
 For a tour of the controls, continue to [[first-steps]]. For the experiment below, open Calendar again and pick a date.
 
 ## Under the hood
+
+### Ask the window for its date {#query}
+
+This expression walks the desktop's native windows, picks out the Calendar applications and asks each one for its selected date. Read it first. The Listener runs Lisp inside the desktop. Despite the `CL-USER>` prompt, it reads short names like `session-native-windows` in the `GENERIX.SESSION` package.
+
+**Copy example** replaces the clipboard contents. Click it in the native Handbook, then click the empty Listener field beside the prompt and press `Ctrl+V`. The field takes one line. Use Home and End to check that the expression starts with `(loop` and ends with `app)))` before clicking **Eval**.
+
+```lisp
+(loop for w in (session-native-windows *active-session*) for app = (generix.windows:native-window-app w) when (typep app 'generix.calendar:calendar-app) collect (generix.ui:calendar-date-iso (generix.calendar:calendar-app-selected-date app)))
+```
+
+For the picture you'd get `("2026-12-18")`. Select another date and ask again. Close the window with the clock and repeat. With no other Calendar instances, the answer is `NIL`. [[presentations#command|Ask a command for help]] uses the same evaluator to retrieve something you can click.
+
+Reopen Calendar. The form walks all of this session's native windows. `(list-windows)` calls {sym:list-windows}, which asks the engine for surfaces in the **current** Activity, including foreign ones. Move Calendar to another Activity and those two questions give different answers.
+
+### Reconstruct the first click {#trace}
+
+1. The clock widget in {file:generix/lisp/bar-widgets.lisp|bar-widgets.lisp} recognizes button `272`, the left button. It calls {sym:invoke-clock-action}. Calendar installs a hook named {sym:%front-panel-clock-click} if that hook is free. Its entire job is to invoke {cmd:toggle-calendar}.
+2. The toggle looks for a remembered live window in this session. With none, it calls {cmd:open-calendar}. Calendar passes its remembered window to {sym:open-session-tool}. On the first call the session uses {sym:launch-application} with the name `calendar`. The application registry supplies a constructor. Running it makes a {sym:calendar-app} with a grid, agenda and local calendar backend.
+3. {sym:make-native-lisp-window} wraps the application in a window. The engine registers a {sym:surface-entry} with a link back to the window. The session adds the window to its list, then uses {sym:reveal-window} to follow the entry to its Activity and invoke {cmd:focus-window}. Calendar remembers the window the session returned.
+4. On your second open, the session checks {sym:native-window-live-p} and membership in the current session. Both pass. It skips construction, so the grid still holds the selected date. Click the clock again and the toggle takes the other branch, invoking {cmd:close-window}.
+
+The registration, application, window and surface entry are four different things. Only one has a selected day. Only one has the rectangle the compositor needs. That's why inspecting the entry can tell you where Calendar is without telling you what day you're looking at.
+
+### Get the result onto glass {#frame}
+
+`open-calendar` has returned and no pixel has had to change yet. Follow one pass of {sym:session-step} in the workspace created by {sym:make-workspace-session}.
+
+- **Receive.** The session runs pollers, drains requests for evaluation and waits for activity. {sym:engine-drain-events} delivers queued events. The engine's input callback enters {sym:%handle-session-input}. The clock click above happened on this path.
+- **Update.** The session drains the evaluation queue again, advances key repeat and motion, and synchronizes the workspace. {sym:session-sync-workspace} handles the panel, window decorations and native contents. A dirty window needs fresh pixels. A change in placement can require a fresh scene even when its contents haven't changed.
+- **Commit.** {sym:engine-tick} runs with both forced commit and a second event drain disabled. With a dirty scene and an output ready, it obtains a frame buffer for drawing instructions, calls the layout hook and commits the frame. A quiet iteration can skip that work.
+
+The hardware abstraction layer, **HAL**, is the interface below the engine. Compare the event and draw records in {file:generix/c/hal.h|hal.h} with the Lisp side in {file:generix/lisp/hal-abi.lisp|hal-abi.lisp}. In this installation the C backend uses wlroots for Wayland and output. These calls cross a language boundary inside the compositor process. The Wayland client in the next tile crosses a process boundary.
 
 ### Find your session {#session}
 
@@ -93,37 +132,6 @@ Why does the loop test two things? The inner {cmd:quit-session} can clear the ru
 Suppose you want a taller Listener. The index offers {setting:hud-height}. Before editing it, look for the code that reads it. Both launchers above call `make-workspace-session`. The Listener and Inspector are windows there. Manage them through the [[windows|layout]].
 
 The older `make-desktop-session` in {file:generix/lisp/session.lisp} does have a bottom overlay. At this revision it takes a `:hud-height` argument defaulting to 236, then caps that height according to the output. The setting has a default of 240. The constructor never reads it. Seeing the new number survive a save and reload would establish that you can store it. Finding the consumer is the next step.
-
-### Ask the window for its date {#query}
-
-In the Listener, click the input beside `CL-USER>`. Paste this as one line and click **Eval**. It walks the native windows of the active session, checks each application's class and returns the selected dates as strings. It never asks an external calendar program.
-
-```lisp
-(loop for w in (session-native-windows *active-session*) for app = (generix.windows:native-window-app w) when (typep app 'generix.calendar:calendar-app) collect (generix.ui:calendar-date-iso (generix.calendar:calendar-app-selected-date app)))
-```
-
-For the picture you'd get `("2026-12-18")`. Select another date and ask again. Close the window with the clock and repeat. With no other Calendar instances, the answer is `NIL`. The Listener reads these short session names in `GENERIX.SESSION` despite the prompt. [[presentations#command|Ask a command for help]] uses the same evaluator to retrieve something you can click.
-
-The form walks all of this session's native windows. `(list-windows)` calls {sym:list-windows}, which asks the engine for surfaces in the **current** Activity, including foreign ones. Move Calendar to another Activity and those two questions give different answers.
-
-### Reconstruct the first click {#trace}
-
-1. The clock widget in {file:generix/lisp/bar-widgets.lisp|bar-widgets.lisp} recognizes button `272`, the left button. It calls {sym:invoke-clock-action}. Calendar installs a hook named {sym:%front-panel-clock-click} if that hook is free. Its entire job is to invoke {cmd:toggle-calendar}.
-2. The toggle looks for a remembered live window in this session. With none, it calls {cmd:open-calendar}. Calendar passes its remembered window to {sym:open-session-tool}. On the first call the session uses {sym:launch-application} with the name `calendar`. The application registry supplies a constructor. Running it makes a {sym:calendar-app} with a grid, agenda and local calendar backend.
-3. {sym:make-native-lisp-window} wraps the application in a window. The engine registers a {sym:surface-entry} with a link back to the window. The session adds the window to its list, then uses {sym:reveal-window} to follow the entry to its Activity and invoke {cmd:focus-window}. Calendar remembers the window the session returned.
-4. On your second open, the session checks {sym:native-window-live-p} and membership in the current session. Both pass. It skips construction, so the grid still holds the selected date. Click the clock again and the toggle takes the other branch, invoking {cmd:close-window}.
-
-The registration, application, window and surface entry are four different things. Only one has a selected day. Only one has the rectangle the compositor needs. That's why inspecting the entry can tell you where Calendar is without telling you what day you're looking at.
-
-### Get the result onto glass {#frame}
-
-`open-calendar` has returned and no pixel has had to change yet. Follow one pass of {sym:session-step} in the workspace created by {sym:make-workspace-session}.
-
-- **Receive.** The session runs pollers, drains requests for evaluation and waits for activity. {sym:engine-drain-events} delivers queued events. The engine's input callback enters {sym:%handle-session-input}. The clock click above happened on this path.
-- **Update.** The session drains the evaluation queue again, advances key repeat and motion, and synchronizes the workspace. {sym:session-sync-workspace} handles the panel, window decorations and native contents. A dirty window needs fresh pixels. A change in placement can require a fresh scene even when its contents haven't changed.
-- **Commit.** {sym:engine-tick} runs with both forced commit and a second event drain disabled. With a dirty scene and an output ready, it obtains a frame buffer for drawing instructions, calls the layout hook and commits the frame. A quiet iteration can skip that work.
-
-The hardware abstraction layer, **HAL**, is the interface below the engine. Compare the event and draw records in {file:generix/c/hal.h|hal.h} with the Lisp side in {file:generix/lisp/hal-abi.lisp|hal-abi.lisp}. In this installation the C backend uses wlroots for Wayland and output. These calls cross a language boundary inside the compositor process. The Wayland client in the next tile crosses a process boundary.
 
 ## System design
 
