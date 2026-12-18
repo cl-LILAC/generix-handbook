@@ -28,18 +28,22 @@ emulator-test: integration
 	python3 examples/studio_probe.py --generix "$${GENERIX_DIR:-../generix}" --watch --tap
 preview handbook-preview:
 	$(HANDBOOK) preview
+	mkdir -p build/figures
+	cp examples/figures/*.png build/figures/
 .PHONY: desktop-preview desktop-test chroma-preview chroma-test
 desktop-preview chroma-preview:
 	$(HANDBOOK) preview $(@:-preview=)
 desktop-test chroma-test: test
 	$(HANDBOOK) integration $(@:-test=)
-.PHONY: desktop-smoke world-test try-desktop
+.PHONY: desktop-smoke world-test packaged-test try-desktop
 try-desktop:
 	sh examples/try-desktop.sh
 desktop-smoke:
 	sh tests/workspace.sh
 world-test:
 	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
+packaged-test:
+	sbcl --noinform --no-sysinit --no-userinit --script tests/packaged.lisp
 handbook-export export:
 	$(HANDBOOK) export
 show:
@@ -52,6 +56,8 @@ edition: edition-test
 	cp build/CHROMA.md examples/CHROMA.md
 	cp build/DESKTOP.md examples/DESKTOP.md
 	cp build/index.html examples/handbook.html
+	cp build/handbook.json examples/handbook.json
+	cmp build/handbook.json examples/handbook.json
 	cp build/chroma.html examples/chroma.html
 	cp build/anatomy.png examples/reader.png
 	cp build/desktop.png examples/desktop.png

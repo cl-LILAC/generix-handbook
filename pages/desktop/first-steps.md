@@ -11,6 +11,12 @@ order: 20
 covers:
   - cmd:open-meta-run
   - cmd:quit-session
+  - app:handbook
+  - cmd:open-handbook
+  - sym:handbook-path
+  - sym:open-workbench-handbook
+  - file:generix/apps/handbook/edition.lisp
+  - file:generix/apps/handbook/handbook.lisp
   - sym:meta-run-parse-query
   - sym:meta-run-refresh-candidates
   - sym:meta-run-execute-selected
@@ -20,20 +26,30 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Find a command, a window or a way out
 
 Remember one shortcut, {key:open-meta-run}, and two characters, `>` and `#`. The first asks what you can do. The second asks where your work went.
 
-This chapter starts in a running Generix workspace. If you're trying Generix inside another Wayland desktop, click inside its window first. The outer desktop may intercept Super. Try holding Alt and pressing `x` inside Generix. That's another stock binding for the same launcher. The keys shown here are defaults. Your [[bindings|live keymap]] wins.
+This chapter starts in a running Generix workspace. If you're trying Generix inside another Wayland desktop, click inside its window first. The outer desktop may intercept Super. Try holding Alt and pressing `x` inside Generix. That's another stock binding for the same launcher. The offline book shows default keys. The native reader looks up highlighted shortcuts in your [[bindings|live keymap]]. Use **Reload** after a key change.
 
 ## Run a named command {#commands}
 
 Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** tab light up and a row marked `[CMD]`. Check the name, then press Return. Try once more and press Escape before Return. The dialog goes away without running the row.
 
 **Use Cmds while exploring.** In **All** or **Apps**, Return can run what you typed through a shell if there's no matching row. A program name followed by arguments can do that too. Shift with Return can force it. Don't paste unfamiliar text there to see what it means. With `>` and no matching command, Return leaves the search open. A fuzzy match can still run, so check the highlighted name.
+
+## Find an answer inside Generix {#handbook}
+
+In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Look for **Desktop** and **CHROMA Studio** in **Contents**. The first chapter should start with the clock. If you see only quick guides, put the `generix-handbook` checkout beside `generix` and choose **Reload**. A packaged desktop can include the edition when it's built.
+
+1. Press `Ctrl+f`. Type `open-meta-run` and choose **Keys**. Select the command without an argument. Compare the live keys with the published default. **Find in Settings** filters the global map without assigning a key. Try [[bindings#move|moving the spare]] in a practice desktop.
+2. Back in Handbook, use **Find** to search both volumes, including deeper sections. Follow a result. **User** shows the task. **Lisp hacker** adds implementation and experiments. **System designer** adds the reasoning behind the boundaries. A link can reveal a deeper section automatically.
+3. Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** puts the original text on the clipboard. Review a form before running it.
+
+If you're already in Workbench, choose **Docs → Handbook**. It has its own place in the book. **Quick guides** opens the six built-in chapters. **Examiner** browses the registries of the running desktop.
 
 ## Find an existing window {#find}
 
@@ -79,6 +95,18 @@ On opening, {sym:meta-run-open-with-prefix} samples context before the chooser b
 
 Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row captures a command name and invokes it with `NIL`. A window row resolves a target, remembers the receiving Activity before dismissing the dialog, then follows or moves the window. An unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. The category and kind of row decide what Return means.
 
+### Jump to a heading from Lisp {#jump}
+
+Try this in the Listener. The heading lives below the user instructions. Which reading depth opens?
+
+```lisp
+(generix.handbook:open-handbook "bindings#lookup")
+```
+
+{cmd:open-handbook} follows the existing reader, selects **Keyboard shortcuts** and exposes at least the Lisp hacker section. Pass a setting descriptor instead, for instance `(generix.handbook:open-handbook (find-setting :window-gap))`, to search the book for an object. The same operation backs **Find in Handbook** in the Inspector for commands, settings and applications.
+
+The reader asks {sym:handbook-path} for its local edition. If you're comparing versions, evaluate `(generix.handbook:handbook-path)` and compare the footer with your checkout. The edition contains a snapshot of command help and default keys. The highlighted shortcuts in native prose use the running global map when the page opens. Leave a shortcut open and choose **Reload** to compare it again after a change. **Needs review** means the preview was built from different sources than the last check or the chapter has no recorded check. A reviewed chapter can still differ from code you redefined in memory.
+
 ### Why my shortcut stopped working
 
 The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape dismisses it. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
@@ -92,6 +120,12 @@ Compare `!calendar` and `>open-calendar` when a Calendar is already open. Select
 That convention makes the common case pleasant and an extension easy to get wrong. An application named `example` with a separate `show-example` command can acquire a second window from the Apps tab even though the command carefully reuses the first one. A command found by name can also expect an argument the palette won't supply.
 
 For a new tool, exercise the native app row, the command row and a second invocation from another Activity. Compare both the number of live windows and which one you can see. [[ownership#visibility|The same test on the stock desktop]] exposes a difference between Calendar and the Listener.
+
+### Where should Handbook look up a key? {#reader}
+
+Look at {file:generix/apps/handbook/edition.lisp|edition.lisp} and {file:generix/apps/handbook/handbook.lisp|handbook.lisp}. The first reads the same data as the offline reader and knows how to ask the live keymap for bindings. The second builds the panel and links it to the rest of the desktop. The standalone command and {sym:open-workbench-handbook} each host that panel. They can remember different chapters without implementing search twice.
+
+A command name alone would give you the wrong answer for `open-meta-run`. The row with `"!"` opens the Apps filter. The ordinary row opens All. The lookup groups chords by command **and argument**. Settings owns the actual rebind. This also explains why the offline book can describe the stock shortcut accurately and still disagree with your machine.
 
 ## See also
 

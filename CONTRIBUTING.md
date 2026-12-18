@@ -37,7 +37,7 @@ A preview does load the local sources. Any tracked change or untracked file repo
 
 Run `make drift REV=91d4aed` against Generix history. This compares the published desktop **back** to the earlier single-file configuration. Follow `load-user-config` and `export-user-config` in Settings. Workbench World and the source loader are absent at the older endpoint. Now read the [migration case](examples/DESKTOP.md#chapter-bindings-defaults) and [the startup order](examples/DESKTOP.md#chapter-settings-save).
 
-During development the forward comparison from that earlier revision also flagged `buffer-save`. Its new protections for World source didn't settle the question about ordinary documents. The [bounded preview test](tests/desk-objects.lisp) still reproduced a lost suffix. That is why the report leads to an experiment.
+An earlier comparison flagged `buffer-save`. Its new protections for World source left an open question about ordinary documents. On the previous desktop, the [bounded preview test](tests/desk-objects.lisp) reproduced a lost suffix. The current test checks the original bytes after two attempts at writing. Use the report to locate the question, then run the experiment.
 
 ## Build a preview
 
@@ -46,8 +46,8 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 12362c3
-git -C ../cl-side2 checkout --detach 7bd0aa5
+git -C ../generix checkout --detach 1ff1039
+git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
 ```
@@ -55,6 +55,24 @@ make preview
 Open `build/index.html`. The preview also writes `build/DESKTOP.md`, `build/CHROMA.md`, the standalone `build/chroma.html`, `build/handbook.json` and a proposed `build/evidence.sexp`. Local previews leave the published evidence in place. `make export` writes the interchange data alone. `make check` resolves references against a fresh snapshot and `make snapshot` refreshes the cache alone.
 
 `make desktop-preview` or `make chroma-preview` limits the reader and checks to one book. They still load the shared Generix system. Use `make preview` to restore both. The text reader accepts `--reader user`, `--reader hacker` or `--reader designer`. The offline HTML search spans all included books and levels.
+
+## Read a preview in Generix
+
+`make preview` also prepares the local figures next to `build/handbook.json`. With the two libraries described below, try the unpublished edition in a fresh desktop. Use **Reload** after each successful rebuild.
+
+```sh
+make preview
+GENERIX_HANDBOOK_DIR="$PWD/build" make try-desktop
+```
+
+Type `>open-handbook` in Meta-Run. Check a deep link, a figure and the exact text copied from a listing. Check that **Needs review** stays visible after following a link into an affected chapter. To exercise the native reader headlessly or stage the **published** edition for the next desktop build, use these commands from this directory.
+
+```sh
+GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
+make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
+```
+
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/main/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -89,9 +107,11 @@ make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/12362c3a4d644205f8545a792a157167ae9a9d1d/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
+
+After staging the edition and building that disposable generation, run `make packaged-test` here with `LILAC_OS_DIR` set to the same checkout. [The packaged reader test](tests/packaged.lisp) starts its `build/gen-001/generix-desktop` as a worker with the book overrides removed. It checks that the command exists, the installed data matches this release, two deep links resolve and every figure decodes in place.
 
 **Studio.** Install a C toolchain, Make, RGBDS and Python 3.10 or newer. Build the boot images before the Generix shim.
 

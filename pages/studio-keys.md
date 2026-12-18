@@ -17,7 +17,7 @@ covers:
   - sym:export-user-config
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Give CHROMA Studio a launch shortcut
@@ -53,7 +53,7 @@ If you got **`:ADDED`** and want to undo the experiment, enter this line in the 
 
 **T** means the entry was removed. **NIL** means nothing was removed. If you already moved it, find the new row in **Keybindings** and use **Unbind** there.
 
-The Listener forms change the running desktop. **Export config** in Settings writes the current settings, layout and global key overrides to disk for the next startup. Use it after adding the shortcut to keep it, or after undoing a saved shortcut to keep it removed. Interactive Settings changes, including **Rebind** and **Unbind**, can also trigger that export. If you’re trying the shortcut temporarily, undo it before changing other settings.
+The Listener forms change the running desktop. **Export config** in Settings writes the current settings, layout and global key overrides to disk for the next startup. Use it after adding the shortcut to keep it, or after undoing a saved shortcut to keep it removed. If Settings says saving is paused, edits remain live only. Fix the load error in `settings.lisp` and reload it before trying to save again. Interactive Settings changes, including **Rebind** and **Unbind**, can also trigger that export. If you’re trying the shortcut temporarily, undo it before changing other settings.
 
 ## Under the hood
 

@@ -32,12 +32,22 @@
              (assert (equal '("two") (mapcar #'generix.calendar:event-uid
                                               (generix.calendar:backend-events-in-range
                                                store tomorrow tomorrow)))))
-           ;; Two calendars, the same UID. The stock delete has no filename argument.
+           ;; UID alone is ambiguous. Skip March 1 in only the selected calendar.
            (generix.calendar:backend-save-event second (meeting "two" "A separate copy"))
            (assert (= 3 (length (generix.calendar:backend-load-events store))))
-           (assert (generix.calendar:backend-delete-event store "two"))
-           (assert (equal '("one") (mapcar #'generix.calendar:event-uid
-                                            (generix.calendar:backend-load-events store))))
-           (assert (null (generix.calendar:parse-ics-file (merge-pathnames "shared.ics" dir))))
-           (format t "~&[PASS] February 29, note snapshot, event recurrence and cross-file UID deletion.~%"))
+           (let* ((other (merge-pathnames "shared.ics" dir))
+                  (copy (uiop:read-file-string other))
+                  (tomorrow (generix.ui:calendar-date-shift date 1))
+                  (row (first (generix.calendar:backend-events-in-range store tomorrow tomorrow))))
+             (assert (not (generix.calendar:backend-delete-event store "two")))
+             (assert (generix.calendar:backend-delete-event store row))
+             (assert (search "EXDATE" (uiop:read-file-string (merge-pathnames "personal.ics" dir))))
+             (assert (null (generix.calendar:backend-events-in-range store tomorrow tomorrow)))
+             (assert (= 3 (length (agenda))))
+             (assert (not (generix.calendar:backend-delete-series store row)))
+             (let ((fresh (find "Follow-up" (agenda) :key #'generix.calendar:event-summary :test #'equal)))
+               (assert (generix.calendar:backend-delete-series store fresh)))
+             (assert (= 2 (length (generix.calendar:backend-load-events store))))
+             (assert (equal copy (uiop:read-file-string other))))
+           (format t "~&[PASS] A skipped occurrence, stale selection and explicit series deletion preserve a shared copy.~%"))
       (uiop:delete-directory-tree dir :validate t))))

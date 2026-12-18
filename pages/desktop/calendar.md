@@ -15,10 +15,12 @@ covers:
   - sym:ensure-daily-note
   - sym:backend-load-events
   - sym:backend-delete-event
+  - sym:backend-delete-series
+  - sym:calendar-event
   - file:generix/apps/calendar/calendar.lisp
   - file:generix/apps/calendar/ics.lisp
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # An appointment and a daily note
@@ -27,15 +29,19 @@ Put a meeting on Tuesday. Open Tuesday's daily note, then add a second meeting. 
 
 ## Read a day {#agenda}
 
-Click the clock to open {app:calendar} from closed. To find an existing window use `#Calendar` in [[first-steps#find|Meta-Run]]. Clicking the clock again can close it even on another Activity. Click a square in the month. Use Left or Right for a day, Up or Down for a week, and `t` for today. Click an event to read its details. **Inspect** shows the selected event, or the date if there is no event selected. The world clocks use configured offsets in minutes. A city label alone doesn't track daylight saving changes.
+Click the clock to open {app:calendar} from closed. To return to an existing window use `>open-calendar` in [[first-steps#commands|Meta-Run]]. Clicking the clock again can close it even on another Activity. Click a square in the month. Use Left or Right for a day, Up or Down for a week, and `t` for today. Click an event to read its details. **Inspect** shows the selected event, or the date if there is no event selected. The world clocks use configured offsets in minutes. A city label alone doesn't track daylight saving changes.
 
 ## Add something to the agenda
 
-**Using imported calendars?** Try edits in an empty directory or on a backup. Saving rewrites `personal.ics`. Deleting can rewrite other calendars. Details the reader and writer don't preserve, including attendee lists and recurrence exceptions, can be lost.
+**Using imported calendars?** Back them up before editing. The local backend understands a subset of recurrence rules. Editing one event can rewrite that event's fields. For example, the importer can display an approximate date for a meeting on the last Tuesday of every month. The local writer refuses to skip or delete that series because it cannot represent the rule. Use the originating calendar for such edits.
 
 Choose **+ New Event** or press `c` with the grid focused. The composer starts at 09:00–10:00. Type a title. Give both times in 24-hour `HH:MM` on the same day, or clear **Start** for an all-day event. Check the selected day and the end time. The composer uses the selected day at save time and can accept an end before the start. **Cancel** or Escape discards the draft. **Save Event** writes to the local `personal.ics` file. Return in the title or notes field can save immediately. Use **Reload .ics** or `r` after changing a calendar file elsewhere.
 
-**Delete Event** asks for confirmation. Be careful with repeating events. The local store removes the event's identifier from every calendar file it finds in that directory. Deleting Tuesday's occurrence can remove the series. Cancel if you only want to skip one date.
+## Skip one meeting {#skip}
+
+Select a repeating event. Press `d` or Delete, or choose **Skip once**. Before confirming, check the occurrence's start date and the calendar filename. For a meeting that spans midnight, the start can be yesterday. **Delete series** is a separate action for all occurrences of that event in that calendar. For a single event the button says **Delete**.
+
+If the selection or file changes before you confirm, reload and check the row again. An identically named event can belong to another file. Skipping one meeting won't update an existing daily note.
 
 ## Open a daily note {#note}
 
@@ -57,7 +63,11 @@ Follow {sym:calendar-app-save-composer-event}. It reads the selected date and th
 
 There are three owners here. The window owns the selected day. The local implementation of {sym:calendar-backend-protocol} owns an event cache and reads and rewrites calendar files. {sym:ensure-daily-note} writes a separate document only when the path is missing. The default opener then invokes {cmd:edit-source}. Editing the note has no route back into the event cache.
 
-That separation explains the two-meeting puzzle. It also points to a design problem. The delete operation accepts a UID, while an agenda selection can mean a particular occurrence in a particular calendar. To support “delete this Tuesday,” start with the operation in {file:generix/apps/calendar/ics.lisp|ics.lisp}. A more specific button in the window alone can't express the request to this backend.
+Try a prediction with two calendars. In `personal.ics` a daily meeting starts at 09:00 on February 29, 2028 and repeats once on March 1. A different calendar has a copy with the same UID. Skip **March 1**. How many copies should you see on February 29? Both. The personal file still contains its repeating event and a line like `EXDATE:20280301T090000`. The other file hasn't changed. The exception excludes a start from the original schedule. It doesn't make the schedule run an extra day.
+
+Trace {sym:backend-delete-event} in {file:generix/apps/calendar/ics.lisp|ics.lisp}. It receives a {sym:calendar-event} with its source file, UID, original file contents and the start of the selected occurrence. Look for `event-occurrence-start` on the class. The backend checks the source before inserting an exception in the selected event. {sym:backend-delete-series} removes that event block instead. Both preserve the surrounding calendar text. The old shorthand taking a UID alone only works for a unique, nonrepeating event.
+
+In `tests/desk-calendar.lisp` we try to delete the series using the **old** March 1 row. That request fails because the exception changed its source. Fetch a fresh row for February 29 and the explicit series operation succeeds. The copy in the shared file and the original daily note survive.
 
 ## See also
 

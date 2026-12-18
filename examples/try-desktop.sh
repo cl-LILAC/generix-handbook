@@ -31,5 +31,5 @@ cd "$profile"
 env -i PATH="$PATH" LANG=C.UTF-8 HOME="$profile" XDG_CONFIG_HOME="$profile/.config" \
     XDG_RUNTIME_DIR="$profile/run" WAYLAND_DISPLAY="$display" \
     WLR_BACKENDS=wayland WLR_RENDERER=pixman \
-    GENERIX_DIR="$generix" CL_SIDE2_DIR="$side2" HANDBOOK_PROFILE="$profile" \
+    GENERIX_DIR="$generix" CL_SIDE2_DIR="$side2" GENERIX_HANDBOOK_DIR="${GENERIX_HANDBOOK_DIR:-$root}" HANDBOOK_PROFILE="$profile" \
     sbcl --noinform --no-sysinit --no-userinit --script "$root/examples/try-desktop.lisp"

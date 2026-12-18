@@ -1,8 +1,8 @@
 ---
 id: ownership
-title: "The window exists. Why can’t I see it?"
+title: "Who should bring a window back?"
 label: "Who owns the fix?"
-precis: "Compare three ways to open Calendar. Find which layer can actually fix each failure."
+precis: "Compare three ways back to Calendar. Trace the contracts that keep a refactor honest."
 type: concept
 reader: both
 status: draft
@@ -15,6 +15,8 @@ covers:
   - cmd:open-inspector
   - cmd:open-settings
   - cmd:focus-window
+  - sym:open-session-tool
+  - sym:reveal-window
   - sym:meta-run-execute-selected
   - sym:native-window-live-p
   - sym:engine-list-active-surfaces
@@ -25,64 +27,65 @@ covers:
   - sym:backend-delete-event
   - sym:copy-screenshot-png-to-clipboard
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
-# The window exists. Why can’t I see it?
+# Who should bring a window back?
 
-You switched to WEB. Your Calendar is back in DEV. You run `>open-calendar`. Nothing appears. You try the clock and now Calendar is **gone**. There was a moment between those two actions when the first command had succeeded and you could still have recovered your place.
+You're on WEB. Your appointment is in a Calendar window back on DEV. Do you want to see it beside the Listener you left there, bring it into WEB beside your browser, or close it? Each request starts with the same window.
 
 ## Find it without closing it {#visibility}
 
-Press {key:open-meta-run} and type `#Calendar`. On the **[WIN] Calendar & Agenda** row, Return goes to the window. Shift with Return moves it here. The clock toggles the existing window closed even when it lives on another Activity.
+Try this with a Calendar that has no unfinished event. These steps assume the stock Activity order.
 
-Try the following with an empty Calendar and no unfinished event. These steps assume stock Activity order.
+1. On DEV, open Calendar and the Listener. Select a conspicuous date. Count the Calendar rows in the Listener.
+2. Go to WEB with {key:switch-activity 2}. Use {key:open-meta-run} and run `>open-calendar`. **You're back on DEV.** Check your date. There should still be one Calendar row.
+3. Return to WEB. In Meta-Run enter `#Calendar` and press Return on the **[WIN] Calendar & Agenda** row. Same result. Now go back to WEB and repeat the window search with `Shift+Return`. **You stay on WEB** and Calendar joins you.
+4. With Calendar focused, use {key:move-focused-to-activity 1} to put it back. Try {key:open-listener}. This follows the Listener back to DEV. Check your Calendar row again.
 
-1. Start on DEV with Calendar and the Listener open. Pick a conspicuous day in Calendar. Note the number next to DEV.
-2. Go to WEB with {key:switch-activity 2}. Open Meta-Run and run `>open-calendar`. Look at DEV's count. The window is still there. WEB remains selected.
-3. Search `#Calendar` and use Return on its window row. You're back in DEV with the same day selected. Go to WEB once more, then press {key:open-listener}. This time the **open** command itself takes you back to DEV.
-
-These distinctions are useful elsewhere. If an app shortcut seems to do nothing, look for an existing window by title before trying another opener. [[windows#find|The window list]] can also help you find a window on another display.
+The clock has a different job. It toggles the window. Clicking it on WEB while Calendar is on DEV can close your Calendar. If you're unsure where a window went, [[windows#find|look it up by title]].
 
 ## Under the hood
 
 ### Three routes to one surface {#routes}
 
-Run [[windows#inventory|the window inventory]] before leaving DEV. A **surface** is the entry used by the window manager. A native window also has an application object with longer-lived state, such as Calendar's selected date. Check three facts independently. Does the native object still own that entry? Which Activity contains it? Which surface has focus?
+A **surface** is the window manager's entry for something it can put on screen. A native window links that entry to a Lisp application. Run [[windows#inventory|the inventory]] before leaving DEV. Keep three questions separate. Does the application still own a live entry? Is that entry among the surfaces on this Activity? Which surface has focus?
 
-- {cmd:open-calendar} checks {sym:native-window-live-p} and membership in the current session. It can give the existing app a date. It then asks {cmd:focus-window} to focus the entry. That command sets the focused ID, handles raising a floating window and synchronizes focus. It makes no request to change Activities.
-- {sym:meta-run-execute-selected} handles a **window row** differently from a command. It remembers the current Activity before closing the popup. It can switch to the target's Activity or move the target here, then run the row action. That action can select a particular buffer as well as focus its window.
-- {cmd:open-listener} checks its cached window. It switches to the entry's Activity, updates focus, raises a floating entry and requests the relevant repaints. Read {cmd:open-inspector} and {cmd:open-settings} immediately below it. You can recognize the same sequence in each.
+An earlier version of this exercise produced a disconcerting answer. From WEB, the Calendar command returned the exact window we'd left in DEV. It even set the focused ID. The current list from {sym:engine-list-active-surfaces} still excluded it. The Listener shortcut and a Meta-Run window search each had their own code to switch Activities. The clock would happily close the invisible window.
 
-In `tests/workspace.lisp` the headless desktop calls Calendar's opener from WEB. The returned Lisp object is `eq` to the original. Its entry is absent from {sym:engine-list-active-surfaces}. Selecting the window in Meta-Run changes the active Activity to DEV. The same test checks the Listener shortcut. Counting constructors alone would have missed the difference.
+Follow today's three paths with that failure in mind.
+
+- {cmd:open-calendar} offers a remembered window to {sym:open-session-tool}. The session checks {sym:native-window-live-p} and membership in its list. It launches only if necessary. Calendar can then apply a requested date to the result.
+- {cmd:open-listener}, {cmd:open-inspector} and {cmd:open-settings} offer their own cached windows to the same function. They get the same policy for crossing Activities. The session has no reason to know what a selected date is.
+- A window row already has a target. {sym:meta-run-execute-selected} records the receiving Activity before dismissing the popup. It uses a saved surface ID and can request a move. An editor buffer row has one more job after the window becomes visible. It selects the buffer.
+
+All three paths reach {sym:reveal-window}. With an explicit `:bring-to` it moves the target first. Otherwise it follows the target to its Activity. It uses the normal Activity command so the other tools see the switch. Then it looks up the ID **again** before calling {cmd:focus-window}, which can also raise a floating window.
+
+Why repeat a lookup inside one Lisp call? A switch can run other code. That code can close a window. Generix can reuse the same surface entry for a new occupant. A saved ID gives the second lookup something independent to compare against. [[windows#inventory|Try the inventory]] again after the move. The Activity should have changed while the ID and your date survived.
 
 ### Where a useful distinction disappears {#identity}
 
-Consider the request “save this file.” In [[files#save|File Browser]] the preview has the original pathname, a buffer of text and a flag allowing writes. What fact would the editor need before trusting that combination?
+Consider the request “save this file.” In [[files#save|File Browser]] a complete document and the prefix of a larger one can both be exactly 65,536 bytes. {sym:preview-file-text} is in a position to tell them apart. {sym:buffer-save} is in a position to stop **every** write from that buffer. The Browser connects them by putting a check on the buffer. Removing the Edit button alone would leave a Lisp caller another way in.
 
-{sym:preview-file-text} reads at most 65,536 bytes and can replace undecodable input. {sym:buffer-save} writes the buffer to its path. The missing fact is whether the text represents **the whole original document without loss**. A later stage can't derive it from the path or length. A complete file and the prefix of a longer file can both be exactly 65,536 bytes.
-
-Now apply the same test to [[calendar#agenda|Calendar]]. A row identifies a day and an occurrence in a calendar. {sym:backend-delete-event} accepts a backend and a UID. The local implementation scans calendar files for that UID. In a disposable directory one event recurs on two days and a second file contains a copy with the same UID. One deletion removes the series and the copy. A confirmation dialog offering “this occurrence only” would promise a distinction the operation never receives.
+Now apply the same test to [[calendar#skip|a recurring meeting]]. A day on screen is a poor identifier. An event can span more than one day. A UID is also insufficient. A second calendar can contain a copy. The selected row carries the source file, UID and occurrence start to {sym:backend-delete-event}. A separate operation requests the entire series. The calendar backend can decline both if the file has changed since the selection was made.
 
 ## System design
 
 ### The smallest change with the right owner {#changes}
 
-These are proposed changes for the recorded revision. They are also tests for a refactor. Run the observations again on the new code before assuming a defect is still present.
+Pick a behavior from the previous chapters and ask which layer can actually observe it. Then try to bypass the visible control. Here are five tests you can keep using while the implementation moves.
 
-1. **Protect file contents first.** Keep lossy or incomplete previews read-only. To offer editing, reload the whole document, check it still corresponds to the selected file and give the editor an explicitly writable buffer. Enforce this at a point shared by the toolbar and the editor's write command. In `tests/desk-objects.lisp` replace the evidence of loss with an assertion that the suffix survives. Try 65,535, 65,536 and 65,537 bytes, a multibyte character across the boundary and a file changed after preview.
-2. **Protect unread settings.** A perfectly valid gap of 12 could be the user's choice or the default left after startup [[settings#partial|failed to reach a saved 23]]. Only {sym:load-user-config} saw which file failed. Carry that fact to the automatic save path before {sym:export-user-config} writes a snapshot. In `tests/desk-config.lisp`, change the font and check that the unread 23 survives.
-3. **Name the scope of deletion.** Until the Calendar protocol can describe an occurrence or a specific copy, tell the user the actual scope before committing. Keep series, occurrence and source-calendar identity distinct all the way into the backend. Reuse the two calendars in `tests/desk-calendar.lisp`. Open the files again after the write so a stale cache can't produce a passing test.
-4. **Share the work of revealing a window.** Let the session expose one operation for following a live entry and one explicit way to bring it here. Use it in the openers that promise to show an existing window. Keep date selection in Calendar, buffer selection in the editor, and {cmd:toggle-calendar} in the clock route. Changing focus globally to switch Activities would also affect callers doing ordinary focus maintenance. Exercise a floating window, a stale entry and a window on another Activity.
-5. **Report the result of a copy.** Two wrappers call {sym:backend-clipboard-set-data}. Image Studio's {sym:copy-screenshot-png-to-clipboard} returns encoded PNG bytes even when delivery fails. The overlay's {sym:copy-png-to-clipboard} returns true after the same rejection. Preserve the bytes for saving and report the clipboard result separately. [[screenshots#readback|Check the image as well as the badge]]. A refused copy should leave Save available and the success indicator off.
-
-The first three findings come from real writes to throwaway files. The fourth comes from a compositor session with an isolated output. For the fifth, `tests/desk-windows.lisp` uses a backend that recognizes a PNG and rejects it with the same return code as wlroots. A real second monitor and a receiving clipboard client still need their own checks.
+1. **Save a preview.** In `tests/desk-objects.lisp` we deliberately remove the read-only flag and issue the editor's write command. Check the four trailing bytes on disk. The caller never saw them. That's precisely why we check them.
+2. **Save after a partial load.** A window gap of 12 could be a choice or the default left after [[settings#gap|failing to read a saved 23]]. Only {sym:load-user-config} saw which file failed. `tests/desk-config.lisp` changes the font, reads the original text, repairs the file and checks the first successful save through {sym:export-user-config}.
+3. **Delete an occurrence.** In `tests/desk-calendar.lisp` two files have a matching UID. Check the next day's agenda, the other file's exact contents and the result of trying the old selection a second time. Each catches a different way to lose information.
+4. **Reveal a window.** In `tests/workspace.lisp` we assert object identity, visible membership, focused ID, Activity and selected date. Counting constructors would miss a hidden window. Watching the screen alone would miss an unwanted replacement. {cmd:toggle-calendar} still has permission to close it.
+5. **Copy a picture.** In `tests/desk-windows.lisp` the fake clipboard recognizes valid PNG bytes and refuses them. {sym:copy-screenshot-png-to-clipboard} returns both the encoded data and a separate result for the offer to {sym:backend-clipboard-set-data}. [[screenshots#readback|Recognizable pixels on a second output]] test a different promise again.
 
 ### Take this method to another application {#method}
 
-Pick a verb such as **Open**, **Delete** or **Save**. Reach it through two controls. Stop at the first function they share. List the object, destination and lifetime it receives. Then change one thing outside the foreground window, such as the active Activity, a second copy on disk or a redefined function. Predict the result and inspect the next owner directly.
+Pick a verb such as **Open**, **Delete** or **Save**. Reach it through two controls. Stop at the first function they share. List the object, destination and lifetime it receives. Change one thing outside the foreground window, such as the active Activity, a second copy on disk or a redefined function. Predict the result and inspect the next owner directly.
 
-For example, [[world#handoff|Save World]] has a shared client and a daemon. Workbench can warn about an unsaved tab because it owns the tab. Only the service responsible for the selection can decide which build the next session launches. That is a useful reason to keep two checks at different layers. The three nearly identical blocks that reveal desktop tools are a good place to look for a single shared implementation.
+For example, [[world#handoff|Save World]] has a shared client and a daemon. Workbench sees unsaved tabs. The client can check the frozen parent against an expected digest. Only the service responsible for selection can decide which build the next session launches. Each of those checks has a different source of evidence. Compare that with three desktop tools repeating the same sequence to follow a window. That's a distinction worth making before you consolidate code.
 
 ## See also
 

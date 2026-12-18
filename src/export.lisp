@@ -1,6 +1,6 @@
 (in-package #:generix-handbook)
 
-;; Local preview interchange only. Strings, positive integers, arrays and
+;; Shared by the offline HTML and native readers. Strings, positive integers, arrays and
 ;; objects suffice. Escape HTML delimiters for inclusion in a script element.
 (defun json-string (s out)
   (write-char #\" out)
@@ -84,6 +84,7 @@
                             :verification (verification-state page (getf (getf snapshot :sources) :generix))
                             :title (field page "title") :part (field page "part")
                             :status (field page "status") :precis (field page "precis")
+                            :covers (coerce (covers page) 'vector)
                             :examples (coerce (examples-for (page-id page)) 'vector)
                             :figures (preview-figures (page-id page))
                             :lines (map 'vector (lambda (l) (preview-line page l index))

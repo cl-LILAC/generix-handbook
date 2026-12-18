@@ -18,11 +18,12 @@ covers:
   - sym:intern-fs-entry
   - sym:preview-file-text
   - sym:build-embedded-editor-preview
+  - sym:check-preview-save
   - sym:buffer-save
   - file:generix/lisp/editor-view.lisp
   - file:generix/apps/file-browser/file-browser.lisp
   - file:generix/apps/file-browser/fs-ops.lisp
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Which file will the Browser send?
@@ -41,7 +42,7 @@ Choose **List** and click **Size** to sort. Click the same heading again to reve
 
 Press Return in **Filter** to transfer focus to a result. Click the row you want. The preview shows its size and permissions. Click **Inspect** to see the full path, UID and GID. For a directory, **Shell** opens the presentation Shell there. With a file selected it uses the Browser's current directory.
 
-**Keep the text preview read-only in this revision.** It reads at most 65,536 bytes. **Edit Inline** followed by **Save** can replace a longer file with the edited prefix. A preview can also substitute question marks for bad UTF-8. For a Lisp file choose **Edit source** to open the file in the editor. Return on a selected text file in the listing opens the editor too.
+**Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. For Lisp choose **Edit source**. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. If someone changes the file after you open the preview, save your own changes somewhere else and reopen it to compare.
 
 ## Copy a pair of files
 
@@ -95,9 +96,11 @@ The toolbar hint promises the Listener. One option is to request that destinatio
 
 ### When can a preview become an editor? {#save}
 
-Follow {sym:preview-file-text} into `build-embedded-editor-preview`. The preview keeps the original path on a buffer made from one bounded read. In {file:generix/lisp/editor-view.lisp}, the write command checks the view's read-only flag. Once editing is enabled it calls {sym:buffer-save} in {file:generix/lisp/editor.lisp}. That function replaces the file with the buffer contents. Neither the path nor permission to edit proves that the buffer contains the whole file.
+Imagine a file of exactly 65,536 bytes and another with four more letters at the end. Both previews fill the available space. How could a toolbar tell them apart? {sym:preview-file-text} reads one extra byte. It also encodes the decoded text back to UTF-8 and compares the bytes. The second return value distinguishes `:complete`, `:truncated` and `:lossy`. Only the first gets edit controls.
 
-A safer design would load the full document before enabling writes and keep the preview read-only if that fails. Test with a file whose last line lies beyond the preview limit. Change the first line in a disposable copy. The last line must survive. The Handbook test creates a disposable file with `TAIL` after 65,536 bytes. It calls the editor's write command on the Browser preview. In read-only mode the four letters survive. With writes enabled the file shrinks from 65,540 to 65,536 bytes even though we made no edits. See [[ownership#identity|what the save path needs to know]].
+Try a second route. In `tests/desk-objects.lisp` a throwaway file has `TAIL` after 65,536 bytes. The test deliberately clears the read-only flag in {file:generix/lisp/editor-view.lisp|the view} and tries `:w`. The editor reports a failed save. All 65,540 bytes survive. Why? The Browser also gave the buffer a function to call before writing. {sym:buffer-save} runs {sym:check-preview-save} for the toolbar, keyboard and Lisp callers alike.
+
+That function can reject an incomplete preview immediately. For a complete one it rereads the destination and compares it with the **last saved text**. A same-size edit by another process is enough to stop the save. The comparison catches changes already present when the check runs. Another writer could still race the subsequent write. Compare [[ownership#identity|the evidence Calendar needs before a deletion]].
 
 ## See also
 

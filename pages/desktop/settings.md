@@ -15,10 +15,11 @@ covers:
   - sym:register-setting-observer
   - sym:export-user-config
   - sym:load-user-config
+  - sym:config-write-blocked-p
   - file:generix/lisp/settings.lisp
   - file:generix/lisp/theme.lisp
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Change the desktop font and decide what sticks
@@ -27,7 +28,7 @@ verified: "2026-12-17 generix@12362c3"
 
 Look at a row of buttons, then at a line of Lisp. With the default pairing, a narrow letter like **i** takes less room than **m** on the buttons. In code they each occupy one cell. Let's give the buttons the same spacing as the code.
 
-**If startup reported a configuration error, pause before changing anything.** Even a font click can replace the generated `settings.lisp` and lose unrelated preferences the loader skipped. [[settings#partial|Check the file and make a backup]] first. Back up hand edits there too. For a preview without requesting a save, see [[settings#preview]].
+**Look for “Live changes only.”** If Settings shows that warning after a load error, a font change can be visible now and gone at the next login. [[settings#partial|Check which file failed]] before relying on autosave. To preview without requesting a save, see [[settings#preview]].
 
 1. Open **Settings & Keybinds** with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
 2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.
@@ -61,7 +62,9 @@ Both files are executable Lisp. Review replacements before loading them. An expo
 
 Copy both files that exist to a private backup outside the settings directory. Check the filename in the launch log. In this revision, the loader stops at the error **within that file**. If it was the startup file, the loader still tries the generated file. Earlier changes can already be live.
 
-Avoid **Export config**, rebinding keys and changing unrelated settings until you've accounted for any missing choices. Save your documents. Repair the file from the backup with the desktop stopped, then start a fresh session and check the previously missing values before making another change.
+If the failure was in `settings.lisp`, the warning means that automatic writes to it are paused. **Export config** also refuses to replace it. You can still change the desktop. Write down anything you want to keep before restarting. Repair the file from the backup and start a fresh session, or reload after checking that it is safe to run both files again. Check the previously missing values and make sure the warning has cleared.
+
+If the failure was confined to `config.lisp`, a successful load of `settings.lisp` still permits saving to the latter. Repair the skipped startup forms separately. **Edit config** opens the handwritten startup file.
 
 ## Under the hood
 
@@ -103,11 +106,13 @@ Both a click and the Listener write through {sym:setting-value}. The setter in {
 
 One practical consequence of saving every value is that an old file can hold on to yesterday's defaults after an upgrade. Compare the row's **default** with the current value before assuming a new release ignored your preferences. Reset the individual setting and export if you want the new default to stick.
 
-### When a font edit changes the saved window gap {#gap}
+### Why a font edit can endanger the window gap {#gap}
 
-In `tests/desk-config.lisp` a disposable `settings.lisp` sets the font to mono, signals an error, then sets {setting:window-gap} to 23. The desktop reports the load error with the font already changed and the gap still at its default of 12. Changing the font to sans calls {sym:auto-save-user-config}. Reading the file again shows **12** where the unread **23** had been. The handwritten startup file is unchanged.
+In `tests/desk-config.lisp` a disposable `settings.lisp` sets the font to mono, signals an error, then sets {setting:window-gap} to 23. After loading, the font is mono and the live gap is 12, the default. Now change the font to sans. Predict what you'll find on disk. The font in the file is **still mono** and the unread **23** is intact. The desktop is deliberately ahead of the file.
 
-Renaming a complete temporary file protects a reader from a half-written file. It can't say whether we had **read** a complete configuration. A change to the shared save path could retain that load result, preserve the last file and ask for an explicit recovery decision before replacing it. A warning in the font control would miss writes triggered by other commands.
+Only the loader saw how far it got. It records a failure by destination path. Try spelling that path with an extra `./` in the directory. Both names still designate the same protected file. {sym:config-write-blocked-p} lets {sym:auto-save-user-config} and the explicit exporter check that same record. Reloading only the healthy startup file leaves the other path protected. Remove the failing form and reload the generated file. The gap becomes 23, saving resumes, and the next font change writes a snapshot containing 23.
+
+The temporary file and rename solve a different problem. A rename lets readers see one complete file at a time. The load record protects a complete file from an incomplete view of its contents. A warning confined to the font control would miss saves triggered by [[bindings|a shortcut edit]].
 
 ### What does a rollback restore? {#rollback}
 

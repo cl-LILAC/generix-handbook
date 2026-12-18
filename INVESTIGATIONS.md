@@ -1,51 +1,63 @@
 # Desktop investigations
 
-[Read the walkthrough](examples/DESKTOP.md#chapter-ownership) · [Run the checks](CONTRIBUTING.md) · [See the source ranges](evidence.sexp)
+[Walk through one repair](examples/DESKTOP.md#chapter-ownership) · [Run the experiments](CONTRIBUTING.md#test-the-claims) · [Find the supporting source](evidence.sexp)
 
-These observations describe [Generix 12362c3](https://github.com/cl-LILAC/generix/tree/12362c3a4d644205f8545a792a157167ae9a9d1d). The changes below are recommendations. Reproduce a finding on the intended branch before changing the desktop. Some tests deliberately document a failure of the current implementation. When a repair lands, change the expectation and retire the corresponding warning together.
+The first five problems below reproduced on [Generix 12362c3](https://github.com/cl-LILAC/generix/tree/12362c3a4d644205f8545a792a157167ae9a9d1d). Testing screenshot delivery exposed a separate error in the pixels being delivered. This edition checks the repairs on [Generix 1ff1039](https://github.com/cl-LILAC/generix/tree/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3). To revisit an earlier result, use [the original experiments](https://github.com/cl-LILAC/generix-handbook/tree/1a80ba2c550986ace827eaf4ad8629fea804fa5e/tests) with that earlier desktop. Use throwaway files.
 
-## First protect writes
+## What is safe to write?
 
-### File Browser can overwrite a file with its preview
+### Saving the first 64 KiB as the whole document
 
-**Observed.** [The test](tests/desk-objects.lisp) writes 65,536 ordinary bytes followed by `TAIL`. It asks File Browser for its embedded editor, invokes the write command while read-only, then enables writing and invokes it again. The first write leaves all 65,540 bytes. The second leaves 65,536. The test exercises the Browser's buffer and the editor's write command with the status and sound callbacks detached.
+Write 65,536 ordinary bytes followed by `TAIL`. The old File Browser gave its preview the file's pathname. Enabling writing and invoking Save replaced all 65,540 bytes with the visible prefix. A test that stopped at the read-only indicator missed the loss.
 
-**Where to look.** [The preview](examples/DESKTOP.md#chapter-files-save) retains the pathname of the original file. The editor knows whether the view permits writing. Neither fact establishes that the text is complete. The source-file protections added with Save World don't establish that for an ordinary document either.
+[File Browser](examples/DESKTOP.md#chapter-files-save) now reads one extra byte to distinguish a file exactly at the limit from a longer one. A partial or lossy preview stays read-only. The editor also asks the Browser to check the original before saving, even if someone clears the read-only flag from Lisp. [The chapter test](tests/desk-objects.lisp) forces that route and checks the tail. [The Browser tests](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-file-browser-v2.lisp) also exercise decoding, the exact boundary and a change on disk.
 
-**A repair to test.** Keep a bounded or lossy preview read-only. Opening an editable document should read a complete, decodable version and check that the file still matches the selection. Exercise every route into Save, including the editor command. Test sizes just below, at and above the boundary, broken UTF-8, a character split across the boundary and an external edit after preview. Check the bytes on disk after each step.
+**Limit.** A comparison catches changes visible at the time of the check. Another writer can still race the replacement. Treat a refusal as a reason to preserve your edits separately and read the file again.
 
-### A later edit can erase the unread part of settings
+### Saving defaults over unread settings
 
-**Observed.** [The two-file test](tests/desk-config.lisp) uses a private configuration directory. An error in `config.lisp` stops the rest of that file, but the loader still tries `settings.lisp`. When an error occurs inside `settings.lisp` before a gap of 23, the default 12 remains live. An unrelated font edit saves 12 over the unread 23. Handwritten startup Lisp remains intact.
+Put an error in `settings.lisp` before the form setting the window gap to 23. Startup leaves 12 live. The old desktop exported that value over the unread 23 when you changed the font. The control that saved the file had no way to know how much of it the loader had seen.
 
-**Where to look.** [The save path](examples/DESKTOP.md#chapter-settings-gap) writes a snapshot. Its input is a registry that can be only partly initialized. Several controls can trigger the same export. The error caught at startup has information those controls lack.
+[The settings loader](examples/DESKTOP.md#chapter-settings-partial) remembers which file failed. Edits still take effect. Automatic writes pause and explicit export to that destination is refused. [The two-file experiment](tests/desk-config.lisp) reloads only `config.lisp` first. That leaves the protection in place. Repair and successfully reload the generated file and the gap becomes 23. Then an unrelated font edit can save it. [Settings tests](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-settings.lisp) cover rebinding, an alternative spelling of the same file, the warning and export to a separate recovery file.
 
-**A repair to test.** Track failure by file, surface the skipped changes and protect the generated file from automatic replacement until recovery. Check an invalid first form, a failing middle form and a malformed final form. Try a shortcut edit as well as a setting change. Verify the original bytes survive until an explicit decision. An unrelated missing plugin and a failed settings load need different recovery actions.
+**Limit.** Successfully evaluated forms can already have changed the desktop before a later form failed. Make a copy before repairing the file. Reloading can reapply earlier forms.
 
-### Deleting a calendar occurrence can delete a series and its copies
+### Deleting every event with a matching UID
 
-**Observed.** [Two disposable calendars](tests/desk-calendar.lisp) contain the same event UID. One event recurs over leap day and March 1. A single backend deletion removes matching entries in both files. A separate event survives. The test re-reads the files. An existing daily note also retains its original agenda after calendar changes, which follows its [document creation policy](examples/DESKTOP.md#chapter-calendar-note).
+[The calendar experiment](tests/desk-calendar.lisp) puts a repeating meeting on February 29 and March 1, and a copy with the same UID in a second calendar. The old delete operation removed both entries. Selecting one day had provided the program with more information than the write operation kept.
 
-**Decision.** Decide what the user selected before changing the confirmation text. A copy in a different calendar, a recurring series and one occurrence need distinguishable operations. Carry the requested scope through the [calendar protocol](examples/DESKTOP.md#chapter-ownership-identity). Exercise imported data with fields outside the local writer's supported subset. Until then use copies for experiments.
+[Skip once](examples/DESKTOP.md#chapter-calendar-skip) carries the source file, UID and original occurrence start to the backend. It adds an exception to the series. **Delete series** requires a separate request. Try deleting the series using the March 1 selection made before the skip. The backend refuses the stale request. Fetch a fresh row and the delete affects just that calendar. [Calendar tests](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-calendar.lisp) also check all-day spans, local and UTC times, imported properties and ambiguous identifiers. Rules with unsupported constraints such as `BYMONTHDAY` or ordinal `BYDAY` remain protected from deletion.
 
-## Then simplify shared behavior
+**Limit.** This is a local calendar with a subset of recurrence rules. Preserve the original of an unfamiliar import. An existing [daily note](examples/DESKTOP.md#chapter-calendar-note) remains your document even after the agenda changes.
 
-### Opening an existing window can leave it invisible
+## What did an action actually accomplish?
 
-**Observed.** [The compositor test](tests/workspace.lisp) opens Calendar on DEV, selects another date, switches to WEB and invokes the open command. The result is the original object and WEB is still active. Its surface is absent from the visible set. Choosing the window in Meta-Run returns to DEV. The Listener shortcut follows its own window automatically.
+### Returning a window that the user cannot see
 
-**Decision.** Which commands promise to reveal their target? For those that do, give the session one operation for following a window and an explicit alternative for moving it here. Compare [the three implementations](examples/DESKTOP.md#chapter-ownership-routes). Keep selecting a date, selecting a buffer and closing a tool in the owning application. A general focus change can affect more callers than the openers.
+Open Calendar in DEV, pick a different date, switch to WEB and run `>open-calendar`. On the older desktop the result was the very same Calendar object, with the right date, hidden on DEV. The window chooser knew how to follow it. The command did less.
 
-**Check next.** Repeat with a floating window and a second output. Close and reopen the target between lookup and action. [The surface table test](tests/desk-windows.lisp) shows how a live entry can be reused for an entirely different window.
+[Three routes](examples/DESKTOP.md#chapter-ownership-routes) now use a session operation, `reveal-window`. The application decides which object to reuse. The session verifies the live window, follows it to its Activity or brings it here when requested, raises it and focuses it. [The workspace test](tests/workspace.lisp) checks identity, date, visibility and focus together. [Session tests](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-wave-k1.lisp) exercise a second output, a floating target and a stale reference.
 
-### A copied flag can survive a failed write
+**Try next.** Open Handbook, switch Activity and invoke its command again. Compare this with **Workbench → Docs → Handbook**. How many independent reading positions should those actions produce?
 
-**Observed.** A [test clipboard](tests/desk-windows.lisp) validates the PNG signature and returns −1, the rejection code used by the wlroots implementation for oversized data. The overlay sets its copied flag. The Image Studio helper returns its encoded bytes. A valid PNG is useful for saving even if the clipboard didn't accept it.
+### Reporting a clipboard copy that failed
 
-**A repair to test.** Preserve the encoded data and return delivery status separately from a shared copy operation. Check initial capture, the Copy button and direct capture. Test reading the result in a separate clipboard client. The [second-output and scaling concern](examples/DESKTOP.md#chapter-screenshots-readback) comes from tracing the code. It still needs a multi-output test with recognizable pixels.
+[The rejecting clipboard](tests/desk-windows.lisp) accepts a call with a valid PNG signature and returns −1. The old overlay showed **Copied**. Encoding had succeeded. Delivery had failed.
 
-## Keep distinct responsibilities visible
+[The overlay and Image Studio](examples/DESKTOP.md#chapter-screenshots) now keep the encoded bytes and separately check whether the clipboard accepted the full length. A failed transfer leaves the picture available to save or retry. [Overlay tests](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-screenshot-overlay.lisp) exercise rejection, a short write and retry. For the positive case a separate Wayland client read a 169,610-byte image with `wl-paste -n --type image/png` in a private headless session. Its bytes matched the encoded PNG.
 
-[Save World](examples/DESKTOP.md#chapter-world-handoff) is a useful counterexample to merging similar checks. Workbench can see unsaved documents. The client can check the frozen parent against the expected digest. The service can identify the user and the selected generation. The tests build a child from files and verify the parent independently. A boot and login test would add evidence about starting that child as a desktop.
+**Limit.** Acceptance says what the compositor took. It cannot promise which format the next application's Paste command will request.
 
-For a second example, compare [the two-window CHROMA Studio experiment](examples/CHROMA.md#chapter-studio-design) with [File Browser](examples/DESKTOP.md#chapter-files-save). Both writers can reach a destination. One lacks a reliable association between a machine and its loaded build. The other lacks evidence that its input is complete. In each case, identify where that information was available and pass it to the writer. A more specific button label alone can't restore it.
+### Copying the wrong output successfully
+
+Move a window to an output left of the primary one. Then try a 2× output. In the first experiment the old direct capture showed the primary monitor. In the second, Image Studio produced a one-pixel sliver. A successful clipboard check would have passed both.
+
+[Readback](examples/DESKTOP.md#chapter-screenshots-readback) now starts at the selected physical output, orients its pixels and converts the logical rectangle relative to that output into pixel bounds. [The two-output test](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-multimon.lisp) compares actual image content. In a headless run all eight rotations and reflections of the same window produced identical upright captures.
+
+**Limit.** These are software-rendered wlroots outputs. Physical scanout, GPU-specific paths and a window spanning displays with different scales merit separate checks.
+
+## Where else does this distinction matter?
+
+In [Save World](examples/DESKTOP.md#chapter-world-handoff), Workbench can see unsaved documents. The client can check the frozen parent against its expected digest. The service can identify the user and the selected generation. Each knows a different fact about the proposed save.
+
+Take the [two-window CHROMA Studio experiment](examples/CHROMA.md#chapter-studio-design) next. If two editors could write to the same machine, which object could tell you which build it loaded? Which operation has to check that fact again? The extra byte in File Browser is a small example of the same design problem.

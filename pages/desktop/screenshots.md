@@ -15,23 +15,27 @@ covers:
   - app:screenshot-studio
   - sym:capture-compositor-rgba
   - sym:capture-active-window-direct
+  - sym:capture-window-screenshot
+  - sym:screenshot-pixel-rect
+  - sym:copy-image-png-to-clipboard
   - sym:save-screenshot-png
   - file:generix/lisp/screenshot-overlay.lisp
   - file:generix/apps/image-studio/screenshot-studio.lisp
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Capture the part that matters
 
 Suppose the gap between two tiles looks too wide. To show someone what happened, include both edges and a little of the content on either side. You can leave most of the desktop out of the picture.
 
-**Completing a capture takes over the clipboard.** Put anything you need to keep somewhere safe first. For practice use two harmless windows like the ones in [[windows]]. Check for sensitive text, including notifications, before you release the mouse.
+**A successful capture can replace the clipboard.** Put anything you need to keep somewhere safe first. For practice use two harmless windows like the ones in [[windows]]. Check for sensitive text, including notifications, before you release the mouse.
 
 ## Take a practice shot {#region}
 
 1. Press {key:screenshot-region-overlay}. Look for **SCREENSHOT REGION** and a crosshair over a dimmed, frozen desktop. Start dragging with the left button. While still holding it, press Escape. Release the button. You've cancelled before copying.
 2. Open the overlay again. Drag across the gap, watching the dimensions beside the rectangle. Either direction works. Release to commit. If the crosshair returns, try a larger rectangle. Both dimensions must reach four logical pixels.
-3. Look for **Copied ✓**. Press Return or Escape to dismiss the controls and paste the PNG into a local image editor to verify the contents before sharing. At this point Escape leaves the copy in place. For a file as well, choose **Save** before dismissing. The default destination is `~/Pictures/Screenshots/`. Look for **Screenshot Saved** and the timestamped filename. If you save twice in the same second the names can collide.
+3. Look for **Copied ✓**. If you see **Copy failed · Retry**, click that message to try again or choose **Save** to keep the image. The default destination is `~/Pictures/Screenshots/`. Look for **Screenshot Saved** and the timestamped filename. If you save twice in the same second the names can collide.
+4. After a successful copy, press Return or Escape to dismiss the controls and paste the PNG into a local image editor to verify the contents. At this point Escape leaves the copy in place.
 
 **Switchyard** requests publication of an artifact. **Agent** saves the capture and presents it to the active agent. Leave both alone for a local capture.
 
@@ -44,9 +48,9 @@ Choose **Save PNG**. Check the path in the status line and open that file to ver
 ## Skip the drag {#direct}
 
 - {key:screenshot-active-window} runs {cmd:screenshot-active-window}. It crops a picture of the desktop to the focused window's rectangle. Anything covering the window can appear. **With no focused window it captures the whole output.**
-- {key:screenshot-full-screen} runs {cmd:screenshot-full-screen}. Expect a single output. On a multi-monitor desktop, check which display you got before sharing.
+- {key:screenshot-full-screen} runs {cmd:screenshot-full-screen}. It captures the focused output. If you have two displays, move focus to a window on the display you want and check the picture before sharing.
 
-Both commands attempt to copy immediately. Click the notification marked **Click to Annotate** within five seconds to open the captured image in Studio. If you miss it, try a local paste to see what made it to the clipboard.
+Both commands try to copy immediately. Even if you see **Clipboard copy failed**, you can click the notification within five seconds to open the image in Studio and save it. If you miss it, take another shot. Pasting after a failed copy could give you an older picture.
 
 ## Under the hood
 
@@ -58,7 +62,7 @@ For a small example, imagine a logical area 80 by 64 backed by a 160 by 128 imag
 
 The selection holds both a screenshot object and encoded PNG bytes. {sym:copy-png-to-clipboard} offers the bytes as `image/png`. {sym:open-selection-in-studio} passes along the object. {sym:save-screenshot-png} bakes annotations into a new encoding. That separation explains why the arrow shows up in the file while a paste can still give you the original.
 
-A **Copied** indicator tells you the desktop tried. The Lisp wrapper ignores the backend return code. The wlroots implementation in {file:generix/c/hal_wlroots.c|hal_wlroots.c} rejects a PNG larger than 32 MiB. You could paste an older image. Use **Save** or crop a smaller area if the paste looks wrong.
+The first result from {sym:copy-image-png-to-clipboard} is a PNG you can still save. The second tells you whether the backend accepted **all** its bytes. A short count or an error leaves the success flag off. The wlroots implementation in {file:generix/c/hal_wlroots.c|hal_wlroots.c} rejects a PNG larger than 32 MiB. Acceptance means the clipboard has an offer. Only a receiving program can tell you whether it could retrieve it.
 
 ## System design
 
@@ -66,7 +70,11 @@ A **Copied** indicator tells you the desktop tried. The Lisp wrapper ignores the
 
 The window manager knows where a window lives. The capture backend has pixels from an output. Those two pieces of information must refer to the same output at the same scale.
 
-At this revision the default {sym:default-capture-rgba} reads the engine's primary output. The overlay can take its logical bounds from the focused output. {sym:capture-active-window-direct} subtracts the window's output origin and uses the resulting coordinates directly for cropping. On a second monitor or a scaled display, a plausible window title can accompany the wrong pixels. Move the subject to the primary output and select a region there if the crop looks wrong.
+Imagine the second monitor begins at desktop x = −800. A window starts at x = −750 and is 300 logical pixels wide. Its local left edge is 50. At twice the density you want pixels 100 through 699. Applying −750 to the primary monitor, or cropping only 300 physical pixels, would each give you the wrong image.
+
+{sym:capture-active-window-direct} uses {sym:capture-window-screenshot} to select the window's own output. {sym:default-capture-rgba} reads that requested output. The capture path puts the pixels upright, subtracts the output origin from the window coordinates and uses {sym:screenshot-pixel-rect} to scale and clip **both edges**. The region overlay, Studio and the desktop agent tools use the same coordinate rules.
+
+In the Generix test `tests/test-multimon.lisp`, two headless wlroots outputs have distinguishable contents. The check looks for pixels from the intended window after rotation and reflection. Checking only the title or PNG dimensions would let a picture of the wrong desktop through.
 
 There's one further trap for automated checks. If neither the capture hook nor backend returns a complete frame, the overlay capture helper can synthesize a grid on a themed background. A valid PNG proves the encoder worked. To verify a rendering fix, check a recognizable feature in the picture, such as the two tile edges and the gap you set out to measure.
 

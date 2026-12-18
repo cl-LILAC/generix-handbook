@@ -21,7 +21,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # What did I click?
@@ -39,6 +39,8 @@ Press {key:open-listener} to open the {app:presentation-listener}. Click the inp
 Look for a little button reading `#<COMMAND SPLICE-PATHNAME>`. This is a **presentation**. Behind the label is an object, in this case the description of a command registered with Generix. Looking up that description leaves your files alone.
 
 Hold Super and right-click the button without dragging. The {app:object-inspector} should show the command name, a keybinding hint, arguments, documentation and **EDIT SOURCE**. Look for `FS-ENTRY` in the arguments. The documentation mentions both Listener and Workbench. Keep that in mind when you try [[files#splice|Splice in the File Browser]].
+
+Choose **FIND IN HANDBOOK**. Which chapters use this command? Try the same route from a setting or an application descriptor. The results depend on the installed edition. Return to the Inspector when you’re done.
 
 If you have the matching source checkout, **EDIT SOURCE** asks the editor to open the recorded file and find the command by name. You can also search for `(define-command splice-pathname` in {file:generix/apps/file-browser/file-browser.lisp}. Leave the definition alone for now.
 

@@ -36,6 +36,10 @@ function embedded(source) {
   return JSON.parse(match[1]);
 }
 assert.deepEqual(embedded(html),data);
+for (const p of data.pages) {
+  assert.ok(Array.isArray(p.covers) && p.covers.every(c=>typeof c==="string"),p.id+" coverage");
+}
+assert.ok(data.pages.find(p=>p.id==="first-steps").covers.includes("cmd:open-handbook"));
 const studio=embedded(standalone);
 assert.deepEqual(studio.pages,data.pages.filter(p=>p.volume==="chroma"));
 assert.deepEqual(studio.volumes,data.volumes.filter(v=>v.id==="chroma"));
@@ -48,7 +52,9 @@ assert.equal(data.files.length,new Set(data.pages.flatMap(p=>p.examples)).size);
 
 const anchors=new Map();
 for (const [id,md] of books) {
-  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|setting|file|sym):|\{#[\w-]+\}|Needs review/);
+  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|setting|file|sym):|\{#[\w-]+\}/);
+  // A chapter can explain this message. Only a generated block quote flags drift.
+  assert.doesNotMatch(md, /^> \*\*Needs review\.\*\*/m);
   assert.equal(md.split("```").length%2,1);
   assert.match(md,/^## Contents$/m);
   const ids=[...md.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m=>m[1]);
@@ -67,7 +73,7 @@ for (const [id,md] of books) {
   assert.equal(here.length,md.split("[Back to contents]").length-1,id);
   for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
-const generated=new Set(["CHROMA.md","DESKTOP.md","reader.png","desktop.png","handbook.html","chroma.html","evidence.sexp"]);
+const generated=new Set(["CHROMA.md","DESKTOP.md","reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp"]);
 function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (url.startsWith("https://")) continue;
@@ -106,6 +112,11 @@ function figures(source,book) {
 const images=figures(html,data);
 figures(standalone,studio);
 assert.deepEqual(images.get("clock"),[1440,900]);
+assert.deepEqual(images.get("native"),[1440,900]);
+for (const name of images.keys()) {
+  assert.ok(fs.readFileSync("build/figures/"+name+".png").equals(
+    fs.readFileSync("examples/figures/"+name+".png")),"Native preview figure "+name);
+}
 for (const w of data.widgets) {
   const [x,y,width,height]=w.rect;
   assert.deepEqual(images.get(w.view),[1280,746]);

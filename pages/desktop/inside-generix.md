@@ -13,6 +13,8 @@ covers:
   - cmd:open-calendar
   - cmd:toggle-calendar
   - sym:invoke-clock-action
+  - sym:open-session-tool
+  - sym:reveal-window
   - sym:launch-application
   - sym:make-workspace-session
   - sym:session-step
@@ -22,7 +24,7 @@ covers:
   - file:generix/lisp/front-panel.lisp
   - file:generix/c/hal.h
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # What opens when you click the clock?
@@ -39,7 +41,7 @@ If you're reading away from Generix, use the picture. To try the controls with a
 2. Press {key:open-meta-run}. In the box type `>open-calendar`, including the `>`. Look for **Cmds** and the highlighted `open-calendar` row. Press Return.
 3. Check the date and count the Calendar rows. There is still one. It still has your date. Click the clock again. Now the window closes.
 
-The clock is a **toggle**. The keyboard command means **open or focus**. If all you want is to get back to your date, use the command. If you changed Activities, search for `#Calendar` in [[first-steps#find|Meta-Run]] to go to the existing window.
+The clock is a **toggle**. The keyboard command means **open or focus**. If all you want is to get back to your date, use the command. It follows the window even across Activities. To bring Calendar to the Activity you're using, search for `#Calendar` in [[first-steps#find|Meta-Run]] and press `Shift+Return`.
 
 ## Two kinds of neighbor {#neighbors}
 
@@ -100,9 +102,9 @@ The form walks all of this session's native windows. `(list-windows)` calls {sym
 ### Reconstruct the first click {#trace}
 
 1. The clock widget in {file:generix/lisp/bar-widgets.lisp|bar-widgets.lisp} recognizes button `272`, the left button. It calls {sym:invoke-clock-action}. Calendar installs a hook named {sym:%front-panel-clock-click} if that hook is free. Its entire job is to invoke {cmd:toggle-calendar}.
-2. The toggle looks for a remembered live window in this session. With none, it calls {cmd:open-calendar}. The opener calls {sym:launch-application} with the application name `calendar`. The application registry supplies a constructor. Running it makes a {sym:calendar-app} with a grid, agenda and local calendar backend.
-3. {sym:make-native-lisp-window} wraps that application in a window. The engine registers a {sym:surface-entry} with a link back to the window. The opener remembers the window, adds it to the session and invokes {cmd:focus-window} on the entry.
-4. On your second open, the command checks {sym:native-window-live-p} and membership in the session. Both pass. It skips construction, so the grid still holds the selected date. Click the clock again and the toggle takes the other branch, invoking {cmd:close-window}.
+2. The toggle looks for a remembered live window in this session. With none, it calls {cmd:open-calendar}. Calendar passes its remembered window to {sym:open-session-tool}. On the first call the session uses {sym:launch-application} with the name `calendar`. The application registry supplies a constructor. Running it makes a {sym:calendar-app} with a grid, agenda and local calendar backend.
+3. {sym:make-native-lisp-window} wraps the application in a window. The engine registers a {sym:surface-entry} with a link back to the window. The session adds the window to its list, then uses {sym:reveal-window} to follow the entry to its Activity and invoke {cmd:focus-window}. Calendar remembers the window the session returned.
+4. On your second open, the session checks {sym:native-window-live-p} and membership in the current session. Both pass. It skips construction, so the grid still holds the selected date. Click the clock again and the toggle takes the other branch, invoking {cmd:close-window}.
 
 The registration, application, window and surface entry are four different things. Only one has a selected day. Only one has the rectangle the compositor needs. That's why inspecting the entry can tell you where Calendar is without telling you what day you're looking at.
 
@@ -130,7 +132,7 @@ Look at the argument of {cmd:open-calendar}. It accepts a presentation object an
 
 You should get leap day. Repeat the form. The same window stays open. The caller supplied a date, the opener decided which instance to use, and {sym:calendar-app-select-date} let the grid notify the agenda. A note reader can use that operation without knowing which widget displays February. [[calendar|Calendar]] follows an event through to disk.
 
-The remaining question is what to do if that window lives on another Activity. The distinction between **finding a window** and **bringing it into view** matters to every tool that can open another one. [[ownership#visibility|Compare three openers]] before designing a fourth.
+A date belongs to Calendar. Following a window to its Activity is a service the session offers every tool. [[ownership#visibility|Compare three openers]] and predict which one can move that window to you.
 
 ## See also
 

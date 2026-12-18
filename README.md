@@ -4,9 +4,19 @@
 
 Click the clock in [Generix](https://github.com/cl-LILAC/generix). Pick a date. Open Calendar again from the keyboard. How many windows do you have? Which Lisp object remembers the date? What happens if you repeat the command on another workspace?
 
-[Start at the clock](examples/DESKTOP.md#chapter-inside-generix). By the end of the first chapter you can ask the running desktop those questions. In [the last chapter](examples/DESKTOP.md#chapter-ownership) you'll see why three ways of finding the same window can give you three different results.
+[Start at the clock](examples/DESKTOP.md#chapter-inside-generix). By the end of the first chapter you can ask the running desktop those questions. In [the last chapter](examples/DESKTOP.md#chapter-ownership) you'll see how the clock, command and launcher can share a way to find a window and still do different things.
 
-[![The Handbook's desktop reader with the clock selected in a real Generix workspace.](examples/desktop.png)](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html)
+## Read inside Generix
+
+Type `>open-handbook` in Meta-Run, or open **Workbench → Docs → Handbook**. Try [looking up a shortcut](examples/DESKTOP.md#chapter-first-steps-handbook). Search for `open-meta-run` in **Keys** and choose the command without an argument. Compare the live keys with the defaults in the book. **Find in Settings** takes you to the relevant rows. Why does Settings show a fourth key for this command?
+
+[![The native Handbook beside Settings. Three keys open Meta-Run without arguments. A fourth opens it with an Apps filter.](examples/figures/native.png)](examples/DESKTOP.md#chapter-first-steps-handbook)
+
+The [Generix app](https://github.com/cl-LILAC/generix/tree/main/apps/handbook) reads [the published edition](examples/handbook.json) and local pictures. For a source session, put this checkout next to `generix` and press **Reload**. For a packaged desktop, [include the edition when you build it](CONTRIBUTING.md#read-a-preview-in-generix). With no edition you can still use the six built-in guides and look up live keys.
+
+## Read offline
+
+[![The offline reader with the clock selected in a real Generix workspace.](examples/desktop.png)](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/handbook.html)
 
 **Want to try it?** On a Linux Wayland desktop, [build the two native libraries](CONTRIBUTING.md#try-the-desktop) and run `make try-desktop` here. It opens Generix in a window with a temporary home and a Listener. Try a shortcut, change a font, then close the window. The next run starts fresh. Use sample data because programs can still reach files outside that home.
 
@@ -24,7 +34,7 @@ For a first tour, try [the clock](examples/DESKTOP.md#chapter-inside-generix), [
 | Which component should own a change? | [Trace client and daemon responsibilities](examples/DESKTOP.md#chapter-world-handoff) · [Compare three openers](examples/DESKTOP.md#chapter-ownership-routes) · [See the investigations](INVESTIGATIONS.md) |
 | How do I use the everyday apps? | [Calendar and daily notes](examples/DESKTOP.md#chapter-calendar) · [File Browser](examples/DESKTOP.md#chapter-files) · [Screenshots](examples/DESKTOP.md#chapter-screenshots) |
 
-**Before trying edits on this revision**, keep File Browser's [bounded text preview](examples/DESKTOP.md#chapter-files-save) read-only. If startup reported a configuration error, [back up the settings files](examples/DESKTOP.md#chapter-settings-partial) before making any changes. Check the [scope of Calendar deletion](examples/DESKTOP.md#chapter-ownership-identity) before removing a repeating event.
+**Using an older desktop?** Before editing, check [the changes to file previews, Settings and Calendar](INVESTIGATIONS.md). Earlier builds could save a partial document or configuration, or remove a whole series from more than one calendar.
 
 ## One reader, three depths
 
@@ -44,8 +54,8 @@ Click one green slime and turn it yellow. All four change color. Export the cart
 
 ## Using a different revision?
 
-These are draft books. This edition uses [Generix 12362c3](https://github.com/cl-LILAC/generix/tree/12362c3a4d644205f8545a792a157167ae9a9d1d), [cl-side2 7bd0aa5](https://github.com/cl-LILAC/cl-side2/tree/7bd0aa5175b1dfc2a360802c11b00df9cdf21ad2) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
+These are draft books. This edition uses [Generix 1ff1039](https://github.com/cl-LILAC/generix/tree/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3), [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
 
 From a Handbook checkout with SBCL, Git and sibling sources, use `make drift` for Generix or `make drift-os` for LILAC OS. The report compares commits with the [published source ranges](evidence.sexp) without loading the new code. For a reverse lookup even without the sources, try `bin/lilac-handbook which lisp/world.lisp:157`.
 
-[Build, test or update a book](CONTRIBUTING.md) · [Review the evidence and proposed fixes](INVESTIGATIONS.md)
+[Build, test or update a book](CONTRIBUTING.md) · [Review the repairs and remaining questions](INVESTIGATIONS.md)

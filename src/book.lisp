@@ -32,6 +32,8 @@
      ("clock" "Workspace" "The Listener at left counts two windows in DEV. Calendar at right has tomorrow selected. The clock at the bottom opened it."))
     ("first-steps" "commands"
      ("launcher" "Meta-Run" "The > prefix selected Cmds. Return will run open-calendar. The Listener underneath lists the floating dialog as a third window."))
+    ("first-steps" "handbook"
+     ("native" "Handbook and Settings" "Handbook lists three keys for the plain command. Settings includes a fourth row, Super+r. Its extra argument selects the Apps tab."))
     ("inside-generix" "neighbors"
      ("nested" "Two sessions" "Read the two Listener lists. One counts two windows. The other counts one. Both are right."))
     ("front-panel" "customize"

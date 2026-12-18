@@ -18,7 +18,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-17 generix@12362c3"
+verified: "2026-12-18 generix@1ff1039"
 ---
 
 # Move a shortcut without losing another one
@@ -93,4 +93,4 @@ In {file:generix/lisp/settings.lisp}, the exporter compares **GLOBAL-WM** with i
 
 There is one catch if you upgraded from the single-file setup. Suppose your old `config.lisp` moves the spare from `Super+p` to `Super+Ctrl+p`. You move it back and export. Now `settings.lisp` contains neither change. On a fresh login the old file still moves the key and the new file says nothing about it. Back up the startup file, remove the obsolete pair of `unbind-key` and `bind-key` forms there, then verify at your next login. Reloading a file with a form deleted doesn't reverse what that form did earlier.
 
-Other maps can appear in **Keybindings**. This exporter saves only global overrides. If a change vanishes at login, first check which map you changed. Then inspect the actual file. The capture status can say “live & saved!” even when the automatic write failed.
+Other maps can appear in **Keybindings**. This exporter saves only global overrides. After a rebind, check for **saved** or **live only** in the status line. If a change vanishes at login, check which map you changed, then [[settings#partial|look for a load error]] and inspect the file.
