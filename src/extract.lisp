@@ -2,10 +2,100 @@
 ;;;; live setting values or the path of the checkout.
 (in-package #:generix-handbook)
 
-(defun registry-record (kind name label source doc &optional owner)
+(defun registry-summary (doc)
+  ;; A hard-wrapped first line often ends halfway through an argument list.
+  (let* ((words (remove "" (uiop:split-string (or doc "")
+                                             :separator '(#\Space #\Tab #\Return #\Newline #\Page))
+                        :test #'equal))
+         (text (format nil "~{~A~^ ~}" words))
+         (end (loop for word in words
+                    for stop = (length word) then (+ stop 1 (length word))
+                    when (and (find (char word (1- (length word))) ".!?")
+                              (not (member word '("e.g." "i.e." "etc.") :test #'string-equal)))
+                      return stop))
+         (summary (cond ((and end (<= end 320)) (subseq text 0 end))
+                        ((<= (length text) 320) text)
+                        (t (let ((space (position #\Space text :from-end t :end 319)))
+                             (if space (concatenate 'string (subseq text 0 space) "…") ""))))))
+    (if (some (lambda (prefix) (search prefix summary :test #'char-equal))
+              '("/home/" "/Users/" "/root/" "/tmp/" "/run/user/" "~/" "file://" "\\Users\\"))
+        "" summary)))
+
+(defun registry-record (kind name label source doc &optional owner line)
   (append (list :kind kind :name (string-downcase name) :label label
-                :source source :doc (if doc (subseq doc 0 (position #\Newline doc)) ""))
-          (when owner (list :owner (string-downcase owner)))))
+                :source source :doc (registry-summary doc))
+          (when owner (list :owner (string-downcase owner)))
+          (when line (list :source-line line))))
+
+;; Scoped to a single extraction. Index declarations once per file with Lisp
+;; Intel's lexical scanner, which skips comments and strings without READ.
+(defvar *declaration-cache* nil)
+
+(defun declaration-word (text position &key wrapped)
+  (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text position)
+    (cond ((and wrapped (eq kind :open)) (declaration-word text end))
+          ((eq kind :symbol)
+           (let ((colon (position #\: text :start start :end end :from-end t)))
+             (values (string-upcase (subseq text (if colon (1+ colon) start) end))
+                     end))))))
+
+(defun index-declarations (text)
+  ;; Keep both ends of leading trivia. SBCL can point to the end of the
+  ;; previous form, several comment lines before the opening parenthesis.
+  (let ((names (make-hash-table :test #'equal))
+        (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0))
+    (loop
+      (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text pos)
+        (unless kind (return))
+        (case kind
+          ((:open :vector)
+           (when (zerop depth) (setf protocol nil))
+           (when (and (eq kind :open) (not (eq previous :prefix))
+                      (or (zerop depth) (and protocol (= depth 1))))
+             (multiple-value-bind (op after) (declaration-word text end)
+               (when (and op (if (zerop depth) (uiop:string-prefix-p "DEF" op)
+                                 (equal op "GENERIC")))
+                 (setf protocol (or protocol (equal op "DEFINE-PROTOCOL")))
+                 (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT"))))
+                   (when name
+                     (incf line (count #\Newline text :start counted :end start))
+                     (setf counted start)
+                     (push (list op pos start line) (gethash name names)))))))
+           (incf depth))
+          (:close (decf depth)))
+        (setf previous kind pos end)))
+    names))
+
+(defun declaration-line (root source name kind &optional location)
+  (when (and source (uiop:string-suffix-p source ".lisp"))
+    (let* ((index (or (gethash source *declaration-cache*)
+                      (setf (gethash source *declaration-cache*)
+                            (handler-case
+                                (index-declarations
+                                 (uiop:read-file-string
+                                  (merge-pathnames (subseq source (length "generix/")) root)
+                                  :external-format :utf-8))
+                              (file-error () (make-hash-table))))))
+           (heads (case kind
+                    (:macro '("DEFMACRO"))
+                    (:function '("DEFUN" "DEFINE-COMMAND"))
+                    (:generic-function '("DEFGENERIC" "GENERIC"))
+                    (:class '("DEFCLASS" "DEFSTRUCT" "DEFINE-CONDITION"))
+                    (:structure '("DEFSTRUCT"))
+                    (:condition '("DEFINE-CONDITION"))
+                    (:type '("DEFTYPE"))
+                    (:variable '("DEFVAR" "DEFPARAMETER"))
+                    (:constant '("DEFCONSTANT"))
+                    (:command '("DEFINE-COMMAND"))
+                    (:application '("DEFINE-APPLICATION"))
+                    (:setting '("DEFINE-SETTING"))
+                    (:protocol '("DEFINE-PROTOCOL"))))
+           (hits (loop for entry in (gethash (string-upcase name) index)
+                       when (member (first entry) heads :test #'equal) collect entry))
+           (offset (when location (sb-introspect:definition-source-character-offset location)))
+           (exact (and offset (find-if (lambda (entry) (<= (second entry) offset (third entry))) hits))))
+      ;; A fallback needs a unique declaration of the right kind and name.
+      (fourth (or exact (and (null (rest hits)) (first hits)))))))
 
 (defun registry-source (root path)
   (when path
@@ -22,15 +112,16 @@
   (package-name (symbol-package symbol)))
 
 (defun definition-record (root symbol)
-  ;; Same source database as Lisp Intel, without opening each source file
-  ;; to compute character offsets. Prefer the declaration over its methods.
+  ;; Prefer the declaration over its methods.
   (loop for kind in '(:macro :function :generic-function :class :structure
                       :condition :type :variable :constant :symbol-macro
                       :compiler-macro :setf-expander :method-combination)
         for sources = (sb-introspect:find-definition-sources-by-name symbol kind)
-        for source = (loop for location in sources
-                           thereis (registry-source root
-                                     (sb-introspect:definition-source-pathname location)))
+        for location = (find-if (lambda (entry)
+                                  (registry-source root (sb-introspect:definition-source-pathname entry)))
+                                sources)
+        for source = (when location
+                       (registry-source root (sb-introspect:definition-source-pathname location)))
         when source
           return (registry-record
                   "sym" symbol (string-downcase symbol) source
@@ -38,7 +129,7 @@
                     ((:macro :function :generic-function) (documentation symbol 'function))
                     ((:variable :constant) (documentation symbol 'variable))
                     ((:type :class :structure :condition) (documentation symbol 'type)))
-                  (registry-owner symbol))))
+                  (registry-owner symbol) (declaration-line root source symbol kind location))))
 
 (defun registry-symbols (root)
   (let ((records nil))
@@ -50,11 +141,11 @@
               (when record (push record records)))))))
     ;; DEFINE-PROTOCOL registers a descriptor, but only defines its operations.
     (dolist (protocol (generix.protocol:list-protocols))
-      (let ((name (generix.protocol:protocol-name protocol)))
-        (push (registry-record "sym" name (string-downcase name)
-                               (registry-source root (generix.protocol:protocol-source-location protocol))
+      (let ((name (generix.protocol:protocol-name protocol))
+            (source (registry-source root (generix.protocol:protocol-source-location protocol))))
+        (push (registry-record "sym" name (string-downcase name) source
                                (generix.protocol:protocol-documentation protocol)
-                               (registry-owner name))
+                               (registry-owner name) (declaration-line root source name :protocol))
               records)))
     records))
 
@@ -63,7 +154,7 @@
       (format nil "~(~A ~A~A~)" command (if (keywordp argument) ":" "") argument)
       (string-downcase command)))
 
-(defun registry-keys (bindings descriptor source)
+(defun registry-keys (bindings descriptor source line)
   (let* ((command (generix.protocol:command-name descriptor))
          (hint (generix.protocol:command-keybinding-hint descriptor))
          (preferred (when hint (substitute #\+ #\- hint)))
@@ -82,14 +173,17 @@
           collect (append (registry-record "key" (registry-key-name command arg)
                                            (or (car ranked) "UNBOUND") source
                                            (generix.protocol:command-documentation descriptor)
-                                           (registry-owner command))
+                                           (registry-owner command) line)
                           (list :chords ranked)))))
 
-(defun handler-source (root handler)
-  (when (functionp handler)
-    (let ((location (sb-introspect:find-definition-source handler)))
-      (when location
-        (registry-source root (sb-introspect:definition-source-pathname location))))))
+(defun mcp-record (root name server doc handler fallback)
+  (let* ((location (and (functionp handler) (sb-introspect:find-definition-source handler)))
+         (source (when location
+                   (registry-source root (sb-introspect:definition-source-pathname location))))
+         (fn (when source (nth-value 2 (function-lambda-expression handler)))))
+    (registry-record "mcp" name name (or source fallback) doc server
+                     (when (and fn (symbolp fn))
+                       (declaration-line root source fn :function location)))))
 
 (defun registry-mcp (root)
   ;; JSON descriptors omit source metadata. Prefer the extension handler's
@@ -99,9 +193,7 @@
              (map nil (lambda (tool)
                         (let* ((name (gethash "name" tool))
                                (handler (cddr (assoc name extensions :test #'equal))))
-                          (push (registry-record "mcp" name name
-                                                 (or (handler-source root handler) source)
-                                                 (gethash "description" tool) server)
+                          (push (mcp-record root name server (gethash "description" tool) handler source)
                                 records)))
                   tools)))
       (catalog (generix.gbc-studio::gbc-mcp-tool-definitions)
@@ -115,38 +207,40 @@
     (dolist (tool (generix.agent-bus:list-bus-tools))
       (let ((name (generix.agent-bus:bus-tool-name tool)))
         (unless (eq tool (gethash name generix.agent-bus::*federated-tools*))
-          (push (registry-record "mcp" name name
-                                 (or (handler-source root (generix.agent-bus:bus-tool-handler tool))
-                                     "generix/apps/agent-bus/bus.lisp")
-                                 (generix.agent-bus:bus-tool-description tool) "generix")
+          (push (mcp-record root name "generix" (generix.agent-bus:bus-tool-description tool)
+                            (generix.agent-bus:bus-tool-handler tool) "generix/apps/agent-bus/bus.lisp")
                 records))))
     records))
 
 (defun extract-records (generix-root)
   "Return portable Handbook records for a freshly loaded Generix checkout."
-  (let* ((root (namestring (truename (uiop:ensure-directory-pathname generix-root))))
+  (let* ((*declaration-cache* (make-hash-table :test #'equal))
+         (root (namestring (truename (uiop:ensure-directory-pathname generix-root))))
          (bindings (generix.protocol:keymap-default-bindings
                     (generix.protocol:find-keymap :global-wm)))
          (records (nconc (registry-mcp root) (registry-symbols root))))
     (dolist (cmd (generix.protocol:list-commands))
-      (let ((name (generix.protocol:command-name cmd))
-            (source (registry-source root (generix.protocol:command-source-location cmd))))
+      (let* ((name (generix.protocol:command-name cmd))
+             (source (registry-source root (generix.protocol:command-source-location cmd)))
+             (line (declaration-line root source name :command)))
         (push (registry-record "cmd" name (string-downcase name) source
-                               (generix.protocol:command-documentation cmd) (registry-owner name))
+                               (generix.protocol:command-documentation cmd) (registry-owner name) line)
               records)
-        (setf records (nconc (registry-keys bindings cmd source) records))))
+        (setf records (nconc (registry-keys bindings cmd source line) records))))
     (dolist (setting (generix.protocol:list-settings))
-      (let ((name (generix.protocol:setting-name setting)))
-        (push (registry-record "setting" name (string-downcase name)
-                               (registry-source root (generix.protocol:setting-source-location setting))
-                               (generix.protocol:setting-documentation setting))
+      (let ((name (generix.protocol:setting-name setting))
+            (source (registry-source root (generix.protocol:setting-source-location setting))))
+        (push (registry-record "setting" name (string-downcase name) source
+                               (generix.protocol:setting-documentation setting)
+                               nil (declaration-line root source name :setting))
               records)))
     (dolist (app (generix.protocol:list-applications))
-      (push (registry-record "app" (generix.protocol:application-name app)
-                             (generix.protocol:application-title app)
-                             (registry-source root (generix.protocol:application-source-location app))
-                             (generix.protocol:application-documentation app))
-            records))
+      (let ((name (generix.protocol:application-name app))
+            (source (registry-source root (generix.protocol:application-source-location app))))
+        (push (registry-record "app" name (generix.protocol:application-title app) source
+                               (generix.protocol:application-documentation app)
+                               nil (declaration-line root source name :application))
+              records)))
     (dolist (card (generix.workbench-tour:tour-cards))
       (push (registry-record "tour" (generix.workbench-tour:card-id card)
                              (generix.workbench-tour:card-title card)
