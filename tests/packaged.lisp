@@ -9,6 +9,9 @@
   (sb-posix:unsetenv name))
 
 (let* ((os (uiop:ensure-directory-pathname (or (uiop:getenvp "LILAC_OS_DIR") "../lilac-os/")))
+       (edition (truename (uiop:ensure-directory-pathname (or (uiop:getenvp "EDITION") "examples/"))))
+       (evidence (if (equal edition (truename "examples/")) #p"evidence.sexp"
+                     (merge-pathnames "evidence.sexp" edition)))
        (root (truename (merge-pathnames "build/gen-001/" os)))
        (exe (merge-pathnames "generix-desktop" root))
        (answer
@@ -24,17 +27,23 @@
                 (assert (generix.handbook::split-destination book \"first-steps#handbook\"))
                 (assert (generix.handbook::split-destination book \"bindings#lookup\"))
                 (assert (generix.handbook::find-page book \"studio-anatomy\"))
+                (assert (generix.handbook::find-page book \"login\"))
+                (assert (generix.handbook::catalog-lookup book \"cli:side2d ctl fleet\"))
+                (assert (generix.handbook::catalog-lookup book \"glish:type\"))
+                (assert (= 7 (length (generix.handbook::edition-volumes book))))
+                (assert (= 9 (length (generix.handbook::edition-routes book))))
                 (assert (loop for page across pages always
                         (loop for group across (generix.json:json-field page \"figures\") always
                            (loop for fig across (generix.json:json-field group \"images\") always
                              (generix.handbook::load-illustration book fig)))))
                 (length pages))" root))))
-  (dolist (file (cons #p"examples/handbook.json" (directory "examples/figures/*.png")))
-    (let ((relative (enough-namestring (truename file) (truename "examples/"))))
+  (dolist (file (cons (merge-pathnames "handbook.json" edition)
+                      (directory (merge-pathnames "figures/*.png" edition))))
+    (let ((relative (enough-namestring (truename file) edition)))
       (uiop:run-program (list "cmp" (namestring file)
                               (namestring (merge-pathnames relative (merge-pathnames "handbook/edition/" root))))
                         :output t :error-output t)))
-  (let ((chapters (count-if (lambda (line) (uiop:string-prefix-p " (\"" line))
-                             (uiop:read-file-lines "evidence.sexp"))))
+  (let* ((*read-eval* nil)
+         (chapters (length (getf (uiop:read-file-form evidence) :pages))))
     (assert (and (plusp chapters) (equal (write-to-string chapters) answer)) () "~S" answer))
   (format t "PASS relocated desktop loads all ~A chapters and decodes every figure in its own generation.~%" answer))

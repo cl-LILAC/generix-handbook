@@ -71,7 +71,7 @@ scenes-test: preview
 world-test:
 	$(MAKE) -C "$${GENERIX_DIR:-../generix}" -j1 test-world test-world-workbench
 packaged-test:
-	sbcl --noinform --no-sysinit --no-userinit --script tests/packaged.lisp
+	EDITION="$(EDITION)" sbcl --noinform --no-sysinit --no-userinit --script tests/packaged.lisp
 handbook-export export:
 	$(HANDBOOK) export
 show:
