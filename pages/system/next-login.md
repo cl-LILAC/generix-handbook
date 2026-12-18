@@ -9,6 +9,10 @@ status: draft
 part: system
 order: 45
 covers:
+  - sym:generix.epoch:running
+  - sym:fork-info
+  - sym:live-review
+  - file:generix/tests/test-epoch.lisp
   - app:epoch
   - cmd:save-world
   - sym:save-fork
@@ -27,7 +31,7 @@ covers:
   - file:lilac-os/lisp/world-provenance.lisp
   - file:lilac-os/lisp/world-storage.lisp
 requires: []
-verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f"
+verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
 ---
 
 # Which fork made this desktop?
@@ -44,7 +48,7 @@ Here's the report from {cli:lilac-ctl world status} in our example.
 Running gen-010  Next login gen-011  Known good gen-011  Trial -  Failures 0
 ```
 
-At B, {app:epoch} shows **RUNNING DESKTOP** `gen-010` with the caption **Current session**. The [[login#report|Listener in front of you]] reports `gen-011`. Both readings can survive a refresh. The host found A first when it looked through this account's live sessions. The Listener answered for B.
+At B, {app:epoch} shows **RUNNING DESKTOP** `gen-011` and **Host reports gen-010** underneath. The [[login#report|Listener in front of you]] reports `gen-011` too. The host found A first when it looked through this account's live sessions. A refresh needn't change either answer.
 
 If you already have working copies on a managed desktop, you can follow along with your own IDs. Open [[generations#status|Epoch]] and stay on **Local**. There's no need to create a fork, run Reload or build anything.
 
@@ -93,7 +97,7 @@ Here's the calculation in the Handbook's `tests/next-login.lisp`. It uses the [[
           (or (getf options :id) (%next-world-id status)))))
 ```
 
-For the first request, substitute the two arguments below. The first is the relevant part of the report before the build. The second contains just the words after the program name.
+For the first request, substitute the two arguments below. The first is the relevant part of the report before the build. The second contains only the words after the program name.
 
 ```lisp
 (predict-save '(:running "gen-010" :active "gen-011"
@@ -123,9 +127,11 @@ The test uses invented records and the real report printer. It also tries giving
 
 Follow `%session-user-world` in {file:lilac-os/lisp/hostd-session.lisp}. A locked desktop can qualify. Hash table traversal decides which match comes first. The order in which you logged in gives no guarantee.
 
-Compare `row-state` in {file:generix/apps/epoch/model.lisp} with `%ctl-print-world` in {file:lilac-os/lisp/world-commands.lisp}. Epoch's installed rows show **Running** for 010 and **Selected** for 011. The CLI leaves out the running flag and prints known good ahead of active. The test moves the running flag from 010 to 011 in a copy of the rows. The entire printed list stays identical.
+Compare `row-state` in {file:generix/apps/epoch/model.lisp} with `%ctl-print-world` in {file:lilac-os/lisp/world-commands.lisp}. Epoch's installed rows show **Host report** for 010 and **This session** for 011. The CLI leaves out the running flag and prints known good ahead of active. The test moves the running flag from 010 to 011 in a copy of the rows. The entire printed list stays identical.
 
-The more useful distinction lives in {file:generix/apps/epoch/views.lisp}. The top tile uses the host's running ID when present. The working copy Inspector's `fork-info` checks the ID of this Lisp image. That's why the button in the first exercise tells you something the tile can't. Check the fork again after a [[world#review|LIVE review]]. In this revision, **Back to working copy** can take you to the host's choice even if you began in B's fork.
+In {file:generix/apps/epoch/views.lisp} the top tile and the working copy Inspector now agree about which desktop is in front of you. Follow {sym:generix.epoch:running|running} and {sym:fork-info}. Both consult the packaged image. The second uses that ID to decide whether to offer **Reload**.
+
+A quick regression test is to start a [[world#review|LIVE review]] in B and choose **Back to working copy**. You should land on B's fork, 011. Older builds could show 010 as **Current session** and return you to that fork after recording source in 011. The next save could build a perfectly good child of the wrong desktop. In {file:generix/tests/test-epoch.lisp}, `two-login-test` follows the buttons built by {sym:live-review}, then checks the proposed parent in the Save World review without ever starting a build.
 
 ## System design
 
@@ -133,7 +139,7 @@ The more useful distinction lives in {file:generix/apps/epoch/views.lisp}. The t
 
 Yes. In {file:generix/lisp/world-session.lisp}, the direct command checks this image's fork and sends its base. In {file:generix/apps/epoch/operations.lisp}, {sym:save-fork} checks the chosen working directory and sends that fork's ID. A separate terminal can ask for a build without going through either editor check.
 
-Suppose the terminal picked 010. The client requests a frozen copy for 010. If its ID and parent digest match, the builder can truthfully record 010. In {file:lilac-os/lisp/world-provenance.lisp}, `world-manifest-metadata` compares the build's ancestry with the delivery record. The offline test changes just the parent in one record, then just the digest. Both disagreements fail. Two records agreeing on 010 pass that comparison.
+Suppose the terminal picked 010. The client requests a frozen copy for 010. If its ID and parent digest match, the builder can truthfully record 010. In {file:lilac-os/lisp/world-provenance.lisp}, `world-manifest-metadata` compares the build's ancestry with the delivery record. The offline test changes the parent alone in one record, then the digest alone. Both disagreements fail. Two records agreeing on 010 pass that comparison.
 
 In {file:lilac-os/lisp/world-storage.lisp}, the host also checks a local child's parent digest against the installed parent. The offline exercise stops short of that filesystem check. Even an exact match identifies the starting build. It says nothing about a particular edit in a writable directory.
 

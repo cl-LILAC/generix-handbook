@@ -38,7 +38,7 @@ covers:
   - cmd:open-side2-buffer
   - presentation:worker-result
   - file:generix/lisp/worker.lisp
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # What will the agent see?

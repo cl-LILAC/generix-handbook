@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/chroma/semantic-debug.lisp
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Can one button press score twice?

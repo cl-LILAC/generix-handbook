@@ -26,7 +26,7 @@ covers:
   - file:lilac-os/lisp/hostd.lisp
   - file:lilac-os/lisp/hostd-session.lisp
 requires: []
-verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f"
+verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
 ---
 
 # Which desktop are you actually running?
@@ -80,13 +80,13 @@ To predict which desktop a command will describe, inspect `%world-base` in {file
 
 ### Follow Status through the system {#route}
 
-Open {file:generix/apps/epoch/views.lisp} and follow `status-row`. The running tile asks for `:running` and can fall back to the generation ID of this image. Next login reads `:active`. Running OS reads `:os-snapshot`. Next boot looks for a snapshot row flagged `:active-p`. Swapping the meanings of running and active would put the first fault report against the wrong code.
+Open {file:generix/apps/epoch/views.lisp} and follow `status-row`. The running tile uses the packaged image’s generation ID. In a source checkout it can instead show the host's `:running` value. Next login reads `:active`. Running OS reads `:os-snapshot`. Next boot looks for a snapshot row flagged `:active-p`. Swapping the meanings of running and active would put the first fault report against the wrong code.
 
 Where do the records come from? {sym:epoch-refresh} queues a local read. In {file:generix/apps/epoch/model.lisp}, {sym:read-local} normally asks a managed host for `world inventory` and separately asks `gen list` for the other supervisor slots. A slot query can fail without losing the desktop list. Older hosts can fall back to individual status, list and OS queries. When the only provider is a service backend, the rows come from its generation list. A slot named after a desktop can show up there even when the personal ledger is unavailable.
 
 In {file:lilac-os/lisp/world-client.lisp}, `desktop-world-inventory` asks **lilac-hostd** for `:epoch-inventory` and adds details about the installed desktops. Follow that request into {file:lilac-os/lisp/epoch-inventory.lisp}. It asks for the same status as the shorter CLI inquiry. In {file:lilac-os/lisp/hostd.lisp}, `%hostd-world-status` combines the session provider's running desktop with the ledger for the caller's user ID.
 
-**Suppose you have two logins under the same account.** In {file:lilac-os/lisp/hostd-session.lisp}, `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save.
+**Suppose you have two logins under the same account.** In {file:lilac-os/lisp/hostd-session.lisp}, `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save. If the host disagrees, work through [[next-login|the missing edit]].
 
 Why can a mistake here compile the wrong files? Follow [[world#handoff|Save World]] into `%world-base`. The desktop has checked for unsaved buffers in this image only. Passing `--base` keeps that choice of parent intact when the host has a different default. Two sessions editing the *same* fork can still have different unsaved buffers. Try [[login#predict|the three-login experiment]] to see why the sessions might share a supervisor as well.
 

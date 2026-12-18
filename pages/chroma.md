@@ -18,7 +18,7 @@ covers:
   - sym:gbc-studio-hit-test-screen
   - file:generix/apps/chroma/goal-game.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Inside CHROMA Studio

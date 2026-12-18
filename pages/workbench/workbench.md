@@ -30,7 +30,7 @@ covers:
   - presentation:desktop-setting
   - presentation:worker-handle
   - file:generix/apps/workbench/workbench-mcp.lisp
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Put a command beside its source

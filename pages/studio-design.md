@@ -16,7 +16,7 @@ covers:
   - file:generix/apps/chroma/studio-bridge.lisp
   - file:generix/apps/chroma/ir.lisp
   - file:generix/apps/chroma/visual-editors.lisp
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Two windows, one wrong palette

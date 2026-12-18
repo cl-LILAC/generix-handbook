@@ -18,7 +18,7 @@ covers:
   - file:side2d/daemon/ws_v2.cpp
   - file:side2d/daemon/server.cpp
   - file:side2d/daemon/workspace_store.cpp
-verified: "2026-12-18 generix@023ee1c cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-18 generix@cc259c1 cl-side2@227b01d side2d@4ffd5c9"
 ---
 
 # Why did the second title win?

@@ -36,7 +36,7 @@ covers:
   - cmd:close-side2-pane
   - cmd:close-side2-tab
   - cmd:delete-side2-space
-verified: "2026-12-18 generix@023ee1c side2d@4ffd5c9"
+verified: "2026-12-18 generix@cc259c1 side2d@4ffd5c9"
 ---
 
 # Did the build survive?

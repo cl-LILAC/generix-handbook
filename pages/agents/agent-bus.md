@@ -37,7 +37,7 @@ covers:
   - mcp:bus_register_agent
   - mcp:bus_unregister_agent
   - sym:bus-register-agent
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Why can a clean merge break the panel?

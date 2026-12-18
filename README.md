@@ -27,6 +27,8 @@ For a much shorter trip, [change a spare shortcut and put it back](examples/DESK
 | [Building Generix](examples/BUILD.md) | How do I [add a menu action](examples/BUILD.md#chapter-plugins)? Who [resizes the other half](examples/BUILD.md#chapter-compositor) of a split? |
 | [Inside CHROMA Studio](examples/CHROMA.md) | I edited one slime and all four changed. Why did they [turn green again on the cartridge](examples/CHROMA.md#chapter-chroma)? |
 
+**Three short experiments about evidence.** Which color survives a [glish subshell](examples/WORKBENCH.md#chapter-shell-state)? How do you recover [91 missing rows](examples/SESSIONS.md#chapter-terminal-read) from a command an agent thinks has finished? When two logins disagree, how can you tell [which working copy made a saved desktop](examples/SYSTEM.md#chapter-next-login)? Try predicting the answers before you read the transcripts.
+
 [The reference](examples/REFERENCE.md) connects application names, commands, settings, protocols, tools and command lines to their definitions and the chapters that use them. [Investigations](INVESTIGATIONS.md) collects bugs and open questions that came out of writing the book.
 
 ## One chapter, three depths
@@ -56,7 +58,7 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 <details>
 <summary>Open the ten source revisions behind this edition</summary>
 
-- [generix 023ee1c](https://github.com/cl-LILAC/generix/tree/023ee1c0b628e87f6ddb9a875ac8b8831853fa74)
+- [generix cc259c1](https://github.com/cl-LILAC/generix/tree/cc259c13553423030af035affc83bd46435db2c9)
 - [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc)
 - [lilac-os 80b7f3f](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8)
 - [lilac-init a2d78a9](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7)

@@ -29,7 +29,7 @@ covers:
   - file:side2d/daemon/terminal.cpp
   - file:side2d/daemon/server.cpp
   - file:side2d/daemon/agent_status.cpp
-verified: "2026-12-18 generix@023ee1c cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-18 generix@cc259c1 cl-side2@227b01d side2d@4ffd5c9"
 ---
 
 # Did the command finish?
@@ -56,7 +56,7 @@ side2d ctl --socket PATH wait 41 --timeout 0
 blocked    source=handbook    detail=
 ```
 
-{cli:side2d ctl term-list} says the terminal's process is alive. If you typed a command at a shell prompt, the shell itself can stay alive long after the command returns. {cli:side2d ctl wait} already found a state it accepts. **Read the first word.** Idle, blocked and exited all count. A timeout returns 124. With a zero timeout this just means the initial check found no qualifying report. Neither zero nor 124 tells you how the job ended.
+{cli:side2d ctl term-list} says the terminal's process is alive. If you typed a command at a shell prompt, the shell itself can stay alive long after the command returns. {cli:side2d ctl wait} already found a state it accepts. **Read the first word.** Idle, blocked and exited all count. A timeout returns 124. With a zero timeout this means the initial check found no qualifying report. Neither zero nor 124 tells you how the job ended.
 
 Before retrying a real job, look for a completion record from that particular run. For a build, check the job ID, final status and the artifact for the expected revision. If the only evidence is a quiet terminal, preserve what you can see and ask the operator before sending input. Even a newline can accept a default.
 
@@ -77,7 +77,7 @@ The shell prints 530 numbered rows, then one progress row and waits. Here is wha
 | `read 41 --lines 500` | 008 through 416, then 508 through 530 |
 | `read 41 --lines 91` | 417 through 530 |
 
-The number after `--lines` asks for **extra rows above the screen**. In our last read 91 is just enough to bridge the gap. If all you wanted was part 500, eight extra rows would do it.
+The number after `--lines` asks for **extra rows above the screen**. In our last read 91 is exactly enough to bridge the gap. If all you wanted was part 500, eight extra rows would do it.
 
 The script then checks the blocked state and releases the shell. Look for zero from both waits, first for `blocked` and then for `exited`. The shell prints `result=7` and exits with code 7. The second zero belongs to the reader.
 
@@ -121,7 +121,7 @@ The fixture uses {cli:side2d ctl term-new} to start a single program directly. A
 
 The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/daemon/agent_status.cpp}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
 
-Back in `side2ctl.cpp`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again just after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
+Back in `side2ctl.cpp`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
 
 The fixture checks that {cli:side2d ctl send} with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
 

@@ -19,7 +19,7 @@ covers:
   - sym:result-object
   - cmd:open-workbench-shell
   - cmd:eval-listener
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # A prompt with two interpreters

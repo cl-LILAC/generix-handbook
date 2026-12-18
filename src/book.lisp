@@ -53,9 +53,9 @@
   '(("How do I put a shortcut back?" "first-steps" "bindings" "settings")
     ("Can I change this without restarting?" "live-lisp" "workbench" "repl" "lifetimes")
     ("Which copy did I change?" "files" "editor" "notes" "notes-mcp")
-    ("Which decisions belong to the server?" "side2" "cl-side2" "two-writers" "terminals" "attention")
-    ("Where did this command run?" "glish" "command-lines" "lilac-ctl" "generations")
-    ("Who started this desktop?" "pid1" "login" "generations" "world")
+    ("Which decisions belong to the server?" "side2" "cl-side2" "two-writers" "terminals" "terminal-read" "attention")
+    ("Where did this command run?" "glish" "shell-state" "command-lines" "lilac-ctl" "generations")
+    ("Who started this desktop?" "pid1" "login" "generations" "world" "next-login")
     ("Which changes survive a reboot?" "epoch" "generations" "services" "recovery")
     ("How did that window get drawn?" "architecture" "ui-toolkit" "compositor" "colophon")
     ("What changed on the cartridge?" "chroma" "studio-frame" "chroma-cartridge" "studio-live")))
@@ -117,6 +117,10 @@
      ("workbench-split" "Find the call" "Read down from the highlighted definition at left to (display-docs app (docs-section app)). The right pane still has the same filter."))
     ("epoch" "map"
      ("epoch-map" "A sample inventory" "The selected desktop is local-008. The two desktop headings still read gen-007. Which change is actually scheduled?"))
+    ("next-login" "button"
+     ("other-fork" "The other login" "In this sample inventory, the host found gen-010. Its working copy offers Save World and Source list. Look at the upper left to see which desktop is running here.")
+     ("live-fork" "The fork for this session" "Same window. Select gen-011 and Reload appears beside Source list. Look for LIVE DEFINITIONS below it.")
+     ("save-parent" "The copy with the fix" "Read the first two lines of the review at right. They name gen-009 and its directory. Neither number at the top changed. Cancel leaves the example there."))
     ("pixels" "bands"
      ("pixels" "Two inks" "The fourth pick lands on a single coral square at (12, 9). Read A:128 beside the swatch. The other three samples share one RGB value."))
     ("lispcalc" "stack"

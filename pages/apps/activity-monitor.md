@@ -26,7 +26,7 @@ covers:
   - file:generix/apps/process-inspector/telemetry.lisp
   - file:generix/apps/process-inspector/process-inspector.lisp
 requires: []
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Which process is busy right now?

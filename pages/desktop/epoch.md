@@ -9,6 +9,8 @@ status: draft
 part: hacking
 order: 73
 covers:
+  - sym:generix.epoch:running
+  - sym:confirmable-trial-p
   - app:epoch
   - cmd:open-epoch
   - cmd:review-world-definition
@@ -25,7 +27,7 @@ covers:
   - file:generix/lisp/world-session.lisp
   - file:lilac-os/lisp/hostd-session.lisp
 requires: []
-verified: "2026-12-18 generix@023ee1c lilac-os@80b7f3f"
+verified: "2026-12-18 generix@cc259c1 lilac-os@80b7f3f"
 ---
 
 # Which desktop will I get tomorrow?
@@ -90,7 +92,9 @@ Expect **The current selection changed**. Refresh the map, inspect the newly con
 
 Workbench and Epoch are two clients of {file:generix/lisp/world-session.lisp|the running session}. Workbench knows which evaluation finished. {sym:remember-result} hands the latest eligible LIVE definition to the session. **EPOCH** on a packaged Editor or REPL calls {cmd:review-world-definition}. You can also start from **Review LIVE definition…** in the running fork. Both paths reach one pending review. Check its name, especially if you have several Workbenches open. A successful Record puts source on disk in the fork. [[world#precedence|Load order]] decides which definition wins in the child.
 
-Epoch knows which object you're inspecting. Its {sym:status-row} uses the reported running desktop, active desktop, running OS and active OS snapshot. If the running ID is absent it tries the packaged image’s generation ID. The map can center on a fifth ID. A host inventory read populates this view. A session job handles a write. {sym:poll-world-jobs} collects the outcome and {sym:poll-epoch} updates open views. Closing the window during Save leaves the job running. Reopen and refresh **Local** before starting another build, since the closed view can miss the jump to the new child.
+Epoch knows which object you're inspecting. Its {sym:status-row} shows the running desktop, active desktop, running OS and active OS snapshot. In a packaged desktop, {sym:generix.epoch:running|running} reads the generation of this image. If the host sees another login for your account, look for **Host reports** under that first ID. A source checkout has no packaged ID and can show the host report instead. The map can center on a fifth ID. A host inventory read populates this view. A session job handles a write. {sym:poll-world-jobs} collects the outcome and {sym:poll-epoch} updates open views. Closing the window during Save leaves the job running. Reopen and refresh **Local** before starting another build, since the closed view can miss the jump to the new child.
+
+Which desktop can you confirm? The host supplies one readiness flag for the login in its report. {sym:confirmable-trial-p} checks that the reported desktop matches the trial before trusting that flag. The review checks again before sending the command. [[next-login#button|The two-login case]] shows how one clean status report can still describe the wrong working copy for a save.
 
 Press **6** for **Activity**. Each of the last 100 events has a time, title and outcome. **Latest update** shows the window's current message even when an older event is selected. Copy useful error detail while it's visible. The history lives in this Lisp session. The installed desktop list and login selection live on the host.
 

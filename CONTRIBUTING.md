@@ -61,7 +61,7 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 023ee1c
+git -C ../generix checkout --detach cc259c1
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
@@ -110,7 +110,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/023ee1c0b628e87f6ddb9a875ac8b8831853fa74/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/cc259c13553423030af035affc83bd46435db2c9/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -150,7 +150,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/023ee1c0b628e87f6ddb9a875ac8b8831853fa74/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/cc259c13553423030af035affc83bd46435db2c9/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 
@@ -164,9 +164,12 @@ make system-offline
 make try-train
 make try-routing
 make try-writers
+make try-read
 ```
 
 [The login trace](examples/login-trace.lisp) substitutes a recorder at the point where the LILAC OS provider would launch a process. The offline checks use lilac-init too. [The mock merge train](examples/try-train.sh) creates and removes a Git repository. [The two SIDE2 experiments](examples/try-writers.py) launch a private daemon with empty fleet information, a fresh state directory and private sockets. Build the sibling `side2d/build/side2d` first or set `SIDE2D` to an absolute path. Neither exercise needs a live terminal.
+
+The [terminal experiment](tests/terminal-read.py) starts its own local SIDE2 and runs a child on a private terminal. It blocks the child on input, checks what a successful wait means, then recovers 91 missing rows. The [glish subshell test](tests/shell-state.lisp) looks inside the Lisp process. The [parent selection test](tests/next-login.lisp) parses three save requests against the same sample inventory without starting a build. [The pictures](tests/scenes.lisp) show how to check a proposed parent and cancel.
 
 **Shell and shaders.** In trusted sibling glish and glisp checkouts with their build dependencies installed, build the shell and the EGL library.
 

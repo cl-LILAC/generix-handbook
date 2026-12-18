@@ -30,7 +30,7 @@ covers:
   - file:generix/apps/agentic/agentic.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
   - file:generix/lisp/notifications.lisp
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Who answered the question?

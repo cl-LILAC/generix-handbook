@@ -38,7 +38,7 @@ covers:
   - file:generix/lisp/tier1.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/session-input.lisp
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Why doesn't moving right undo moving left?

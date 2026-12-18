@@ -126,6 +126,58 @@
     (assert (equal "local-008" (second (epoch::selection app))))
     (show session app "epoch" "epoch-map")))
 
+(defun two-logins (session)
+  ;; Keep both pictures in B. Change only the selected working copy.
+  (let* ((key "LILAC_DESKTOP_GENERATION") (old (uiop:getenv key))
+         (generix.world::*build-root* #p"/example/gen-011/")
+         (generix.world::*latest-definition* nil)
+         (generix.world::*history* nil)
+         (generix.world::*pending-review* nil)
+         (epoch::*apps* nil)
+         (inventory
+           (copy-tree
+            '(:provider :world
+              :status (:running "gen-010" :active "gen-011" :known-good "gen-011"
+                       :os-snapshot "os-004")
+              :desktops ((:id "gen-009" :scope :system :description "Old release"
+                          :metadata (:origin :image))
+                         (:id "gen-010" :scope :system :description "First login"
+                          :running-p t :metadata (:origin :image))
+                         (:id "gen-011" :scope :system :description "Current default"
+                          :active-p t :known-good-p t :metadata (:origin :image)))
+              :forks ((:id "gen-009" :path "/example/gen-009/")
+                      (:id "gen-010" :path "/example/gen-010/")
+                      (:id "gen-011" :path "/example/gen-011/"))))))
+    (unwind-protect
+         (progn
+           (sb-posix:setenv key "gen-011" 1)
+           (let ((app (make-instance 'epoch:epoch-app :snapshot inventory :auto-load nil)))
+             (call-with-window
+              session app "epoch"
+              (lambda (win)
+                (flet ((node (id) (ui-find-node (ui-app-root app) id)))
+                  (loop for id in '("gen-010" "gen-011")
+                        for name in '("other-fork" "live-fork")
+                        do (epoch::show-page app :local :fork id)
+                           (setf (native-window-dirty-p win) t)
+                           (advance session 3)
+                           (assert (equal "gen-011" (epoch::detail (node :running))))
+                           (assert (equal "Host reports gen-010" (epoch::extra (node :running))))
+                           (assert (node :world-save))
+                           (assert (eq (equal id "gen-011") (not (null (node :world-reload)))))
+                           (picture session name))
+                  ;; Only preview the build. Leave both the host and this session alone.
+                  (epoch::show-page app :local :fork "gen-009")
+                  (advance session 3)
+                  (click-node session win (node :world-save))
+                  (let ((plan (epoch::plan-details (epoch::pending-plan app))))
+                    (assert (search "gen-009" (first plan)))
+                    (assert (equal "/example/gen-009/" (second plan))))
+                  (picture session "save-parent")
+                  (click-node session win (node :cancel))
+                  (assert (null (epoch::pending-plan app))))))))
+      (if old (sb-posix:setenv key old 1) (sb-posix:unsetenv key)))))
+
 (defun news (session)
   ;; Deliver a reply for 5 after the reader has already selected 8. Switch
   ;; back to 5 first so the ID matches but the request number doesn't.
@@ -228,6 +280,7 @@
          (measurements session)
          (counters session)
          (supervisor session)
+         (two-logins session)
          (news session)
          (studio session))
     (destroy-desktop-session session)))

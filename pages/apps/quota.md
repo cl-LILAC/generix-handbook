@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 95
 covers:
+  - file:generix/tests/test-perf-apps.lisp
   - presentation:ai-quota-bucket
   - presentation:ai-quota-provider
   - app:ai-quota
@@ -26,7 +27,7 @@ covers:
   - file:generix/lisp/json.lisp
   - file:generix/apps/llm-chat/backends.lisp
 requires: []
-verified: "2026-12-18 generix@023ee1c"
+verified: "2026-12-18 generix@cc259c1"
 ---
 
 # Why did my quota go up while I was offline?
@@ -106,6 +107,8 @@ Follow {sym:poll-quota} from the panel pollers in {file:generix/lisp/session-wor
 - **File change.** The reader compares path, inode, modification time and size. If all match the last successful read, it can skip parsing. Replacing a complete file with a new inode helps distinguish same-size updates within a timestamp tick. Files above 8 MiB are rejected. Background polls hand parsing above 64 KiB to a worker. If the worker opens a replacement with different metadata, it discards the earlier lookup and lets the desktop check again.
 - **Model change.** The parser in {file:generix/lisp/json.lisp} reads JSON. {sym:install-snapshot} checks schema version 1 and validates the records before matching provider IDs `claude`, `codex` and `agy`. It can reuse a bucket object by key. A valid snapshot omitting a provider clears its rows. A rejected schema leaves the previous rows available.
 - **Clock change.** {sym:refresh-quota} advances the model even when it reuses the file. Countdown labels, stale cues and reset estimates can all change on this path. A moving countdown is poor evidence that the collector is still running.
+
+There's a cost even to looking for a file that hasn't arrived yet. An earlier poll built a Lisp error object when the collector was absent. That showed up as an intermittent allocation in a completely different window's idle test. The five-second deadline belonged to the panel. The current reader asks for the file's metadata as multiple values, handles a missing file on the normal return path and formats the countdown only when the visible minute changes. In {file:generix/tests/test-perf-apps.lisp}, look for `poll-bytes`. It advances the deadline 128 times with the window closed, adds a collector file and checks again. Skipping the poll while the file is missing would pass the first measurement and fail to notice the new collector.
 
 The Handbook’s `tests/quota.lisp` supplies a completed parse in memory, advances the timestamps above and checks the real labels. It then renders the same provider twice, first with a current zero and then with a current empty list. The two ring images match. The provider labels differ.
 
