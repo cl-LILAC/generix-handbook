@@ -1,0 +1,88 @@
+---
+id: bindings
+title: "Move a shortcut without losing another one"
+label: "Keyboard shortcuts"
+precis: "Move a spare launcher key, undo it, and trace a keystroke to the code that handles it."
+type: task
+reader: both
+status: draft
+part: desktop
+order: 30
+covers:
+  - cmd:open-settings
+  - cmd:open-meta-run
+  - sym:lookup-key
+  - sym:invoke-command
+  - sym:bind-key
+  - sym:unbind-key
+  - file:generix/lisp/session-input.lisp
+  - file:generix/lisp/settings.lisp
+requires: []
+verified: "2026-12-17 generix@91d4aed"
+---
+
+# Move a shortcut without losing another one
+
+## Find the right row {#find}
+
+Press {key:open-settings} for **Settings & Keybinds**. Choose **Keybindings** and **GLOBAL-WM**. Type `open-meta-run` into **Filter**. If you only remember a key, try typing its displayed name instead. The filter searches combinations, command names and help text.
+
+Several keys open Meta-Run. On the stock desktop you can keep {key:open-meta-run} handy while moving the spare `Super+p`. Look closely at the row for `Super+r`. Its command is also {cmd:open-meta-run}, but it carries the argument `"!"`. That opens the launcher on Apps. Moving that row would take the argument with it.
+
+Before editing, back up `~/.config/generix/config.lisp` if it exists. A single rebind can rewrite the whole file, including hand edits. See [[settings#save]] for what else goes into a save.
+
+## Move the spare and put it back {#move}
+
+1. Confirm that `Super+p` opens the ordinary launcher and **Escape** closes it. Return to **Keybindings**. If your map differs, keep your existing assignments and use the inspection steps below.
+2. Press **Escape** in the filter to clear it. Search for `Super+Ctrl+p`. **Stop if the destination is occupied.** Rebind replaces the destination immediately, without a conflict dialog. Moving back would leave that other command stranded. For a customized map, also check for catch-all bindings in the Listener below.
+3. Clear the filter and search for `open-meta-run` again. Click **Rebind** beside `Super+p`. While the prompt is visible you can cancel with **Escape**. Otherwise hold Super and Ctrl and tap P once, with Caps Lock off. Release all three.
+4. Look for `Super+Ctrl+p` in the same filtered list. Press it again to open Meta-Run. The first press taught Settings the key. The second ran the command.
+5. To undo, close Meta-Run, check that `Super+p` is still free, then **Rebind** the new row to the old combination. Verify it opens the launcher again. **Unbind** deletes a row. It won't recover an earlier assignment.
+
+If two shortcuts both matter, move one to a known free combination first. To swap A and B, move A to the spare, B to A, then the spare to B. Write down both commands and their arguments before starting. Each move can save independently.
+
+## Under the hood
+
+### Ask the running map {#lookup}
+
+Open the Presentation Listener with {key:open-listener}. Paste one line at a time and click **Eval**. These queries only read the desktop map. Start with the original shortcut.
+
+```lisp
+(multiple-value-list (lookup-key :global-wm #x40 #x70))
+```
+
+Expect `(OPEN-META-RUN NIL T)` before the move. The three results are the command symbol, its argument and a flag saying a binding was found. Here the middle `NIL` is a perfectly good argument. The last value tells you whether the key is free.
+
+Check the proposed destination in both letter cases.
+
+```lisp
+(loop for k in '(#x70 #x50) collect (multiple-value-list (lookup-key :global-wm #x44 k)))
+```
+
+Two `(NIL NIL NIL)` triples mean neither spelling has a match in this map. Super contributes `#x40`, Ctrl adds `#x04`, and `#x70` and `#x50` are the key symbols for lowercase and uppercase P. {sym:lookup-key} tries the exact modifiers, then an entry accepting `:any` modifiers. That second kind can be hard to spot in a search for a specific combination. The desktop also retries an unmatched uppercase letter in lowercase.
+
+### Restore a missing row {#restore}
+
+If you unbound the stock spare by mistake, there is no row left to select. This Listener form adds it back if both cases are free. It leaves any other launcher shortcuts in place.
+
+```lisp
+(if (some (lambda (k) (nth-value 2 (lookup-key :global-wm #x40 k))) '(#x70 #x50)) :busy (progn (bind-key :global-wm #x40 #x70 'generix.palette:open-meta-run nil) :restored))
+```
+
+If you get `:BUSY`, inspect the map again. After `:RESTORED`, verify the key and click **Export config** to persist the repair. Calling {sym:bind-key} or {sym:unbind-key} directly changes memory. The Settings buttons also request a save. Even a direct edit can reach disk on the next unrelated export.
+
+## System design
+
+### Who gets the key? {#route}
+
+Trace a press in {file:generix/lisp/session-input.lisp}. In an ordinary workspace, the focused Settings capture prompt can take the press before global dispatch. That explains how you can record an already bound shortcut without launching anything. Modal interfaces have their own rules. Meta-Run takes most presses while open and explicitly allows a few global commands, including its own toggle.
+
+Outside capture, `%handle-global-chord` keeps Super, Ctrl, Alt and Shift with the mask `#x4D`, looks up the key and calls {sym:invoke-command} with the stored argument. The command registry resolves the symbol's current function. You can redefine what a command does without touching its keys. Conversely, editing a command's shortcut hint won't move a binding. The live map makes that decision.
+
+A missed global lookup gives a focused native window a chance. Try `Ctrl+a` in **Filter** with some text present. On a stock map it selects the text. The `ui-text-input` method in {file:generix/lisp/ui-widgets.lisp} handles that combination directly. Searching the desktop keymap won't turn up a select-all command for this field. Assigning that combination globally could prevent the field from receiving it.
+
+### Why a key can stay missing {#defaults}
+
+In {file:generix/lisp/settings.lisp}, the exporter compares **GLOBAL-WM** with its declared defaults. Moving the spare produces two instructions on disk. One removes the default and one installs its replacement. Moving it back cancels both differences. A new desktop release can supply additional defaults, while a saved removal continues to suppress the old key.
+
+Other maps can appear in **Keybindings**. This exporter saves only global overrides. If a change vanishes at login, first check which map you changed. Then inspect the actual file. The capture status can say “live & saved!” even when the automatic write failed.

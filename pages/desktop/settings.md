@@ -1,0 +1,91 @@
+---
+id: settings
+title: "Change the desktop font and decide what sticks"
+label: "Settings and saves"
+precis: "Try monospace controls, trace the last change and check what the next login will use."
+type: task
+reader: both
+status: draft
+part: desktop
+order: 60
+covers:
+  - cmd:open-settings
+  - setting:ui-font-mode
+  - sym:setting-value
+  - sym:register-setting-observer
+  - sym:export-user-config
+  - sym:load-user-config
+  - file:generix/lisp/settings.lisp
+  - file:generix/lisp/theme.lisp
+requires: []
+verified: "2026-12-17 generix@91d4aed"
+---
+
+# Change the desktop font and decide what sticks
+
+## Try a different face {#font}
+
+Look at a row of buttons, then at a line of Lisp. With the default pairing, a narrow letter like **i** takes less room than **m** on the buttons. In code they each occupy one cell. Let's give the buttons the same spacing as the code.
+
+Before clicking a choice, back up `~/.config/generix/config.lisp` if it exists. Interactive changes can replace it immediately. If you'd like a preview without requesting a save, skip to [[settings#preview]] first.
+
+1. Open **Settings & Keybinds** with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
+2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.
+3. Click **MONO**. Look at the labels in this window. The text should take up different widths. The selected option gains a `<*>` and the summary should read `:MONO (default :SANS, by :SETTINGS-UI)`. A code buffer may look exactly as before.
+4. To undo the change, click the option you wrote down. To keep the change, leave the new option selected. Check the file in either case.
+
+**Reset** means “use the declared default.” Here that's `:SANS`. It can differ from your starting choice. There's also a subtle difference between pressing **Reset** and clicking **SANS**. Both can give you the same buttons today. **Reset** records `:DEFAULT` and skips the automatic save for this write. To make a reset last, click **Export config** afterward.
+
+## Check the next login {#save}
+
+Open the file in a text editor and search for `UI-FONT-MODE`. For example, after selecting **MONO**, expect this form.
+
+```lisp
+(setf (setting-value :UI-FONT-MODE :by :config) :MONO)
+```
+
+If the file is absent or stale, **Export config** in Settings writes the current desktop state. Confirm the line on disk afterward. Use a fresh read for this check. A buffer opened before the change may still show the old contents. **Edit config** creates an export if the file is missing, so using it first can hide a failed autosave.
+
+At the next ordinary login, look for `:MONO` and `by :CONFIG`. That tag names the last writer. It can't tell you whether a button or a Listener command originally selected the value. If you see `:CONFIG` alongside the default value, a saved file can explain that too. It contains even the settings you left alone.
+
+**Keep hand-written Lisp somewhere safe.** An export writes a new file and renames it over the old one. It includes the current settings, activity and layout information when available, and global shortcut changes. Comments and extra forms in the old file can disappear. Keep the backup private. The desktop loads this file as Lisp, so review changes before trusting a replacement. If you need to restore a backup, do it with the desktop stopped so a later save can't overwrite the repair.
+
+## Under the hood
+
+### Preview without requesting a save {#preview}
+
+Open the Presentation Listener with {key:open-listener}. Enter each example as one line and click **Eval**. First read the current value.
+
+```lisp
+(setting-value :ui-font-mode)
+```
+
+Starting at `:SANS`, try the following. If you started at `:MONO`, swap the two values in this pair of forms.
+
+```lisp
+(let ((generix.settings:*suppress-config-autosave* t)) (setf (setting-value :ui-font-mode :by :listener) :mono))
+```
+
+Look at Settings again. Expect the new spacing and `by :LISTENER`. Restore the original value before making any other desktop changes.
+
+```lisp
+(let ((generix.settings:*suppress-config-autosave* t)) (setf (setting-value :ui-font-mode :by :listener) :sans))
+```
+
+The temporary part is the save suppression. The changed font remains in the live registry after the form returns. Even moving a shortcut in [[bindings]] or renaming an activity can then save that font. The second form restores the appearance and leaves `:LISTENER` as the last writer. If you accidentally saved the preview, select your original choice in Settings and check the file again.
+
+### From a radio button to pixels {#observer}
+
+Follow the declaration in {file:generix/lisp/theme.lisp}. Its type is `(member :sans :mono)`. The row builder in {file:generix/lisp/settings.lisp} uses those members as its radio options. The same builder gives a Boolean a toggle and a bounded integer a slider. **Edit source** beside the row leads to the declaration.
+
+Both a click and the Listener write through {sym:setting-value}. The setter in {file:generix/lisp/protocol.lisp} checks the type before changing the value and its writer tag. It then calls registered observers and finally decides whether to request a save. You could add a third keyword to the declaration and get a third button. You'd still have to teach the drawing code what it means.
+
+## System design
+
+### Diagnose three different failures {#diagnose}
+
+- **The row didn't change.** Read the setting in the Listener. A value outside the declared type is rejected before observers run. Check the setting name and its type first.
+- **The row changed but the drawing didn't.** Follow {sym:register-setting-observer} into the session handler for `:ui-font-mode` in {file:generix/lisp/session.lisp}. With an active session it switches the canvas font flag, invalidates UI layouts and schedules native windows for repaint. Inspect the `:ui` and `:ui-bold` choices in {file:generix/lisp/canvas.lisp}. Code text can already be monospaced, and a separate Linux application controls its own fonts. An observer error can also leave a changed value in the registry.
+- **It looked right until login.** Check the line on disk, then startup warnings. Automatic saves can fail silently. {sym:export-user-config} takes a snapshot of the current settings. At startup {sym:load-user-config} evaluates the saved forms with automatic saving suppressed. A failing form can leave earlier changes in place and prevent later ones from running.
+
+One practical consequence of saving every value is that an old file can hold on to yesterday's defaults after an upgrade. Compare the row's **default** with the current value before assuming a new release ignored your preferences. Reset the individual setting and export if you want the new default to stick.
