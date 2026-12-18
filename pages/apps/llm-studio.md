@@ -9,6 +9,10 @@ status: draft
 part: apps
 order: 80
 covers:
+  - presentation:llm-code-block
+  - presentation:llm-message
+  - presentation:llm-conversation
+  - presentation:llm-endpoint
   - protocol:llm-backend-protocol
   - app:llm-chat
   - cmd:open-llm-chat
@@ -36,7 +40,7 @@ The window can probe a configured service and show saved conversations as soon a
 
 Open {key:open-meta-run} and enter `>open-llm-chat`. You may return to an existing {app:llm-chat} window. Wait for any current response to finish. Preserve any unsent draft before starting.
 
-- **Host** determines which backend receives the conversation. Even cycling through choices can probe each endpoint. Check the configuration behind an unfamiliar name before using it. The word “local” in the input hint tells you nothing about where a request goes.
+- **Host** selects the {presentation:llm-endpoint} that will receive the conversation. Even cycling through choices can probe each endpoint. Check the configuration behind an unfamiliar name before using it. The word “local” in the input hint tells you nothing about where a request goes.
 - **Model** cycles through choices for the current host. **Refresh** asks for a new model list and telemetry. Wait for the reply and check the model again.
 - **Preset** can change the system prompt, temperature and output length limit. Changing it in an existing chat changes the instructions for the next request, with the earlier conversation still in context.
 
@@ -47,7 +51,7 @@ Click **New Chat**. Check **ATTACHMENTS** for **None** and read the composer. Bo
 1. In a clean chat with a suitable host, enter `A browser can show stale rows. Give two short designs, one using dimming and one using timestamps.` Click **Send**. Return also sends from the composer. Watch for **Streaming** followed by **Done**. The first line of your prompt supplies up to 44 characters of the sidebar title. Avoid secrets even in the first few words.
 2. Click **Fork** beside **CONVERSATIONS**. Look for the branch indicator and **Branched conversation**. The sidebar button copies the whole conversation. The **Fork** on a particular turn copies the history through that message, including it.
 3. In the branch send `How would the dimming design distinguish stale from disabled?` Wait for completion. Select the original in the sidebar. The dimming follow-up should be absent. Check the destination again and ask `How would the timestamp design handle a clock adjustment?`
-4. Compare the first answer and the two continuations. **Inspect** lets you examine the conversation object. If you want to remove the exercise, identify each test chat before using **Del**. Deletion acts immediately on the active chat, and selection can advance to a different conversation. Deleting one branch leaves the other intact.
+4. Compare the first answer and the two continuations. Use the main **Inspect** on each {presentation:llm-conversation}. Match **Branched From** on the fork to **ID** on the original. Then use **Inspect** on a reply. The {presentation:llm-message} carries its own role, model and endpoint. Check those fields when the host has changed since that turn. If you want to remove the exercise, identify each test chat before using **Del**. Deletion acts immediately on the active chat, and selection can advance to a different conversation. Deleting one branch leaves the other intact.
 
 The store normally lives under `~/.local/share/generix/chats/`. Each chat has a file and the sidebar uses an index. **Clip Notes** creates a separate copy. **Present to Agent** hands off context. **Speak** can send text to a speech service. Deleting a local conversation cannot recall any of those copies or requests.
 
@@ -59,7 +63,7 @@ Use **Stop** while a reply is streaming. Escape can first dismiss a confirmation
 
 Before using **+ Buffer**, review the entire active Workbench buffer. It can include the URL and excerpt you brought in from [[nyxt]]. The attachment takes the buffer name and text, including unsaved material. **+ Screenshot** can pick an existing screenshot. Check the exact file before sending. Even after **ATTACHMENTS** clears, previous messages can carry those attachments into a later request or a fork.
 
-If a response includes code, choose **Workbench** to inspect it in an editor buffer. **Eval...** asks **Trust and run**. Press Escape to cancel. Confirming evaluates Lisp **in the desktop process**. Despite the historical name, {sym:llm-eval-code-block-in-sandbox} disables reader evaluation and then calls the Lisp evaluator in this image. The one-second timeout in {file:generix/lisp/isolation.lisp} limits how long the attempt can run. Side effects can survive an error or timeout.
+If a response includes code, choose **Workbench** on the {presentation:llm-code-block} you want to review. Check that block in the editor buffer before using any of it. **Eval...** asks **Trust and run**. Press Escape to cancel. Confirming evaluates Lisp **in the desktop process**. Despite the historical name, {sym:llm-eval-code-block-in-sandbox} disables reader evaluation and then calls the Lisp evaluator in this image. The one-second timeout in {file:generix/lisp/isolation.lisp} limits how long the attempt can run. Side effects can survive an error or timeout.
 
 To carry a short description into [[diffusion-studio]], open one Studio window and save any prompt draft you care about. **Illustrate** takes up to 360 characters after trimming. Review the text before choosing **Replace prompt**. Verify the prompt in Studio. This changes a draft. Rendering still takes a separate submission. If there are zero or several Studio windows, the default handoff refuses to guess.
 

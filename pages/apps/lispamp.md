@@ -9,6 +9,14 @@ status: draft
 part: apps
 order: 50
 covers:
+  - presentation:audio-source
+  - cmd:media-prev
+  - cmd:media-next
+  - cmd:media-stop
+  - cmd:media-pause
+  - cmd:media-play-pause
+  - presentation:audio-bookmark
+  - presentation:audio-track
   - app:lispamp
   - cmd:open-lispamp
   - sym:deck-poll-state
@@ -37,9 +45,11 @@ Start with other decks closed. Open the Listener with {key:open-listener}, paste
 
 1. Verify **MOCK**, **PAUSE** and **Demo · synthesized stereo**. Look for **Midnight on the Ring Road**. The duration beside the long slider should be **04:00**. Click the big digits to show the time remaining. Expect **-01:13**. Click again to return to elapsed time.
 2. Click **PL** to open the drawer. Check **Source** for **Demo / Mock**. Read **Up Next**. With shuffle off the next track is **Sprite DMA**. Turn **SHF** on and the first item becomes **After the Last Train**. Turn it off again. This demo has a repeatable shuffle.
-3. Click **Sprite DMA** under **Up Next**. The track starts playing. Look for **03:07** at the right of the slider. **Session history** now includes both titles. A click on a history title inspects a snapshot of the track. **Log** writes to a daily note, even for a demo. Leave that button alone for this exercise.
+3. Click **Sprite DMA** under **Up Next**. The track starts playing. Look for **03:07** at the right of the slider. **Session history** now includes both titles. Click **Midnight on the Ring Road** in **Session history**. The Inspector shows an {presentation:audio-track} snapshot with the position and duration recorded for that track. **Log** writes to a daily note, even for a demo. Leave that button alone for this exercise.
 4. Close the drawer with **PL**. Click the moving display to cycle from the 20-band spectrum to a waveform, stereo meters, off and back. Try the **Vol** slider while watching the meters. **Shade** collapses the deck while playback continues. With focus on the compact deck press `s` to expand it again.
 5. Press **||** to pause and **[]** to stop. The second action returns the demo clock to zero. Leave any search and YTM controls untouched if you're staying offline.
+
+Reopen **PL**. With the [[repl|Workbench REPL]] input empty, middle-click **Sprite DMA** in **Session history**. Look for a quoted list with artist, title, album and `:seconds`. The 187 seconds come from the duration, even with the demo clock at zero. The text stays in the input until you use or clear it.
 
 ## Follow a real player {#player}
 
@@ -47,7 +57,7 @@ For ordinary use, open {key:open-meta-run} and enter `>open-lispamp`. Expect pla
 
 - **Nyxt YT Music** follows YouTube Music in Nyxt. If the connection is missing, **Open YTM in Nyxt** requests the site. This can start a browser and use your session. Treat **Like** as a real account action.
 - **MPRIS2** looks for media players via `playerctl`. Start a track in your own player first, open **PL** and choose **MPRIS2**. Look for the player name in the status line. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one. **No MPRIS player available** means the query yielded no usable player. Check that the player exposes MPRIS and that the desktop can run `playerctl`.
-- **Demo / Mock** returns to the silent source. The drawer's **Search YTM** still targets the online service.
+- **Demo / Mock** returns to the silent source. The drawer’s **Search YTM** still targets the online service. A pinned mix is an {presentation:audio-bookmark}. Clicking it can switch the deck back to Nyxt and request the URL.
 
 If the title and clock advance but you hear nothing, check the player's own volume, then [[hardware-rack#audio|follow its stream to the output]]. If you can hear music but the spectrum stays flat, expand the deck, check that visualization is on and look for **PipeWire monitor unavailable** or **PipeWire monitor ended**. The player and the meter have separate connections.
 
@@ -72,6 +82,10 @@ Change `(- x)` to `x` and `(evenp i)` to `(evenp (floor i 8))`. Both channels no
 {sym:deck-poll-state} gets track information. A separate part of the deck needs actual samples. On the demo, `animate-deck` feeds {sym:mock-excitation} straight into the analyzer. On a real source, `sync-monitor` in {file:generix/apps/lispamp/lispamp.lisp} starts a PipeWire tap when the track is playing, visualization is enabled and the deck is expanded. Shading or disabling visualization detaches that tap.
 
 Automatic targeting can look for a browser stream. For a non-browser MPRIS player the deck can monitor the output mix instead. Other applications can move the meters. If a faithful per-player spectrum matters, expose the selected audio target next to the source name and handle ambiguous matches in the monitor code. Changing the frequency calculation would leave the wrong audio flowing into it.
+
+### Which player gets a media key?
+
+With the stock LispAmp handler, {cmd:media-play-pause} toggles playback and {cmd:media-pause} requests a pause. In the demo, {cmd:media-stop} also rewinds, while {cmd:media-next} and {cmd:media-prev} move between tracks. Follow `active-deck` in the deck source. It takes the first open deck in the session's native window list. Keyboard focus doesn't enter that search. The deck's current {presentation:audio-source} determines which backend receives the action. If you have two decks open, use the controls in the one showing the right title.
 
 The controls have their own timing problem. {sym:request-deck} serializes real player jobs and keeps only the latest unsent volume or seek value of each kind. When a request completes, `publish-reply` checks whether its backend still owns the display. Switching sources clears pending actions, but an operation already sent can still affect the previous player. If you're leaving one track for another, pause the first and verify its state before switching.
 

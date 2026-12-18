@@ -9,6 +9,10 @@ status: draft
 part: apps
 order: 40
 covers:
+  - cmd:open-workbench-shell
+  - cmd:splice-calc-entry
+  - presentation:calc-entry
+  - cmd:inspect-calc-entry
   - app:lispcalc
   - cmd:open-lispcalc
   - sym:calc-submit
@@ -32,6 +36,10 @@ Launch a fresh {app:lispcalc} through {key:open-meta-run} with `>open-lispcalc`.
 1. Type `1000/60` and press Return. **ANS** shows `50/3` and the line below starts with `16.666`. Look for the calculation on the **Paper tape**.
 2. Click **Exact**. The button changes to **Float** and the decimal moves up. Click the tape row. The input still says `50/3`. Append `*60` and press Return. You get 1000 milliseconds back. Click **Float** to restore the exact display.
 3. Click the first tape row again. Find **Angle** below the keypad. Click through **Data** to **Time**. The unit buttons should say **ms** and **us**. Click **us** once to get **Hz**. Click **Convert** with the fraction still in the input. Expect 60. The calculator used the period to find the frequency.
+
+Right-click the `1000/60` tape row. That runs {cmd:inspect-calc-entry} on a {presentation:calc-entry}. Compare **Result**, **Float** and **Lisp type**. The value is a ratio even when the display leads with the decimal.
+
+To calculate with it elsewhere, first clear or preserve the [[repl|Workbench REPL]] input. Middle-click that same row. The command {cmd:splice-calc-entry} uses {cmd:open-workbench-shell} and inserts the text `50/3` at the cursor. It leaves submission to you. Edit the line to read exactly `(* 60 50/3)` before pressing Return. The parentheses tell the REPL to read Lisp. Expect `1000`.
 
 Now change the question to a 144 Hz display. Try `1000/144`. The answer is `125/18`, a little under seven milliseconds. That's how often the display refreshes. To find out where an application is spending its time, see [[activity-monitor]].
 

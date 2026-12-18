@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 45
 covers:
+  - cmd:inspect-motif-ramp
+  - presentation:generix-image
   - sym:copy-clipboard-text
   - file:generix/lisp/hal-abi.lisp
   - app:image-viewer
@@ -67,7 +69,7 @@ The bottom band looks empty. Move across it from right to left. Watch the big ch
 
 Click the coral tip as a fourth sample. In **Picked Swatches** the newest row comes first. Click the row for `(13,9)` to recover its alpha. Move the pointer from the history directly to the swatch buttons. Crossing the picture can replace the chip with a fresh hover reading.
 
-**Copy #HEX** gives the same six digits for all three turquoise samples. It replaces the clipboard contents. **Copied** means the desktop accepted the full string. If you see **Copy failed**, the readout still gives you the value to type by hand. For a comparison that preserves alpha, read the eight digits next to `#x`. **Splice #x** appends a reference like `(%obj 1)` to the Listener input. The number inside the parentheses is a lookup key for the eight-digit color value. Save any unfinished input before trying it. The toolbar's **Splice** acts on the whole image.
+**Copy #HEX** gives the same six digits for all three turquoise samples. It replaces the clipboard contents. **Copied** means the desktop accepted the full string. If you see **Copy failed**, the readout still gives you the value to type by hand. For a comparison that preserves alpha, read the eight digits next to `#x`. **Splice #x** appends a reference like `(%obj 1)` to the Listener input. The number inside the parentheses is a lookup key for the eight-digit color value. Save any unfinished input before trying it. The toolbar's **Splice** acts on the whole {presentation:generix-image}. Try **Inspect** beside it. Look for the 24 × 18 dimensions and 1,728 bytes of pixel data, four per pixel.
 
 To sample while panning, switch back with `e` and right-click a cell. Try the empty margin beside the image too. Neither a right click nor a left click in Pick mode adds a row there. Inside the transparent band both can pick a color. Watch for coordinates in the loupe to tell the difference.
 
@@ -110,7 +112,7 @@ Suppose you want to reuse the middle band's turquoise as a translucent line in a
 (let ((s (generix.image-studio:make-color-swatch 32 192 192 128))) (format nil "~A  #x~8,'0X  #x~8,'0X" (generix.image-studio:swatch-hex s) (generix.image-studio:swatch-argb32 s) (generix.image-studio:swatch-rgba32 s)))
 ```
 
-Expect `#20C0C0  #x8020C0C0  #x20C0C080`. {cmd:copy-swatch-hex} discards alpha. {cmd:splice-swatch-color} puts alpha first. Canvas drawing takes RGBA with alpha last. Passing the spliced integer straight to an RGBA painter would change the red channel to 128 and the alpha to 192. Choose the conversion at the call site where you know what the receiving tool expects. **Motif Ramp** is a worked example in {file:generix/apps/image-studio/presentations.lisp}. It takes RGBA.
+Expect `#20C0C0  #x8020C0C0  #x20C0C080`. {cmd:copy-swatch-hex} discards alpha. {cmd:splice-swatch-color} puts alpha first. Canvas drawing takes RGBA with alpha last. Passing the spliced integer straight to an RGBA painter would change the red channel to 128 and the alpha to 192. Choose the conversion at the call site where you know what the receiving tool expects. **Motif Ramp** runs {cmd:inspect-motif-ramp}, a worked example in {file:generix/apps/image-studio/presentations.lisp}. It takes RGBA.
 
 ### Who should remember a pick?
 

@@ -9,6 +9,13 @@ status: draft
 part: desktop
 order: 100
 covers:
+  - presentation:generix-screenshot
+  - presentation:screenshot-selection
+  - cmd:open-screenshot-studio
+  - cmd:capture-active-window
+  - cmd:capture-full-screen
+  - key:open-meta-run
+  - cmd:capture-region
   - cmd:screenshot-region-overlay
   - cmd:screenshot-active-window
   - cmd:screenshot-full-screen
@@ -46,12 +53,18 @@ Make another selection. Choose **Annotate in Studio** to open {app:screenshot-st
 
 Choose **Save PNG**. Check the path in the status line and open that file to verify the arrow. The clipboard still holds the earlier, unmarked capture. **Copy Path** puts the filename on the clipboard as text. Save again after edits before copying the path or sharing a file, since Studio can reuse an existing saved path.
 
+In Studio, **Inspect** shows the shot's capture mode and source. **Splice** puts an object reference in the Listener. To check the saved pixels including the arrow, [[files#image|reopen the PNG in the Browser]].
+
 ## Skip the drag {#direct}
 
 - {key:screenshot-active-window} runs {cmd:screenshot-active-window}. It crops a picture of the desktop to the focused window's rectangle. Anything covering the window can appear. **With no focused window it captures the whole output.**
 - {key:screenshot-full-screen} runs {cmd:screenshot-full-screen}. It captures the focused output. If you have two displays, move focus to a window on the display you want and check the picture before sharing.
 
 Both commands try to copy immediately. Even if you see **Clipboard copy failed**, you can click the notification within five seconds to open the image in Studio and save it. If you miss it, take another shot. Pasting after a failed copy could give you an older picture.
+
+### Start inside Studio
+
+If you want to crop before copying, use {key:open-meta-run} and type `>capture-region`. The command {cmd:capture-region} takes the whole output into Studio with Crop selected. Drag and apply the crop there. Check the bounds before saving. The Studio commands {cmd:capture-full-screen} and {cmd:capture-active-window} also start with an image on successful capture, with the same whole-output fallback for a missing focused window. To open an empty Studio use {cmd:open-screenshot-studio}.
 
 ## Under the hood
 
@@ -61,7 +74,7 @@ Both commands try to copy immediately. Even if you see **Clipboard copy failed**
 
 For a small example, imagine a logical area 80 by 64 backed by a 160 by 128 image. Drag backwards from `(20,15)` to `(8,9)`. The displayed rectangle starts at `(8,9)` and measures 12 by 6. {sym:%finalize-region-selection} scales it into the captured image. The first source pixel is `(16,18)` and the PNG is 24 by 12. With four bytes per pixel the first red byte comes from offset `4 × (18 × 160 + 16) = 11584`.
 
-The selection holds both a screenshot object and encoded PNG bytes. {sym:copy-png-to-clipboard} offers the bytes as `image/png`. {sym:open-selection-in-studio} passes along the object. {sym:save-screenshot-png} bakes annotations into a new encoding. That separation explains why the arrow shows up in the file while a paste can still give you the original.
+The {presentation:screenshot-selection} holds both a {presentation:generix-screenshot} and encoded PNG bytes. {sym:copy-png-to-clipboard} offers the bytes as `image/png`. {sym:open-selection-in-studio} passes along the object. {sym:save-screenshot-png} bakes annotations into a new encoding. That separation explains why the arrow shows up in the file while a paste can still give you the original.
 
 Try two quick saves, first from the overlay and then from Studio. Both may ask for the same timestamp. {sym:write-screenshot-png} opens a new file only if the name is free. If it is taken, the writer tries the next suffix using the same encoded bytes. A Lisp caller that supplies an explicit `:path` can still replace that file.
 

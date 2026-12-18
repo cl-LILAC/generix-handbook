@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 20
 covers:
+  - presentation:display-profile
+  - presentation:display-output
   - app:display-arranger
   - cmd:open-display-arranger
   - sym:output-logical-size
@@ -53,7 +55,7 @@ The usual files are `~/.config/generix/displays-drafts.sexp` for drafts and `~/.
 
 ### Measure a crossing without a monitor {#edge}
 
-Open the Listener with {key:open-listener}. Paste each line separately and click **Eval**. These are new display objects with made-up names. They never go to the compositor. Predict the two values in the first result, then change the transform to `:normal`.
+Open the Listener with {key:open-listener}. Paste each line separately and click **Eval**. Each {presentation:display-output} represents one monitor. A {presentation:display-profile} groups the outputs into a layout and records where the panel goes. The examples use new display objects with made-up names. They never go to the compositor. Predict the two values in the first result, then change the transform to `:normal`.
 
 ```lisp
 (multiple-value-list (generix.displays:output-logical-size (make-instance 'generix.displays:display-output :name "A" :width 3840 :height 2160 :scale 2.0 :transform :rotate-90)))

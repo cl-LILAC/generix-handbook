@@ -56,6 +56,8 @@ For a link, lowercase `o` requests the article and uppercase `O` requests the di
 
 Before taking an excerpt, try `i` in the stories pane. Look for a {presentation:hn-story} in the Inspector. Go back, pick a reply and try `i` again. Now you have a {presentation:hn-comment}. The same distinction matters to `a`, which offers the object to [[agents-at-your-desk|Agent Desk]]. With an empty comment selection, press Left to choose the story instead.
 
+To keep a reference without copying the discussion, start with the [[repl|Workbench REPL]] input empty. Middle-click a story or a reply. Check the numeric ID at the cursor. Splicing leaves the number in the input without evaluating it or fetching the item. Clear the field before taking another ID so the digits stay separate.
+
 Wait for the comment counts, then press `c` to write a Markdown clipping to Notes. Zero loaded replies is a valid result. During a fetch or after an error you'll get **No clip**. The clipping can include up to five other comments from the first two levels. Clipping the same story again can replace the note, so keep annotations separately. That file can travel with a synced notebook. Removing the bookmark leaves the clipping in place. Treat any text you bring into [[llm-studio]] as material to review before sending.
 
 ## Under the hood

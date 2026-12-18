@@ -9,6 +9,13 @@ status: draft
 part: apps
 order: 90
 covers:
+  - sym:diff-app-set-source-image
+  - cmd:send-generix-image-to-diffusion
+  - cmd:send-screenshot-to-diffusion
+  - presentation:diffusion-endpoint
+  - presentation:diffusion-job
+  - presentation:generated-image
+  - cmd:send-fs-image-to-diffusion
   - protocol:image-gen-backend-protocol
   - app:diffusion-studio
   - cmd:open-diffusion-studio
@@ -49,15 +56,23 @@ Select the first result and click **Load**. Check for **Loaded settings** and co
 
 Change `dawn` to `midnight`, verify 42 and submit once more. Compare both thumbnails, then use **Viewer** for detail. A useful observation separates what stayed fixed from what moved. Did the bridge keep the same number of spans? Did the background change more than the subject? Keep both files if the difference matters. A seed alone can't reconstruct an old environment.
 
-For a different experiment, **From Selected** in **img2img** uses the selected render as source. Check the source filename before any submission. **From File** points you to the File Browser handoff. **From Screenshot** can capture the compositor output immediately, including unrelated windows. An image can leave the machine when you queue. The Playground and A1111 adapters can embed image bytes. The ComfyUI workflow builder adjusts denoise on recognized sampler nodes but doesn't upload the chosen file for you. Check what the workflow actually reads.
+For a different experiment, **From Selected** in **img2img** uses the selected render as source. Check the source filename before any submission. **From Screenshot** can capture the compositor output immediately, including unrelated windows.
+
+To use a saved PNG, choose **img2img** and click **From File**. Select the file in the [[files#image|Browser]] and choose **Send to Diffusion**. That invokes {cmd:send-fs-image-to-diffusion}. Check for **img2img** and the filename back in Studio. This sets the source without queuing a render. Keep the file in place and unchanged until the job has read it.
+
+Before submitting, check the destination. An image can leave the machine when you queue. The Playground and A1111 adapters can embed image bytes. The ComfyUI workflow builder adjusts denoise on recognized sampler nodes but doesn't upload the chosen file for you. Check what the workflow actually reads.
 
 ## Keep the result {#keep}
 
-Use **Inspect** to find the generated image's path. Copy the image out of the cache to a durable location and open the copy before cleanup. The normal cache is `~/.cache/generix/diffusion-studio/`. **Notes** writes a Markdown clipping with settings and a link. Moving or removing the cached image can break that link. Clipping the same job again can replace the corresponding note. Keep your annotations separately.
+Use **Inspect** on a gallery selection. The {presentation:generated-image} gives you the path and settings from its {presentation:diffusion-job}. If you get a {presentation:diffusion-endpoint}, check for a missing selection. Copy the image out of the cache to a durable location and open the copy before cleanup. The normal cache is `~/.cache/generix/diffusion-studio/`. **Notes** writes a Markdown clipping with settings and a link. Moving or removing the cached image can break that link. Clipping the same job again can replace the corresponding note. Keep your annotations separately.
 
 Submission tries to save parameters locally before the renderer answers. Treat even a rejected prompt as potentially present in `~/.local/share/generix/diffusion-studio.sexp`. The next window can restore some parameters while leaving out the seed. Record it yourself. **Delete** acts on the selected job's history and can send a deletion request to the server. It provides no guarantee about other copies.
 
 ## Under the hood
+
+### Trace the source
+
+The Browser passes a path. The object commands {cmd:send-screenshot-to-diffusion} and {cmd:send-generix-image-to-diffusion} can instead take a screenshot or an image from Lisp. All three arrive at {sym:diff-app-set-source-image}. For an image it prefers an existing file at the image's path. With no such file it writes the pixels into a fresh PNG in the Studio cache. Two quick captures can share a timestamp and still have different names. For an annotated shot, save and choose the exact file you checked.
 
 ### Cancel two of three without rendering {#queue}
 
