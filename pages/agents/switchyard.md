@@ -24,6 +24,10 @@ covers:
   - file:generix/apps/switchyard/switchyard-app.lisp
   - file:generix/lisp/session-workspace.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
+  - presentation:sy-host
+  - presentation:sy-lease
+  - presentation:sy-artifact
+  - cmd:open-switchyard-artifact
 requires: []
 verified: "2026-12-18 generix@e2e1734"
 ---
@@ -94,7 +98,7 @@ The standalone app requests six feeds. They cover the ledger, host registry, fle
 
 {sym:fetch-topic} parses each JSON reply. {sym:decode-row} keeps selected fields and a record identity. The worker returns data. The session poller {sym:poll-switchyard} installs successful feeds, records errors for failed ones and updates the open views. This is why a new host observation can sit beside an older lease.
 
-Follow the ID `cedar` into {sym:publish-row}. The key combines the record class with the ID. Registry and fleet rows use `id`, compute uses `host_id`, and all three produce the same host object here. {sym:fleet-rows} can join observations to registry rows by that shared object. The lease uses a different class and in this example its ID is `hold-7`. The name **Cedar** alone cannot join the lease to the host with certainty. Confirm ambiguous device names before making plans.
+Follow the ID `cedar` into {sym:publish-row}. The key combines the record class with the ID. Registry and fleet rows use `id`, compute uses `host_id`, and all three produce the same {presentation:sy-host} object here. {sym:fleet-rows} can join observations to registry rows by that shared object. The lease uses a different class, {presentation:sy-lease}, and in this example its ID is `hold-7`. The name **Cedar** alone cannot join the lease to the host with certainty. Confirm ambiguous device names before making plans.
 
 ## System design
 
@@ -108,6 +112,6 @@ The Handbook fixture in `tests/switchyard.lisp` supplies JSON strings directly, 
 
 ### Where read-only ends {#artifacts}
 
-If Team Blue points you to an **Artifacts** entry, you can review its title, project, file and byte count in the listing. For metadata, click **once** on the title without modifiers and use **Inspect**. The **Link** column, a double click or a Control-click can open a browser. **Download** can also hand a URL to the browser. **Copy URL** can place it on the system clipboard. Treat links and notes as potentially private. The URL checks on scheme, length and characters cannot establish that a destination is trustworthy.
+If Team Blue points you to an **Artifacts** entry, you can review its title, project, file and byte count in the listing. For metadata, click **once** on the title without modifiers and use **Inspect**. The **Link** column, a double click or a Control-click can open a browser. **Download** can also hand a URL to the browser. **Copy URL** can place it on the system clipboard. Even the Inspector for a {presentation:sy-artifact} can contain an **OPEN URL** action. That invokes {cmd:open-switchyard-artifact}. Treat links and notes as potentially private. The URL checks on scheme, length and characters cannot establish that a destination is trustworthy.
 
 A listed file alone cannot tell you that Cedar ran the intended test or that it passed. Match the report to the expected run with its owner. If the remaining problem is a frozen terminal, return to [[fleet#status|the two links in SIDE2]]. Resetting the shared peer would change a connection while leaving the reservation question unanswered.

@@ -26,6 +26,13 @@ covers:
   - file:side2d/daemon/ws_v2.cpp
   - file:side2d/daemon/reaper.cpp
   - file:side2d/daemon/reaper.hpp
+  - presentation:side2-pane
+  - cmd:close-side2-shell
+  - presentation:side2-terminal
+  - cmd:close-side2-terminal
+  - cmd:attach-side2-terminal
+  - cmd:detach-side2-terminal
+  - presentation:side2-object
 verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9"
 ---
 
@@ -77,11 +84,27 @@ From the desktop Listener ask for the argument list. This expression launches no
 
 With the stock {setting:terminal-command}, expect `("alacritty")` even if Alacritty is missing and `$TERMINAL` names an installed program. Follow `resolve-terminal-command` in {file:generix/lisp/protocol.lisp}. Any nonblank configured string wins. An empty setting allows a search for an executable named by `$TERMINAL`, then the built-in list. A string such as `"foot -T Lamp"` would be one program name. In {file:generix/lisp/session.lisp}, `%spawn-terminal` passes that list on and doesn't wait for a successful launch.
 
+### Predict the target before clicking
+
+In the Listener, ask the desktop whether {cmd:close-side2-terminal} takes a {presentation:side2-pane} as its first argument. This reads the registry. You need no shell or connection. Enter one expression at a time.
+
+```lisp
+(count 'generix.side2:close-side2-terminal (generix.protocol:find-commands-for-type 'generix.side2:side2-pane) :key #'generix.protocol:command-name)
+```
+
+Expect `0`. Now change only the type to {presentation:side2-terminal}.
+
+```lisp
+(count 'generix.side2:close-side2-terminal (generix.protocol:find-commands-for-type 'generix.side2:side2-terminal) :key #'generix.protocol:command-name)
+```
+
+Expect `1`. In both expressions change `close-side2-terminal` to `close-side2-shell`. Predict the pair before pressing Enter. The layout command {cmd:close-side2-shell} gives you `1` then `0`. The two lists can share other commands because both types descend from {presentation:side2-object}. In {file:generix/lisp/protocol.lisp}, `find-commands-for-type` tests the declared first argument, including supertypes. It has no terminal to check for liveness and a command can require more arguments.
+
 ### Trace three verbs
 
-**Attach** starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-cl-backend.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
+**Attach** through {cmd:attach-side2-terminal} starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-cl-backend.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
 
-**Detach** in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
+**Detach** through {cmd:detach-side2-terminal} stops observation. The daemon in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
 
 **Close** in the Shell delete dialog calls `side2-delete-terminal`. Follow `TerminalClose` in the server. Signal zero in this request means use the default `SIGHUP` for a live terminal. An already dead terminal can instead be removed. The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
 

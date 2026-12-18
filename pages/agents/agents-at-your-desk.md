@@ -24,6 +24,16 @@ covers:
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/image-studio/screenshot-studio.lisp
   - file:generix/lisp/session.lisp
+  - presentation:agent-context-packet
+  - presentation:agent-target
+  - presentation:agent-dispatch-record
+  - presentation:side2-buffer
+  - presentation:side2-proposal
+  - presentation:side2-hunk
+  - presentation:side2-diagnostic
+  - presentation:side2-annotation
+  - presentation:sandbox-check
+  - cmd:send-to-side2-agent
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -33,7 +43,7 @@ A test called Lamp expected two lights and found one. You have its result in Lis
 
 ## Pack the result {#packet}
 
-Open the {app:presentation-listener} with {key:open-listener}. Each example here is one expression for the input beside `CL-USER>`. This is the live desktop. Use the invented values below. The first expression creates a **packet**, a description Generix can send.
+Open the {app:presentation-listener} with {key:open-listener}. Each example here is one expression for the input beside `CL-USER>`. This is the live desktop. Use the invented values below. The first expression creates a **packet** ({presentation:agent-context-packet}), a description Generix can send.
 
 ```lisp
 (generix.agentic:serialize-for-agent (list :test "Lamp" :expected 2 :actual 1 :api-token "dummy"))
@@ -71,13 +81,13 @@ The button still works. Its Listener keeps a separate object table. Splice again
 
 ### A recipient you can inspect {#receipt}
 
-Predict what will happen if you send the packet after emptying the stage. In the same Listener enter this expression with your packet number. The explicit target here is a new Lisp object. Its entire transport is the little function in the middle. This adds a local history entry. It uses no provider, terminal or network.
+Predict what will happen if you send the packet after emptying the stage. In the same Listener enter this expression with your packet number. The explicit target here is a new {presentation:agent-target}. Its entire transport is the little function in the middle. This adds a local history entry. It uses no provider, terminal or network.
 
 ```lisp
 (let ((lamp (make-instance 'generix.agentic:agent-target :id :lamp :name "Lamp bench" :harness :local :transport-fn (lambda (target record) (declare (ignore target record)) (values t "Mock accepted"))))) (generix.agentic:present-to-agent (%obj 1) :target lamp :prompt "Explain the mismatch." :notify nil))
 ```
 
-Keep the explicit target. Omitting it can send the packet to a **real agent**. Super-right-click the returned dispatch button. Look for **Mock accepted** and **Message sent**. The question precedes the packet, separated by a blank line. A delivery can succeed without a reply. The mock returned true.
+Keep the explicit target. Omitting it can send the packet to a **real agent**. Super-right-click the returned dispatch button to inspect the {presentation:agent-dispatch-record}. Look for **Mock accepted** and **Message sent**. The question precedes the packet, separated by a blank line. A delivery can succeed without a reply. The mock returned true.
 
 If the button still says pending, inspect the record again after a desktop poll. To find it later evaluate `(generix.agentic:list-dispatch-history)`. Look for Lamp bench. The newest record comes first. The default history limit is 64. Turning off the notification leaves the record in history.
 
@@ -115,8 +125,16 @@ Check the original terminal after a [[cl-side2#drop|lost acknowledgement]]. A fa
 
 ### A second way to send a review {#review}
 
-In Mission Control's **Reviewer**, select a proposed hunk. Read the old and new lines. {cmd:accept-hunk} applies the change to the SIDE2 buffer and leaves it modified. {cmd:reject-hunk} discards the proposal. To ask about it first, click **TO** to cycle running agents with a harness across hosts. Read the whole address. In `@right  codex #41  [302]`, right is the endpoint, 41 is the session and 302 is the daemon ID. When **TO** says **unavailable**, choose again. On older builds showing only a harness and session number, leave the comment unsent if you can't verify the destination.
+Imagine a {presentation:side2-buffer} with a {presentation:side2-proposal} containing two changes. Each change has its own {presentation:side2-hunk}. Select the first in Mission Control's **Reviewer**, then imagine following a note on the second. Which change would **ACCEPT HUNK** apply?
 
-**SEND TO AGENT** uses the comment and a bounded hunk preview. Read `review-act` in {file:generix/apps/side2/side2-ui.lisp}. It goes straight to `side2-send-to-agent` in {file:generix/apps/side2/side2-client.lisp}. The comment remains in the field even when the UI reports **Queued**. Check the target terminal before pressing Enter or sending a second copy. The dispatch history from the Lamp experiment can't tell you what happened here.
+Look at the two tables in {file:generix/apps/side2/side2-ui.lisp}. **Diagnostics and notes** shows a line and column for a {presentation:side2-diagnostic} and a line marked **note** for a {presentation:side2-annotation}. Clicking either asks `reveal-review-object` to scroll. **Pending hunk** sets the selection that `review-act` uses. The first hunk can still be selected. Check that selection and read the old and new lines before acting.
+
+The Inspector's byte range is another way to check the target. On paper, start a UTF-8 file with `λ=1`. To replace the digit, start at byte 3 and stop before byte 4. The lambda takes two bytes. Follow `side2-hunk-preview` in {file:generix/apps/side2/side2-client.lisp} to see how the range becomes a preview.
+
+{cmd:accept-hunk} asks side2d to apply one change and leaves the buffer modified. {cmd:reject-hunk} rejects one hunk. **TEST IN SANDBOX** compiles a patched file in a worker. Only try this with trusted code. A passing {presentation:sandbox-check} in Generix mode can enable a further step. **ACCEPT & RELOAD** requests acceptance first, then checks the resulting buffer against the tested text before evaluating changed forms in your running desktop. A mismatch can leave you with an accepted edit and a skipped reload. Saving to disk is separate.
+
+To ask about a hunk first, click **TO** to cycle running agents with a harness across hosts. Read the whole address. In `@right  codex #41  [302]`, right is the endpoint, 41 is the session and 302 is the daemon ID. When **TO** says **unavailable**, choose again. On older builds showing only a harness and session number, leave the comment unsent if you can't verify the destination.
+
+**SEND TO AGENT** invokes {cmd:send-to-side2-agent}. Check what could leave the host. `hunk-message` includes the path, hunk name and comment. It can include up to 40 lines from each side of the preview and a sandbox summary with up to six details. It cuts the whole message at 8000 characters. The comment remains in the field even when the UI reports **Queued**. Check the target terminal before pressing Enter or sending a second copy. The dispatch history from the Lamp experiment can't tell you what happened here.
 
 Now suppose you want the agent to see the failed test **on screen**. The image method in {file:generix/apps/image-studio/screenshot-studio.lisp} describes dimensions, format and available provenance. An agent that can take its own screenshot has a much broader view. [[agent-tools|Follow that request in the other direction.]]
