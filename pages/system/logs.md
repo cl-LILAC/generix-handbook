@@ -9,7 +9,12 @@ status: draft
 part: system
 order: 30
 covers:
+  - app:service-manager
+  - sym:svc-app-open-workbench-logs
   - cmd:open-workbench-logs
+  - file:generix/apps/service-manager/service-manager.lisp
+  - file:generix/apps/epoch/views.lisp
+  - file:generix/lisp/world-session.lisp
   - sym:svc-read-logs
   - file:generix/apps/service-manager/backends.lisp
   - file:generix/apps/workbench/workbench-logs.lisp
@@ -18,7 +23,7 @@ covers:
   - file:lilac-os/lisp/logd.lisp
   - file:lilac-os/lisp/log-store.lisp
 requires: []
-verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be lilac-init@a2d78a9"
+verified: "2026-12-18 generix@57992c1 lilac-os@80b7f3f lilac-init@a2d78a9"
 ---
 
 # Why did the failure disappear from Logs?
@@ -26,6 +31,8 @@ verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be lilac-init@a2d78a9"
 You found a lock warning under **RECENT LOGS** in [[services|Service Manager]]. You'd like to see what happened around it. The obvious next button is **Workbench Logs**. Will the same warning be there?
 
 In our sample case there's a good reason to expect it to be missing. Service Manager got those four lines from a simulated machine. Workbench has its own connection to a log daemon. The button can open a window on the real host, even while Service Manager says Mock. Leave it closed for this exercise. We'll read a small invented extract instead.
+
+**Which history?** If you followed **Generix Epoch…** from {app:service-manager}, **Details** opens Epoch's **Activity** page. It lists operations from this desktop session. Use it to see whether an installation finished. To look for the service's warning, go back to the service row or use Workbench Logs. An empty Activity page tells you nothing about the supervisor.
 
 ## Find the fault {#filters}
 
@@ -54,9 +61,13 @@ Selecting a row opens its record in the Inspector. The extra data on our sample 
 
 Follow {sym:svc-read-logs} in {file:generix/apps/service-manager/backends.lisp}. The systemd implementation consults the journal. The LILAC implementation requests up to 80 recent records from the supervisor and looks for the service name in the subsystem or message. **If none match, it can show the whole batch.** A line beneath a service's name can concern an unrelated program. The supervisor keeps a bounded in-memory ring, by default 1,024 records, in {file:lilac-init/lisp/log.lisp}.
 
-Now follow the Logs mode through {file:generix/apps/workbench/workbench.lisp}. The manager can pass the selected service along when opening Workbench, but switching to this mode doesn't set the filters from it. Check the fields yourself. In {file:generix/apps/workbench/workbench-logs.lisp}, a background worker asks **lilac-logd** through `/run/lilac/logd.sock` by default. An offline indication can coexist with earlier rows still on screen.
+Follow {sym:svc-app-open-workbench-logs} in {file:generix/apps/service-manager/service-manager.lisp}. It can pass the selected service along. The caller catches command errors and can still print **Opened Super-Workbench Logs**. Check the actual window. The Workbench route in {file:generix/apps/workbench/workbench.lisp} selects a mode. Entering it refreshes the query with the existing filter state. Clear any previous investigation's filters before assuming the service name was applied.
+
+In {file:generix/apps/workbench/workbench-logs.lisp}, a background worker asks **lilac-logd** through `/run/lilac/logd.sock` by default. An offline indication can coexist with earlier rows still on screen.
 
 In {file:lilac-os/lisp/logd.lisp}, `%ingest-init-event` converts an ordinary supervisor log into a `:cl-init` record. It turns a service fault event into a `:service-event` error. A report and the event it describes can both appear. Count distinct incidents by correlating the service, time and fault details. Counting every red row can double the estimate. This feed also depends on what the daemon subscribed to. A per-user supervisor can have records outside the system feed.
+
+To explain the third history, find `history-page` in {file:generix/apps/epoch/views.lisp}. Each row starts as a time, operation title and status from `world::*history*`. In {file:generix/lisp/world-session.lisp}, `announce` keeps at most 100 entries, including starts and completions. Closing Epoch leaves that list in the running Lisp image. It has no log daemon sequence number. Compare timestamps and actions across views before assuming two records describe the same event.
 
 ### Where did the first five go? {#tail}
 
