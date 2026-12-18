@@ -11,6 +11,10 @@ order: 63
 covers:
   - key:open-settings
   - key:open-listener
+  - cmd:lock-session
+  - cmd:unlock-session
+  - sym:keysym-character
+  - setting:lock-passphrase
   - setting:xkb-layout
   - setting:xkb-variant
   - setting:xkb-options
@@ -57,6 +61,12 @@ For another XKB layout or variant, type its identifier in the corresponding box.
 
 **Caps Lock** writes {setting:xkb-options}. **Caps -> Ctrl** and **Swap Caps/Esc** each replace the entire options string. The alphabetical **All Live Settings** list below also offers **Swap Caps/Ctrl** in the options row. Check that row before changing a custom configuration. The preset buttons can't reconstruct a combination of options you supplied yourself.
 
+## Check the lock shortcut before you need it {#lock}
+
+Type `lock-session` in **Keybindings**. Compare the rows with `open-listener`. On a stock desktop **Super+l** opens the Listener. **Super+Ctrl+l** and **Super+Shift+l** invoke {cmd:lock-session}. You may see both upper and lower case spellings of a letter. Read the modifiers in each row. The **Lock Screen** button in **Input & Power** acts immediately. Leave it alone for this exercise.
+
+Before relying on the prompt, check your keyboard layout with ordinary text. A changed layout can move the punctuation you need. The default {setting:lock-passphrase} is empty, so Return alone dismisses the stock prompt. With a passphrase, Escape clears the entry and Backspace removes one character. Return or keypad Enter checks what you've typed. A mismatch clears the entry and leaves the screen locked. Read [[settings#save|what gets saved]] before considering any change to this setting.
+
 ## Try one pointing device at a time {#pointer}
 
 In a session driving the hardware, try **+10** on **Pointer Speed** and return with **-10**. Reverse the order if you start above 90. Compare a slow movement and a quick movement over the same distance. {setting:pointer-accel-speed} goes from -100 to 100. {setting:pointer-accel-profile} chooses **Adaptive** or **Flat**. For a fixed response try Flat. **Left-Handed** ({setting:pointer-left-handed}) requests a primary and secondary button swap. Keep in mind which physical button you'll use to undo it.
@@ -78,6 +88,18 @@ With a current wlroots backend expect 10 and approximately 0.1. Even the second 
 Follow the **+10** callback in `%build-input-power-panel` in {file:generix/lisp/settings.lisp}. It clamps the new value and calls `write-studio-setting`. The panel redraw reads the registry and calculates the decimal itself. The setter in {file:generix/lisp/protocol.lisp} checks the type, updates the value and writer, then calls observers. A failing observer can leave the new value in place.
 
 In {file:generix/lisp/session.lisp}, the handler for pointer speed divides by 100 and calls the backend. Try following the keyboard handlers too. Changing one repeat parameter sends the **pair**. Changing one XKB field sends **layout, variant and options**. Apply writes layout first and variant second, so even a single click can issue two requests. The first can still contain the old variant.
+
+### Try a letter without typing it {#character}
+
+This Listener form takes four **keysyms**, the numbers XKB uses to identify a key's meaning after applying the layout. It doesn't generate any input events.
+
+```lisp
+(mapcar #'generix.hal:keysym-character '(#x61 #xe9 #x010003bb #xff0d))
+```
+
+Expect the characters `a`, `é` and `λ`, followed by `NIL`. The first two numbers give the character directly. The third carries a Unicode value under a marker bit. The last means Return. {sym:keysym-character} leaves that one to the receiver.
+
+Now imagine Return arriving with the screen locked. {file:generix/lisp/session-input.lisp} checks the entry and calls {cmd:unlock-session} on success. In a text field the same key can submit a search. The editor might insert a line break. That division lets the session lock, toolkit, editor and [[terminals|terminal]] share character decoding while keeping their own rules for actions and modifiers. A dead key followed by a letter is a sequence. This decoder handles just one symbol at a time.
 
 ### What can the backend reach? {#backend}
 

@@ -139,4 +139,8 @@
 
 (defun run-input-tests ()
   "Exercise the input settings and backend protocol in a private Generix image."
+  (let ((form "(mapcar #'generix.hal:keysym-character '(#x61 #xe9 #x010003bb #xff0d))")
+        (*read-eval* nil))
+    (assert (search form (uiop:read-file-string (at-root "pages/desktop/input.md"))))
+    (assert (equal '(#\a #\é #\λ nil) (eval (read-from-string form)))))
   (generix-handbook.input-test::run))

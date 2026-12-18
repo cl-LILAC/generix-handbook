@@ -14,7 +14,7 @@
     (:id "workbench" :label "Workbench" :title "Working in the live desktop"
      :files "pages/workbench/*.md" :output "WORKBENCH.md"
      :intro "Look up a command, open its definition and follow the next keystroke to the right pane. Before saving anything, find out which copy you have."
-     :tests (bench-book workbench-languages tour notes-mcp)
+     :tests (bench-book bench-routes workbench-languages tour notes-mcp)
      :groups (("workbench" . "Follow the focus") ("notes" . "Keep your place")
               ("glish" . "Other languages")))
     (:id "apps" :label "Applications" :title "Everyday applications"

@@ -66,7 +66,7 @@ Both files are executable Lisp. Review replacements before loading them. An expo
 
 A font edit can also write {setting:lock-passphrase}. Leave it alone for this exercise. If a helper asks to see your configuration, send only the relevant forms after reviewing them. The desktop masks this row even when the value is empty. **A masked value tells you nothing about whether a passphrase is set.**
 
-The stock session lock accepts Return with the default empty value. A configured passphrase is stored as readable Lisp in the generated settings file. Treat this as a convenience inside the session. Keep your login password out of it. The lock's text entry in {file:generix/lisp/session-input.lisp} accepts a restricted range of printable characters. Don't experiment with a different passphrase in a session you need.
+The stock session lock accepts Return with the default empty value. A configured passphrase is stored as readable Lisp in the generated settings file. Treat this as a convenience inside the session. Keep your login password out of it. The prompt in {file:generix/lisp/session-input.lisp} accepts [[input#character|direct key symbols]] for ASCII, Latin-1 and Unicode text. Your active keyboard layout still has to produce them. Don't experiment with a different passphrase in a session you need.
 
 New exports are created with access for the owner alone and then renamed into place. Older files and backups retain their existing permissions until replaced. Save only after you've resolved any load errors. [[settings#partial|Check for skipped settings]] first.
 
