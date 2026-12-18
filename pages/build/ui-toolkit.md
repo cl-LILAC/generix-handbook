@@ -1,0 +1,124 @@
+---
+id: ui-toolkit
+title: "Change a window while it's open"
+label: "The UI toolkit"
+precis: "Add a label to a running tool and find out why setting text can cost more than drawing."
+type: task
+reader: both
+status: draft
+part: hacking
+order: 30
+covers:
+  - sym:ui-widget-protocol
+  - sym:ui-attach
+  - sym:ui-detach
+  - sym:ui-find-node
+  - sym:ui-invalidate
+  - sym:ensure-layout
+  - sym:repaint-native-region
+  - file:generix/lisp/ui-core.lisp
+  - file:generix/lisp/ui-widgets.lisp
+  - file:generix/lisp/ui-primitives.lisp
+  - file:generix/tests/test-ui-toolkit.lisp
+  - file:generix/tests/test-ui-primitives.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# Change a window while it's open
+
+You want to compare two screenshots of the meter under different conditions. A label inside each picture would save you from guessing which trial it shows. Can you add that label without closing the window and losing its readings?
+
+## Take a baseline {#baseline}
+
+Start with the [[architecture#practice|practice desktop]] and exactly one **Paint Meter**. Close any extra meters, including ones in another Activity. Keep the Listener beside it.
+
+1. Click **Set baseline**, then **Sample**. Note **Sample 1** and the content size.
+2. Click **Sample** again. The heading should advance and the counts should rise. Look for a layout even if both headings fit the space already available.
+3. Make the outer window narrower if your Wayland desktop allows it. Watch the meter. It can rearrange its controls and show scrollbars while it still reports the old size. Click **Sample** to get the new dimensions. Restore the original width.
+
+Try labeling the open window now. In the practice Listener, paste the following as one line and click **Eval**. The expression adds a widget only if the ID is free.
+
+```lisp
+(let ((body (handbook.paint-meter::meter-body))) (unless (generix.ui:ui-find-node body :trial-note) (generix.ui:ui-attach body (generix.ui:ui-lbl "Trial A" :id :trial-note))) :done)
+```
+
+Look below the line **Counts at the start of each sample.** Scroll down inside the meter if needed. You should see **Trial A**. The sample number survives. Run the same form twice and you still have one label.
+
+Change the text in place.
+
+```lisp
+(setf (generix.ui:ui-label-text (generix.ui:ui-find-node (handbook.paint-meter::meter-body) :trial-note)) "Trial B")
+```
+
+To undo, remove the widget.
+
+```lisp
+(let ((note (generix.ui:ui-find-node (handbook.paint-meter::meter-body) :trial-note))) (when note (generix.ui:ui-detach note) :removed))
+```
+
+The first removal returns `:REMOVED`. Repeating it returns `NIL`. Closing and reopening the window also drops the label. The constructor in `examples/paint-meter.lisp` still builds the original tree. If the Listener says **Open exactly one Paint Meter**, the helper couldn't choose a unique target. Check the session's other windows before trying again.
+
+## Under the hood
+
+### A tree you can change {#tree}
+
+Read `make-meter` in the [[plugins#source|plugin source]]. Start at `ui-attach` and use the indentation to sketch the parent of each widget.
+
+```text
+root
+  scroll view
+    column   :paint-meter
+      row
+        button   :sample
+        button   :mark
+      well
+        label    :heading
+        label    :size
+        label    :events
+      label      Counts at the start of each sample.
+      label      :trial-note   (while attached)
+```
+
+The root belongs to the application. A scroll view can expose a larger child through a smaller viewport. The column stacks children down the page and the row places its buttons side by side. The well groups the results on an inset surface. The toolkit chooses label colors for that surface. You don't have to predict which background color the user's theme will supply.
+
+The helper `meter-body` finds the column by ID. The double colon means we are reaching into the example's private package. The rest of the exercise uses public toolkit operations. {sym:ui-find-node} searches from the node you give it and stops at the first matching ID. IDs can repeat across windows. We keep them distinct within a meter so a query starting at its column has an unambiguous answer.
+
+**Predict the new size.** Attach the label again, leave the tile unchanged and take a reading. Does the content height grow by one line? The session still assigns the window the same rectangle. Its child column has a larger preferred height. The extra row can consume free space or require scrolling. The root still reports the same height.
+
+### One text edit {#invalidation}
+
+Follow that change from the Listener into {file:generix/lisp/ui-core.lisp}. The setter for `ui-label-text` has an **after method**. That means the toolkit runs extra code after storing the string. The method calls {sym:ui-invalidate} with `:layout t`. The root remembers that its layout is stale and asks the native window for a full repaint. The caller doesn't calculate the coordinates of the new text.
+
+When {sym:ensure-layout} next sees a stale root, a changed theme generation or different bounds, it measures and arranges the tree. Measurement asks what each child would like. Layout assigns rectangles. The distinction matters on a narrow tile. A label can measure wider than the available viewport.
+
+Try setting **Trial B** twice in separate Listener submissions. This setter invalidates layout on both writes, even with identical text. Three setters in a single `sample` callback can share one subsequent layout because the root remembers a dirty flag. The flag is cleared at the start of a layout pass. The toolkit can also ensure layout before a pointer hit test, so the pass needn't wait for a paint.
+
+### Why use attach and detach? {#detach}
+
+{sym:ui-attach} links both sides of the parent relationship. It refuses a cycle, detaches the node from any old parent and asks for layout. {sym:ui-detach} clears the parent and repairs the old root. The repair matters even more for a button than for our label. The window could still be routing keystrokes or a captured drag to a control you removed. Editing the children list behind the toolkit's back would leave those relationships inconsistent.
+
+When you finish, detach the note and use [[plugins#unload|the cleanup steps]]. Keep `make-meter` nearby as a pattern for a tool of your own.
+
+## System design
+
+### Why measure the meter? {#cost}
+
+A tempting design would rebuild the strings every time the window paints. Think through one turn. The paint method writes a label. That marks the layout dirty and asks for another paint. The native window already detached the current batch of damage before calling the app, so the new request can survive into the next turn. A diagnostic window intended to detect wasted work could be the source of it.
+
+Paint Meter formats its strings on demand. A click can allocate new strings. A quiet window can reuse the ones it already has. Hovering a button can invalidate a small rectangle without altering its preferred size. During a partial repaint, {sym:repaint-native-region} clips the canvas and the upload uses the full canvas stride to find each source row. Painting a small region still counts as one paint. A count alone can't tell you how much data crossed that boundary.
+
+### What does zero mean? {#zero}
+
+Look for **GC/ARENA** on the Front Panel. It can say **0 B GC** while a click is creating strings. Follow `engine-last-gc-bytes` from {file:generix/lisp/front-panel.lisp} to {sym:engine-tick}. The counter measures the change in SBCL's bytes consed during that call. The normal session has already drained input and synchronized native windows by then. Even a perfect reading of that interval misses the allocations in our callback.
+
+An **arena** is temporary storage the engine can reclaim in one operation. {sym:engine-drain-events} rewinds its arena when the drain ends. The pointer branch of {sym:%handle-hal-event} calls out to the session inside `sb-vm:without-arena`. Think of the new string you stored on a label. It has to live long enough for a later paint, past that rewind. Temporary frame storage would give it the wrong lifetime.
+
+There are two separate costs worth testing.
+
+- **Idle cost.** In {file:generix/tests/test-ui-toolkit.lisp}, look for `allocation-gate`. After warming up and collecting garbage, the test measures 4,096 calls with SBCL's byte counter. For a settled mock session with notifications dismissed it requires zero bytes consed and checks that the layout, paint, upload and engine frame counts stay put. This catches work that shouldn't have run at all.
+- **Drawing cost.** {file:generix/tests/test-ui-primitives.lisp} deliberately renders a warmed widget tree repeatedly and checks the allocation delta. Even when drawing is necessary, a recurring allocation in the renderer can create garbage collection pressure. This is a different test from leaving the desktop idle.
+
+The Handbook's `tests/lisp-machine.lisp` runs a smaller experiment. It arranges the meter on a 540 × 360 canvas and calls `ui-render` directly. Its first sample reads **Layouts 1, Paints 0, Uploads 0**. How can that be? The toolkit laid out the tree, but the test drew straight into memory. The native application's `app-render` method increments the paint count. Its upload notification increments the upload count. The test bypassed both.
+
+If you build another tool, choose a measurement that crosses the boundary you care about. A widget test can establish that a canceled press leaves the value alone. To prove the session actually sends the release to the right widget, inject motion and button events into a disposable compositor. To prove that a user can read the label, look at the resulting picture.

@@ -1,0 +1,115 @@
+---
+id: architecture
+title: "Follow a click through Generix"
+label: "From click to frame"
+precis: "Run a tiny instrument, cancel a click and find out which parts of the desktop did work."
+type: task
+reader: both
+status: draft
+part: hacking
+order: 10
+covers:
+  - sym:make-workspace-session
+  - sym:session-step
+  - sym:engine-drain-events
+  - sym:%handle-hal-event
+  - sym:%dispatch-workspace-input
+  - sym:session-sync-workspace
+  - sym:engine-tick
+  - file:generix/c/hal_input.c
+  - file:generix/c/hal.h
+  - file:generix/lisp/session-input.lisp
+  - file:generix/lisp/windows.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# Follow a click through Generix
+
+Press a button, hold it down for a second, slide away and let go. You saw the button sink and rise. Its action never ran. Who did all that drawing?
+
+We're going to add a measuring instrument to the desktop, follow one click through the compositor and then change the instrument while it's running. By the end you'll know where to look if a window accepts input but shows old pixels, or keeps repainting when you leave it alone.
+
+## Open a workshop {#practice}
+
+Use a checkout of the Handbook with the matching Generix and cl-side2 sources beside it. On Linux with Wayland, follow the Handbook's `CONTRIBUTING.md` instructions for building the wlroots and font libraries. From the Handbook directory start the practice desktop.
+
+```sh
+GENERIX_HANDBOOK_DIR="$PWD" make try-desktop
+```
+
+The terminal prints a temporary home. The new window contains a whole second desktop with its own Listener. Use that Listener for every experiment in this book. Closing the outer window ends the experiment and removes the temporary home on ordinary exit.
+
+Open `examples/paint-meter.lisp` in a text editor first. It adds one menu item. Each time you choose it, it builds two buttons and a few labels in a native window. The [[plugins|next chapter]] walks through the source. A plugin runs as trusted Lisp with your file permissions, even in this temporary profile. Review the file before loading it.
+
+Click next to the prompt inside the practice desktop. Paste this as **one line** and click **Eval**. The input field stops at the first line break.
+
+```lisp
+(generix.plugins:plugin-status (generix.plugins:load-generix-plugin-file (merge-pathnames "examples/paint-meter.lisp" (uiop:getenv-absolute-directory "GENERIX_HANDBOOK_DIR"))))
+```
+
+Look for `:LOADED` beside `=>`. If you get `:FAILED`, [[plugins#failure|check the loader's report]] before continuing. Open the **λ** menu on the Front Panel and choose **Paint Meter**, immediately above **Applications**. Give it enough room to see both buttons. The well below them should say **No sample yet**.
+
+## Cancel one click {#cancel}
+
+1. Hold down the left button over **Sample**. Watch the button's edge. Keep holding while you slide onto the text below. Release there. You should still see **No sample yet**.
+2. Press and release inside **Sample**. You should see **Sample 1**, the size of the content area and three counts. Moving around can change the appearance of the buttons while those numbers stay still. They record the last reading.
+3. Click **Set baseline**. Wait a moment, then click **Sample** again. Expect **Sample 1** and some work since the baseline, even if you changed nothing else. Drawing **Baseline set** was itself work.
+
+In our headless wlroots run, with a 1440 × 900 output and the Listener beside the meter, the result after **Set baseline** and **Sample** was **Layouts 1, Paints 3, Uploads 3**. The three counts depend on when events arrive. The two extra paints show that a button can change appearance while every control stays where it was.
+
+Compare the Listener's **702 × 776** with the meter's **690 × 739**. Both describe the same window. The Listener sees the full surface. The meter sees the content rectangle left after the frame took 12 units of width and 37 of height. A different theme can change the subtraction.
+
+**Layouts** counts passes that measured and positioned this window's controls. **Paints** counts times the window drew its contents. **Uploads** counts notifications that the native window completed its upload step. The numbers belong to this one meter. They tell you nothing directly about how many frames reached your monitor.
+
+Keep the window for the next exercise or close it with {key:close-window} while it's focused. To remove the menu entry too, use [[plugins#unload|Unload]]. You can always close the outer practice window and start over.
+
+## Under the hood
+
+### Predict what's missing {#counters}
+
+Read **Sample 1**. Does its paint count include the paint that put those words on screen? With exactly one meter open, ask the Listener for the current counters.
+
+```lisp
+(let ((r (generix.ui:ui-root-of (handbook.paint-meter::meter-body)))) (list (generix.ui:ui-layout-count r) (generix.ui:ui-paint-count r) (generix.ui:ui-upload-count r)))
+```
+
+These are lifetime totals. For a direct comparison, **open a fresh meter, close any other meters and take one sample without setting a baseline**. The live paint count should already be higher than the printed one. The button callback reads the totals and changes text. Only afterward can Generix paint the new text. Moving to the Listener can add more work, so a difference of exactly one would be a poor test.
+
+### What the hardware layer knows {#hal}
+
+Start at `on_cursor_button` in {file:generix/c/hal_input.c}. The wlroots backend receives a button transition. It writes the button code, pressed or released state, and modifiers into a record and pushes it into an event ring. Inspect the `pointer_button` member of `hal_event_t` in {file:generix/c/hal.h}. Where are the coordinates?
+
+Look one member up. Motion has its own record. Generix's hardware abstraction layer, or **HAL**, lets the desktop consume the same kind of records from different backends. On the Lisp side, {sym:engine-drain-events} feeds them to {sym:%handle-hal-event}. Motion updates the engine's stored pointer position. When the left button arrives as code `272`, the engine passes that stored position to the input callback along with the button and state.
+
+That detail matters when writing a test. Sending a click to a newly opened window takes two kinds of input. Move to a known point first. Otherwise the test clicks wherever the previous event left the pointer.
+
+### Who gets the release? {#capture}
+
+{sym:make-workspace-session} installs the callback. Follow the workspace branch into {sym:%dispatch-workspace-input}. A visible menu can consume the event before it reaches a window. That's how the first click could launch the meter. For the next click, with the menu closed, the engine can find the native surface under the pointer.
+
+The window hands the event to the application. The toolkit subtracts the surface position and the frame's content inset, then searches the widget tree at that local point. The **Sample** button answers the press with two values. It handled the event, and it wants to own the gesture. The session records the window, button code and widget. This arrangement is called **pointer capture**.
+
+Now move onto the text and release. The session routes the matching release back to the original button. The widget checks where you ended up. It clears its pressed appearance and runs the callback only if the release is inside. That's why moving away and back again before releasing should still sample. Try it.
+
+## System design
+
+### How many frames make a click? {#frame}
+
+Read {sym:session-step} as the schedule for one turn of the desktop. It polls, waits for events, drains them, advances work such as key repeat and animations, then synchronizes the desktop. In workspace mode {sym:session-sync-workspace} visits live, unshaded native windows on the current Activity. Each window can decide whether it needs a paint.
+
+A **dirty** window has work pending. A press can dirty the button's rectangle. Replacing text can change its width and require fresh layout. {sym:repaint-native-region} paints into a CPU canvas and uploads a region of the window texture. Finally {sym:engine-tick} can submit the scene if an output is ready and the scene is dirty. The session asks it to skip a second event drain and allows it to skip the commit altogether.
+
+Imagine a quick press and release already waiting in the ring. Both can run in one drain. The button can reach its released state before drawing starts. Hold the button across several turns and the intermediate state gets a chance to appear. A test that demands two pictures for every click would confuse event order with presentation timing.
+
+### Locate the next fault {#diagnose}
+
+- **The wrong control responds.** Check the last motion, the window's position and the content inset. A repeatable offset equal to the titlebar height is a useful clue.
+- **The button moves but the action seems lost.** Check capture and the release hit test. Give the button focus by clicking it, then try Return. Keyboard activation reaches the callback without a pointer release.
+- **The application state changed but the pixels stayed old.** Check widget invalidation and the window's paint count. If the count moved, inspect the upload region and the scene commit next. An upload count alone can't prove that a particular pixel arrived.
+
+### If a callback fails {#fault}
+
+The practice loop wraps each turn in {sym:session-step-guarded}. For an ordinary Lisp error it tries to record an incident, releases capture, disarms repeating keys and reports the fault. The loop can try another turn. A callback that changed a label before signaling can leave that change behind. A broken render method can fail again on the next paint. Restoring working code and opening a fresh window may be necessary.
+
+Continue with [[plugins]] to see how the menu action creates a window. In [[ui-toolkit]] you'll change its contents and watch the cost of the change.
