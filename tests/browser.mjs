@@ -286,6 +286,14 @@ try {
   await expr("$('#search').click(); const again=$('#details input'); again.value='engine-list-active-surfaces'; again.oninput()");
   await expr("$('#results a[href^=\"#ownership#line-\"]').click()");
   await waitFor("page.id==='ownership' && !dialog.open");
+  await expr("$('#search').click(); $('#details input').value='defun make-meter'; $('#details input').oninput()");
+  await check("$('.example-hit small').textContent==='paint-meter.lisp · Line 9'");
+  await expr("$('.example-hit').click()");
+  await check("$('#details mark').textContent.startsWith('(defun make-meter') && $('.used-in a[href=\"#ui-toolkit\"]')");
+  await check("$('#details pre').textContent===files.get('paint-meter.lisp') && $('.caption button',details).textContent==='Copy file'");
+  await expr("$('.return-results').click()");
+  await check("$('#details input').value==='defun make-meter' && document.activeElement===$('.example-hit')");
+  await expr("$('#close').click()");
   const ids = await expr("allPages.map(p=>p.id)");
   for (const width of [1210,1060,971,850,836,835,760,521,520,375,348]) {
     await size(width,820);
@@ -300,6 +308,15 @@ try {
     await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#results').scrollWidth<=$('#results').clientWidth+1");
     await expr("$('.catalog-hit').click()");
     await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#details').textContent.includes('operation')");
+    await expr("$('#close').click()");
+    await expr("$('#search').click(); $('#scope').value='files'; $('#scope').onchange()");
+    await check("$$('.example-hit').length===files.size && !$('.catalog-hit') && !$('#results a')");
+    await expr("$('#details input').value='defun meter-body'; $('#details input').oninput(); $('.example-hit').click()");
+    await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#details pre').textContent===files.get('paint-meter.lisp')");
+    await check("$('#details mark').getBoundingClientRect().top>=$('#details pre').getBoundingClientRect().top && $('#details mark').getBoundingClientRect().bottom<=$('#details pre').getBoundingClientRect().bottom");
+    if (width===1340) await shot('listing');
+    await expr("$('.return-results').click()");
+    await check("$('#scope').value==='files' && document.activeElement===$('.example-hit')");
     await expr("$('#close').click()");
     for (const id of ids) {
       // This is a layout sweep. Hundreds of synthetic history entries trigger

@@ -166,7 +166,7 @@ function inline(node, parts) {
     }
   }
 }
-function sample(source, language, live = false) {
+function sample(source, language, live = false, line = 0) {
   const box = el("div",null,"sample"), pre = el("pre");
   box.dataset.language = language;
   pre.tabIndex = 0;
@@ -183,20 +183,32 @@ function sample(source, language, live = false) {
       copy.textContent = "Selected";
     }
   });
+  if (line) {
+    cap.append(" · Line "+line);
+    copy.textContent="Copy file";
+  }
   cap.append(copy);
-  if (language === "lisp") {
-    const tokens = source.split(/("(?:\\.|[^"\\])*"|;[^\n]*|#x[\da-f]+|\b\d+\b|:[-\w]+|\b(?:def[-\w]+|let\*?|lambda|when|assert|and|or|if|setf|cond|in-package)\b)/gi);
+  function paint(node, text) {
+    if (language !== "lisp") {node.append(text);return}
+    const tokens = text.split(/("(?:\\.|[^"\\])*"|;[^\n]*|#x[\da-f]+|\b\d+\b|:[-\w]+|\b(?:def[-\w]+|let\*?|lambda|when|assert|and|or|if|setf|cond|in-package)\b)/gi);
     tokens.forEach((token,i) => {
-      if (i%2 === 0) pre.append(token);
-      else pre.append(el("span",token,token[0] === ";" ? "comment" : token[0] === '"' ? "string" :
+      if (i%2 === 0) node.append(token);
+      else node.append(el("span",token,token[0] === ";" ? "comment" : token[0] === '"' ? "string" :
                          /^(?:\d|#x|:)/i.test(token) ? "number" : "keyword"));
     });
-  } else pre.textContent = source;
+  }
+  if (line) {
+    const lines=source.split("\n");
+    if (line>1) paint(pre, lines.slice(0,line-1).join("\n")+"\n");
+    pre.append(el("mark",lines[line-1]));
+    if (line<lines.length) paint(pre,"\n"+lines.slice(line).join("\n"));
+  } else paint(pre,source);
   box.append(cap,pre);
   return box;
 }
-function showFile(name) {
+function showFile(name,line=0,resume) {
   openDialog(name, "code");
+  if (resume) details.prepend(button("← Back to results",resume,"return-results"));
   const text = files.get(name);
   const download = link("Save a copy ↓", "data:text/plain;charset=utf-8," + encodeURIComponent(text));
   download.download = name;
@@ -211,7 +223,22 @@ function showFile(name) {
     note.append(link("Setup instructions ↗", "https://github.com/cl-LILAC/generix-handbook/blob/main/CONTRIBUTING.md#try-the-desktop"));
     details.append(note);
   }
-  details.append(sample(text, name.endsWith(".py") ? "python" : name.endsWith(".sh") ? "sh" : "lisp"));
+  const listing=sample(text, name.endsWith(".py") ? "python" : name.endsWith(".sh") ? "sh" : "lisp",false,line);
+  details.append(listing);
+  const reading=el("nav",null,"used-in");
+  reading.setAttribute("aria-label","Chapters using this example");
+  reading.append(el("b","Read in context"));
+  for (const p of allPages) if (p.examples.includes(name)) reading.append(link(p.label,"#"+p.id));
+  details.append(reading);
+  if (resume) $(".return-results").focus({preventScroll:true});
+  if (line) {
+    const pre=listing.querySelector("pre"), mark=pre.querySelector("mark");
+    const delta=mark.getBoundingClientRect().top-pre.getBoundingClientRect().top;
+    pre.scrollTop=Math.max(0,delta-pre.clientHeight/3);
+    // On a small screen, the listing can be below its setup instructions.
+    const y=mark.getBoundingClientRect().top, bounds=dialog.getBoundingClientRect();
+    if (y+30>bounds.bottom) dialog.scrollTop+=y-(bounds.top+bounds.bottom)/2;
+  }
 }
 function imagePreview(image) {
   openDialog(image.title, "image");
@@ -1026,6 +1053,10 @@ function makeIndex(){
   return result;
 }
 const entries=makeIndex();
+const listings=book.files.flatMap(f=>[
+  {file:f.name,text:f.name,line:0},
+  ...f.text.split("\n").map((text,i)=>({file:f.name,text:text.trim(),line:i+1})).filter(row=>row.text)
+]);
 const descriptors=catalog.map(record=>{
   const text=[record.label,record.label===record.target?null:record.target,
               record.doc,record.chords.join(" · "),record.detail].filter(Boolean).join(" · ");
@@ -1053,6 +1084,7 @@ function searchBook(scope="all", initial="", restore) {
   filter.setAttribute("aria-label","Search within");
   filter.add(new Option("Everything","all"));
   filter.add(new Option("Chapters","pages"));
+  if (files.size) filter.add(new Option("Example files","files"));
   if (catalog.length) {
     filter.add(new Option("Reference index","index"));
     for (const [kind,title] of Object.entries(families))
@@ -1065,9 +1097,9 @@ function searchBook(scope="all", initial="", restore) {
   details.append(query,count,results);
   field.oninput=filter.onchange=()=>{
     const term=field.value.trim().toLowerCase();
-    const scope=filter.value, all=scope==="all", chapters=scope==="pages";
-    field.placeholder=all||chapters?"Find text, code, commands or shortcuts…":"Find a name, binding, source file or operation…";
-    $("#dialog-title").textContent=all||chapters?"Search the Handbook":"Reference index";
+    const scope=filter.value, all=scope==="all", chapters=scope==="pages", examples=scope==="files";
+    field.placeholder=examples?"Find a filename or line of code…":all||chapters?"Find text, code, commands or shortcuts…":"Find a name, binding, source file or operation…";
+    $("#dialog-title").textContent=all||chapters||examples?"Search the Handbook":"Reference index";
     const matches=[], seen=new Set();
     const hit=e=>e.text.toLowerCase().includes(term)||e.refs?.toLowerCase().includes(term);
     if (all||chapters) for (const e of entries) {
@@ -1077,7 +1109,10 @@ function searchBook(scope="all", initial="", restore) {
       const score=e.layer==="shortcut"?0:e.layer==="chapter"?2:4;
       matches.push({e,score});
     }
-    if (!chapters && (!all||term)) for (const e of descriptors) {
+    if (examples || (all && term)) for (const e of listings) {
+      if (term ? hit(e) : !e.line) matches.push({e,score:e.line?5:1});
+    }
+    if (!chapters && !examples && (!all||term)) for (const e of descriptors) {
       if (!(all||scope==="index"||scope===e.record.kind) || !hit(e)) continue;
       const direct=[e.record.label,e.record.target].some(s=>s.toLowerCase().includes(term));
       matches.push({e,score:direct?1:3});
@@ -1087,17 +1122,20 @@ function searchBook(scope="all", initial="", restore) {
     count.textContent=!matches.length?"No matches. Try a shorter phrase or widen the filter.":
       !term&&(all||chapters)?"All chapters":
       matches.length+(matches.length===1?" match":" matches")+
-      (all?" · chapters and stock declarations":chapters?" · all reading layers":
-       volumes.size>1?" · stock declarations":" · referenced in this volume");
+      (all?" · chapters, declarations and examples":chapters?" · all reading layers":
+       examples?" · example files":volumes.size>1?" · published declarations":" · referenced in this volume");
     for (const {e} of matches) {
-      if (e.record) {
+      if (e.record || e.file) {
         const r=e.record;
         const index=results.childElementCount;
         const item=button(null,()=>{
           const top=results.scrollTop;
-          inspect(r,()=>searchBook(scope,field.value,{index,top}));
-        },"catalog-hit");
-        item.append(el("small",[families[r.kind],r.target,r.owner].filter(Boolean).join(" · ")),excerpt(e,term));
+          const resume=()=>searchBook(scope,field.value,{index,top});
+          if (e.file) showFile(e.file,e.line,resume); else inspect(r,resume);
+        },e.file?"example-hit":"catalog-hit");
+        const label=e.file ? (e.line?e.file+" · Line "+e.line:"Example file")
+                           : [families[r.kind],r.target,r.owner].filter(Boolean).join(" · ");
+        item.append(el("small",label),excerpt(e,term));
         results.append(item);
       } else {
         const a=link(null,e.hash), v=volumes.get(e.p.volume);

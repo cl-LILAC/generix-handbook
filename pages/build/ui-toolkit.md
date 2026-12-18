@@ -63,7 +63,7 @@ The first removal returns `:REMOVED`. Repeating it returns `NIL`. Closing and re
 
 ### A tree you can change {#tree}
 
-Read `make-meter` in `examples/paint-meter.lisp`. When you picked the [[plugins#source|menu entry]], its action, `open-meter`, called this constructor. Start at `ui-attach` and use the indentation to sketch the parent of each widget.
+Read `make-meter` in `examples/paint-meter.lisp`. In the offline HTML reader, press `/` and search for `defun make-meter`. Choose the result in **Example files**. When you picked the [[plugins#source|menu entry]], its action, `open-meter`, called this constructor. Start at `ui-attach` and use the indentation to sketch the parent of each widget.
 
 ```text
 root

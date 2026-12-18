@@ -231,6 +231,9 @@ dialog.image h2{font:650 15px var(--sans);margin:3px 0 13px}
 .zoom.full{cursor:zoom-out}
 .zoom.full img{width:auto;min-width:100%}
 dialog.code{width:min(820px,95vw)}
+dialog.code pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55dvh}
+dialog.code pre mark{background:#ffdf9c;color:#362a21;border-radius:2px}
+.used-in{display:flex;align-items:baseline;gap:7px 15px;flex-wrap:wrap;font-size:14px}
 dialog a{overflow-wrap:anywhere}
 dialog .book-nav a{padding:12px}
 dialog input{display:block;padding:12px 15px;width:100%;background:white;color:var(--ink);border:1px solid #bab1d2;border-radius:7px}
@@ -244,6 +247,7 @@ dialog.find{width:min(685px,94vw)}
 #results small,.read-more small{display:block;color:var(--accent);font:620 13px/1.45 var(--sans)}
 #results span,.read-more span{display:block;color:var(--text);font:450 14px/1.52 var(--sans);margin-top:4px}
 #results .catalog-hit{border-left:3px solid var(--accent);padding-left:11px}
+#results .example-hit{border-left:3px solid #427775;padding-left:11px}
 .ref-info{font:14px/1.65 var(--mono);background:var(--wash);padding:12px 14px;border-radius:7px}
 .read-more{display:grid;gap:6px}
 .return-results{color:var(--accent);font-size:14px;font-weight:600;margin-bottom:12px}
