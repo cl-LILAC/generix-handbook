@@ -33,6 +33,9 @@ covers:
   - cmd:attach-side2-terminal
   - cmd:detach-side2-terminal
   - presentation:side2-object
+  - cmd:close-side2-pane
+  - cmd:close-side2-tab
+  - cmd:delete-side2-space
 verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9"
 ---
 
@@ -99,6 +102,8 @@ Expect `0`. Now change only the type to {presentation:side2-terminal}.
 ```
 
 Expect `1`. In both expressions change `close-side2-terminal` to `close-side2-shell`. Predict the pair before pressing Enter. The layout command {cmd:close-side2-shell} gives you `1` then `0`. The two lists can share other commands because both types descend from {presentation:side2-object}. In {file:generix/lisp/protocol.lisp}, `find-commands-for-type` tests the declared first argument, including supertypes. It has no terminal to check for liveness and a command can require more arguments.
+
+Follow {cmd:close-side2-pane} into `side2-close-pane` in {file:generix/apps/side2/side2-actions.lisp}. It delegates to the same shell removal function. With two panes it edits the layout. With one it takes the same path as {cmd:close-side2-tab}. Go up one more level and {cmd:delete-side2-space} removes the space with its tabs. Which of these requests names the process to signal? None. That requires the terminal operation.
 
 ### Trace three verbs
 

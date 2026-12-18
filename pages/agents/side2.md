@@ -31,6 +31,12 @@ covers:
   - cmd:side2-answer-prompt
   - cmd:side2-cancel-prompt
   - file:generix/apps/side2/side2-cl-backend.lisp
+  - cmd:create-side2-space
+  - cmd:create-side2-tab
+  - cmd:select-side2-space
+  - cmd:select-side2-tab
+  - cmd:focus-side2-pane
+  - cmd:rename-side2-space
 verified: "2026-12-18 generix@bb92f7f cl-side2@227b01d"
 ---
 
@@ -67,6 +73,8 @@ An agent can be waiting for input inside a terminal. Look in **Prompts** for a s
 
 Read the `@endpoint` on the prompt row and approval heading. Imagine two machines that both have session 41 and question 7. Those numbers only make sense inside their daemon. Open chat on the second machine while the first is asking. Its question should stay on the first host. A button left over from a previous connection should no longer be able to answer. On older builds that lack these labels, verify the owning host independently before acting on an ambiguous request.
 
+A notification can outlive the connection that supplied the question. [[attention#drop|Follow the same question through a disconnect]] before interpreting a missing card as an answer.
+
 ## Under the hood
 
 ### Where the second view comes from {#views}
@@ -77,9 +85,13 @@ The views navigate a common set of Lisp objects. In {file:generix/apps/side2/sid
 
 Read the Inspector for a {presentation:side2-space} from the top down. The directory belongs to the Space. Its {presentation:side2-tab} links lead to lists of panes. On a {presentation:side2-pane}, look for the kind and the terminal or buffer link. Stop at the action buttons. **SELECT SHELL** runs {cmd:select-side2-shell} on that pane. **+ SHELL** runs {cmd:add-side2-shell} on its **tab**. That explains why the same add button appears one level up.
 
+Here's a trap when writing your own shortcut. Suppose the build is in the second pane of an inactive tab in a different Space. {cmd:focus-side2-pane} delegates to `side2-select-shell` with tab selection enabled. After a successful shell edit and readback, that can issue the equivalent of {cmd:select-side2-tab} **within** the Space. Look for a call to {cmd:select-side2-space} in that path. There isn't one. Check the daemon's active Space separately. These selections change shared workspace state and can affect another viewer.
+
 ### Why Add can succeed halfway {#receipt}
 
 Follow `side2-commit-add-dialog` in {file:generix/apps/side2/side2-dialogs.lisp}. The panel captures the daemon, workspace revision and target objects. Submit checks them again. For **SPACE**, a successful create with a resolved space object leads to selection and a separate tab creation. For a fresh shell tab, `side2-create-tab` delegates to `create-shell-tab` in {file:cl-side2/src/client.lisp}. An existing terminal can instead be placed in a tab by ID.
+
+What if the Space already exists with the wrong spelling? {cmd:rename-side2-space} takes that Space and a name. Starting again with {cmd:create-side2-space} addresses an endpoint and requests a new object. Even a correctly named empty Space is a reason to stop and check the original tab request. {cmd:create-side2-tab} on that Space can start another shell.
 
 A workspace mutation and its readback have separate replies. `%workspace-edit` in {file:generix/apps/side2/side2-actions.lisp} follows a successful call with `workspace.get`. If that fails, a receipt remembers the daemon, returned identity where available and operation. A repeat of that operation with an outstanding receipt takes the readback route first. A missing reply to the **original** mutation is a different case. There may be no receipt. Inspect the workspace before retrying.
 

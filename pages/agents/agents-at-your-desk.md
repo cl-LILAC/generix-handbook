@@ -34,6 +34,9 @@ covers:
   - presentation:side2-annotation
   - presentation:sandbox-check
   - cmd:send-to-side2-agent
+  - cmd:open-side2-buffer
+  - presentation:worker-result
+  - file:generix/lisp/worker.lisp
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -125,6 +128,8 @@ Check the original terminal after a [[cl-side2#drop|lost acknowledgement]]. A fa
 
 ### A second way to send a review {#review}
 
+First locate the file. {cmd:open-side2-buffer} takes an endpoint and a path. It asks that daemon to open a review buffer. If two machines have a checkout at the same path, check the endpoint before you compare any lines.
+
 Imagine a {presentation:side2-buffer} with a {presentation:side2-proposal} containing two changes. Each change has its own {presentation:side2-hunk}. Select the first in Mission Control's **Reviewer**, then imagine following a note on the second. Which change would **ACCEPT HUNK** apply?
 
 Look at the two tables in {file:generix/apps/side2/side2-ui.lisp}. **Diagnostics and notes** shows a line and column for a {presentation:side2-diagnostic} and a line marked **note** for a {presentation:side2-annotation}. Clicking either asks `reveal-review-object` to scroll. **Pending hunk** sets the selection that `review-act` uses. The first hunk can still be selected. Check that selection and read the old and new lines before acting.
@@ -132,6 +137,8 @@ Look at the two tables in {file:generix/apps/side2/side2-ui.lisp}. **Diagnostics
 The Inspector's byte range is another way to check the target. On paper, start a UTF-8 file with `λ=1`. To replace the digit, start at byte 3 and stop before byte 4. The lambda takes two bytes. Follow `side2-hunk-preview` in {file:generix/apps/side2/side2-client.lisp} to see how the range becomes a preview.
 
 {cmd:accept-hunk} asks side2d to apply one change and leaves the buffer modified. {cmd:reject-hunk} rejects one hunk. **TEST IN SANDBOX** compiles a patched file in a worker. Only try this with trusted code. A passing {presentation:sandbox-check} in Generix mode can enable a further step. **ACCEPT & RELOAD** requests acceptance first, then checks the resulting buffer against the tested text before evaluating changed forms in your running desktop. A mismatch can leave you with an accepted edit and a skipped reload. Saving to disk is separate.
+
+Why keep a separate check object? Compare the ordinary {presentation:worker-result} from a Lisp evaluation. In {file:generix/lisp/worker.lisp} its printed label includes the worker name, value text and elapsed time. Two results can have identical labels and opposite `worker-eval-result-ok-p` flags. Even a successful evaluation still needs to be tied to the exact edit you plan to reload.
 
 To ask about a hunk first, click **TO** to cycle running agents with a harness across hosts. Read the whole address. In `@right  codex #41  [302]`, right is the endpoint, 41 is the session and 302 is the daemon ID. When **TO** says **unavailable**, choose again. On older builds showing only a harness and session number, leave the comment unsent if you can't verify the destination.
 
