@@ -29,7 +29,7 @@ covers:
   - file:generix/lisp/world.lisp
   - file:generix/apps/workbench/workbench-world.lisp
 requires: []
-verified: "2026-12-18 generix@1ff1039 lilac-os@04f60be"
+verified: "2026-12-18 generix@bb92f7f lilac-os@04f60be"
 ---
 
 # What survives a reload, a build or a login?

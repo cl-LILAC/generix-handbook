@@ -17,7 +17,7 @@ covers:
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
   - file:generix/c/gbc_sameboy_shim.c
 requires: [libsameboy]
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # How a key press becomes a frame

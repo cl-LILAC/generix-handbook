@@ -54,7 +54,7 @@ Click one green slime and turn it yellow. All four change color. Export the cart
 
 ## Using a different revision?
 
-These are draft books. This edition uses [Generix 1ff1039](https://github.com/cl-LILAC/generix/tree/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3), [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
+These are draft books. This edition uses [Generix bb92f7f](https://github.com/cl-LILAC/generix/tree/bb92f7fc5d30ae69130832fee57c619232a9b6e3), [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) and [LILAC OS 04f60be](https://github.com/cl-LILAC/lilac-os/tree/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b). The instructions describe those sources and stock bindings. Your running image can differ.
 
 From a Handbook checkout with SBCL, Git and sibling sources, use `make drift` for Generix or `make drift-os` for LILAC OS. The report compares commits with the [published source ranges](evidence.sexp) without loading the new code. For a reverse lookup even without the sources, try `bin/lilac-handbook which lisp/world.lisp:157`.
 

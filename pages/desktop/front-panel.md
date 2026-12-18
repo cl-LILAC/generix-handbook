@@ -25,7 +25,7 @@ covers:
   - file:generix/lisp/front-panel.lisp
   - file:generix/lisp/session-chrome.lisp
 requires: []
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Read the lamps and rearrange the Front Panel

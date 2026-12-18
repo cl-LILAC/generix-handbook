@@ -20,7 +20,7 @@ covers:
   - file:generix/apps/calendar/calendar.lisp
   - file:generix/apps/calendar/ics.lisp
 requires: []
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # An appointment and a daily note

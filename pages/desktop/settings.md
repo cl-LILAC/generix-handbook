@@ -19,7 +19,7 @@ covers:
   - file:generix/lisp/settings.lisp
   - file:generix/lisp/theme.lisp
 requires: []
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Change the desktop font and decide what sticks

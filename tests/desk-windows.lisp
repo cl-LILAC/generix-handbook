@@ -105,14 +105,24 @@
             (generix.image-studio:copy-screenshot-png-to-clipboard shot session)
           (assert (and (plusp (length png)) (not copied)))
           (assert (equalp png (generix.screenshot-overlay:selection-png-bytes sel))))
+        (let* ((dir (uiop:ensure-directory-pathname
+                     (sb-posix:mkdtemp (namestring (at-root "build/shots-XXXXXX")))))
+               (generix.image-studio:*screenshots-dir* dir))
+          (unwind-protect
+               (let ((first (generix.screenshot-overlay:save-selection-png sel))
+                     (second (generix.image-studio:save-screenshot-png shot)))
+                 (assert (not (equal first second)))
+                 (dolist (file (list first second))
+                   (assert (equalp pixels (generix.image:image-rgba (generix.image:load-image-file file))))))
+            (uiop:delete-directory-tree dir :validate t)))
         (assert (= 2 (attempts backend)))
-        (format t "~&[PASS] Both paths report clipboard rejection and retain the encoded PNG.~%"))
+        (format t "~&[PASS] Both paths report clipboard rejection. Two saves preserve the pixels in separate files.~%"))
       (let ((full (generix.screenshot-overlay:capture-active-window-direct :fixture nil nil nil)))
         (assert (eq :output (generix.screenshot-overlay:selection-mode full)))
         (assert (= 160 (generix.screenshot-overlay:selection-width full)))))))
 
 (defun run-desk-windows-tests ()
-  "Verify the desktop chapters in memory with no running session."
+  "Verify the desktop chapters with a disposable directory and no running session."
   (let ((generix.tier1:*window-mapped-hook* nil)
         (generix.sound:*sound-player-command* nil)
         (engine (generix.tier1:make-tier1-engine

@@ -19,9 +19,10 @@ covers:
   - sym:screenshot-pixel-rect
   - sym:copy-image-png-to-clipboard
   - sym:save-screenshot-png
+  - sym:write-screenshot-png
   - file:generix/lisp/screenshot-overlay.lisp
   - file:generix/apps/image-studio/screenshot-studio.lisp
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Capture the part that matters
@@ -34,7 +35,7 @@ Suppose the gap between two tiles looks too wide. To show someone what happened,
 
 1. Press {key:screenshot-region-overlay}. Look for **SCREENSHOT REGION** and a crosshair over a dimmed, frozen desktop. Start dragging with the left button. While still holding it, press Escape. Release the button. You've cancelled before copying.
 2. Open the overlay again. Drag across the gap, watching the dimensions beside the rectangle. Either direction works. Release to commit. If the crosshair returns, try a larger rectangle. Both dimensions must reach four logical pixels.
-3. Look for **Copied ✓**. If you see **Copy failed · Retry**, click that message to try again or choose **Save** to keep the image. The default destination is `~/Pictures/Screenshots/`. Look for **Screenshot Saved** and the timestamped filename. If you save twice in the same second the names can collide.
+3. Look for **Copied ✓**. If you see **Copy failed · Retry**, click that message to try again or choose **Save** to keep the image. The default destination is `~/Pictures/Screenshots/`. Look for **Screenshot Saved** and the timestamped filename. If the name is taken, the new file gets a suffix such as `-1.png`.
 4. After a successful copy, press Return or Escape to dismiss the controls and paste the PNG into a local image editor to verify the contents. At this point Escape leaves the copy in place.
 
 **Switchyard** requests publication of an artifact. **Agent** saves the capture and presents it to the active agent. Leave both alone for a local capture.
@@ -61,6 +62,8 @@ Both commands try to copy immediately. Even if you see **Clipboard copy failed**
 For a small example, imagine a logical area 80 by 64 backed by a 160 by 128 image. Drag backwards from `(20,15)` to `(8,9)`. The displayed rectangle starts at `(8,9)` and measures 12 by 6. {sym:%finalize-region-selection} scales it into the captured image. The first source pixel is `(16,18)` and the PNG is 24 by 12. With four bytes per pixel the first red byte comes from offset `4 × (18 × 160 + 16) = 11584`.
 
 The selection holds both a screenshot object and encoded PNG bytes. {sym:copy-png-to-clipboard} offers the bytes as `image/png`. {sym:open-selection-in-studio} passes along the object. {sym:save-screenshot-png} bakes annotations into a new encoding. That separation explains why the arrow shows up in the file while a paste can still give you the original.
+
+Try two quick saves, first from the overlay and then from Studio. Both may ask for the same timestamp. {sym:write-screenshot-png} opens a new file only if the name is free. If it is taken, the writer tries the next suffix using the same encoded bytes. A Lisp caller that supplies an explicit `:path` can still replace that file.
 
 The first result from {sym:copy-image-png-to-clipboard} is a PNG you can still save. The second tells you whether the backend accepted **all** its bytes. A short count or an error leaves the success flag off. The wlroots implementation in {file:generix/c/hal_wlroots.c|hal_wlroots.c} rejects a PNG larger than 32 MiB. Acceptance means the clipboard has an offer. Only a receiving program can tell you whether it could retrieve it.
 

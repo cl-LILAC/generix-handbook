@@ -21,7 +21,7 @@ covers:
   - file:generix/apps/gbc-studio/mcp-stdio.lisp
   - file:generix/apps/gbc-studio/mcp-server.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Can one button press score twice?
@@ -54,7 +54,7 @@ Each command starts a separate headless server, loads the built-in Slime Arena c
 These are the rows to compare. The timer and score are decimal.
 
 ```text
-headless cgb-e SLIMEARENA $4E91E313 1ff1039
+headless cgb-e SLIMEARENA $4E91E313 bb92f7f
 
        Hold A                Tap A once
 turn   A   score  timer      A   score  timer

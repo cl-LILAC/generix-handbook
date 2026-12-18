@@ -46,7 +46,7 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 1ff1039
+git -C ../generix checkout --detach bb92f7f
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
@@ -107,7 +107,7 @@ make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/1ff1039fff52e2b6bfe4bbc54002fc88763e53b3/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/bb92f7fc5d30ae69130832fee57c619232a9b6e3/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/04f60bedc3e0a605d3c4e4b399b5fb74b8a3169b/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 

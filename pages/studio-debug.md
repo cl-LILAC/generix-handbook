@@ -16,7 +16,7 @@ covers:
   - sym:gbc-save-state
   - file:generix/apps/gbc-studio/gamepad-rewind.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Catch the knight before he moves

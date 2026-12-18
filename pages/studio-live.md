@@ -19,7 +19,7 @@ covers:
   - file:generix/apps/chroma/visual-editors.lisp
   - file:generix/apps/chroma/studio-bridge.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@1ff1039"
+verified: "2026-12-18 generix@bb92f7f"
 ---
 
 # Change Latch in the middle of a lap
