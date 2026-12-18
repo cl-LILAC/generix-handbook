@@ -26,7 +26,7 @@
     (:id "sessions" :label "Sessions" :title "Sessions, agents and terminals"
      :files "pages/agents/*.md" :output "SESSIONS.md"
      :intro "Leave a mark in a shell and find it from another client. Then trace who owns the process, who can type, and where an approval goes."
-     :tests (agents-book agent-desk switchyard session-focus)
+     :tests (agents-book agent-desk switchyard session-focus attention)
      :groups (("side2" . "Keep a session") ("cl-side2" . "Follow the connection")
               ("agents-at-your-desk" . "Work with agents")))
     (:id "system" :label "LILAC OS" :title "Running LILAC OS"

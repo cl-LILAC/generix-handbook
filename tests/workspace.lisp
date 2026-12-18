@@ -340,6 +340,7 @@
     (format t "~&[PASS] Meta-Run, native key lookup, Settings, Listener links and Handbook history.~%")))
 
 (load (generix-handbook::at-root "tests/clipboard.lisp"))
+(load (generix-handbook::at-root "tests/lifetimes.lisp"))
 (load (generix-handbook::at-root "tests/lisp-machine.lisp"))
 
 (defun run-meter (session)
@@ -361,7 +362,9 @@
          (session (make-workspace-session :nested-p nil :headless-p t :width 1440 :height 900
                                           :launch-inspector-p nil :launch-listener-p t)))
     (unwind-protect
-         (progn (run-meter session) (generix-handbook::run-clipboard-tests session))
+         (progn (run-meter session)
+                (generix-handbook::run-clipboard-tests session)
+                (generix-handbook::run-lifetimes-tests session))
       (destroy-desktop-session session))))
 
 (if (equal (uiop:command-line-arguments) '("scenes"))
