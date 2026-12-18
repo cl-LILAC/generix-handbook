@@ -103,9 +103,9 @@ GENERIX_DIR=../generix bin/lilac-handbook drift HEAD
 
 `HEAD` here belongs to the Generix checkout. The comparison excludes uncommitted edits. If the two printed hashes agree, expect no changes. A **definition** hit means an edit intersects a recorded range. A **file** hit can come from a broader citation. **Nearby** means another part of a shared file changed. Check the changed paths outside the edition too. A new callback in another file can change what happens between those two identity checks.
 
-### Am I running what I just read? {#checkout}
+### Am I running the code I read? {#checkout}
 
-Imagine you check out a new `lilac-init` and see a green Handbook link check. Next you run the offline service test. Did you just test the implementation at the link?
+Imagine you check out a new `lilac-init` and see a green Handbook link check. Next you run the offline service test. Did the test cover the implementation at the link?
 
 The answer depends on which tree each command used. The registry process loads Generix and cl-side2 from the two local checkouts. It can find a companion file by asking Git about the pinned commit, even when another commit is on disk. The offline test loads the Lisp files on disk.
 

@@ -58,7 +58,7 @@ Change `dawn` to `midnight`, verify 42 and submit once more. Compare both thumbn
 
 For a different experiment, **From Selected** in **img2img** uses the selected render as source. Check the source filename before any submission. **From Screenshot** can capture the compositor output immediately, including unrelated windows.
 
-To use a saved PNG, choose **img2img** and click **From File**. Select the file in the [[files#image|Browser]] and choose **Send to Diffusion**. That invokes {cmd:send-fs-image-to-diffusion}. Check for **img2img** and the filename back in Studio. This sets the source without queuing a render. Keep the file in place and unchanged until the job has read it.
+To use a saved PNG, choose **img2img** and click **From File**. Select the file in the [[files#image|Browser]] and choose **Send to Diffusion**. That invokes {cmd:send-fs-image-to-diffusion}. Check for **img2img** and the filename back in Studio. If Studio was already open on another Activity, expect to [[ownership#handoff|follow its window there]]. This sets the source without queuing a render. Keep the file in place and unchanged until the job has read it.
 
 Before submitting, check the destination. An image can leave the machine when you queue. The Playground and A1111 adapters can embed image bytes. The ComfyUI workflow builder adjusts denoise on recognized sampler nodes but doesn't upload the chosen file for you. Check what the workflow actually reads.
 

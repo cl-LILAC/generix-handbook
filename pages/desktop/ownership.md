@@ -15,6 +15,8 @@ covers:
   - cmd:open-inspector
   - cmd:open-settings
   - cmd:focus-window
+  - file:generix/tests/test-studio-reveal.lisp
+  - file:generix/tests/test-diffusion-studio.lisp
   - sym:open-session-tool
   - sym:reveal-window
   - sym:meta-run-execute-selected
@@ -62,6 +64,14 @@ Follow today's three paths with that failure in mind.
 All three paths reach {sym:reveal-window}. With an explicit `:bring-to` it moves the target first. Otherwise it follows the target to its Activity. It uses the normal Activity command so the other tools see the switch. Then it looks up the ID **again** before calling {cmd:focus-window}, which can also raise a floating window.
 
 Why repeat a lookup inside one Lisp call? A switch can run other code. That code can close a window. Generix can reuse the same surface entry for a new occupant. A saved ID gives the second lookup something independent to compare against. [[windows#inventory|Try the inventory]] again after the move. The Activity should have changed while the ID and your date survived.
+
+### Predict the next Activity {#handoff}
+
+You left [[diffusion-studio#repeat|Diffusion Studio]] in DEV. The File Browser is now on WEB. You choose **Send to Diffusion** on a PNG. Which of those windows should move? Should the renderer start?
+
+Check your prediction against {file:generix/tests/test-diffusion-studio.lisp}. The test uses a local mock and activates the actual button from the preview. The desktop follows Studio back to DEV. Its window gets focus. Studio chooses **img2img** and takes the filename. Neither window has to move. The render queue and gallery keep their old lengths. A test that looks only at the filename would miss the original bug. It was possible to set the right image in a hidden window.
+
+That gives you a useful way to review the next application. The session knows how to reveal the single live window. The application knows what **Send** means. In {file:generix/tests/test-studio-reveal.lisp} you can see which part we can test in exactly the same way for [[llm-studio|LLM Studio]], [[hacker-news|Hacker News]], [[services|Service Manager]] and [[generations|Epoch]]. The test even calls the opener while the session is unavailable. If that clears the application's cached window, the next call can create an unwanted second copy.
 
 ### Where a useful distinction disappears {#identity}
 
