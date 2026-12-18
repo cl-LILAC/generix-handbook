@@ -445,17 +445,25 @@ function render() {
   const end = el("nav",null,"next");
   end.setAttribute("aria-label","Read on");
   for (const direction of [-1,1]) {
-    const other=pages[chapterIndex+direction];
+    const other=allPages[allPages.indexOf(page)+direction];
     if (!other) continue;
     const a=link(null,"#"+other.id);
     a.rel = direction===1 ? "next" : "prev";
-    a.append(el("span",direction===1?"Next →":"← Previous","caps"),other.label);
+    const label=other.volume!==page.volume?volumes.get(other.volume).label:
+      (direction===1?"Next":"Previous");
+    a.append(el("span",direction===1?label+" →":"← "+label,"caps"),other.label);
     end.append(a);
   }
   const footer=el("div",null,"footer");
   footer.append(el("span",p.verified?"Checked "+p.verified:"No recorded check"),el("span",p.status+" · "+number(chapterIndex)+"/"+pages.length));
   article.append(end,footer);
   navigation($("#page-list"));
+  const toc=$(".left"), active=$('#page-list [aria-current="page"]');
+  if (toc.clientHeight && active) {
+    const y=active.getBoundingClientRect().top-toc.getBoundingClientRect().top;
+    if (chapterIndex===0) toc.scrollTop=0;
+    else if (y<0 || y+active.offsetHeight>toc.clientHeight) toc.scrollTop+=y-toc.clientHeight/2;
+  }
   applyDepth(depth);
 }
 
@@ -796,9 +804,12 @@ function applyDepth(level) {
     button(labels[next.level]+"  ↓",()=>navigate("#"+page.id+"#"+next.slug)));
   updateProgress();
 }
-function updateProgress() {
+function currentSection() {
   const top=$("header").offsetHeight+52;
-  const current=sections.filter(s=>s.level<=depth && s.node.getBoundingClientRect().top<=top).at(-1);
+  return sections.filter(s=>s.level<=depth && s.node.getBoundingClientRect().top<=top).at(-1);
+}
+function updateProgress() {
+  const current=currentSection();
   for (const a of $$(".rail a")) {
     if (a.dataset.section===current?.slug) a.setAttribute("aria-current","location");
     else a.removeAttribute("aria-current");
@@ -863,6 +874,69 @@ document.addEventListener("click",e=>{
   }
 });
 $("#back-top").onclick=()=>navigate("#"+page.id);
+
+// Remember only explicit choices. Never persist a search term or a file path.
+const bookmarkKey="generix-places/"+[...volumes.keys()].join("+");
+let places=[], persistent=true;
+try {
+  const stored=JSON.parse(localStorage.getItem(bookmarkKey)||"[]");
+  if (Array.isArray(stored)) places=stored.filter(v=>allPages.some(p=>p.id===v?.id) &&
+    typeof v.slug==="string" && /^[a-z0-9-]*$/.test(v.slug) && typeof v.title==="string");
+} catch { persistent=false; }
+function savePlaces() {
+  try {
+    if (places.length) localStorage.setItem(bookmarkKey,JSON.stringify(places));
+    else localStorage.removeItem(bookmarkKey);
+    persistent=true;
+  } catch { persistent=false; }
+}
+$("#guide").onclick=()=>{
+  const current=currentSection(), slug=current?.slug||"";
+  const title=page.label+(current?" · "+current.text:"");
+  openDialog("Reading guide");
+  const saved=el("div");
+  function drawPlaces() {
+    const exists=places.some(v=>v.id===page.id && v.slug===slug);
+    const save=button(exists?"Bookmarked":"Bookmark this place",()=>{
+      places.unshift({id:page.id,slug,title});
+      savePlaces();
+      drawPlaces();
+    },"remember");
+    save.disabled=exists;
+    saved.replaceChildren(el("p",title),save);
+    const message=el("p",persistent?"Bookmarks stay in this browser for this file.":
+      "Browser storage is unavailable. Bookmarks last until this tab reloads.","hint");
+    message.setAttribute("role","status");
+    saved.append(message);
+    for (const place of places) {
+      const row=el("div",null,"place");
+      const remove=button("Remove",()=>{
+        places=places.filter(p=>p!==place);
+        savePlaces();
+        drawPlaces();
+      });
+      remove.setAttribute("aria-label","Remove bookmark for "+place.title);
+      row.append(link(place.title,"#"+place.id+(place.slug?"#"+place.slug:"")),remove);
+      saved.append(row);
+    }
+  }
+  drawPlaces();
+  details.append(saved);
+  if (book.routes.length) {
+    details.append(el("h3","Read by question"));
+    const list=el("ul",null,"route-list");
+    for (const route of book.routes) {
+      const row=el("li");
+      row.append(el("b",route.question));
+      route.chapters.forEach((id,i)=>{
+        if (i) row.append(" → ");
+        row.append(link(allPages.find(p=>p.id===id).label,"#"+id));
+      });
+      list.append(row);
+    }
+    details.append(list);
+  }
+};
 $("#contents").onclick=()=>{
   openDialog("Contents");
   const books=el("nav",null,"shelf");

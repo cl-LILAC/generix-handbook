@@ -30,6 +30,7 @@
   h3 { font-size: 12pt; margin-top: 5mm; }
   h2.layer { margin-top: 7mm; color: #563f96; border-color: #d4c8ea; }
   .lead { color: #504660; font-size: 12.5pt; }
+  #guide .route { font-size: 10.4pt; margin-bottom: .68em; line-height: 1.45; }
   .eyebrow, .group { color: #126057; }
   .eyebrow { margin-top: 0; border-top: .5mm solid #126057; padding-top: 4mm; }
   section:nth-child(n+2) > .eyebrow { break-before: avoid; }

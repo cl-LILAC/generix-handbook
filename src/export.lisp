@@ -76,6 +76,7 @@
     (when (intersection '("editor" "nyxt" "attention" "services") ids :test #'equal)
       (load (at-root "src/lessons.lisp"))))
   (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
+        :routes (reading-routes pages)
         :recordings (when (find-package :generix-handbook.lessons)
                       (uiop:symbol-call :generix-handbook.lessons :recordings (mapcar #'page-id pages)))
         :volumes (coerce (loop for v in *volumes*

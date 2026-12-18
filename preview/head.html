@@ -45,6 +45,15 @@ header{position:sticky;z-index:5;top:0;border-bottom:1px solid var(--rule);backg
 .tools kbd{box-shadow:none;color:var(--muted);font:14px/1.15 var(--mono);padding:1px 5px;border:1px solid var(--rule);border-radius:4px}
 #contents{display:none}
 .tools #index svg{display:none}
+.tools #guide svg{color:var(--accent)}
+.route-list{margin:0;padding:0;list-style:none}
+.route-list li,.place{padding:12px 0;border-bottom:1px solid var(--rule);font:15px/1.65 var(--sans)}
+.route-list b{display:block;font-weight:650}
+.route-list a,.place a{color:var(--accent)}
+.place{display:flex;gap:14px;justify-content:space-between;align-items:baseline}
+.place button{font-size:13px;color:var(--rail)}
+.remember{display:block;padding:9px 14px;border-radius:6px;background:var(--accent);color:white;font-weight:600}
+.remember:disabled{color:var(--sea);background:var(--light);cursor:default}
 main{align-items:start;padding-top:42px}
 aside{position:sticky;top:calc(var(--head) + 24px);max-height:calc(100dvh - var(--head) - 45px);overflow:auto;scrollbar-width:thin;scrollbar-color:#cbc5d9 transparent}
 .caps,.volume,.chapter-id,.file-head,.caption,.figure-head,.footer,.marker,.pill,.meta{font:600 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.15px;color:var(--muted)}
@@ -232,7 +241,8 @@ dialog.find{width:min(685px,94vw)}
 mark{background:#ffe3a3}
 @media(max-width:1210px){
  .top,main{grid-template-columns:210px minmax(0,1fr);column-gap:36px}
- .top{grid-template-columns:210px 1fr 167px}
+ .top{grid-template-columns:210px 1fr 203px}
+ .tools #guide .long{display:none}
  .right{display:none}
  article{max-width:790px;margin:0 auto;width:100%}
 }
@@ -244,7 +254,7 @@ mark{background:#ffe3a3}
  .tools kbd,.tools .long{display:none}
  .tools #index svg{display:block}
 }
-@media(max-width:760px){
+@media(max-width:835px){
  :root{--head:104px;--margin:20px}
  .top{grid-template-columns:1fr auto;grid-template-rows:52px 48px;column-gap:5px;min-height:103px}
  .brand{font-size:16px;gap:7px}
@@ -269,7 +279,7 @@ mark{background:#ffe3a3}
  dialog h2{font-size:25px}
 }
 @media(max-width:520px){.tools #contents span{display:none}.query{grid-template-columns:minmax(0,1fr)}#results{max-height:43dvh}.tools{gap:12px}}
-@media(max-width:370px){.switch button{font-size:11px}}
+@media(max-width:370px){.switch button{font-size:11px}.tools{gap:8px}.brand{font-size:14px}.brand svg{width:25px}}
 @media print{aside,header,.step,.next,.expand,.options,.sample button,.figure-head nav,.lab input{display:none}main{display:block;padding:0}pre{white-space:pre-wrap;max-height:none;overflow-wrap:anywhere}figure,.sample{break-inside:avoid}.sample,pre,pre span{background:white!important;color:black!important}}
 </style>
 </head>
@@ -286,6 +296,7 @@ mark{background:#ffe3a3}
   <button data-level="designer" title="Show the whole chapter, including design">System designer</button>
  </nav>
  <div class="tools">
+  <button id="guide" aria-label="Reading guide and bookmarks" title="Reading guide and bookmarks"><svg width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linejoin="round" d="M2 2h12v16l-6-4-6 4z"/></svg><span class="long">Guide</span></button>
   <button id="index" aria-label="Reference index" title="Find a stock command, setting or other declaration"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.65" stroke-linecap="round" d="M2 3h1m4 0h11M2 8h1m4 0h11M2 13h1m4 0h11M2 18h1m4 0h7"/></svg><span class="long">Index</span></button>
   <button id="contents" aria-label="Contents"><svg width="19" height="17" viewBox="0 0 19 17" aria-hidden="true"><path stroke="currentColor" stroke-width="1.7" d="M0 2h19M0 8h19M0 14h19"/></svg><span>Contents</span></button>
   <button id="search" aria-label="Search all chapters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span class="long">Search</span><kbd>/</kbd></button>

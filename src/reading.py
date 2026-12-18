@@ -223,7 +223,7 @@ class Reading:
 
     def route(self, label, steps):
         jumps = []
-        for pid in steps.split():
+        for pid in steps:
             p = next(ch for ch in self.chapters if ch['id'] == pid)
             jumps.append(a(self.url('ch-' + pid), f'{self.numbers[pid]} {esc(p["label"])}'))
         return f'<p class="route"><strong>{esc(label)}</strong><br />' + ' → '.join(jumps) + '</p>'
@@ -235,12 +235,8 @@ class Reading:
         yield '<p>Each chapter follows one problem through three views. Try the first part at the desktop. '
         yield ('<strong>Under the hood</strong> takes you into the running Lisp image. '
                '<strong>System design</strong> asks who owns the state and what happens when the owners disagree.</p>')
-        yield self.route('How do I put a shortcut back?', 'first-steps bindings settings')
-        yield self.route('Can I change this without restarting?', 'live-lisp workbench repl lifetimes')
-        yield self.route('Did the server keep my work?', 'side2 cl-side2 notes attention')
-        yield self.route('Which changes survive a reboot?', 'epoch generations services recovery')
-        yield self.route('How did that window get drawn?', 'architecture ui-toolkit compositor colophon')
-        yield self.route('What changed on the cartridge?', 'chroma studio-frame chroma-cartridge studio-live')
+        for route in self.d['routes']:
+            yield self.route(route['question'], route['chapters'])
         yield ('<p class="alert">Use sample data. A practice window still runs with your permissions. '
                'Use the inner λ menu. The host can take Super shortcuts. '
                'Read each example before trying it.</p>')

@@ -134,6 +134,22 @@ try {
   await check("$('.lab output').textContent.includes('12 UP') && $('.lab output').textContent.includes('PID present')");
   await expr("$$('.lab button')[3].click()");
   await check("$('.lab output').textContent.includes('stopped') && $('.lab output').textContent.includes('0 FAIL')");
+  await go("ownership");
+  await check("$('.next a[rel=next]').hash==='#workbench'");
+  await go("workbench");
+  await check("$('.next a[rel=prev]').hash==='#ownership'");
+  await go("nyxt#excerpt");
+  await expr("$('#guide').click(); $('.remember').click()");
+  await check("$('.place a').hash==='#nyxt#excerpt' && $$('.route-list li').length===book.routes.length");
+  await expr("$('#close').click()");
+  await go("first-steps");
+  await send("Page.reload");
+  await waitFor("document.querySelector('#chapter h1') && page.id==='first-steps' && places.length===1");
+  await expr("$('#guide').click();$('.place a').click()");
+  await waitFor("page.id==='nyxt' && !dialog.open && location.hash==='#nyxt#excerpt'");
+  await expr("$('#guide').click(); $('.place button').click()");
+  await check("!$('.place') && !localStorage.getItem(bookmarkKey)");
+  await expr("$('#close').click()");
   await go("live-lisp#binding");
   await expr("$('#materials button').click()");
   await check("dialog.open && $('#details pre').textContent===files.get('late-binding.lisp')");
@@ -237,8 +253,15 @@ try {
   await expr("$('#results a[href^=\"#ownership#line-\"]').click()");
   await waitFor("page.id==='ownership' && !dialog.open");
   const ids = await expr("allPages.map(p=>p.id)");
+  for (const width of [1210,1060,971,850,836,835,760,521,520,375,348]) {
+    await size(width,820);
+    await check("document.documentElement.scrollWidth<=innerWidth && $('#search').getBoundingClientRect().right<=innerWidth");
+  }
   for (const width of [1340,1211,970,768,380,320]) {
     await size(width,820);
+    await expr("$('#guide').click()");
+    await check("dialog.open && dialog.scrollWidth<=dialog.clientWidth+1 && $('.route-list')");
+    await expr("$('#close').click()");
     await expr("$('#index').click(); $('#scope').value='protocol'; $('#scope').onchange()");
     await check("dialog.scrollWidth<=dialog.clientWidth+1 && $('#results').scrollWidth<=$('#results').clientWidth+1");
     await expr("$('.catalog-hit').click()");

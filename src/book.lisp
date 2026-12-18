@@ -49,6 +49,24 @@
 (defun volume-by-id (id)
   (find id *volumes* :key (lambda (v) (getf v :id)) :test #'equal))
 
+(defparameter *reading-routes*
+  '(("How do I put a shortcut back?" "first-steps" "bindings" "settings")
+    ("Can I change this without restarting?" "live-lisp" "workbench" "repl" "lifetimes")
+    ("Which copy did I change?" "files" "editor" "notes" "notes-mcp")
+    ("Which decisions belong to the server?" "side2" "cl-side2" "terminals" "attention")
+    ("Which changes survive a reboot?" "epoch" "generations" "services" "recovery")
+    ("How did that window get drawn?" "architecture" "ui-toolkit" "compositor" "colophon")
+    ("What changed on the cartridge?" "chroma" "studio-frame" "chroma-cartridge" "studio-live")))
+
+(defun reading-routes (pages)
+  (coerce
+   (loop for (question . chapters) in *reading-routes*
+         for complete = (every (lambda (id) (find id pages :key #'page-id :test #'equal)) chapters)
+         when complete collect (list :question question :chapters (coerce chapters 'vector))
+         when (and (full-edition-p pages) (not complete))
+           do (error "Incomplete reading route for ~A" question))
+   'vector))
+
 (defun volume-pages (volume pages)
   (remove-if-not (lambda (p) (equal (getf volume :id) (getf p :volume))) pages))
 
