@@ -1,0 +1,128 @@
+---
+id: terminal-read
+title: "Did the command finish?"
+label: "Reading a terminal"
+precis: "Recover 91 missing rows and catch a successful wait while the program is still blocked."
+type: task
+reader: both
+status: draft
+part: agents
+order: 43
+covers:
+  - cli:side2d ctl term-list
+  - cli:side2d ctl term-new
+  - cli:side2d ctl read
+  - cli:side2d ctl wait
+  - cli:side2d ctl send
+  - cli:side2d ctl report-agent
+  - cli:side2d ctl buf-list
+  - cli:side2d ctl recover-sessions
+  - presentation:side2-terminal
+  - sym:side2-terminal-screen-text
+  - sym:side2-terminal-row-text
+  - sym:side2-terminal-transcript-entries
+  - file:generix/apps/side2/side2-ui.lisp
+  - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:cl-side2/src/client.lisp
+  - file:side2d/tools/side2ctl.cpp
+  - file:side2d/daemon/terminal.cpp
+  - file:side2d/daemon/server.cpp
+  - file:side2d/daemon/agent_status.cpp
+verified: "2026-12-18 generix@023ee1c cl-side2@227b01d side2d@4ffd5c9"
+---
+
+# Did the command finish?
+
+A job checked 530 parts. Part 500 is the one you care about. You ask SIDE2 for the last 500 lines and find part 416 immediately followed by 508. The screen ends with `phase=failed`. Your script waited for the session and got a return code of zero.
+
+Would you send the job again? In this case the original process is **still waiting for input**. Part 500 is still in memory too. Asking for fewer lines will bring it back.
+
+## Check before typing {#evidence}
+
+Start with [[side2#find|the host and session number]]. A tab title can change while you are looking at it. A number from one daemon can name a different process on another. Keep terminal contents private. The examples below use invented output.
+
+**After a restart**, check for [[terminals#recovery|a pending recovery]] before opening the terminal. Even {cli:side2d ctl read} can start a replacement process. On the intended host, {cli:side2d ctl recover-sessions} with `--status` asks for a dry run. Keep that flag. This inquiry uses the local v2 WebSocket. With custom sockets, supply its path with `--ws-socket` in the recovery arguments and verify it belongs to the same daemon as your control socket. If you can't establish that, stop.
+
+For an already attached {presentation:side2-terminal|terminal} in Mission Control, use **FOLLOW TAIL** to see the bottom. Check whether the program is asking a question. An agent's **CHAT** can show a tool call without the program's last screen. An ordinary shell can have a full screen and no conversation at all.
+
+For the rest of this chapter imagine session 41 on a known practice daemon. Read these as examples on paper. The [[command-lines|control client]] takes the socket path before the verb. The script below supplies its own path and discovers its own number.
+
+```text
+side2d ctl --socket PATH term-list
+41 80x24 running
+
+side2d ctl --socket PATH wait 41 --timeout 0
+blocked    source=handbook    detail=
+```
+
+{cli:side2d ctl term-list} says the terminal's process is alive. If you typed a command at a shell prompt, the shell itself can stay alive long after the command returns. {cli:side2d ctl wait} already found a state it accepts. **Read the first word.** Idle, blocked and exited all count. A timeout returns 124. With a zero timeout this just means the initial check found no qualifying report. Neither zero nor 124 tells you how the job ended.
+
+Before retrying a real job, look for a completion record from that particular run. For a build, check the job ID, final status and the artifact for the expected revision. If the only evidence is a quiet terminal, preserve what you can see and ask the operator before sending input. Even a newline can accept a default.
+
+## Recover part 500 {#gap}
+
+You can run the case from a Handbook checkout with Python 3 and a built `../side2d/build/side2d`. Set `SIDE2D` to the full binary path for another checkout. The script creates a temporary home, empty fleet and private Unix sockets. Its only terminal runs a small shell script. It needs no agent or desktop.
+
+```sh
+python3 tests/terminal-read.py
+```
+
+The shell prints 530 numbered rows, then one progress row and waits. Here is what four reads of that stationary 80-column screen give us. Every answer also ends in `phase=failed`.
+
+| Arguments after the socket | Numbered parts returned |
+|---|---|
+| `read 41` | 508 through 530 |
+| `read 41 --lines 2` | 506 through 530 |
+| `read 41 --lines 500` | 008 through 416, then 508 through 530 |
+| `read 41 --lines 91` | 417 through 530 |
+
+The number after `--lines` asks for **extra rows above the screen**. In our last read 91 is just enough to bridge the gap. If all you wanted was part 500, eight extra rows would do it.
+
+The script then checks the blocked state and releases the shell. Look for zero from both waits, first for `blocked` and then for `exited`. The shell prints `result=7` and exits with code 7. The second zero belongs to the reader.
+
+## Under the hood
+
+### Find the missing interval {#rows}
+
+Follow `cmd == "read"` in {file:side2d/tools/side2ctl.cpp}. The client asks for a frame using `TerminalAttach` with no previous generation. In {file:side2d/daemon/server.cpp} a missing terminal ID takes a detour through `recover_pending_session`. That's the reason for the recovery check. With a live session, `Terminal::attach` in {file:side2d/daemon/terminal.cpp} returns the full screen for this request.
+
+The last row holds the progress field. That leaves 23 rows for numbered parts, so 507 have scrolled off. For a positive line count the client makes a tiny history request to learn the total, then asks once for the requested range. The starting index for 500 rows is `507 − 500 = 7`. History starts at zero. The first part we get is 008.
+
+Now read `Terminal::history`. Each reply is limited to `floor(32768 / columns)` rows. Try the calculation in the Listener. The second value tells you how many cells remain after allocating whole rows.
+
+```lisp
+(multiple-value-list (floor 32768 80))
+```
+
+Expect `(409 48)`. Count 409 rows starting with part 008 and you finish at 416. The client prints them, then prints the screen it collected earlier. A busy program can even scroll a screen row into history between those requests. There is no second page request or gap marker. Increasing the width to 120 would lower the limit to 273. Resizing can also reflow the actual text. Leave the geometry alone while comparing reads.
+
+There is one detail even a perfect pager couldn't recover. Find this line in the fixture.
+
+```sh
+printf 'phase=queued\rphase=failed'
+```
+
+The carriage return moved the cursor back to the first column. The new text occupied the same cells. Only the final value reaches our snapshot. `row_plain` also drops trailing spaces. If you need a record of every transition, record it where the program emits it.
+
+### Which copy did I put in Workbench? {#copies}
+
+In an attached SIDE2 terminal, `Ctrl+Shift+E` asks for Copy Mode. **Open Workbench first** if you want the stock action to create a buffer there. With no live Workbench window it can copy the screen to the desktop clipboard instead. Try it only on harmless text.
+
+Follow {sym:side2-terminal-screen-text} in {file:generix/apps/side2/side2-ui.lisp}. It asks {sym:side2-terminal-row-text} for each visible row of the client grid and removes trailing blank lines. The default handler creates a local Editor buffer named `*side2-copy: …*`. New output won't update it. {cli:side2d ctl buf-list} enumerates the daemon's file buffers. That list can be empty while you read this copy in Workbench.
+
+**CHAT** follows another path. Find `%sync-chat-watch-ext` in {file:generix/apps/side2/side2-ui-ext.lisp}. It can show cached entries before the subscription replies. {sym:side2-terminal-transcript-entries} in {file:generix/apps/side2/side2-cl-backend.lisp} reads the Lisp client's ordered conversation. In {file:cl-side2/src/client.lisp}, `%trim-transcript` limits that cache to 600 entries and also honors the lower bound supplied by the server. A revised tool result can replace an entry with the same UID. Counting conversation entries won't locate a row in scrollback.
+
+## System design
+
+### What should an automation wait for? {#receipt}
+
+The fixture uses {cli:side2d ctl term-new} to start a single program directly. As in [[two-writers#run|the tab experiment]], terminal sessions and workspace panes can exist independently. Here we have a process without adding a tab.
+
+The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/daemon/agent_status.cpp}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
+
+Back in `side2ctl.cpp`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again just after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
+
+The fixture checks that {cli:side2d ctl send} with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
+
+For a build runner I'd give each invocation a fresh ID. Have the runner save the exit status and artifact identity under that ID after finishing. Then a reader can distinguish a missing finish record, a completed failure and a successful result from a previous run. A terminal gives you a way to investigate all three.
