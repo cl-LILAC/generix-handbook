@@ -21,6 +21,16 @@ covers:
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-chat-ui.lisp
   - file:cl-side2/src/client.lisp
+  - presentation:side2-space
+  - presentation:side2-tab
+  - presentation:side2-pane
+  - cmd:select-side2-shell
+  - cmd:add-side2-shell
+  - presentation:side2-prompt
+  - presentation:side2-agent
+  - cmd:side2-answer-prompt
+  - cmd:side2-cancel-prompt
+  - file:generix/apps/side2/side2-cl-backend.lisp
 verified: "2026-12-18 generix@bb92f7f cl-side2@227b01d"
 ---
 
@@ -62,6 +72,8 @@ Read the `@endpoint` on the prompt row and approval heading. Imagine two machine
 
 The views navigate a common set of Lisp objects. In {file:generix/apps/side2/side2-client.lisp} start at `side2-daemon-active-space`. Follow `side2-space-active-tab`, then `side2-tab-active-pane`. A pane is a place in the tab's ordered layout. A terminal pane refers to a session. An editor pane can refer to a buffer. The active pane helper even falls back to the first pane. Check `side2-tab-active-session-id` before assuming there's a terminal to address.
 
+Read the Inspector for a {presentation:side2-space} from the top down. The directory belongs to the Space. Its {presentation:side2-tab} links lead to lists of panes. On a {presentation:side2-pane}, look for the kind and the terminal or buffer link. Stop at the action buttons. **SELECT SHELL** runs {cmd:select-side2-shell} on that pane. **+ SHELL** runs {cmd:add-side2-shell} on its **tab**. That explains why the same add button appears one level up.
+
 ### Why Add can succeed halfway {#receipt}
 
 Follow `side2-commit-add-dialog` in {file:generix/apps/side2/side2-dialogs.lisp}. The panel captures the daemon, workspace revision and target objects. Submit checks them again. For **SPACE**, a successful create with a resolved space object leads to selection and a separate tab creation. For a fresh shell tab, `side2-create-tab` delegates to `create-shell-tab` in {file:cl-side2/src/client.lisp}. An existing terminal can instead be placed in a tab by ID.
@@ -72,7 +84,9 @@ A workspace mutation and its readback have separate replies. `%workspace-edit` i
 
 ### Two sessions numbered 41
 
-The approval bar in `refresh-moshi-chat-prompt-bar` in {file:generix/apps/side2/side2-chat-ui.lisp} builds buttons around a particular prompt. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It sends the captured prompt and a zero-based choice, or a cancellation for a negative index. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
+The approval bar in `refresh-moshi-chat-prompt-bar` in {file:generix/apps/side2/side2-chat-ui.lisp} builds buttons around a particular prompt. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It checks that the captured {presentation:side2-prompt} is still the current one. A prompt can link back to its {presentation:side2-agent}. The question itself is the object that takes the answer. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
+
+For example, the Inspector labels the first option **[1]**. Its button invokes {cmd:side2-answer-prompt} with index `0`. Dismissing from the card uses {cmd:side2-cancel-prompt}, which passes `-1`. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-send-prompt-answer` checks the connection, live daemon, membership, open state and option range. It sends the question ID and epoch with the choice or cancellation. **Answer sent to side2d** can still mean `:answering`. An error reply can return the question to `:open`.
 
 Here's a test for that view. Put session 41 on each of two daemons and open a question only on the first. View the second. The bar should be empty. Now open a question there too, even using the same prompt number. The second question alone belongs in the bar. Compare the lookup with `%terminal-has-open-prompt-p` in {file:generix/apps/side2/side2-ui-ext.lisp}. A search by session number needs a daemon boundary, as in [[fleet#identity|a terminal grid lookup]].
 

@@ -22,6 +22,17 @@ covers:
   - file:generix/apps/agent-bus/bus.lisp
   - file:generix/apps/agent-bus/bus-ui.lisp
   - file:generix/apps/agent-bus/merge-master.lisp
+  - presentation:bus-agent
+  - presentation:merge-train-entry
+  - presentation:worktree-info
+  - cmd:open-side2-mission-control
+  - presentation:worktree-overlap
+  - mcp:merge_queue_status
+  - mcp:merge_queue_reorder
+  - mcp:bus_list_events
+  - presentation:bus-tool
+  - presentation:bus-event
+  - mcp:bus_post_event
 verified: "2026-12-18 generix@bb92f7f"
 ---
 
@@ -35,9 +46,13 @@ Now show them each other's windows.
 
 Press `Ctrl+9` in Workbench to enter {mode:agent-bus}. You can also invoke {cmd:open-agent-bus}. Start by looking. The controls on this screen can change real Git checkouts.
 
-- **Agents & Sessions** is a roster. Entries can come from explicit registration or a local process scan. Use **Inspect Object** for details. An agent's description of its progress and Git's view of its branch can disagree.
+- **Agents & Sessions** is a roster. Entries can come from explicit registration or a local process scan. Use **Inspect Object** to read the selected {presentation:bus-agent}. An agent's description of its progress and Git's view of its branch can disagree.
 - **Merge Train** is an ordered queue with worktrees and paths below it. A worktree is a separate checkout of the same repository. Read the repository and branch before interpreting the numbers. Select a row to see its worktree, gate and note. **Inspect Worktree** is useful when a shortened pathname looks ambiguous.
 - **MCP Bus & Tap** shows tools and recent events. You can look here without starting a server. The tap is a bounded history in the running image. Clearing it removes evidence for other readers of that image too.
+
+Try this on paper. Lee has two entries in the train, `labels` first and `icons` second. The roster row says `icons`. Where will **Jump to Merge Train** take you? Expect `icons` if the repository and agent ID also agree. Now give Lee a second `icons` entry in that repository. The jump clears the selection and reports the ambiguity. Check the {presentation:merge-train-entry} ID and compare its checkout path with the {presentation:worktree-info} record before selecting one manually.
+
+The jump compares the recorded repository, agent ID and branch exactly. Even two paths to the same repository can fail to match. **Open SIDE2** invokes {cmd:open-side2-mission-control} without choosing a session. Check the endpoint and session there before typing.
 
 **Refresh** asks for a new process and Git scan. If two branches have edited the same file, look for it among the reported conflicts. A file on this list can have a clean automatic merge. Clicking its name opens a file resolved against the repository checkout, with a fallback to the Generix source tree. Check the full path in Editor before changing it. You may be looking at a third copy.
 
@@ -61,22 +76,32 @@ The cells in this example are ASCII characters. A real panel also has to measure
 
 ### Why did a clean file light up? {#overlap}
 
-Start with {sym:scan-repo-worktrees} in {file:generix/apps/agent-bus/merge-master.lisp}. Git identifies the checkouts, including branches with spaces in their paths. For a branch, `measure-tree` combines two sets.
+Start with {sym:scan-repo-worktrees} in {file:generix/apps/agent-bus/merge-master.lisp}. Git identifies the checkouts, including checkout paths with spaces. For a branch, `measure-tree` combines two sets.
 
 1. Paths committed since the common ancestor with local `main`. Read `main...HEAD` as a comparison starting at that ancestor.
 2. Current working changes from Git status, including untracked paths that Git reports.
 
-The dirty count only measures the second set. `compute-worktree-overlaps` groups the union by path and keeps paths with multiple owners. It doesn't parse Lisp, compare line ranges or consult the remote server. A change to a function and a change to its caller can be in separate files and escape this check entirely. In the exercise, move the caption into its own file in both branches. Predict which warning vanishes and which test still fails.
+The dirty count only measures the second set. `compute-worktree-overlaps` groups the union by path and keeps paths with multiple owners. Each {presentation:worktree-overlap} connects one such path to its owners. It doesn't parse Lisp, compare line ranges or consult the remote server. A change to a function and a change to its caller can be in separate files and escape this check entirely. In the exercise, move the caption into its own file in both branches. Predict which warning vanishes and which test still fails.
 
 The same records go to the Workbench and to {mcp:merge_scan_worktrees} and {mcp:merge_overlaps}. The UI in {file:generix/apps/agent-bus/bus-ui.lisp} can also construct rows from stored queue information when a fresh overlap list isn't available. A row is a reason to investigate.
 
 ### What a claim reserves {#claim}
 
-{mcp:merge_queue_enqueue} adds a checkout to the queue. {mcp:merge_queue_claim} calls {sym:merge-queue-claim-next}. **Claim Next** takes the first eligible queued entry for the repository, regardless of which row you're inspecting. A held or blocked entry waits. The claim can even be for someone else's branch. Check the returned entry before doing work.
+{mcp:merge_queue_status} reads all trains unless you specify a repository. {mcp:merge_queue_enqueue} adds a checkout to the queue. {mcp:merge_queue_claim} calls {sym:merge-queue-claim-next}. **Claim Next** takes the first eligible queued entry for the repository, regardless of which row you're inspecting. A held or blocked entry waits. The claim can even be for someone else's branch. Check the returned entry before doing work.
+
+Suppose Ada puts `compact` on hold so Bo can go first. The `hold` action of {mcp:merge_queue_reorder} **toggles** an eligible entry. One request takes `QUEUED` to `HELD`. A second takes it back to `QUEUED`. If the first reply goes missing, check the entry ID and current state before retrying. Repeating a request here can undo exactly the change you wanted.
 
 The default store lives at `~/.local/share/generix/merge-trains.sexp`. A Lisp mutex orders access inside an image. A companion lock file coordinates the short read, change and rename operation between images sharing that store. Paths through linked checkouts resolve back to the same repository. The example claims from the root checkout and shows a second claim through the other path failing.
 
 `ACTIVE`, `REBASING` and `TESTING` occupy the slot. `READY` does **not**. A successful {sym:merge-queue-rebase-entry} sets the status to ready. {mcp:merge_queue_release} can report status and a note. Neither a status nor an agent name stops someone outside the train from moving a branch.
+
+### What can the tap prove?
+
+On paper, start with a single event, “Ada finished”. Predict the newest event returned by {mcp:bus_list_events} with `limit` set to `1`. Assume an otherwise quiet image.
+
+Follow `call-tool` in {file:generix/apps/agent-bus/bus.lisp}. After argument validation it increments the {presentation:bus-tool} call count and posts a {presentation:bus-event} **before** running the handler. The reader sees its own call. A limit of two would also give you Ada's event. Other callers can intervene and the image retains only the newest 512 entries.
+
+Use **Inspect Event** to follow a lead. A handler can fail after the call is recorded. A client can even post an event of kind `tool-call` through {mcp:bus_post_event}. To establish that a merge happened, compare the actual commit on `main` with the tip you tested.
 
 ## System design
 

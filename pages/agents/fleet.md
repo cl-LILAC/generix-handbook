@@ -18,6 +18,14 @@ covers:
   - file:side2d/daemon/server.cpp
   - file:side2d/daemon/fleet.cpp
   - file:cl-side2/src/client.lisp
+  - presentation:side2-endpoint
+  - presentation:side2-daemon
+  - cmd:side2-refresh
+  - cmd:side2-reconnect
+  - presentation:side2-fleet-endpoint
+  - cmd:reconnect-side2-host
+  - cmd:disconnect-side2-host
+  - presentation:side2-forwarded-endpoint
 verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9 cl-side2@227b01d"
 ---
 
@@ -64,6 +72,10 @@ In {file:generix/apps/side2/side2-ui-ext.lisp}, `%host-state-ext` chooses a shor
 `%add-host-ext` checks for a primary fleet endpoint. With one available, **+ ADD HOST** asks it to register or update a peer and connect automatically. A name like `user@lab` yields peer ID `lab`. Changing the user can update the same peer. Without a primary, the fallback asks Generix to manage an SSH tunnel. Adding a host changes connectivity and can change saved configuration.
 
 The shared library can represent many hosts in one client. Generix takes another approach. `side2-connect-fleet-peer` in {file:generix/apps/side2/side2-client.lisp} gives each connected peer its own endpoint using the **parent's socket path**. `%connect-cl-side2-endpoint` supplies `:target-peer` to a dedicated client. Requests carry a `host` field. In {file:cl-side2/src/client.lisp}, `%reduce-welcome` skips the hub's local workspace and sessions for a targeted connection. Follow-up requests fetch the target's state. A filter also keeps ordinary events from other peers out.
+
+`side2-fleet-peers` returns peer records. The earlier `mapcar` extracted a state from each one. To see what you can actually reconnect, read the Inspector for a {presentation:side2-endpoint}. The endpoint describes the route. Follow its {presentation:side2-daemon} link for workspace revision, terminals and open prompt counts. **RESNAPSHOT** requests fresh data through {cmd:side2-refresh}. **RECONNECT NOW** uses {cmd:side2-reconnect} to restart the connection and can start a dead managed tunnel.
+
+Read the extra controls at the bottom before deciding on a repair. A {presentation:side2-fleet-endpoint} adds **RECONNECT PEER** and **REMOVE PEER**. The first uses {cmd:reconnect-side2-host} and can ask the hub to reconnect upstream. The second uses {cmd:disconnect-side2-host} and can affect everyone using that peer. A managed {presentation:side2-forwarded-endpoint} instead shows the SSH host, tunnel state and controls for that forward. Leave these buttons untouched during diagnosis.
 
 ### Two hosts both have session 41 {#identity}
 
