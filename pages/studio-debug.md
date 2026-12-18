@@ -1,0 +1,122 @@
+---
+id: studio-debug
+title: "Catch the knight before he moves"
+label: "Breaks and rewind"
+precis: "Catch a write, break on the next instruction and replay the turn from a saved state."
+type: task
+reader: both
+status: draft
+part: apps
+order: 80
+covers:
+  - sym:gbc-add-watchpoint
+  - sym:gbc-add-breakpoint
+  - sym:gbc-rewind-step-back
+  - sym:gbc-rewind-push
+  - sym:gbc-save-state
+  - file:generix/apps/gbc-studio/gamepad-rewind.lisp
+requires: [libsameboy]
+verified: "2026-12-17 generix@1cf91a4"
+---
+
+# Catch the knight before he moves
+
+Suppose you hold Right and the knight stands still. Has the game already decided to ignore you, or is there still time to change its mind?
+
+We’ll stop Slime Arena after it counts a new turn, watch the CPU enter the routine that reads the buttons, then choose a direction. We’ll play that same turn again without pressing a key. The two endings tell us when the game made its decision.
+
+## Establish a starting point
+
+Use a fresh session of CHROMA Studio for this exercise. You’ll need the SameBoy emulator, an unused save slot and an empty list of debugger stops. **CLEAR ALL** removes every breakpoint and watchpoint. **S0** replaces any state in slot zero. If you have work in progress, use a separate machine or finish that work first.
+
+1. Choose **OPEN** → **CHROMA** → **Slime Arena** → **LOAD**. Press **RUN** if needed and let the four slimes move for a couple of seconds at **1x** without touching a direction. This fills some rewind history and gets us past the game’s startup writes.
+2. **PAUSE** and select **DEBUG** → **LAB** → **Memory** → **WRAM**. Find the row that begins `$C000`. Write down the first three bytes. The first is the game’s turn counter. The next two record the latest button sample and the one before it. Both should be zero.
+3. Open **Breaks**. Check that the table is empty and press **S0**. Leave the game paused. We’ll come back to this exact point with **L0**.
+
+Here’s the prediction. If your first byte was `$0C`, its next value should be `$0D`. If yours was `$FF`, a one-byte counter rolls over to `$00`. We can let the debugger find the instruction that makes that change, even if we have never read the game code.
+
+## Catch the write
+
+Press **+WP @MEM** once. A watchpoint asks the emulator to stop when code accesses a particular memory location. This button watches a **write of one byte at the base of the Memory view**. Check for a **WP** row with address `$C000` and state **ON**. The **WATCH** button on the main toolbar belongs to the file reloader. Leave it alone.
+
+Press **+1F** once. The CPU would normally run to the next video frame. The debugger can stop it early. Read the two lines beginning **Last Stop** and **BP ID**. In a run of the bundled game with SameBoy we got these results.
+
+```text
+Before       Memory $C000    0C 00 00
+Last Stop    WATCHPOINT-WRITE
+PC           $092B
+Addr         $C000
+Val          $0D
+```
+
+Your counter will depend on when you paused. The crucial observations are the address and the increment. **Addr** tells you which byte received the write. **Val** tells you what arrived there. **PC**, the program counter, tells you where execution was when the emulator recorded the event. Check **Memory** again. The new counter value is already in RAM.
+
+If you see a different address, check the **WP** row. The Memory view aligns a jump to the start of a 16-byte row. Even entering `C001` can leave the base at `$C000`. If the value jumps to zero unexpectedly, you may have caught initialization. Clear the stops, get the game moving, then repeat from **PAUSE**.
+
+## Catch the call
+
+We know the counter changed. What’s the first thing the game does next?
+
+1. With the machine still stopped, open **LAB** → **CPU**. Look at the instruction at the current PC. In this build it’s a `CALL` at `$092B`. Write down both its address and its destination. If you rebuilt the cartridge, follow the addresses you see.
+2. Return to **Breaks**, press **CLEAR ALL**, then **+BP @PC**. Verify that the table now shows a **BP** at the instruction you found. A breakpoint watches execution at a code address. We’ve stopped asking about writes to RAM.
+3. Press **+1F** again. Look for **BREAKPOINT**. On our run the stop record showed `$092B` and the value `$CD`. Look at the current CPU strip as well. It showed `$094E`. Both readings are useful. The stop record identifies the call. The CPU is now at its destination.
+
+So far the knight has had no input. Press **CLEAR ALL** while still on **Breaks**. Click the game screen once, hold the Right arrow, press **F6** (the shortcut for **+1F**) and release Right. You’ve let the CPU finish the interrupted frame with a direction held. In **Memory** → **WRAM**, the counter should still have the value from the watchpoint. The next two bytes should read `01 00`. The bytes at `$C005` and `$C006` should read `80 31`. That’s the knight’s new horizontal position, 49½.
+
+### Play the same turn the other way
+
+With all stops cleared and no buttons held, choose **Breaks** → **L0**. Check that the first byte in **Memory** has returned to your starting value. Press **+1F** once. Compare the two outcomes. Using our example counter, the first seven bytes should look like this.
+
+```text
+                  frame  now  prev  flag  mode  X low  X high
+Starting slot       0C    00    00    00    00    00     30
+Late Right          0D    01    00    00    00    80     31
+No direction        0D    00    00    00    00    00     30
+```
+
+The game counted the same turn in both runs. You changed its outcome by pressing Right **after** the counter advanced. The half pixel lives in the low byte of X. [[studio-frame]] shows how the next Right turns it into a whole pixel.
+
+### Go farther back
+
+Stay paused and press **REW**. Read the game counter again. The newest snapshot may coincide with your original pause, or lie a few turns before it. Press **REW** once more. During uninterrupted ordinary play the second snapshot should be four turns older than the first. For example, `$0C` goes back to `$08`. Through rollover, `$02` goes back to `$FE`.
+
+If **FR** in the CPU strip stays put, check `$C000` before concluding rewind failed. The game goes back while the emulator’s count of completed display frames stays where it was. A previously drawn image can also linger until the machine draws again.
+
+Finish with **L0** to recover your starting turn, confirm the **Breaks** table is empty, then press **RUN**. The save slot remains in memory. Loading it doesn’t replenish the rewind entries you consumed.
+
+## Under the hood
+
+### Turn a memory address into a source location
+
+Start in {file:generix/apps/chroma/goal-game.lisp}. Find the `defwram game` form. It pins the structure at `$C000`, and `frame` is its first field. The next fields are `joypad`, `prev-joypad`, `vblank-flag` and `mode`. In this build the player structure follows it. The opening bytes of the row give us a compact account of a turn.
+
+Find these lines in `MainLoop`. They are part of the cartridge definition.
+
+```lisp
+(set! (field game vblank-flag) 0)
+(inc! (field game frame))
+(gcall ReadJoypad)
+(gcall UpdatePlayer)
+```
+
+The watched write completes the increment. The following call goes to `ReadJoypad`. The instruction encoding explains the two PCs. In this build the bytes at `$092B` are `CD 4E 09`. The opcode `CD` means an unconditional call. The address comes low byte first, so `4E 09` means `$094E`. Execution will return to `$092E`, past those three bytes. Look at the stack pointer in **CPU** before and after the call. It should drop by two as the CPU saves that return address.
+
+At `$094E` the routine still has to copy the old sample into `prev-joypad` and read the joypad register. That’s why the late key press works. For a harder experiment, step through the routine with **STEP** until it has stored its sample in `$C001`. Start pressing Right only then. Predict which turn will first show the new bit before pressing **+1F**.
+
+## System design
+
+### A stop event describes one moment in an instruction
+
+Follow `%studio-add-watch-at-mem` in {file:generix/apps/gbc-studio/studio-ui.lisp}. It calls {sym:gbc-add-watchpoint} with length one and a write flag. The corresponding execution control calls {sym:gbc-add-breakpoint} with the current address. The table says **ANY** for a breakpoint without a bank restriction. A banked game can map different routines into the same address. Our call sits in the fixed ROM area. For code in the switchable area, record the bank and use the protocol’s bank argument when you need a precise match.
+
+In {file:generix/c/gbc_sameboy_shim.c}, compare `gx_write_mem_cb` with `gx_exec_cb`. Each records the first matching event during a step. The write callback records the address on the bus, the data and the CPU’s PC, then returns true so the write proceeds. The execution callback records the instruction address and opcode. That explains why **Val** changed meaning between the two stops.
+
+Neither callback unwinds the CPU in the middle of `GB_run`. The outer loop regains control when that call returns. It then sees the recorded stop and exits. The next CPU snapshot can therefore point into the called routine. If you investigate a write by disassembling only the instruction at the recorded PC, you can end up blaming the next instruction. Trace the data address and check the preceding control flow.
+
+### What a rewind can restore
+
+In {file:generix/apps/gbc-studio/gamepad-rewind.lisp}, {sym:gbc-rewind-push} records every fourth sample by default. Studio keeps 180 entries. At normal speed that gives about twelve seconds. Manual **STEP** and **+1F** bypass the running loop that feeds this buffer. An early debugger stop also exits the loop before the usual push. For a repeatable experiment, take a named checkpoint with {sym:gbc-save-state} before setting the trap.
+
+{sym:gbc-rewind-step-back} consumes the newest entry. SameBoy restores its state from a byte buffer. The shim keeps its own frame and cycle counters outside those bytes, and the Lisp backend clears the last stop. The breakpoint tables survive. A saved state can put you right back on course to hit the same trap.
+
+That boundary gives you a practical test for any future debugging session. Choose one piece of evidence the game owns, such as its turn counter or a player coordinate. Choose another the debugger owns, such as a breakpoint address. Restore a checkpoint and check both before continuing. You can then tell which parts of the experiment you’ve repeated and which ones you still need to set up.
