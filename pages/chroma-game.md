@@ -20,7 +20,7 @@ verified: "2026-12-17 generix@91d4aed"
 
 # Build Latch, a one-button timing game
 
-A lilac spark runs along a rail. Hold the Game Boy **A** button to catch it. If its center lands inside the blue gate, the spark glows green. Miss and it glows amber. Release to try again. You can build the entire game in CHROMA Studio with four little drawings, one byte of working memory for the position and no external art.
+A lilac spark runs along a rail. Hold the Game Boy **A** button to catch it. If its center lands inside the blue gate, the spark glows green. Miss and it glows amber. Release to try again. You can build the entire game in CHROMA Studio with four little drawings, one byte of working memory for the position and no external art. {#latch}
 
 ## Set up the cartridge
 
@@ -200,7 +200,7 @@ Paste the revised file, press **BUILD & RUN** and press **RUN** if paused. When 
 
 Restore the original loop and paste the complete file back into **HACK** → **CODE**. Press **BUILD & RUN**, then **RUN** if paused. Once the spark moves, press **PAUSE**. Open **LAB** → **Memory** → **WRAM** and step with **+1F**. On an ordinary moving frame the value at `$C000` increases by one. Switch to **OAM** without stepping again. The same value reaches `$FE01` when the frame paints. The wrap goes from `A0` to `08`. See [[studio-debug|the debugger exercise]] for the difference between a frame and one instruction.
 
-### Derive the hit test
+### Derive the hit test {#gate}
 
 Our eight-pixel spark has two middle columns. Choose the right one as the measuring point. The left edge is `SparkX - 8`, so the point is `SparkX - 4`. The gate covers screen X values 72 through 79. Add four to get raw X values 76 through 83.
 
@@ -229,6 +229,29 @@ If you add several moving objects, budget time for those writes. One way to scal
 ### Make the next change cheaper
 
 The moving-gate exercise exposes one design flaw. The tile address and both comparison constants describe the same target. Pick a single gate column `g` in the Lisp builder. Derive the strip address as `$9900 + g - 1` and the two limits as `8g + 4` and `8g + 12`. For a complete three-tile strip, allow columns 1 through 18. Verify the formulas for 9 and 13 before changing the builder. You can pay for that arithmetic once while assembling the cartridge.
+
+In a copy of the original game, insert the following opening lines immediately before `(defproc LatchStart …)`. This `let*` belongs **inside** `defchroma-program`. It will enclose `LatchStart`, `LatchStep` and `LatchFrame`. Leave all three procedures in place. Add one closing parenthesis at the end, making the last line `(jp LatchFrame))))`.
+
+```lisp
+  (let* ((g 9)
+         (strip (+ #x9900 (1- g)))
+         (lower (+ (* 8 g) 4))
+         (upper (+ lower 8)))
+    (assert (<= 1 g 18))
+```
+
+Make three substitutions. In `copy-bytes GateRow` replace `#x9908` with `strip`. In `LatchFrame` replace `(cp-a 76)` with `(cp-a lower)` and `(cp-a 84)` with `(cp-a upper)`. Use **BUILD & RUN** on the complete definition. The game should feel exactly the same. Now change only `(g 9)` to `(g 13)` and rebuild. Try the old and new gates.
+
+Where did the multiplication go? In {file:generix/apps/chroma/sm83-asm.lisp}, `%compile-chroma-expr` recognizes a Lisp lexical variable in the assembler's environment. When the builder runs, `upper` already has a value. The assembler puts that number into the comparison instruction. The Game Boy never runs the multiplication. If you extract `LatchFrame` as a separate top-level form it loses those bindings. Keep that in mind for [[studio-live|live editing]].
+
+We compared the whole cartridge in `tests/language.lisp`. Column 9 gave exactly the same 65,536 bytes as the original source. Column 13 changed three bytes apart from the global checksum. Match the numbers to the three edits you made by hand. All values in the table are hexadecimal.
+
+```text
+ROM offset    g = 9    g = 13    meaning
+$01A5           08        0C     low byte of $9908 or $990C
+$029D           4C        6C     first catch position, 76 or 108
+$02A1           54        74     first miss on the far side, 84 or 116
+```
 
 ## See also
 

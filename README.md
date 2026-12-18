@@ -1,60 +1,74 @@
 # Generix Handbook
 
-One person, three questions. **How do I use this? What can I change while it runs? Which component owns the behavior?**
+**[Read Inside CHROMA Studio on GitHub](examples/CHROMA.md) · [Download the interactive book](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html)**
 
-[Download the offline CHROMA reader](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html) · [Read the Markdown draft](pages/chroma.md) · [Explore Generix](https://github.com/cl-LILAC/generix)
+Click one green slime and turn it yellow. All four slimes change color. Export the cartridge and they come back green. Which copy did you edit?
 
-Open the downloaded HTML in a browser. Move the **R5** slider to see why four sprites change color together. Switch to **Lisp hacker** to inspect the live palette edit. Choose **Designer** and switch between Studio and MCP to trace both paths into the same writer. Select any highlighted reference to see its definition and source revision.
+The first book follows a game through [Generix](https://github.com/cl-LILAC/generix), a Common Lisp desktop. **CHROMA Studio** is the application. **CHROMA** is the language you use to build a cartridge. The twelve chapters take you from reading a sprite record to writing a game, adding a desktop tool and reproducing a bug involving two windows and two different games.
 
-[![The offline Handbook showing the Slime Arena palette illustration and reading controls](examples/reader.png)](examples/chroma.html)
+## Where to start
 
-The slider illustrates a shared palette. The reader runs offline and never evaluates Lisp. Source links open the matching Generix revision on GitHub. The walkthrough remains a draft until a human reader promotes it.
+**For a first read, try [1](examples/CHROMA.md#chapter-chroma) → [3](examples/CHROMA.md#chapter-studio-anatomy) → [4](examples/CHROMA.md#chapter-studio-frame) → [12](examples/CHROMA.md#chapter-studio-design).** Pick a slime, take the window apart, trace one press of Right and predict which game a palette edit will change.
 
-## Run the tools
+| I want to… | Read |
+| --- | --- |
+| Change a shortcut and put it back | [2 · Desktop bindings, Studio keys and game buttons](examples/CHROMA.md#chapter-studio-keys) |
+| Know what loading Lisp can change in an open window | [3 · Construct two windows on the same machine](examples/CHROMA.md#chapter-studio-anatomy-experiment) |
+| Understand the compiler and make a game | [5 · Follow an instruction into ROM](examples/CHROMA.md#chapter-chroma-cartridge) and [6 · Build Latch](examples/CHROMA.md#chapter-chroma-game) |
+| Turn one slime red, or make a live edit stick | [7 · Sprite palettes](examples/CHROMA.md#chapter-studio-palette) and [8 · Patch a running game](examples/CHROMA.md#chapter-studio-live) |
+| Catch something invisible between frames | [9 · Debug and rewind](examples/CHROMA.md#chapter-studio-debug) and [10 · Measure it through MCP](examples/CHROMA.md#chapter-studio-automation-timer) |
+| Decide where new behavior belongs | [11 · Add a Workbench drawer](examples/CHROMA.md#chapter-studio-extension) and [12 · Trace an edit to the wrong program](examples/CHROMA.md#chapter-studio-design) |
 
-The CLI needs SBCL with ASDF, Git and a POSIX shell with `realpath`. It has no Quicklisp dependencies. Run these commands from this checkout.
+Open the downloaded HTML file in a browser. Press **/** to search the entire book. **User** gives you the steps. **Lisp hacker** adds the implementation. **System designer** shows the full chapter. Select a highlighted name for its definition, default bindings or source. In chapter 3, try both **MAKE** buttons in the picture.
+
+[![The interactive reader identifies the palette editor widget in a real Studio capture.](examples/reader.png)](https://github.com/cl-LILAC/generix-handbook/raw/refs/heads/main/examples/chroma.html)
+
+Both editions are drafts. The figures come from offscreen Generix widgets and SameBoy. The HTML includes the pictures, examples and small interactive demonstrations. It opens offline, never runs Lisp and never connects to your desktop. Source links open GitHub. Review live examples before running them in Generix.
+
+## Run the examples and checks
+
+Start in the Handbook checkout. The command-line reader uses SBCL with ASDF, Git and a shell with `realpath`. It has no Quicklisp dependencies.
 
 ```sh
-make test
-make lint
+make test lint
 bin/lilac-handbook lookup palette
-bin/lilac-handbook which generix/apps/chroma/goal-game.lisp:42
-bin/lilac-handbook show chroma --reader designer
+bin/lilac-handbook which defchroma-program
+bin/lilac-handbook which generix/apps/gbc-studio/studio-ui.lisp:3478
+bin/lilac-handbook show studio-live --reader hacker
 ```
 
-With no snapshot, lint checks page structure, links and selected writing rules. The text reader leaves unresolved references visible. With a snapshot it resolves shortcuts, apps, commands, settings, symbols, modes, Tour cards, MCP tools and tracked Generix files. A stale snapshot warns about unresolved registry references. Run a fresh check before relying on it.
-
-### Check against a desktop revision
-
-For a reproducible first run, use these tested sibling repositories. The full check loads code from both checkouts into a fresh SBCL process. Use sources you trust.
+Without a registry snapshot, lint checks structure and cross-references between chapters. The text reader leaves desktop references visible. To resolve them and run the examples, use trusted sibling checkouts. These are the revisions used for this edition. If you already have the sources, set `GENERIX_DIR` and `CL_SIDE2_DIR` to their directories.
 
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 1cf91a4
+git -C ../generix checkout --detach 91d4aed
 git -C ../cl-side2 checkout --detach 7bd0aa5
 make integration
 make preview
 ```
 
-If you already have the checkouts, set `GENERIX_DIR` and `CL_SIDE2_DIR` to their paths. You can keep your current revisions. Open `build/index.html` to read the resulting edition. The example in [examples/](examples/) is a frozen copy. Generate a fresh preview after changing source or content.
+`make integration` loads the checkouts in private Lisp processes. It checks the bindings, compiler, editor and inspector, and runs [the window tour](examples/window-tour.lisp) and [the two-window experiment](examples/two-windows.lisp). With no emulator library it runs the mock checks and reports the gameplay checks it skipped. The tests compare listings with reviewed fixtures. They never evaluate Markdown as Lisp.
 
-| Command | Result |
-| --- | --- |
-| `make snapshot` | Extract defaults and source locations from a headless Generix load into the local `build/registry.sexp` cache. |
-| `make check` | Refresh the snapshot and verify page references, file coverage and links. |
-| `make integration` | Also run standalone tests, registry assertions and the approved Slime Arena patch against a mock Game Boy. |
-| `make export` | Write `build/handbook.json` using the local `generix-handbook-preview/1` format. |
-| `make preview` | Check, export and build a single HTML file with no external resources. |
-| `make browser-test` | Exercise both viewport sizes, all three depths, the palette, trace and reference dialog. Requires Node with global WebSocket support and Chrome. |
+### Exercise the emulator
 
-The integration test compares the entire example with reviewed Lisp in [tests/chroma.lisp](tests/chroma.lisp) before evaluation. It checks the queue, changes to palette memory, preserved sprite data, frame count and ROM bytes, then restores the colors. It does not start a compositor, connect to your desktop or execute arbitrary Markdown. A real SameBoy session is still needed to verify the rendered game.
+For the Linux build, install a C toolchain, Make, RGBDS and Python 3.10 or newer. Build the boot images before the Generix shim.
 
-## How the pieces fit
+```sh
+git clone https://github.com/LIJI32/SameBoy.git ../SameBoy
+git -C ../SameBoy checkout --detach ea667ad
+make -C ../SameBoy lib bootroms
+make -C ../generix gbc SAMEBOY_DIR="$(realpath ../SameBoy)"
+make emulator-test
+```
 
-- [pages/](pages/) holds the pilot. Each page has one ID, one source and cumulative reading depths. `## Under the hood` opens the Lisp layer and `## System design` opens the design layer.
-- [The parser](src/parser.lisp) tracks line and column positions. Inline code and fenced examples keep their literal text. Try blocks need an ID and live examples need an explicit recovery scope.
-- [Extraction](src/extract.lisp) reads descriptors and default bindings. [Resolution](src/resolver.lisp) checks references and maps a symbol, typed name or covered file back to its page. Qualify ambiguous symbols with their Lisp package.
-- [The reader](preview/) renders the checked page data. The CHROMA diagram uses references from the page to show where the two editing paths meet.
+This also runs [the private MCP client](examples/studio_probe.py) with A held and tapped, with and without watchpoints. It requires the real emulator. The UI checks exercise offscreen widgets. They leave compositor routing and your desktop’s active bindings to the walkthroughs. See [setup notes](examples/CHROMA.md#chapter-chroma-no-libsameboy) if the game never starts.
 
-This first edition covers one application. It reads stock defaults from a source checkout. Live Workbench integration, the complete editorial rules, cross-repository drift checks, additional pages and the production website are future work.
+### Build a reading copy
+
+- `make check` refreshes the registry from both checkouts and checks chapter references. `make snapshot` refreshes only the local cache.
+- `make preview` uses `base64` and writes `build/index.html`, `build/CHROMA.md` and `build/handbook.json`. `make export` writes the JSON alone.
+- `make edition-test` checks the browser at six widths, then verifies the Markdown links, selected source lines, screenshots and bundled examples against the checkout. Use a clean Generix revision, Node 18 or newer and Chrome. Set `CHROME` to the browser executable if needed.
+- `make edition` runs those checks and updates the reading copies and reader screenshot under [examples/](examples/). Edit the chapter sources in [pages/](pages/). To refresh the underlying figures separately, run `HANDBOOK_CAPTURE=1 make emulator-test` and review `build/captures/` before copying its images and measured widget bounds to [examples/figures/](examples/figures/).
+
+The [parser](src/parser.lisp) keeps source locations and reading layers. The [registry extractor](src/extract.lisp) reads definitions and defaults from the checkout. The [resolver](src/resolver.lisp) connects those names to the chapters. The [GitHub edition](src/book.lisp) and the [offline reader](preview/reader.js) share that checked source.

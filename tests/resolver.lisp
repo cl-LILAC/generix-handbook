@@ -1,7 +1,28 @@
 (in-package #:generix-handbook)
 
 (defun run-resolver-tests ()
-  (let* ((base (parse-page (uiop:read-file-string (at-root "pages/chroma.md"))))
+  (let* ((base (parse-page "---
+id: intro
+title: Working with a machine
+label: Intro
+precis: Learn how to patch a palette.
+reader: both
+status: draft
+part: apps
+order: 2
+covers:
+  - file:generix/apps/chroma/**
+  - cmd:open-chroma
+  - app:gbc-studio
+  - sym:defchroma-program
+  - mcp:chroma_eval
+---
+# Working with a machine
+Launch with {key:open-meta-run}. {#no-libsameboy}
+## Under the hood
+Run the lava-floor example.
+## System design
+Inspect the writer."))
          (other (list :meta '(("id" . "guide") ("label" . "Guide"))
                       :refs '((:kind "anchor" :target "patch"))))
          (pages (list base other))

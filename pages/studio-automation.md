@@ -13,6 +13,7 @@ covers:
   - mcp:chroma_compile
   - mcp:gbc_step
   - mcp:gbc_read_memory
+  - mcp:gbc_breakpoints
   - sym:present-gbc-state-to-agent
   - sym:run-gbc-mcp-stdio
   - sym:handle-mcp-json-line
@@ -98,6 +99,28 @@ In {file:generix/apps/chroma/goal-game.lisp}, find `UpdatePlayer`. Read the firs
 Turn 1 starts ready to dash. On turn 11 the timer enters at 1, reaches zero, then immediately gets reset in the held case. A measurement at the frame boundary misses that intermediate zero. The tap run makes it visible by removing the condition that restarts the timer.
 
 You can test a different rule in your own copy of the game. Imagine requiring A to be clear in `prev-joypad` as well. Both runs would then end with one point. To distinguish that rule from a broken dash, add a third play in which you release A on turn 10 and press it again on turn 11.
+
+### Catch the missing zero {#timer}
+
+We can see the zero even with A held. In [[studio-debug|the debugger chapter]], **+WP @MEM** watched the first byte of a row. The timer lives eleven bytes into that row, at `$C00B`. The tool {mcp:gbc_breakpoints} takes an exact address. Add `--watch` and predict how many times each run will stop for a write.
+
+```sh
+python3 examples/studio_probe.py --watch
+python3 examples/studio_probe.py --watch --tap
+```
+
+Here is what happened between the last two rows in our runs. The program counter is the one the stop event reports. Use the watched **address** and **value** to identify the write.
+
+```text
+A held    PC $0987   $C00B <-  0   score 1
+          PC $427E   $C00B <- 10   score 2
+
+Tap       PC $0987   $C00B <-  0   score 1
+```
+
+Read `watch_timer` in `examples/studio_probe.py`. After turn 10, `add_wp` installs a one-byte write watch. The probe requests one frame. The first write stops it early. It reads the score and timer, checks that the turn counter advanced once, then asks for another frame with the same buttons. In the held case, a second write stops the machine **on that same turn**. Only the next request reaches the video boundary. The probe removes its own watch by ID.
+
+A script that counted calls to `gbc_step` would report three frames for the hold and two for the tap. The game advanced one turn in each. Pick the event that represents the unit you want to measure.
 
 ### Follow one request all the way through
 

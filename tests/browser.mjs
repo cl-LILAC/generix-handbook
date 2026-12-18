@@ -1,57 +1,198 @@
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
-import fs from 'node:fs';
-import assert from 'node:assert/strict';
-import {pathToFileURL} from 'node:url';
-const dir=fs.mkdtempSync(process.cwd()+'/build/browser-');
-const browser=spawn(process.env.CHROME || 'google-chrome-stable',['--headless','--disable-background-networking','--disable-component-update','--disable-sync','--disable-gpu','--no-first-run','--disable-default-apps','--user-data-dir='+dir,'--remote-debugging-pipe','about:blank'],{stdio:['ignore','ignore','inherit','pipe','pipe']});
-let id=0,buf='',sessionId;
-const pending=new Map;
-const send=(method,params={})=>new Promise((resolve,reject)=>{
-  pending.set(++id,{resolve,reject});
-  browser.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
+// Drive a local file with the Chrome DevTools Protocol. No server or npm dependencies.
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+
+const dir = fs.mkdtempSync(process.cwd()+"/build/browser-");
+const browser = spawn(process.env.CHROME || "google-chrome-stable", [
+  "--headless", "--disable-background-networking", "--disable-component-update",
+  "--disable-sync", "--disable-gpu", "--no-first-run", "--disable-default-apps",
+  "--user-data-dir="+dir, "--remote-debugging-pipe", "about:blank"
+], {stdio:["ignore","ignore","inherit","pipe","pipe"]});
+let id = 0, buf = "", sessionId;
+const pending = new Map(), faults = [];
+const send = (method, params={}) => new Promise((resolve, reject) => {
+  const seq = ++id;
+  const timer = setTimeout(() => reject(Error("Chrome timed out during "+method)), 15000);
+  pending.set(seq, {resolve,reject,timer});
+  browser.stdio[3].write(JSON.stringify({id:seq,method,params,sessionId})+"\0");
 });
-browser.stdio[4].setEncoding('utf8').on('data',s=>{
- buf+=s; let n;
- while((n=buf.indexOf('\0'))>=0) {
-   const res=JSON.parse(buf.slice(0,n));buf=buf.slice(n+1);
-   const wait=pending.get(res.id);
-   if(wait){pending.delete(res.id);if(res.error)wait.reject(res.error);else wait.resolve(res.result)}
-   if(res.method==='Runtime.exceptionThrown') console.error(res.params.exceptionDetails);
- }
+browser.stdio[4].setEncoding("utf8").on("data", s => {
+  buf += s;
+  let n;
+  while ((n=buf.indexOf("\0")) >= 0) {
+    const res = JSON.parse(buf.slice(0,n));
+    buf = buf.slice(n+1);
+    const wait = pending.get(res.id);
+    if (wait) {
+      clearTimeout(wait.timer);
+      pending.delete(res.id);
+      if (res.error) wait.reject(Error(res.error.message));
+      else wait.resolve(res.result);
+    }
+    if (res.method === "Runtime.exceptionThrown") faults.push(res.params.exceptionDetails);
+    if (res.method === "Network.requestWillBeSent" && /^https?:/.test(res.params.request.url))
+      faults.push("Unexpected online request to "+res.params.request.url);
+  }
 });
-const expr=async expression=>(await send("Runtime.evaluate",{expression,returnByValue:true})).result?.value;
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
-const shot=async name=>{await delay(180);const image=await send("Page.captureScreenshot",{format:"png"}); fs.writeFileSync("build/"+name+".png",Buffer.from(image.data,"base64"))};
-const size=(width,height)=>send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+const expr = async expression => {
+  const {result,exceptionDetails} = await send("Runtime.evaluate",
+    {expression,returnByValue:true,awaitPromise:true});
+  if (exceptionDetails) throw Error(exceptionDetails.exception?.description || exceptionDetails.text);
+  return result.value;
+};
+const delay = ms => new Promise(r => setTimeout(r,ms));
+async function check(condition) {
+  assert.ok(await expr("Boolean("+condition+")"),condition);
+}
+async function waitFor(condition) {
+  for (let i=0; i<100; i++) {
+    if (await expr("Boolean("+condition+")")) return;
+    await delay(25);
+  }
+  throw Error("Missing "+condition+" at "+await expr("location.hash"));
+}
+async function go(hash) {
+  await expr("navigate("+JSON.stringify("#"+hash)+")");
+  await waitFor("page.id==="+JSON.stringify(hash.split("#")[0]));
+  await expr("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+}
+async function shot(name) {
+  await expr("Promise.all($$('img',article).map(i=>i.decode()))");
+  const image = await send("Page.captureScreenshot",{format:"png"});
+  fs.writeFileSync("build/"+name+".png",Buffer.from(image.data,"base64"));
+}
+const size = (width,height) => send("Emulation.setDeviceMetricsOverride",
+  {width,height,deviceScaleFactor:1,mobile:width<500});
+
 try {
- const {targetId}=await send("Target.createTarget",{url:"about:blank"});
- sessionId=(await send("Target.attachToTarget",{targetId,flatten:true})).sessionId;
- await send("Runtime.enable"); await send("Page.enable"); await size(1340,905);
- await send("Page.navigate",{url:pathToFileURL('./build/index.html').href});
- await delay(450);
- assert.equal(await expr('document.querySelectorAll("section:not([hidden])").length'),3);
- await shot('desktop');
- await expr('$(".palette input").value=31;$(".palette input").oninput()');
- assert.equal(await expr('$("output").value'),"31");
- await expr('$(".palette button").click();$(".chip.key").click()');
- assert.ok(await expr('$("dialog").open && $("#details").textContent.includes("Super+p")'));
- await expr('$("#close").click();buttons[1].click()');
- assert.equal(await expr('document.querySelectorAll("section:not([hidden])").length'),4);
- await shot("hacker");
- await expr('buttons[2].click()');
- assert.equal(await expr('document.querySelectorAll("section:not([hidden])").length'),5);
- assert.equal(await expr('document.querySelectorAll(".flow button").length'),4);
- await expr('$(".trace nav button:nth-child(2)").click()');
- assert.equal(await expr('$(".flow button span").textContent'),"chroma_hot_patch");
- await shot("designer");
- await expr('document.querySelector("button.file").click()');
- assert.equal(await expr('$("#details a").href.includes("github.com/cl-LILAC/generix/blob/")'),true);
- await expr('$("#close").click()');
- await size(380,820);await delay(100);
- assert.ok(await expr('document.documentElement.scrollWidth<=innerWidth'));
- await expr('buttons[0].click();scrollTo(0,0)');
- await shot('mobile');
- assert.ok(await expr('document.documentElement.scrollWidth<=innerWidth'));
- console.log('Browser tests passed');
-} finally {browser.kill();await once(browser,'exit');fs.rmSync(dir,{recursive:true,force:true})}
+  await once(browser,"spawn");
+  const {targetId} = await send("Target.createTarget",{url:"about:blank"});
+  sessionId = (await send("Target.attachToTarget",{targetId,flatten:true})).sessionId;
+  await send("Runtime.enable");
+  await send("Network.enable");
+  await send("Page.enable");
+  await size(1340,905);
+  await send("Page.navigate",{url:pathToFileURL("./build/index.html").href});
+  await waitFor("document.querySelector('#chapter h1')");
+  await delay(450);
+  assert.equal(await expr("$$('#page-list a').length"),12);
+  await check("depth===2 && page.id==='chroma'");
+  await shot("desktop");
+
+  await expr("$('#red').value=31; $('#red').oninput()");
+  assert.equal(await expr("$('.changed').textContent"),"9F");
+  await expr("$('.lab .chip').click()");
+  assert.equal(await expr("$('.changed').textContent"),"87");
+  await expr("$('#p-turn-yellow + figure .options button:last-child').click()");
+  await check("$('#p-turn-yellow + figure img').dataset.name==='recolored'");
+  await expr("$('#p-turn-yellow + figure .photo').click(); $('.zoom').click()");
+  await check("dialog.open && $('.zoom.full img').alt.includes('yellow')");
+  await expr("$('#close').click(); $('.chip.key').click()");
+  await check("dialog.open && details.textContent.includes('Super+p')");
+  await expr("$('#close').click(); buttons[0].click()");
+  await waitFor("depth===0 && !$('section[data-depth=\"2\"]:not([hidden])')");
+  await expr("$('#deeper button').click()");
+  await waitFor("depth===1 && $('#p-under-the-hood').getBoundingClientRect().top>0");
+  await expr("buttons[2].click()");
+  await waitFor("depth===2 && $('#deeper').hidden");
+
+  await go("studio-anatomy#decks");
+  await expr("$('.region[title=\":screen\"]').click()");
+  await check("$('.description b').textContent.includes('ui-gbc-screen')");
+  await expr("$$('.figure-head .options button')[1].click()");
+  await check("$('.description b').textContent.includes('make-pal-view')");
+  await expr("scrollBy(0,$('.figure-head').getBoundingClientRect().top-95)");
+  await shot("anatomy");
+  await expr("$('.region[title=\":btn-editors\"]').click()");
+  await check("$('.description b').textContent.includes('btn-editors')");
+  await expr("$$('.figure-head .options button')[2].click()");
+  await check("$('.description b').textContent.includes('hack-code-view')");
+  await check("$('.description a').href.includes('studio-ui.lisp#L')");
+  await expr("$('#materials button').click()");
+  await check("dialog.open && $('#details pre').textContent===files.get('window-tour.lisp')");
+  await expr("$('#details .chip').click()");
+  await check("$('#details a').download==='load-studio.lisp'");
+  await expr("$('#close').click()");
+  await go("studio-frame#motion");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.includes('00 33  = 51')");
+  await go("chroma-cartridge#branch");
+  await expr("$$('.lab button')[1].click()");
+  await check("$('.lab output').textContent.includes('store 8 at $C000')");
+  await go("chroma-game#gate");
+  const code = await expr("$$('section[data-depth=\"0\"] .sample[data-language=lisp] pre',article).map(n=>n.textContent).join('\\n')");
+  assert.equal(code,fs.readFileSync("examples/latch.chroma.lisp","utf8"));
+  for (const [x,color] of [[75,"amber"],[76,"green"],[83,"green"],[84,"amber"]]) {
+    await expr("$('#x').value="+x+"; $('#x').oninput()");
+    assert.ok((await expr("$('.lab output').textContent")).includes(color));
+  }
+  await expr("$$('.lab button')[1].click(); $('#x').value=108; $('#x').oninput()");
+  await check("$('.lab output').textContent.includes('$990C') && $('.lab output').textContent.includes('green')");
+  await go("studio-palette#writer");
+  assert.equal(await expr("$$('.flow button').length"),4);
+  await expr("$$('.lab .options button')[1].click()");
+  await check("$('.flow small').textContent==='chroma_hot_patch'");
+  await expr("$$('.flow button')[1].click()");
+  await check("dialog.open && $('#details a').href.includes('/generix/blob/'+sourceRev+'/apps/chroma/studio-bridge.lisp#L')");
+  await expr("$('#close').click()");
+  await go("studio-live#ask-for-one-more-byte");
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.includes('reload_required')");
+  await go("studio-automation");
+  await expr("$('#turn').value=11; $('#turn').oninput()");
+  await check("$('.lab output').textContent.includes('score 2')");
+  await go("studio-design");
+  const original = await expr("$('.lab output').textContent");
+  await expr("$$('.lab button')[1].click()");
+  assert.notEqual(await expr("$('.lab output').textContent"),original);
+  await expr("$$('.lab button')[2].click()");
+  await check("$('.lab output').textContent.split('32 → 32').length===3");
+
+  // Search every layer even from the shortest view. The link must reveal its result.
+  await expr("buttons[0].click(); dispatchEvent(new KeyboardEvent('keydown',{key:'/'}))");
+  await check("dialog.open && $$('#results a').length===12");
+  await expr("const field=$('#details input'); field.value='<img src=x>'; field.oninput()");
+  await check("!$('#details img') && !$('#results a')");
+  await expr("field.value='chroma-hot-patch-palette'; field.oninput()");
+  await check("$('#results a[href^=\"#studio-palette#line-\"]')");
+  await expr("$('#results a[href^=\"#studio-palette#line-\"]').click()");
+  await waitFor("page.id==='studio-palette' && !dialog.open && depth>0");
+  await check("!!$('[data-line=\"'+location.hash.split('-').at(-1)+'\"]',article).offsetHeight");
+  await expr("history.back()");
+  await waitFor("page.id==='studio-design'");
+  await expr("history.forward()");
+  await waitFor("page.id==='studio-palette'");
+  await expr("buttons[2].click()");
+
+  const ids = await expr("pages.map(p=>p.id)");
+  for (const width of [1340,1211,970,768,380,320]) {
+    await size(width,820);
+    for (const id of ids) {
+      await go(id);
+      assert.ok(await expr("document.documentElement.scrollWidth<=innerWidth"),id+" overflow at "+width);
+      if (width !== 1340) continue;
+      await check("new Set($$('[id]',article).map(n=>n.id)).size===$$('[id]',article).length");
+      await check("page.figures.every(f=>document.getElementById('p-'+f.anchor).nextElementSibling.matches('figure'))");
+      await check("entries.filter(e=>e.p===page && e.hash.includes('#line-')).every(e=>document.getElementById(e.hash.split('#')[2]) || $('[data-line=\"'+e.hash.split('-').at(-1)+'\"]',article))");
+      await check("pages.flatMap(p=>p.lines.flatMap(l=>l.parts)).filter(p=>p.kind==='link' && p.target.startsWith(page.id+'#')).every(p=>document.getElementById('p-'+p.target.split('#')[1]))");
+    }
+  }
+  await size(380,820);
+  await expr("$('#contents').click()");
+  await check("dialog.open && $$('#details .book-nav a').length===12");
+  await expr("$('#details .book-nav a').click()");
+  await waitFor("page.id==='chroma' && !dialog.open");
+  await shot("mobile");
+  assert.deepEqual(faults,[]);
+  console.log("All chapters passed at six widths. Search, history, layers, examples, window map, images, source links and eight interactive diagrams passed offline.");
+} finally {
+  for (const p of pending.values()) clearTimeout(p.timer);
+  if (browser.pid && browser.exitCode===null && browser.signalCode===null) {
+    browser.kill();
+    await once(browser,"exit");
+  }
+  fs.rmSync(dir,{recursive:true,force:true});
+}

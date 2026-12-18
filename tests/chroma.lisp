@@ -1,4 +1,4 @@
-;;;; The pilot integration test runs against an isolated, headless Generix.
+;;;; The Workbench integration test runs against an isolated, headless Generix.
 ;;;; Compare the exact example to trusted source before reading any forms.
 (defpackage #:generix.handbook-chroma-tests
   (:use #:cl)

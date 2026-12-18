@@ -2,7 +2,7 @@
 (require :asdf)
 (load (merge-pathnames "package.lisp" *load-truename*))
 (in-package #:generix-handbook)
-(dolist (file '("parser" "snapshot" "resolver" "export"))
+(dolist (file '("parser" "snapshot" "resolver" "book" "export"))
   (load (at-root (format nil "src/~a.lisp" file))))
 
 (defun help ()
@@ -13,10 +13,10 @@
   show ID [--reader user|hacker|designer]
   which FILE[:LINE] | SYMBOL | KIND:NAME
   lookup QUERY          Find text, page IDs and references
-  preview               Build a self-contained local reader in build/index.html
+  preview               Build build/index.html and build/CHROMA.md
   export                Write build/handbook.json for the preview reader
   test                  Run standalone tests, no desktop required
-  integration           Run the stock registry and page checks~%"))
+  integration           Verify registry, chapters, examples and available emulator~%"))
 
 (defun read-page (file)
   (let* ((stdin (equal "-" file))
@@ -43,7 +43,28 @@
 (defun page-list (args)
   (let ((files (or args (directory (at-root "pages/*.md")))))
     (unless files (error "No Handbook pages found"))
-    (mapcar #'read-page files)))
+    ;; Preserve command-line order, including stdin. Keep malformed pages
+    ;; available for diagnostics even when their order field is missing.
+    (let ((pages (mapcar #'read-page files)))
+      (if args pages
+          (stable-sort pages #'< :key
+                       (lambda (p) (or (ignore-errors (parse-integer (field p "order"))) 0)))))))
+
+(defun run-chapter-tests ()
+  ;; Only reviewed programs are loaded. Listings in the book are compared
+  ;; with known text before the evaluator or the editor sees that text.
+  (load (at-root "tests/chroma.lisp"))
+  (uiop:symbol-call :generix.handbook-chroma-tests :run-palette-test
+                    (at-root "pages/studio-palette.md"))
+  (let ((emulator (uiop:symbol-call :generix.gbc-studio :sameboy-available-p)))
+    (unless emulator
+      (when (or (uiop:getenvp "HANDBOOK_CAPTURE") (uiop:getenvp "REQUIRE_SAMEBOY"))
+        (error "Build the SameBoy shim and boot ROMs before running the emulator checks."))
+      (format t "~&SameBoy unavailable. Skipping live frame, debugger, window and ruby checks.~%"))
+    (dolist (test (append '(keys language editor live extension)
+                          (and emulator '(runtime window ruby))))
+      (load (at-root (format nil "tests/~(~A~).lisp" test)))
+      (uiop:symbol-call :generix-handbook (format nil "RUN-~A-TESTS" test)))))
 
 (defun parse-depth (args)
   (cond ((null args) :user)
@@ -104,9 +125,7 @@
              (format *error-output* "Syntax lint only. Run lilac-handbook check to verify registry references.~%"))
            (unless (report-pages pages index stale) (return-from main 1))
            (when (equal cmd "integration")
-             (load (at-root "tests/chroma.lisp"))
-             (uiop:symbol-call :generix.handbook-chroma-tests :run-palette-test
-                               (at-root "pages/chroma.md")))
+             (run-chapter-tests))
            (when (member cmd '("export" "preview") :test #'equal)
              (write-preview pages index snapshot :html (equal cmd "preview")))
            0))))))

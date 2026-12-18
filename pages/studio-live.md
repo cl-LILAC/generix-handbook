@@ -14,6 +14,8 @@ covers:
   - sym:code-editor-extract-top-level-form
   - sym:chroma-eval-form
   - sym:try-patch-section
+  - mcp:chroma_eval
+  - mcp:chroma_inspect_program
   - file:generix/apps/chroma/visual-editors.lisp
   - file:generix/apps/chroma/studio-bridge.lisp
 requires: [libsameboy]
@@ -28,11 +30,11 @@ How would Latch feel if the spark came back almost twice as often? You can answe
 
 Use the original `examples/latch.chroma.lisp` from the Handbook checkout. If you moved the gate in [[chroma-game]], keep that version separately. Follow the loading directions there to build the original game in **DEBUG** → **HACK** → **CODE**. Build from source so CHROMA knows the names and sizes of the procedures in this ROM. Keep only one Studio machine open for this exercise.
 
-Let the spark travel the full width of the rail. Release all buttons and **PAUSE** while it’s somewhere to the left of the gate. Use **LAB** → **Memory** → **WRAM** and note the first byte at `$C000`. That’s the spark’s X coordinate. Say you got `28` in hex, or 40 in decimal. After one ordinary frame you’d expect `29`.
+Press **RUN** if paused. Let the spark travel the full width of the rail. Release all buttons and **PAUSE** while it’s somewhere to the left of the gate. Use **LAB** → **Memory** → **WRAM** and note the first byte at `$C000`. That’s the spark’s X coordinate. Say you got `28` in hex, or 40 in decimal. After one ordinary frame you’d expect `29`.
 
 Before each patch, check **LAB** → **CPU**. The program counter, **PC**, shows where the processor will fetch its next instruction. If it lies between `$0300` and `$030D`, you’ve stopped inside the procedure we’re changing. Press **STEP** until the processor returns to the frame loop. Check the X coordinate again if you advanced.
 
-Go back to **HACK** → **CODE**. Keep a copy of the complete game in a separate file. For these experiments replace the buffer contents with **one standalone procedure at a time**. Clearing the text leaves the built game on the machine. Avoid saving this temporary buffer over the game. **EVAL FORM** runs trusted Lisp inside the desktop process.
+Go back to **HACK** → **CODE**. Keep a copy of the complete game in a separate file. For these experiments replace the buffer contents with **one standalone procedure at a time**. Clear the text before copying the next listing. The sequence `Esc`, `gg`, `V`, `G`, `d` puts the deleted text on the clipboard. Now copy the listing, press `i`, paste with `Ctrl+V`, press `Esc` and put the cursor on a nonblank line of the form. Clearing the buffer leaves the built game on the machine. Avoid saving this temporary buffer over the game. **EVAL FORM** runs trusted Lisp inside the desktop process.
 
 ## Try it
 
@@ -83,17 +85,17 @@ This experiment can restart the game. Keep any work you care about before procee
   (ret))
 ```
 
-With the original Latch builder registered, expect `Hot-patch :FULL OK`. Let startup finish. The long lap is back. Pause away from the ends and use **+1F** to inspect the movement. You’ll still get **one** pixel per frame. The word `OK` tells you a full load succeeded. The registered game supplied its original movement procedure.
+With the original Latch builder registered, expect `Hot-patch :FULL OK`. Press **RUN** if paused and wait for the spark to move. The long lap is back. Pause away from the ends and use **+1F** to inspect the movement. You’ll still get **one** pixel per frame. The word `OK` tells you a full load succeeded. The registered game supplied its original movement procedure.
 
 ## Keep the faster version
 
-Open your copy of the complete game. Replace its original `LatchStep` with the last listing, in the same place inside `defchroma-program`. Save the complete source. Load that full text into **CODE** and click **BUILD & RUN**. After startup, check two successive frame steps. Starting from `28` you should now see `2A`, then `2C`. The gate gets harder because the spark visits only four winning positions on each trip.
+Open your copy of the complete game. Replace its original `LatchStep` with the last listing, in the same place inside `defchroma-program`. Save the complete source. Load that full text into **CODE** and click **BUILD & RUN**. Press **RUN** if paused. Once the spark moves, press **PAUSE** away from the edges, then use **+1F** twice. Starting from `28` you should now see `2A`, then `2C`. The gate gets harder because the spark visits only four winning positions on each trip.
 
 ## Sharp edges
 
 - **Unexpected restart on the first edit?** If you put the cursor inside the original game, the outer form was the entire program. Restore the original file, build it, then try the standalone procedure in an otherwise empty buffer.
 - **No balanced top-level form at cursor?** Check the final parentheses and place the cursor on the procedure itself. A blank line after it belongs to no form.
-- **Need the original game back?** Restore the complete original source and use **BUILD & RUN**. **RST** restarts the cartridge currently in memory, including any procedure bytes already patched into it. It also clears rewind history.
+- **Need the original game back?** Restore the complete original source and use **BUILD & RUN**. **RST** restarts the cartridge currently in memory, including any procedure bytes already patched into it. It also clears rewind history. Avoid using **REW** across a code change. The saved machine state can come from an earlier program.
 - **Unsure which program is loaded?** Stop and rebuild the intended cartridge. The patcher uses the active program’s section addresses. A matching name alone gives you no guarantee about the bytes on another machine.
 
 ## Under the hood
@@ -135,6 +137,10 @@ The {mcp:chroma_eval} handler calls the lower-level evaluator directly. For the 
 The **source file** contains what you saved. The **builder** is the Lisp function registered when the complete program definition ran. The **assembled program** holds the ROM vector and symbol records the linker produced. The **machine** has its own loaded ROM and changing state, including `SparkX`.
 
 An in-place patch changes the last two copies. The linker updates the assembled program’s section and recalculates its global checksum. The bridge sends the slot to the machine. The checksum bytes at `$014E` and `$014F` sit outside this slot, so comparing the entire live ROM with the program vector can show a difference even when the replacement code agrees.
+
+This matters even if you never export. We asked the handler for {mcp:chroma_inspect_program} to identify the current program, omitting the optional name. Before the short-lap patch, both checksums were `$D589` and it succeeded. Afterward the machine still had `$D589`, while the builder had `$D549`. The new comparison byte `$61` is `$40` less than the old `$A1`. The only difference between the two resulting ROMs was at `$014F`. The inspector reported a mismatch even as the spark followed its new route.
+
+Why? The program check in `%program-matches-machine-p` compares lengths and the block from `$0134` through `$014F`, including the checksum. A successful write to a distant procedure can invalidate that test. See `tests/live.lisp` for the comparison on SameBoy. Rebuild from the complete edited source to bring the two copies back into agreement.
 
 That distinction predicts what survives the next action.
 

@@ -40,6 +40,7 @@
              (push (list :kind kind :target target
                          :label (or (getf ref :label) (getf record :label) text)
                          :source (getf record :source)
+                         :source-line (getf record :source-line)
                          :doc (getf record :doc) :owner (getf record :owner)
                          :chords (coerce (getf record :chords) 'vector))
                    parts))
@@ -48,13 +49,27 @@
     (list :layer (getf line :layer) :kind (getf line :kind)
           :line (getf line :line) :parts (coerce (nreverse parts) 'vector))))
 
+(defun preview-figures (id)
+  (coerce
+   (loop for (chapter anchor . figures) in *figures* when (equal chapter id)
+         collect (list :anchor anchor
+                       :images (map 'vector (lambda (row)
+                                             (destructuring-bind (name title caption) row
+                                               (list :name name :title title :caption caption)))
+                                    figures)))
+   'vector))
+
 (defun preview-data (pages index snapshot)
+  (check-figures pages)
   (list :schema "generix-handbook-preview/1" :repos (getf snapshot :sources)
+        :files (bundled-files pages) :widgets (captured-widgets)
         :pages (map 'vector
                     (lambda (page)
                       (list :id (page-id page) :label (field page "label")
                             :title (field page "title") :part (field page "part")
                             :status (field page "status") :precis (field page "precis")
+                            :examples (coerce (examples-for (page-id page)) 'vector)
+                            :figures (preview-figures (page-id page))
                             :lines (map 'vector (lambda (l) (preview-line page l index))
                                         (getf page :lines))))
                     pages)))
@@ -64,11 +79,14 @@
     (write-atomically (at-root "build/handbook.json")
       (lambda (out) (emit-json data out) (terpri out)))
     (when html
+      (write-book pages index snapshot (getf data :widgets))
       (write-atomically (at-root "build/index.html")
         (lambda (out)
           (flet ((asset (name)
                    (write-string (uiop:read-file-string (at-root name) :external-format :utf-8) out)))
             (asset "preview/head.html")
+            (embed-figures out)
+            (write-line "<script id=\"data\" type=\"application/json\">" out)
             (emit-json data out)
             (write-line "</script><script>" out)
             (asset "preview/reader.js")

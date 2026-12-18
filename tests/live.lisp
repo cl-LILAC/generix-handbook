@@ -74,6 +74,24 @@
              (format t "~&Latch editor selection, slot padding, MCP refusal and editor fallback passed.~%")))
       (generix.gbc-studio:gbc-close machine))))
 
+(defun check-build-identity (machine program)
+  "Compare actual ROM bytes and ask the same inspector the MCP tool uses."
+  (let* ((compiled (chroma:program-rom-octets program))
+         (loaded (generix.gbc-studio:gbc-read-region machine :rom 0 (length compiled)))
+         (different (loop for a across compiled for b across loaded for i from 0
+                          unless (= a b) collect i))
+         (inspection (handler-case
+                         (progn (chroma::%mcp-chroma-inspect-program
+                                 machine (make-hash-table :test #'equal)) :matched)
+                       (chroma:chroma-error (condition)
+                         (if (search "does not match" (princ-to-string condition))
+                             :mismatch (error condition))))))
+    (format t "~&ROM differences ~{~4,'0X ~}  checksum ~4,'0X / ~4,'0X  inspection ~A~%"
+            different (+ (* 256 (aref loaded #x14e)) (aref loaded #x14f))
+            (+ (* 256 (aref compiled #x14e)) (aref compiled #x14f)) inspection)
+    (assert (subsetp different '(#x14e #x14f)))
+    inspection))
+
 (defun check-live-sameboy ()
   (let ((machine (generix.gbc-studio:make-sameboy-machine :model :cgb-e)))
     (unwind-protect
@@ -89,9 +107,12 @@
                     (wait-at 96)
                     (frame)
                     (assert (= 8 (x)))))
-           (chroma:chroma-compile-and-load "LATCH" :machine machine)
+           (let ((program (chroma:chroma-compile-and-load "LATCH" :machine machine)))
+             (assert (eq :matched (check-build-identity machine program))))
            (wait-at 40)
            (chroma:chroma-workbench-eval-and-patch *latch-short-lap* :machine machine)
+           (unless (eq :mismatch (check-build-identity machine chroma:*active-chroma-program*))
+             (warn "Inspector behavior has changed. Review the live code chapter."))
            (assert (= 40 (x)))
            (frame)
            (assert (= 41 (x)))

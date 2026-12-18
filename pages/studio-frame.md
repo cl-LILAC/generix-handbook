@@ -35,7 +35,7 @@ You can work this out with the game paused. You’ll need a running copy of Slim
 
 If the motion is hard to see, repeat with more magnification. To return to the starting point, **RST** resets the game and clears rewind history. Press **RUN**, wait for the arena, then pause again. Keep the game screen focused for keyboard input. An arrow key in a text field can move a cursor instead.
 
-### Measure the movement in memory
+### Measure the movement in memory {#motion}
 
 After **RST**, press **RUN**, let the slimes move for a few seconds without touching a direction, pause and select **LAB** → **Memory** → **WRAM**. The first line starts at `$C000`. These are hexadecimal addresses. The two-digit numbers after the address are the bytes the game can read and write. Count from zero. The first byte is the game’s frame counter and the next two hold the current and previous button samples.
 
@@ -43,9 +43,11 @@ Click once on the game to give it keyboard focus. Hold Right through two separat
 
 That last pair explains why a short tap can disappear. If you press and release Right while paused, then advance a frame, the game samples a released button. A recording of desktop key events would prove that you tapped it. A recording of the game’s button samples would show no press at all.
 
-### Compare the counters
+### Compare the counters {#counters}
 
 While paused, write down **FR** and the first byte at `$C000`. Press **REW** twice, checking both readings after each press. The second snapshot should take the game counter back four turns from the first. **FR** stays put. The snapshot restores the cartridge’s work RAM. The emulator keeps its own count of display frames it has completed. [[studio-debug|Catch the knight before he moves]] uses this distinction to replay a turn.
+
+We tripped over this difference when we tried to reproduce the [[chroma#look|opening picture]] on a fresh install. With SameBoy’s fast boot image, at display frame 176 the game counter read `$9F` (159) and sprite 2 was at (82, 44). With the standard boot image, frame 176 showed an empty sprite table. The same game turn arrived on frame 349. Both machines agreed on all twenty bytes for the first five sprites. If you’re writing a test, wait for the game to finish startup and check what you can see in game memory. The one-byte counter wraps after 255, so check more than the counter alone.
 
 ## Under the hood
 

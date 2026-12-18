@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 
-def probe(server, tap):
+def probe(server, tap, watch):
     ids = itertools.count(1)
 
     def request(method, params, *, notify=False):
@@ -47,6 +47,8 @@ def probe(server, tap):
     request("notifications/initialized", {}, notify=True)
     available = {t["name"] for t in request("tools/list", {})["tools"]}
     missing = {"gbc_status", "chroma_compile", "gbc_step", "gbc_read_memory"} - available
+    if watch and "gbc_breakpoints" not in available:
+        missing.add("gbc_breakpoints")
     if missing:
         raise RuntimeError(f"Missing tools: {sorted(missing)}")
     status = call("gbc_status")
@@ -63,6 +65,25 @@ def probe(server, tap):
             raise RuntimeError(f"Interrupted frame: {result['stop_event']}")
         return call("gbc_read_memory", address="$C000", length=12)["bytes"]
 
+    def watch_timer(buttons):
+        # Stop *inside* turn 11. Every step temporarily applies the given buttons.
+        wp = call("gbc_breakpoints", action="add_wp", address="$C00B",
+                  flags=["write"], length=1)["watchpoint"]
+        try:
+            expected = [(1, 0)] if tap else [(1, 0), (2, 10)]
+            for score, timer in expected:
+                event = call("gbc_step", mode="frame", count=1, buttons=buttons)["stop_event"]
+                row = call("gbc_read_memory", address="$C000", length=12)["bytes"]
+                if (event["reason"] != "watchpoint-write" or event["bp_id"] != wp["id"]
+                        or event["addr"] != 0xC00B or event["value"] != timer
+                        or row[0] != (start + 11) % 256 or row[10:12] != [score, timer]):
+                    raise RuntimeError(f"Unexpected write or timing: {event}, {row}")
+                print(f"  PC {event['pc_hex']}   $C00B <- {timer:2}   score {score}")
+            # The next stop must be the video boundary. An extra write fails turn().
+            return turn(buttons)
+        finally:
+            call("gbc_breakpoints", action="remove_wp", id=wp["id"])
+
     # Observe play before counting turns. Boot duration varies by boot ROM.
     previous = None
     for _ in range(240):
@@ -78,7 +99,8 @@ def probe(server, tap):
     print("turn  A  score  timer")
     for n in range(1, 12):
         held = n == 1 or not tap
-        row = turn(["a"] if held else 0)
+        buttons = ["a"] if held else 0
+        row = watch_timer(buttons) if watch and n == 11 else turn(buttons)
         score, timer = row[10:12]
         print(f"{n:4}  {row[1] >> 4 & 1}  {score:5}  {timer:5}")
         expected = (2, 10) if held and n == 11 else (1, 11 - n)
@@ -94,13 +116,14 @@ def main():
     parser.add_argument("--generix", type=Path,
                         default=Path(__file__).resolve().parents[2] / "generix")
     parser.add_argument("--tap", action="store_true", help="release A after the first turn")
+    parser.add_argument("--watch", action="store_true", help="stop on every timer write in turn 11")
     args = parser.parse_args()
     launcher = args.generix.resolve() / "scripts" / "generix-gbc-mcp"
     command = [sys.executable, str(launcher), "--mode", "headless", "--backend", "sameboy"]
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True, encoding="utf-8") as server:
         try:
-            probe(server, args.tap)
+            probe(server, args.tap, args.watch)
         finally:
             server.stdin.close()
             try:

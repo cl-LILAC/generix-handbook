@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 40
 covers:
+  - sym:defchroma-program
+  - sym:defproc
   - sym:assemble-program
   - sym:encode-sm83
   - sym:emit-asm
@@ -68,7 +70,7 @@ The first instruction does nothing. The next byte, `C3`, tells the Game Boy proc
 
 Why jump at all? The cartridge header occupies `$0104` through `$014F`. It holds identification and hardware information. Look for the five ASCII letters of `LATCH` starting at `$0134`. If you added a second `nop` before that jump, the last byte of the destination would land in the header. CHROMA rejects an entry section longer than four bytes.
 
-## Follow a step across the screen edge
+## Follow a step across the screen edge {#branch}
 
 The Game Boy’s processor, the SM83, has an eight-bit register called the accumulator, written `A`. Think of it as the place where the processor holds one number while it works. The game keeps the position between steps in a byte of work RAM named `SparkX`.
 

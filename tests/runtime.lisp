@@ -1,5 +1,16 @@
 (in-package #:generix-handbook)
 
+(defun reach-arena-capture (m)
+  ;; SameBoy can boot at different speeds. Turn 159 is display frame 176 with
+  ;; the fast CGB boot ROM and 349 with the normal one in the tested build.
+  (loop repeat 480
+        do (generix.gbc-studio:gbc-step-frame m)
+        when (and (= 159 (generix.gbc-studio:gbc-read-u8 m #xC000))
+                  (equalp #(64 48 1 0) (generix.gbc-studio:gbc-read-region m :oam 0 4)))
+          return (format t "~&Arena turn 159 on emulator frame ~D.~%"
+                         (generix.gbc-studio:cpu-frame-count (generix.gbc-studio:gbc-snapshot-cpu m)))
+        finally (error "Did not reach Slime Arena turn 159 with the knight at its initial position.")))
+
 (defun run-runtime-tests ()
   "Replay the two chapters on an isolated SameBoy machine with Slime Arena."
   (assert (generix.gbc-studio:sameboy-available-p))
