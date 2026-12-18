@@ -272,20 +272,28 @@ class Reading:
         folio = '' if self.epub else f'<span class="folio" data-for="{doc}"></span>'
         return '<li>' + a(self.url(doc), n + esc(label) + folio) + '</li>'
 
+    def location(self, pid):
+        if self.epub:
+            return self.numbers[pid]
+        # Reserve room for the same number of digits in both print passes.
+        return f'<span class="locator" data-for="ch-{slug(pid)}">000</span>'
+
     def route(self, label, steps):
         jumps = []
         for pid in steps:
             p = next(ch for ch in self.chapters if ch['id'] == pid)
-            jumps.append(a(self.url('ch-' + pid), f'{self.numbers[pid]} {esc(p["label"])}'))
+            jumps.append(a(self.url('ch-' + pid), f'{self.location(pid)} {esc(p["label"])}'))
         return f'<p class="route"><strong>{esc(label)}</strong><br />' + ' → '.join(jumps) + '</p>'
 
     def opening(self):
         yield title('Reading guide', 'Where to begin')
         yield ('<p class="lead">Start at the clock. Before the second click, predict what will happen '
                'to the first window. Now try opening it by name.</p>')
-        yield '<p>Each chapter follows one problem through three views. Try the first part at the desktop. '
-        yield ('<strong>Under the hood</strong> takes you into the running Lisp image. '
-               '<strong>System design</strong> asks who owns the state and what happens when the owners disagree.</p>')
+        unit = 'chapters' if self.epub else 'pages'
+        yield ('<p>Try the first part of a chapter at the desktop. '
+               '<strong>Under the hood</strong> takes you into the running Lisp image. '
+               '<strong>System design</strong> asks who owns the state when the answers disagree. '
+               f'The numbers below are {unit}.</p>')
         for route in self.d['routes']:
             yield self.route(route['question'], route['chapters'])
         yield ('<p class="alert">Use sample data. A practice window still runs with your permissions. '
@@ -365,8 +373,9 @@ class Reading:
 
     def index(self):
         yield title('Appendix', 'Reference index')
-        yield ('<p>Select a name to read its definition on GitHub. Chapter numbers lead '
-               'to discussions here. A star marks a general introduction to the category.</p>')
+        unit = 'chapter number' if self.epub else 'opening page'
+        yield (f'<p>Select a name to read its definition on GitHub. Each number gives the {unit} '
+               'of a discussion in this book. A star marks a general introduction to the category.</p>')
         categories = {'app': 'Applications', 'mode': 'Workbench modes', 'cmd': 'Commands',
                       'setting': 'Settings', 'tour': 'Tours', 'mcp': 'Agent tools',
                       'protocol': 'Protocols', 'presentation': 'Presentation types',
@@ -377,7 +386,7 @@ class Reading:
             for entry in sorted(entries, key=lambda e: e['label'].casefold()):
                 direct = entry['chapters']
                 pages = direct or [entry['guide']]
-                links = [a(self.url('ch-' + pid), self.numbers[pid]) for pid in pages]
+                links = [a(self.url('ch-' + pid), self.location(pid)) for pid in pages]
                 name = entry['label'] if kind == 'app' else entry['target']
                 yield ('<li>' + self.source(entry, esc(name)) + '  ' + ', '.join(links)
                        + ('' if direct else '*') + '</li>')

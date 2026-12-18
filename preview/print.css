@@ -53,6 +53,8 @@
   .toc a { border-bottom: .2mm solid #ded9e7; color: #352b4b; padding: .65mm 0; }
   .toc .num, .toc .folio { color: #543897; font-variant-numeric: tabular-nums; }
   .folio { display: block; float: right; text-align: right; width: 3em; font-weight: bold; }
+  a .locator { display: inline-block; width: 3ch; text-align: right; color: #543897;
+    font-variant-numeric: tabular-nums; font-weight: bold; }
   .shelf a { padding: 3mm 0; font-size: 13.5pt; }
   .refs { columns: 2; column-gap: 7mm; }
   .refs li { margin: 0; border-bottom: 1px solid #e8e4ee; padding: .18em 0; font-size: 9.4pt; }

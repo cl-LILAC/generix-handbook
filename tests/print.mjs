@@ -44,7 +44,16 @@ try {
     if (m) pages[ids[Number(m[1])]]??=i+1;
   });
   assert.deepEqual(ids.filter(id=>!pages[id]),[],"Unpaginated sections");
-  await expr("document.querySelector('#proof').remove();document.querySelectorAll('.folio').forEach(n=>n.textContent=("+JSON.stringify(pages)+")[n.dataset.for]);true");
+  const targets=await expr("Array.from(document.querySelectorAll('[data-for]'),n=>[n.dataset.for,n.closest('a').hash])");
+  for (const [id,hash] of targets) {
+    assert.equal(hash,"#"+id);
+    assert.ok(pages[id]>0 && pages[id]<1000,"Expected a page number for "+id);
+  }
+  for (const block of ["#guide .route", "#index .refs li"]) {
+    const present=await expr("Array.from(document.querySelectorAll('"+block+"'),b=>!!b.querySelector('.locator'))");
+    assert.ok(present.length && present.every(Boolean),"Missing page numbers in "+block);
+  }
+  await expr("document.querySelector('#proof').remove();document.querySelectorAll('[data-for]').forEach(n=>n.textContent=("+JSON.stringify(pages)+")[n.dataset.for]);true");
   const after=await pdf(tmp,true);
   assert.equal(after.length,before.length,"Pagination changed after numbering");
   assert.ok(!after.some(p=>/FOLIO\d+X/.test(p)),"Proof marker in final copy");
