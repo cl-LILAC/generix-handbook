@@ -6,7 +6,11 @@ export REV
 .PHONY: test lint snapshot check integration preview export show browser-test handbook-lint handbook-snapshot test-handbook handbook-preview handbook-export
 test:
 	$(HANDBOOK) test
-.PHONY: drift drift-os drift-repo drift-all
+.PHONY: drift drift-os drift-repo drift-all verify-roots verify-published
+verify-roots:
+	$(HANDBOOK) verify-roots
+verify-published:
+	$(HANDBOOK) verify-roots --published
 drift-repo:
 	$(HANDBOOK) $@ "$(REPO)" $${REV:+"$$REV"}
 drift drift-os drift-all:
@@ -67,7 +71,8 @@ show:
 	$(HANDBOOK) show "$(PAGE)" --reader "$(READER)"
 browser-test: preview
 	node tests/browser.mjs
-edition-test: browser-test
+.NOTPARALLEL: edition-test
+edition-test: verify-roots browser-test
 	node tests/edition.mjs
 edition: edition-test
 	@set -e; for volume in $(VOLUMES); do \

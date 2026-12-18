@@ -37,11 +37,9 @@ for (const [repo,sha] of Object.entries(data.repos)) {
   assert.ok(read("README.md").includes("https://github.com/cl-LILAC/"+repo+"/tree/"+sha),
             "Update the public source link for "+repo);
   git(repo,"cat-file","-e",sha+"^{commit}");
-  if (["generix","cl-side2"].includes(repo)) {
-    assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
-    assert.equal(git(repo,"status","--porcelain","--untracked-files=normal"),"",
-                 repo+" changed before publication");
-  }
+  assert.equal(sha,git(repo,"rev-parse","HEAD"),repo);
+  assert.equal(git(repo,"status","--porcelain","--untracked-files=normal"),"",
+               repo+" changed before publication");
 }
 function embedded(source) {
   const match=source.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);

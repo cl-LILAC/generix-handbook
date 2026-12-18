@@ -62,6 +62,26 @@
           (error "Invalid Handbook evidence file ~A" path))
         data))))
 
+;; Indexing a pinned Git tree and executing the tests in a checkout are
+;; different operations. A release needs them to describe the same code.
+(defun checkout-revision (key)
+  (let ((root (project-root key)))
+    (and (ignore-errors (equal "" (git-output root "rev-parse" "--show-prefix")))
+         (revision root))))
+
+(defun check-roots (expected &key (read-revision #'checkout-revision) (stream *standard-output*))
+  (let ((success t))
+    (dolist (repo (projects) success)
+      (let* ((wanted (getf expected repo)) (actual (funcall read-revision repo))
+             (ok (and (commit-id-p wanted) (equal actual wanted))))
+        (format stream "~&~A  ~(~A~)  ~A" (if ok "ok" "!!") repo (or actual "unavailable"))
+        (unless ok
+          (setf success nil)
+          (format stream "  (expected ~A, clean  ~A_DIR)"
+                  (if (commit-id-p wanted) wanted "a reviewed revision")
+                  (substitute #\_ #\- (symbol-name repo))))
+        (terpri stream)))))
+
 (defun published-files (data repo sha)
   "In a minimal checkout, admit only paths previously checked at the very same commit."
   (when (equal sha (getf (getf data :sources) repo))

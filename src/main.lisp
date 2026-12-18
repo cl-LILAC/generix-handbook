@@ -16,6 +16,8 @@
   drift-os [REV]        Compare against a lilac-os commit
   drift-repo REPO [REV] Compare against a specific project, e.g. side2d
   drift-all             Compare all cited projects to local HEADs
+  verify-roots [--published]
+                        Check clean source trees for a new or published edition
   lookup QUERY          Find text, page IDs and references
   catalog [KIND [TEXT]] List chapter coverage or search a stock registry
                         app mode cmd setting tour mcp protocol presentation
@@ -122,6 +124,7 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
                     (and (member cmd '("drift" "drift-os") :test #'equal) (<= (length rest) 1))
                     (and (equal cmd "drift-repo") (<= 1 (length rest) 2) (project-key (first rest)))
                     (and (equal cmd "drift-all") (null rest))
+                    (and (equal cmd "verify-roots") (or (null rest) (equal rest '("--published"))))
                     (equal cmd "lint")
                     (and (equal cmd "catalog")
                          (or (null rest)
@@ -132,6 +135,9 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
                     (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
                     (and (equal cmd "show") rest (parse-depth (cdr rest)))))
            (help) (return-from main 2))
+          ((equal cmd "verify-roots")
+           (let ((expected (if rest (getf (read-evidence) :sources) (sources))))
+             (return-from main (if (check-roots expected) 0 1))))
           ((equal cmd "drift-repo")
            (report-drift (second rest) :repo (project-key (first rest)))
            (return-from main 0))
