@@ -13,7 +13,7 @@ covers:
   - file:lilac-os/lisp/ctl.lisp
   - file:lilac-os/lisp/os-protocol.lisp
 requires: []
-verified: "2026-12-18 generix@2f70796 lilac-os@80b7f3f"
+verified: "2026-12-18 generix@9e4b33b lilac-os@80b7f3f"
 ---
 
 # What can a guest application reach?

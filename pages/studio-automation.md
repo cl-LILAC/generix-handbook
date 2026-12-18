@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/chroma/semantic-debug.lisp
   - file:generix/apps/gbc-studio/sameboy-backend.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Can one button press score twice?
@@ -60,7 +60,7 @@ Each command starts a separate headless server, loads the built-in Slime Arena c
 These are the rows to compare. The timer and score are decimal.
 
 ```text
-headless cgb-e SLIMEARENA $4E91E313 bb92f7f
+headless sameboy cgb-e SLIMEARENA $4E91E313 9e4b33b
 
        Hold A                Tap A once
 turn   A   score  timer      A   score  timer
@@ -73,7 +73,7 @@ turn   A   score  timer      A   score  timer
 
 The input histories diverge on turn 2. The scores stay equal through turn 10. On **turn 11** the held button earns a second point. Look at the timer. In the first play it goes straight from 1 to 10. In the other it reaches 0. That’s a clue about the order in which the game checks the timer and the button.
 
-The first line identifies the transport, machine model, cartridge title, ROM checksum and reported Generix revision in our run. Save that line with the results. Two builds can display the same game title while running different code.
+The first line identifies the transport, emulator, machine model, cartridge title, ROM checksum and reported Generix revision in our run. Save that line with the results. Two builds can display the same game title while running different code.
 
 ### Check one row by hand
 
@@ -155,11 +155,15 @@ When adapting the script, keep both error checks. An unknown tool can produce a 
 
 Trace **AGENT** to {sym:present-gbc-state-to-agent} in {file:generix/apps/gbc-studio/agentic.lisp}. It passes the Studio object to {sym:present-to-agent} when the agent integration is loaded. The serializer combines window details with a snapshot of the machine. A failed delivery can produce a failed dispatch record without signaling an error to the button. Check the receiving agent or the dispatch history before assuming it saw the game. When the integration is absent the function can return a packet to its Lisp caller without sending anything.
 
-### Choose who advances time
+### Choose who advances time {#transport}
 
 An MCP client launches {file:generix/scripts/generix-gbc-mcp} and exchanges messages on standard input and output in every mode. What sits behind those streams changes.
 
-**Headless** starts an executable Lisp core or loads the server from source. The probe specifies `--mode headless --backend sameboy`. The first option bypasses socket discovery. The second makes startup fail if the real emulator is unavailable. The client checks `serverInfo.transport` during initialization, announces that initialization is complete, lists the tools and checks `mcp_transport` and `studio_attached` again before loading a game. Closing the input stream ends the server loop and releases the private machine.
+**Headless** starts an executable Lisp core or loads the server from source. The probe specifies `--mode headless --backend sameboy`. The first option bypasses socket discovery. The second makes startup fail if the real emulator is unavailable. The client checks `serverInfo.transport` during initialization, announces that initialization is complete, lists the tools and calls `gbc_status`. Before loading a game it checks `mcp_transport`, `studio_attached`, `server_pid` and `backend`.
+
+**How can two machines with the same model disagree?** Both the real emulator and the test double can report `cgb-e`. The model names the hardware we asked for. The backend tells us what is answering. If the probe sees `mock`, a different PID or an old server that can't say, it stops before replacing the cartridge. For an old saved server, rebuild with `make gbc-mcp-core` from the matching Generix checkout.
+
+Closing the input stream ends the server loop and releases the private machine.
 
 There’s no desktop session poller in that process. Leave the client thinking for a minute and the timer holds its value. You can still request {mcp:gbc_screenshot} to inspect the emulated screen. You give up the window, its current selection, the editor buffer and the desktop’s input and rendering schedule. A headless pass establishes the cartridge’s behavior. It can’t establish that the keyboard reached the right window or that the desktop displayed every frame.
 

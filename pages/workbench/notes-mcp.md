@@ -18,7 +18,7 @@ covers:
   - sym:%tool-wb-write-note
   - sym:atomic-note-save
   - file:generix/apps/workbench/workbench-mcp.lisp
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Which Lamp did the agent change?

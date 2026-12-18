@@ -29,7 +29,7 @@ covers:
   - file:side2d/daemon/terminal.cpp
   - file:side2d/daemon/server.cpp
   - file:side2d/daemon/agent_status.cpp
-verified: "2026-12-18 generix@2f70796 cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-18 generix@9e4b33b cl-side2@227b01d side2d@4ffd5c9"
 ---
 
 # Did the command finish?

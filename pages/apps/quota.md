@@ -28,7 +28,7 @@ covers:
   - file:generix/lisp/json.lisp
   - file:generix/apps/llm-chat/backends.lisp
 requires: []
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Why did my quota go up while I was offline?

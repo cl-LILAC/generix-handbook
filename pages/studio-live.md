@@ -21,7 +21,7 @@ covers:
   - cmd:chroma-build-and-run
   - cmd:chroma-reload-demo
 requires: [libsameboy]
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Change Latch in the middle of a lap

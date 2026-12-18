@@ -33,7 +33,7 @@ covers:
   - file:generix/apps/workbench/workbench-settings.lisp
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:generix/apps/gbc-studio/mcp-server.lisp
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Which desktop can the agent reach?
@@ -46,7 +46,7 @@ Imagine the agent lists Workbench tools but says it can't see your open test. Be
 
 - {file:generix/scripts/generix-mcp} forwards requests to `generix-mcp.sock` for system and [[agent-bus|Agent Bus]] operations. {mcp:sys_screenshot} can capture the actual desktop and return an image. That can include other windows and notifications.
 - {file:generix/scripts/generix-workbench-mcp} looks for `workbench-mcp.sock`. Its default auto mode can supply a built-in tool list when the live server fails to answer. A successful listing is weak evidence. Ask for {mcp:wb_status} to check a real Workbench.
-- {file:generix/scripts/generix-gbc-mcp} can use `gbc-mcp.sock` or start a separate headless emulator in auto mode. If you need the running CHROMA Studio, use `--mode attach` and check `studio_attached`, `socket_path` and `mcp_transport` in {mcp:gbc_status} before changing anything.
+- {file:generix/scripts/generix-gbc-mcp} can use `gbc-mcp.sock` or start a separate headless emulator in auto mode. If you need the running CHROMA Studio, use `--mode attach` and check `studio_attached`, `socket_path` and `mcp_transport` in {mcp:gbc_status} before changing anything. For an emulation experiment check [[studio-automation#transport|which backend answered]] as well.
 
 ## Verify the practice desktop {#practice}
 

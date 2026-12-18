@@ -17,7 +17,7 @@ covers:
   - file:generix/apps/agent-bus/bus.lisp
   - file:generix/lisp/session.lisp
   - file:generix/tests/test-agent-bus.lisp
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Does the Handbook still describe my desktop?

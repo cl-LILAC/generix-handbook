@@ -39,7 +39,7 @@ covers:
   - file:generix/c/hal_mock.c
   - file:generix/c/hal_wlroots.c
   - file:generix/c/hal_input.c
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Whose keyboard and pointer are you changing?

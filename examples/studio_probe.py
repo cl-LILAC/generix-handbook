@@ -54,9 +54,14 @@ def probe(server, tap, watch):
     status = call("gbc_status")
     if status["mcp_transport"] != "headless" or status["studio_attached"]:
         raise RuntimeError("Unexpected Studio attachment. Refusing to load a game.")
+    if status.get("server_pid") != server.pid or status.get("backend") != "sameboy":
+        raise RuntimeError(
+            "Expected SameBoy in the process I launched. Check the checkout and "
+            "rebuild any saved server image with make gbc-mcp-core."
+        )
     call("chroma_compile", program="chroma-slime-arena")
     status = call("gbc_status")
-    print(status["mcp_transport"], status["model"], status["rom_title"],
+    print(status["mcp_transport"], status["backend"], status["model"], status["rom_title"],
           status["rom_crc32_hex"], info["build_commit"])
 
     def turn(buttons):

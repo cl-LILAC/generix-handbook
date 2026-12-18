@@ -29,7 +29,7 @@ covers:
   - sym:backend-delete-event
   - sym:copy-screenshot-png-to-clipboard
 requires: []
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Who should bring a window back?

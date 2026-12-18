@@ -22,7 +22,7 @@ covers:
   - file:generix/apps/lispamp/backends.lisp
   - file:generix/apps/lispamp/lispamp.lisp
 requires: []
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Can this player seek?

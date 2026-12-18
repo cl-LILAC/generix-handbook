@@ -61,7 +61,7 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 2f70796
+git -C ../generix checkout --detach 9e4b33b
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
@@ -110,7 +110,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/2f70796a1c2bebcddb51d6782f2981cc9ae992a6/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -150,7 +150,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [The launcher test](tests/status.py) asks the actual system and Workbench clients for status on private sockets and checks that both report the same desktop process. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/2f70796a1c2bebcddb51d6782f2981cc9ae992a6/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [The launcher test](tests/status.py) asks the actual system and Workbench clients for status on private sockets and checks that both report the same desktop process. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 

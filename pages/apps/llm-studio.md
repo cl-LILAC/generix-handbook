@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/llm-chat/backends.lisp
   - file:generix/apps/llm-chat/state.lisp
 requires: []
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Ask twice without losing the first answer

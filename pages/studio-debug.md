@@ -29,7 +29,7 @@ covers:
   - file:generix/apps/gbc-studio/mcp-server.lisp
   - file:generix/apps/chroma/studio-bridge.lisp
 requires: [libsameboy]
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Catch the knight before he moves

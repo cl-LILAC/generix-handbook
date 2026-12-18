@@ -9,6 +9,9 @@ status: draft
 part: hacking
 order: 30
 covers:
+  - file:generix/tests/test-helpers.lisp
+  - file:generix/tests/test-wave-g2.lisp
+  - file:generix/lisp/session-workspace.lisp
   - sym:ui-widget-protocol
   - sym:ui-attach
   - sym:ui-detach
@@ -22,7 +25,7 @@ covers:
   - file:generix/tests/test-ui-toolkit.lisp
   - file:generix/tests/test-ui-primitives.lisp
 requires: []
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Change a window while it's open
@@ -120,5 +123,24 @@ There are two separate costs worth testing.
 - **Drawing cost.** {file:generix/tests/test-ui-primitives.lisp} deliberately renders a warmed widget tree repeatedly and checks the allocation delta. Even when drawing is necessary, a recurring allocation in the renderer can create garbage collection pressure. This is a different test from leaving the desktop idle.
 
 The Handbook's `tests/lisp-machine.lisp` runs a smaller experiment. It arranges the meter on a 540 × 360 canvas and calls `ui-render` directly. Its first sample reads **Layouts 1, Paints 0, Uploads 0**. How can that be? The toolkit laid out the tree, but the test drew straight into memory. The native application's `app-render` method increments the paint count. Its upload notification increments the upload count. The test bypassed both.
+
+### Who spent the bytes? {#idle}
+
+You leave Meta-Run open. Over 4,096 steps its layout stays put. There are no paints or uploads. SBCL reports 32,768 bytes allocated. Should you start by optimizing the dialog?
+
+Ask who else can spend those bytes. `session-step` runs the desktop's pollers. In {file:generix/lisp/session-workspace.lisp}, find `poll-session-widgets`. Even if your hand never touches a key, the clock can require a new label. And SBCL's byte counter includes work by **other threads**, including finalizers that can still be finishing after collection.
+
+We saw that 32 KiB reading once. We couldn't identify its source from the number. We could make the allocation count change without touching the dialog by making the clock due for an update. In {file:generix/tests/test-wave-g2.lisp}, `check-meta-run-idle` now saves the next bar deadline, moves it past both samples and restores it afterwards. This asks a narrower question about steady state. It says nothing about the cost of updating the clock.
+
+Check the instrument, too. Look up `settled-heap-bytes` in {file:generix/tests/test-helpers.lisp}. It closes the calling thread's unfinished allocation region at each end. Otherwise a small allocation can slip past the second reading or work you did during setup can appear in your sample.
+
+In a disposable checkout, add `(defvar *saved-pair* nil)` above `check-meta-run-idle`. Insert the following lines in the body of the measured `dotimes` immediately before the call to `session-step`.
+
+```lisp
+(when (and dialog (zerop i))
+  (setf *saved-pair* (cons :a :b)))
+```
+
+Run `make test-wave-g2` in your test environment. Predict the result for the second sample before you scroll. In our 64-bit build, the open dialog failed with **16 bytes**. Paints and uploads still passed. After Escape there was no dialog, so the second sample passed with zero. Remove both changes and check that both samples are back at zero.
 
 If you build another tool, choose a measurement that crosses the boundary you care about. A widget test can establish that a canceled press leaves the value alone. To prove the session actually sends the release to the right widget, inject motion and button events into a disposable compositor. To prove that a user can read the label, look at the resulting picture.

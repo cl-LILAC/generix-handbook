@@ -23,7 +23,7 @@ covers:
   - cmd:open-workbench-logs
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:generix/apps/workbench/workbench-logs.lisp
-verified: "2026-12-18 generix@2f70796"
+verified: "2026-12-18 generix@9e4b33b"
 ---
 
 # Find your place in a project
