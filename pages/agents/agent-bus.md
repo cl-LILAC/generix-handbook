@@ -95,7 +95,7 @@ The default store lives at `~/.local/share/generix/merge-trains.sexp`. A Lisp mu
 
 `ACTIVE`, `REBASING` and `TESTING` occupy the slot. `READY` does **not**. A successful {sym:merge-queue-rebase-entry} sets the status to ready. {mcp:merge_queue_release} can report status and a note. Neither a status nor an agent name stops someone outside the train from moving a branch.
 
-### What can the tap prove?
+### What can the tap prove? {#tap}
 
 On paper, start with a single event, “Ada finished”. Predict the newest event returned by {mcp:bus_list_events} with `limit` set to `1`. Assume an otherwise quiet image.
 

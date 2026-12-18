@@ -78,7 +78,7 @@ The viewer is a Wayland client in our example. The panel is a native Generix win
 
 ## Try it with your Inspector {#practice}
 
-On a disposable desktop with a trusted client, use the [[windows|Inspector and Listener exercise]] to put one Object Inspector on WEB and return to the Listener on DEV. Window titles from **every** Activity can reach that client, including names of unrelated documents. Stay with the paper example on a private desktop.
+First [[agent-tools#practice|verify the practice Agent Bus socket]] and the dedicated client’s explicit path. Skip this exercise if either is uncertain. In that practice desktop, use the [[windows|Inspector and Listener exercise]] to put one Object Inspector on WEB and return to the Listener on DEV. Window titles from **every** Activity can reach that client, including names of unrelated documents. Stay with the paper example on a private desktop.
 
 > Use only system status and the window list. Find exactly one window with app object-inspector on WEB. Tell me its title, workspace and both IDs. Stop there if anything is missing or ambiguous. Wait for me before changing focus.
 
@@ -114,9 +114,9 @@ Expect `(11 12 12)`. Here the second record relies on its app ID for the exact m
 
 ### Follow one request {#dispatch}
 
-From a Generix checkout, `scripts/generix-mcp --status` asks a running server for the first reading and prints the structured result. The server reads its local merge queue to produce the summary. Use it only on the intended desktop. In ordinary stdio mode {file:generix/scripts/generix-mcp} opens a fresh local socket connection per request. A restart between two calls can put the same client in front of a different session.
+The `--status` option on `scripts/generix-mcp` asks for the first reading and prints the structured result. Keep the verified `--socket` argument even for this check. The server reads its local merge queue to produce the summary. Use it only on the intended desktop. In ordinary stdio mode {file:generix/scripts/generix-mcp} opens a fresh local socket connection per request. A restart between two calls can put the same client in front of a different session.
 
-In {file:generix/apps/agent-bus/bus.lisp}, {sym:dispatch-bus-mcp-request} routes `tools/call` to the registry. The dispatcher validates the arguments, counts the call and records a tool event **before** invoking the handler. A recorded call proves it reached dispatch. Check the reply for success.
+In {file:generix/apps/agent-bus/bus.lisp}, {sym:dispatch-bus-mcp-request} routes `tools/call` to the registry. The dispatcher validates the arguments, counts the call and records a tool event **before** invoking the handler. A client can also [[agent-bus#tap|post a similar event]]. Match the reply to your request ID and check for a tool error. For request 104, verify the focus decoration on the intended desktop as well.
 
 On a live socket worker, {sym:desktop-call} hands a server-built function to {sym:%session-enqueue-eval}. In {file:generix/lisp/session-workspace.lisp} the desktop thread drains this queue. For request 103 the function walks {sym:engine-list-all-active-surfaces}. {sym:window-json} asks a native peer's app for its current title, falling back to the stored title. A foreign window uses the stored title. {sym:mcp-window-id} gives each surface ID a small integer alias so clients can preserve the full identity even when their number representation would round a 64-bit integer. Keep the original `surface_id` string intact.
 

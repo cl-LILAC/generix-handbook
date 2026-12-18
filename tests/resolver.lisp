@@ -1,6 +1,28 @@
 (in-package #:generix-handbook)
 
+(defun test-targeted-lint ()
+  ;; Exercise the same entry point as a path argument or an editor pipe.
+  (let* ((path (namestring (at-root "pages/agents/session-focus.md")))
+         (text (uiop:read-file-string path :external-format :utf-8)))
+    (flet ((lint (&rest files)
+             (let* ((pages (page-list files))
+                    (index (targeted-lint-index pages nil)))
+               (loop for page in pages append (page-issues page index)))))
+      (assert (null (lint path)))
+      (with-input-from-string (*standard-input*
+                               (format nil "~A~%[[windows]] [[session-focus#draft]] {#draft}~%" text))
+        (assert (null (lint "-"))))
+      (with-input-from-string (*standard-input* (format nil "~A~%[[windows#missing-anchor-test]]~%" text))
+        (let ((issues (lint "-")))
+          (assert (and (= 1 (length issues)) (equal "S3" (getf (first issues) :code))))))
+      (with-input-from-string (*standard-input* "No page header")
+        (assert (find "S1" (lint "-") :test #'equal :key (lambda (i) (getf i :code)))))
+      (with-input-from-string (*standard-input* text)
+        (assert (find "Duplicate page id" (lint "-" path)
+                      :test #'equal :key (lambda (i) (getf i :message))))))))
+
 (defun run-resolver-tests ()
+  (test-targeted-lint)
   (let* ((base (parse-page "---
 id: intro
 title: Working with a machine
