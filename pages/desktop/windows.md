@@ -27,6 +27,7 @@ covers:
   - file:generix/lisp/windows.lisp
   - file:generix/lisp/session-input.lisp
   - file:generix/c/hal_xwayland.c
+  - file:generix/c/hal_input.c
 verified: "2026-12-18 generix@cc259c1"
 ---
 
@@ -40,20 +41,24 @@ You can answer that question from the desktop. You can also ask the running wind
 
 Generix calls a workspace an **Activity**. Look for the group of Activity buttons on the Front Panel. The initial order is **DEV**, **WEB**, **KERNEL**, **DOCS**. Pick a button by name or use {key:switch-activity 1} for the first position and {key:switch-activity 2} for the second. The number follows the position even after a rename. An **output** is a display. Switching Activity changes the workspace across displays.
 
-Try this in a fresh Generix session with two empty Activities, one landscape output and the default **BSP** layout. The instructions use DEV and WEB. If you already have these tools open, locate them first in Mission Control with {key:toggle-mission-control}. Escape dismisses the overview. Use a spare session if you'd like to keep a carefully arranged layout.
+Try this in a fresh Generix session with one landscape output and the default **BSP** layout. Start with only the Listener or with both Activities empty. The instructions use DEV and WEB. If you already have these tools open, locate them first in Mission Control with {key:toggle-mission-control}. Escape dismisses the overview. Use a spare session if you'd like to keep a carefully arranged layout.
 
-1. Select DEV. Press {key:open-listener} for the {app:presentation-listener}. Look below the input field for **Active windows**. The header tells you the Activity. Each row gives a title, a kind such as `NATIVE`, and dimensions.
-2. Press {key:open-inspector} for the {app:object-inspector}. The Listener should get narrower and gain a second row. The dimensions describe the window frame, including space occupied by its decorations.
-3. Press {key:focus-next-window} once. With two windows this takes you back to the Listener. Leave the input field empty and click the Inspector row. You've pointed at a window in one application to give another application keyboard focus. See [[presentations]] for what changes when the field contains an unfinished form.
-4. With the Inspector focused, press {key:move-focused-to-activity 2} to send it to the second Activity. The Listener expands. Its list loses the Inspector. You're still in DEV.
+**Inside a practice window, use the mouse route in each step.** An outer Generix keeps Super combinations. Pressing `Super+Shift+2` can send the entire practice desktop to another Activity on the host. Check that the Front Panel and title bars you use are inside the window.
 
-Press {key:open-inspector} again. **You go to WEB.** This command remembers its live Inspector, switches to the Activity containing it and focuses it. Press {key:open-listener} and you go back to DEV. These two commands give you a quick way to travel between the tools. Other launchers can create a fresh window on every invocation.
+1. Click **DEV** on the Front Panel. The practice desktop already has a Listener. On a standalone desktop press {key:open-listener} for the {app:presentation-listener}. Look below the input field for **Active windows**. The header tells you the Activity. Each row gives a title, a kind such as `NATIVE`, and dimensions.
+2. In **λ → Meta-Run...** enter `>open-inspector` and press Return for the {app:object-inspector}. The standalone shortcut is {key:open-inspector}. The Listener should get narrower and gain a second row. The dimensions describe the window frame, including space occupied by its decorations.
+3. Click the middle of the Listener title bar or use {key:focus-next-window} once on a standalone desktop. Leave the input field empty and click the Inspector row. You've pointed at a window in one application to give another application keyboard focus. See [[presentations]] for what changes when the field contains an unfinished form.
+4. Click the menu button at the far left of the Inspector title bar. Choose **Move to Activity → Web**. On a standalone desktop with the Inspector focused, {key:move-focused-to-activity 2} also sends it to the second Activity. The Listener expands. Its list loses the Inspector. You're still in DEV.
 
-To undo the move, return to the Inspector, verify that it's focused and press {key:move-focused-to-activity 1}. If your keyboard shows a shifted symbol in that shortcut, use the number-row key for position one. Return to DEV with {key:switch-activity 1}. You should see both rows again.
+Run `>open-inspector` again in Meta-Run. **You go to WEB.** This command remembers its live Inspector, switches to the Activity containing it and focuses it. Run `>open-listener` and you go back to DEV. These two commands give you a quick way to travel between the tools. Other launchers can create a fresh window on every invocation.
+
+To undo the move, click **WEB**, then use the Inspector title bar menu again. Choose **Move to Activity → Dev** and click **DEV** on the Front Panel. You should see both rows again. On a standalone desktop you can also focus the Inspector and press {key:move-focused-to-activity 1}. Use the number-row key for position one if your keyboard shows a shifted symbol.
 
 **Give the Activity a name you recognize.** In the practice desktop, right-click its button on the Front Panel. Type a new name for this workspace and press Return. Generix converts it to upper case. If you see **Name already in use**, try a different name. Escape cancels the edit before you commit it. {cmd:rename-current-activity} opens the same editing control for the current Activity. Use the button's position to find it after a rename. Your windows stay together.
 
 ## Change one split {#split}
+
+The following shortcuts assume you're on a standalone desktop. In a practice window try the first two commands through the inner **λ → Meta-Run...** with `>bsp-toggle-split-axis` and `>bsp-flip-split`.
 
 BSP stands for **binary space partitioning**. Think of the gap between these windows as a cut through a sheet of paper. Each piece can be cut again independently.
 
@@ -71,7 +76,7 @@ Use {key:switch-layout-mode :bsp} to select BSP directly if you lose track of th
 - **Another Activity** — Hold Alt and tap Tab to step through a switcher spanning Activities, starting with recently focused windows. Release Alt to go there or press Escape while still holding Alt to cancel. In a nested session the host may take this shortcut first. The overview offers a visual alternative.
 - **Only a title bar** — Select the window and use {key:toggle-shade-window} to unroll it. For an edge-to-edge fullscreen window use {key:toggle-fullscreen} again.
 
-Close only tools you opened for this experiment. Check focus before using {key:close-window}. Sending a window away and closing it have different consequences for the application that owns its contents.
+Close only tools you opened for this experiment. In a practice window use the inner title bar close button. On a standalone desktop check focus before using {key:close-window}. Sending a window away and closing it have different consequences for the application that owns its contents.
 
 ## Under the hood
 
@@ -93,7 +98,9 @@ This input accepts one line. The form finds the first exact title match. Read th
 
 The word *active* has two uses here. {sym:engine-list-all-active-surfaces} returns occupied entries across Activities. {sym:engine-list-active-surfaces} filters those entries by current Activity. Even the shorter list can include several tabs with identical geometry. Counting rectangles drawn on screen answers a third question.
 
-An item in the surface list presents as a {presentation:desktop-window}. An Activity descriptor presents as a {presentation:desktop-activity}. The command {cmd:move-window-to-activity} takes one of each. The numbered shortcut you used above saves you from naming both. It takes the window that has focus and uses a position to find the destination.
+An item in the surface list presents as a {presentation:desktop-window}. An Activity descriptor presents as a {presentation:desktop-activity}. The command {cmd:move-window-to-activity} takes one of each. Follow `window-menu-input` in {file:generix/lisp/session-input.lisp}. The title bar menu remembers the window you clicked and lets you pick a destination by name. The numbered shortcut takes the window that has focus and uses a position to find the destination.
+
+Why can the shortcut move an entire practice desktop? In {file:generix/c/hal_input.c} the outer Generix checks for Super before forwarding a key press to a Wayland client. To that compositor, the nested desktop is one client window. Only the inner menu knows which Inspector you clicked.
 
 ### Predict the third tile {#third}
 

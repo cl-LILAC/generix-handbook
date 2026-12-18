@@ -161,7 +161,7 @@ Compare `!calendar` and `>open-calendar` when a Calendar is already open. Select
 
 That convention makes the common case pleasant and an extension easy to get wrong. An application named `example` with a separate `show-example` command can acquire a second window from the Apps tab even though the command carefully reuses the first one. A command found by name can also expect an argument the palette won't supply.
 
-For a new tool, exercise the native app row, the command row and a second invocation from another Activity. Compare both the number of live windows and which one you can see. [[ownership#visibility|The same test on the stock desktop]] exposes a difference between Calendar and the Listener.
+For a new tool, exercise the native app row, the command row and a second invocation from another Activity. Compare both the number of live windows and which one you can see. Try [[ownership#visibility|the same test on the stock desktop]]. The Calendar and Listener commands both follow the existing window to its Activity through `open-session-tool`. The clock has a different job. It toggles Calendar and can close it on another Activity.
 
 ### Where should Handbook look up a key? {#reader}
 
