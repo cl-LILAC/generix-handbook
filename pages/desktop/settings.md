@@ -18,7 +18,7 @@ covers:
   - file:generix/lisp/settings.lisp
   - file:generix/lisp/theme.lisp
 requires: []
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Change the desktop font and decide what sticks
@@ -27,7 +27,7 @@ verified: "2026-12-17 generix@91d4aed"
 
 Look at a row of buttons, then at a line of Lisp. With the default pairing, a narrow letter like **i** takes less room than **m** on the buttons. In code they each occupy one cell. Let's give the buttons the same spacing as the code.
 
-Before clicking a choice, back up `~/.config/generix/config.lisp` if it exists. Interactive changes can replace it immediately. If you'd like a preview without requesting a save, skip to [[settings#preview]] first.
+If you have hand edits in the generated `settings.lisp`, back it up first. Interactive changes can replace that file immediately. If you'd like a preview without requesting a save, skip to [[settings#preview]] first.
 
 1. Open **Settings & Keybinds** with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
 2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.
@@ -38,23 +38,30 @@ Before clicking a choice, back up `~/.config/generix/config.lisp` if it exists. 
 
 ## Check the next login {#save}
 
-Open the file in a text editor and search for `UI-FONT-MODE`. For example, after selecting **MONO**, expect this form.
+Look under `$XDG_CONFIG_HOME/generix/`, normally `~/.config/generix/`. Two files share that directory. On startup and desktop reload they run in this order.
+
+1. `config.lisp` holds your own startup Lisp. **Edit config** opens it, creating the file with a package declaration if needed.
+2. `settings.lisp` applies saved choices. **Export config** replaces it with the current desktop choices. The interactive desktop also requests this export on ordinary setting changes.
+
+Open `settings.lisp` in a text editor and search for `UI-FONT-MODE`. After selecting **MONO**, expect this form.
 
 ```lisp
 (setf (setting-value :UI-FONT-MODE :by :config) :MONO)
 ```
 
-If the file is absent or stale, **Export config** in Settings writes the current desktop state. Confirm the line on disk afterward. Use a fresh read for this check. A buffer opened before the change may still show the old contents. **Edit config** creates an export if the file is missing, so using it first can hide a failed autosave.
+If the file is absent or stale, **Export config** in Settings writes the current desktop state. Confirm the line on disk afterward. Use a fresh read for this check. A buffer opened before the change may still show the old contents.
 
 At the next ordinary login, look for `:MONO` and `by :CONFIG`. That tag names the last writer. It can't tell you whether a button or a Listener command originally selected the value. If you see `:CONFIG` alongside the default value, a saved file can explain that too. It contains even the settings you left alone.
 
-**Keep hand-written Lisp somewhere safe.** An export writes a new file and renames it over the old one. It includes the current settings, activity and layout information when available, and global shortcut changes. Comments and extra forms in the old file can disappear. Keep the backup private. The desktop loads this file as Lisp, so review changes before trusting a replacement. If you need to restore a backup, do it with the desktop stopped so a later save can't overwrite the repair.
+**Upgrading from the single-file desktop?** At `91d4aed`, Settings wrote everything into `~/.config/generix/config.lisp`. That file stays in place and still runs first with the default paths. If you set `XDG_CONFIG_HOME` elsewhere, compare both directories before moving any startup code. A later generated value for the same font wins. Make a private backup before removing obsolete settings or shortcut overrides. See [[bindings#defaults]] for a case where an old override can come back.
+
+Both files are executable Lisp. Review replacements before loading them. An export writes a new file and renames it over `settings.lisp`. It includes settings, activity and layout information when available, and global shortcut changes. Keep hand-written startup forms in `config.lisp`. If you restore a backup of the generated file, do it with the desktop stopped so another save can't overwrite the repair.
 
 ## Under the hood
 
 ### Preview without requesting a save {#preview}
 
-Open the Presentation Listener with {key:open-listener}. Enter each example as one line and click **Eval**. First read the current value.
+Open the Presentation Listener with {key:open-listener}. Paste each form as a single line, click **Eval** and read the **=>** status at the bottom. Pasting stops at the first line break. First read the current value.
 
 ```lisp
 (setting-value :ui-font-mode)
@@ -86,6 +93,12 @@ Both a click and the Listener write through {sym:setting-value}. The setter in {
 
 - **The row didn't change.** Read the setting in the Listener. A value outside the declared type is rejected before observers run. Check the setting name and its type first.
 - **The row changed but the drawing didn't.** Follow {sym:register-setting-observer} into the session handler for `:ui-font-mode` in {file:generix/lisp/session.lisp}. With an active session it switches the canvas font flag, invalidates UI layouts and schedules native windows for repaint. Inspect the `:ui` and `:ui-bold` choices in {file:generix/lisp/canvas.lisp}. Code text can already be monospaced, and a separate Linux application controls its own fonts. An observer error can also leave a changed value in the registry.
-- **It looked right until login.** Check the line on disk, then startup warnings. Automatic saves can fail silently. {sym:export-user-config} takes a snapshot of the current settings. At startup {sym:load-user-config} evaluates the saved forms with automatic saving suppressed. A failing form can leave earlier changes in place and prevent later ones from running.
+- **It looked right until login.** Check the line on disk, then startup warnings. Automatic saves can fail silently. {sym:export-user-config} takes a snapshot of the current settings. At startup {sym:load-user-config} evaluates the saved forms with automatic saving suppressed. A failing form can leave earlier changes in place and skip the rest of its file. The loader still tries the second file and reports failures afterward.
 
 One practical consequence of saving every value is that an old file can hold on to yesterday's defaults after an upgrade. Compare the row's **default** with the current value before assuming a new release ignored your preferences. Reset the individual setting and export if you want the new default to stick.
+
+### What does a rollback restore? {#rollback}
+
+On a LILAC desktop, rolling back a World selects installed desktop code for your next login. Your home files survive. If a saved preference made the interface hard to read, the previous generation can still pick it up. Repair the preference or restore the file separately.
+
+The {cmd:reload-generix} command also reapplies both files after its source check, then reloads trusted plugins. Even without a source fork, that can undo a temporary font experiment or rerun startup code with side effects. Use a read-only query to check the value. Save a full reload for when you want those effects.

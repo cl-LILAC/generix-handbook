@@ -18,7 +18,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-17 generix@91d4aed"
+verified: "2026-12-17 generix@12362c3"
 ---
 
 # Move a shortcut without losing another one
@@ -29,7 +29,7 @@ Press {key:open-settings} for **Settings & Keybinds**. Choose **Keybindings** an
 
 Several keys open Meta-Run. On the stock desktop you can keep {key:open-meta-run} handy while moving the spare `Super+p`. Look closely at the row for `Super+r`. Its command is also {cmd:open-meta-run}, but it carries the argument `"!"`. That opens the launcher on Apps. Moving that row would take the argument with it.
 
-Before editing, back up `~/.config/generix/config.lisp` if it exists. A single rebind can rewrite the whole file, including hand edits. See [[settings#save]] for what else goes into a save.
+A single rebind can rewrite the generated `settings.lisp` alongside your startup `config.lisp`. Back up any hand edits in the generated file before experimenting. See [[settings#save]] for the location and load order.
 
 ## Move the spare and put it back {#move}
 
@@ -45,7 +45,7 @@ If two shortcuts both matter, move one to a known free combination first. To swa
 
 ### Ask the running map {#lookup}
 
-Open the Presentation Listener with {key:open-listener}. Paste one line at a time and click **Eval**. These queries only read the desktop map. Start with the original shortcut.
+Open the Presentation Listener with {key:open-listener}. Paste each form as one line and click **Eval**. The input field stops at the first line break. Read the **=>** status line at the bottom. The history can show a clickable `NIL` from inside a result instead of the full list. These queries only read the desktop map. Start with the original shortcut.
 
 ```lisp
 (multiple-value-list (lookup-key :global-wm #x40 #x70))
@@ -84,5 +84,7 @@ A missed global lookup gives a focused native window a chance. Try `Ctrl+a` in *
 ### Why a key can stay missing {#defaults}
 
 In {file:generix/lisp/settings.lisp}, the exporter compares **GLOBAL-WM** with its declared defaults. Moving the spare produces two instructions on disk. One removes the default and one installs its replacement. Moving it back cancels both differences. A new desktop release can supply additional defaults, while a saved removal continues to suppress the old key.
+
+There is one catch if you upgraded from the single-file setup. Suppose your old `config.lisp` moves the spare from `Super+p` to `Super+Ctrl+p`. You move it back and export. Now `settings.lisp` contains neither change. On a fresh login the old file still moves the key and the new file says nothing about it. Back up the startup file, remove the obsolete pair of `unbind-key` and `bind-key` forms there, then verify at your next login. Reloading a file with a form deleted doesn't reverse what that form did earlier.
 
 Other maps can appear in **Keybindings**. This exporter saves only global overrides. If a change vanishes at login, first check which map you changed. Then inspect the actual file. The capture status can say “live & saved!” even when the automatic write failed.
