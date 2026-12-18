@@ -154,13 +154,14 @@ const trees=new Map(projects.map(name=>[name,new Set(
 const rows=new Set();
 const idOf=r=>[r.kind,r.owner,r.target].join("/");
 const kindOf=(kind)=>data.catalog.filter(r=>r.kind===kind);
-const refURLs=[];
+const refURLs=Object.entries(data.repos).map(([name,sha])=>"https://github.com/cl-LILAC/"+name+"/tree/"+sha);
 const ids=new Set(data.pages.map(p=>p.id));
 for (const r of data.catalog) {
   assert.ok(!rows.has(idOf(r)),"Duplicate reference "+idOf(r));
   rows.add(idOf(r));
   assert.ok(r.target && r.label);
   assert.ok(!r.guide || ids.has(r.guide));
+  if (r.kind==="mcp" && r.owner==="generix-gbc-studio") assert.equal(r.guide,"studio-automation");
   assert.deepEqual(new Set(r.chapters),new Set(data.pages.filter(p=>r.chapters.includes(p.id)).map(p=>p.id)));
   assert.equal(new Set(r.chapters).size,r.chapters.length);
   const file=r.source.split("/").slice(1).join("/"), line=r["source-line"];
