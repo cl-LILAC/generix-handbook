@@ -1,0 +1,80 @@
+---
+id: lispamp
+title: "The meters move but the room is quiet"
+label: "LispAmp"
+precis: "Choose a player and explain how two loud channels can give a flat spectrum."
+type: task
+reader: both
+status: draft
+part: apps
+order: 50
+covers:
+  - app:lispamp
+  - cmd:open-lispamp
+  - sym:deck-poll-state
+  - sym:mock-excitation
+  - sym:analyze-frame
+  - sym:request-deck
+  - sym:lispamp-handle-media-command
+  - file:generix/apps/lispamp/backends.lisp
+  - file:generix/apps/lispamp/fft.lisp
+  - file:generix/apps/lispamp/lispamp.lisp
+requires: []
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# The meters move but the room is quiet
+
+You can learn {app:lispamp} with no music library, browser or speakers. Its demo has a four-track playlist, a running clock and a stereo signal made for the meters. Silence is the expected result.
+
+## Open directly into the demo {#demo}
+
+Start with other decks closed. Open the Listener with {key:open-listener}, paste this single line and click **Eval**. It opens a floating window with the demo already selected, paused at 2 minutes 47 seconds. Close the window when you're finished. While open, even a demo can take media keys meant for another player.
+
+```lisp
+(generix.lispamp:open-lispamp :backend (make-instance 'generix.lispamp:mock-audio-deck-backend :playing-p nil))
+```
+
+1. Verify **MOCK**, **PAUSE** and **Demo · synthesized stereo**. Look for **Midnight on the Ring Road**. The duration beside the long slider should be **04:00**. Click the big digits to show the time remaining. Expect **-01:13**. Click again to return to elapsed time.
+2. Click **PL** to open the drawer. Check **Source** for **Demo / Mock**. Read **Up Next**. With shuffle off the next track is **Sprite DMA**. Turn **SHF** on and the first item becomes **After the Last Train**. Turn it off again. This demo has a repeatable shuffle.
+3. Click **Sprite DMA** under **Up Next**. The track starts playing. Look for **03:07** at the right of the slider. **Session history** now includes both titles. A click on a history title inspects a snapshot of the track. **Log** writes to a daily note, even for a demo. Leave that button alone for this exercise.
+4. Close the drawer with **PL**. Click the moving display to cycle from the 20-band spectrum to a waveform, stereo meters, off and back. Try the **Vol** slider while watching the meters. **Shade** collapses the deck while playback continues. With focus on the compact deck press `s` to expand it again.
+5. Press **||** to pause and **[]** to stop. The second action returns the demo clock to zero. Leave any search and YTM controls untouched if you're staying offline.
+
+## Follow a real player {#player}
+
+For ordinary use, open {key:open-meta-run} and enter `>open-lispamp`. Expect player discovery, possible artwork fetching and a PipeWire monitor during playback. If another application is already playing, check the source and title before touching any controls. A source switch changes what the deck follows. The previous player can keep playing.
+
+- **Nyxt YT Music** follows YouTube Music in Nyxt. If the connection is missing, **Open YTM in Nyxt** requests the site. This can start a browser and use your session. Treat **Like** as a real account action.
+- **MPRIS2** looks for media players via `playerctl`. Start a track in your own player first, open **PL** and choose **MPRIS2**. Look for the player name in the status line. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one. **No MPRIS player available** means the query yielded no usable player. Check that the player exposes MPRIS and that the desktop can run `playerctl`.
+- **Demo / Mock** returns to the silent source. The drawer's **Search YTM** still targets the online service.
+
+If the title and clock advance but you hear nothing, check the player's own volume, then [[hardware-rack#audio|follow its stream to the output]]. If you can hear music but the spectrum stays flat, expand the deck, check that visualization is on and look for **PipeWire monitor unavailable** or **PipeWire monitor ended**. The player and the meter have separate connections.
+
+## Under the hood
+
+### Make two loud channels cancel {#stereo}
+
+At 48 kHz, 512 samples per channel span about 10.67 milliseconds. Check `512*1000/48000` in [[lispcalc]]. The analyzer expects those samples in a single array, left then right, repeated 512 times. Try the following Listener line. It sends nothing to the speakers.
+
+```lisp
+(let ((s (make-array 1024 :element-type 'single-float)) (a (generix.lispamp:make-analyzer))) (dotimes (i 512) (let ((x (if (evenp i) 0.5f0 -0.5f0))) (setf (aref s (* 2 i)) x (aref s (1+ (* 2 i))) (- x)))) (generix.lispamp:analyze-frame a s) (list (subseq (generix.lispamp:analyzer-levels a) 0 4) (reduce #'max (generix.lispamp:analyzer-bins a))))
+```
+
+The first four readings are all **0.5**. They're the left and right peaks followed by each channel's root mean square level, a measure of signal strength. The largest frequency bin reads **0**. Look at {sym:analyze-frame} in {file:generix/apps/lispamp/fft.lisp}. The code computes those four readings separately but averages left and right before analyzing the spectrum. Every pair adds to zero.
+
+Change `(- x)` to `x` and `(evenp i)` to `(evenp (floor i 8))`. Both channels now agree, alternating sign every eight samples. The meter readings stay the same. The largest bin rises above zero. Each full cycle takes 16 samples, giving a 3000 Hz fundamental and 32 cycles in the analysis window. Look for the peak at bin 32.
+
+## System design
+
+### Which signal is on the screen? {#signal}
+
+{sym:deck-poll-state} gets track information. A separate part of the deck needs actual samples. On the demo, `animate-deck` feeds {sym:mock-excitation} straight into the analyzer. On a real source, `sync-monitor` in {file:generix/apps/lispamp/lispamp.lisp} starts a PipeWire tap when the track is playing, visualization is enabled and the deck is expanded. Shading or disabling visualization detaches that tap.
+
+Automatic targeting can look for a browser stream. For a non-browser MPRIS player the deck can monitor the output mix instead. Other applications can move the meters. If a faithful per-player spectrum matters, expose the selected audio target next to the source name and handle ambiguous matches in the monitor code. Changing the frequency calculation would leave the wrong audio flowing into it.
+
+The controls have their own timing problem. {sym:request-deck} serializes real player jobs and keeps only the latest unsent volume or seek value of each kind. When a request completes, `publish-reply` checks whether its backend still owns the display. Switching sources clears pending actions, but an operation already sent can still affect the previous player. If you're leaving one track for another, pause the first and verify its state before switching.
+
+## See also
+
+[[hardware-rack]] · [[activity-monitor]] · [[lispcalc]]
