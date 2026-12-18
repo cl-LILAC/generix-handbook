@@ -1,0 +1,98 @@
+(in-package #:generix-handbook)
+
+(defclass compositor-recorder (generix.fb-backend:lisp-framebuffer-backend)
+  ((configures :initform nil :accessor compositor-configures)
+   (closes :initform nil :accessor compositor-closes))
+  (:documentation "Record outgoing client requests without ever answering them."))
+
+(defmethod generix.hal:backend-configure-surface ((b compositor-recorder) id w h flags)
+  (push (list id w h flags) (compositor-configures b)))
+
+(defmethod generix.hal:backend-close-surface ((b compositor-recorder) id)
+  (push id (compositor-closes b)))
+
+(defun compositor-placements (backend engine)
+  "Read just the textured quad and foreign surface records. Never present the frame."
+  (let ((frame (generix.hal:backend-begin-frame backend 1))
+        (start (generix.hal:backend-fbuf-off-ops backend)))
+    (generix.tier1::emit-desktop-layout engine frame)
+    (loop for i below (generix.hal:frame-buffer-op-count frame)
+          for p = (sb-sys:sap+ frame (+ start (* i generix.hal::+hal-draw-op-size+)))
+          for kind = (sb-sys:sap-ref-32 p 0)
+          when (member kind '(5 7))
+            collect (list* kind (sb-sys:sap-ref-64 p 8)
+                           (loop for offset from 16 to 28 by 4
+                                 collect (round (sb-sys:sap-ref-single p offset)))))))
+
+(defun check-compositor-session (b engine)
+  (let* ((session (make-instance 'generix.session:desktop-session :backend b :engine engine))
+         (generix.session:*active-session* session)
+         (id #x100000007))
+    (labels ((drain ()
+               (generix.hal:backend-drain-events
+                b (lambda (p strings) (generix.tier1::%handle-hal-event engine p strings))))
+             (inject (kind writer)
+               (generix.fb-backend::enqueue-event b kind id writer)
+               (drain))
+             (active () (generix.tier1:engine-list-active-surfaces engine))
+             (request-close (entry)
+               (generix.protocol:invoke-command 'generix.session::close-window entry)))
+      (drain) ; OUTPUT_ADDED from the software backend
+      (generix.tier1:engine-set-window-gap engine 0)
+      (setf (generix.tier1:engine-foreign-inset-x engine) 6
+            (generix.tier1:engine-foreign-inset-top engine) 31
+            (generix.tier1:engine-foreign-inset-bottom engine) 6)
+      (let* ((native (generix.windows:make-native-lisp-window engine :fixture :title "Paper"))
+             (paper (generix.windows:window-entry native)))
+        (push native (generix.session:session-native-windows session))
+        (inject generix.hal:+hal-ev-surface-map+
+                (lambda (p)
+                  (setf (sb-sys:sap-ref-32 p 36) 320 (sb-sys:sap-ref-32 p 40) 240)))
+        (let* ((guest (second (active)))
+               ;; Stand in for already-painted native and frame textures.
+               (content (generix.hal:backend-create-texture b 1 1))
+               (chrome (generix.hal:backend-create-texture b 1 1)))
+          (assert (eq native (generix.tier1:surface-entry-peer paper)))
+          (assert (null (generix.tier1:surface-entry-peer guest)))
+          (assert (= id (generix.tier1:surface-entry-id guest)))
+          (assert (= 640 (generix.tier1:surface-entry-width guest)))
+          (assert (= 720 (generix.tier1:surface-entry-height guest)))
+          (setf (generix.tier1:surface-entry-texture-id paper) content
+                (generix.tier1:surface-entry-chrome-texture-id guest) chrome)
+          (let ((ops (compositor-placements b engine)))
+            (assert (equal (list id 628 683 1) (first (compositor-configures b))))
+            (assert (equal `((5 ,content 0 0 640 720) (5 ,chrome 640 0 640 720)
+                             (7 ,id 646 31 628 683)) ops))
+            (format t "~&Configure ~S, placements ~S~%" (first (compositor-configures b)) ops))
+          (inject generix.hal:+hal-ev-surface-meta+
+                  (lambda (p) (setf (sb-sys:sap-ref-32 p 4) 6)))
+          (assert (equal (list id 640 720 1) (first (compositor-configures b))))
+          (assert (equal `((5 ,content 0 0 640 720) (7 ,id 640 0 640 720))
+                         (compositor-placements b engine)))
+          (request-close guest)
+          (assert (equal (list id) (compositor-closes b)))
+          (assert (equal (list paper guest) (active)))
+          (inject generix.hal:+hal-ev-surface-unmap+ (constantly nil))
+          (assert (equal (list paper) (active)))
+          (assert (= 1280 (generix.tier1:surface-entry-width paper)))
+          (request-close paper)
+          (assert (not (generix.windows:native-window-live-p native)))
+          (assert (null (active)))
+          (assert (equal (list id) (compositor-closes b))))))))
+
+(defun run-compositor-tests ()
+  "Check two routes to a frame and two close lifetimes on a private framebuffer."
+  (let ((b (make-instance 'compositor-recorder :width 1280 :height 720))
+        (generix.tier1:*window-mapped-hook* nil)
+        (generix.windows::*on-native-window-destroyed* nil)
+        (generix.sound:*sound-player-command* nil)
+        (generix.tier1:*overview-emit-fn* nil)
+        (generix.tier1:*litho-overlay-emit-fn* nil)
+        (generix.tier1:*screenshot-overlay-emit-fn* nil))
+    (generix.hal:backend-start b)
+    (unwind-protect
+         (let ((engine (generix.tier1:make-tier1-engine b)))
+           (unwind-protect (check-compositor-session b engine)
+             (generix.tier1:destroy-tier1-engine engine)))
+      (generix.hal:backend-stop b)))
+  t)
