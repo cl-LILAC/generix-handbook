@@ -9,6 +9,7 @@ status: draft
 part: agents
 order: 60
 covers:
+  - sym:agent-window
   - key:open-listener
   - app:presentation-listener
   - cmd:stage-for-agent
@@ -117,6 +118,8 @@ Read `(mapcar #'generix.agentic:agent-target-id (generix.agentic:list-agent-targ
 The SIDE2 bridge mirrors non-exited agents as the model changes. An ID like `side2:7:41` uses Generix's daemon ID and the terminal's session number. Check both against the [[fleet#identity|owning host]]. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-ensure-daemon` can derive a fallback ID. Recheck after reconnecting. {cmd:jump-to-agent} on a mirrored target opens Mission Control. Verify the selected session there.
 
 Try to choose between two entries that both say `codex #41`. `find-agent-target` rejects the ambiguous name and returns a reason as its second value. Pass the verified ID string directly as `:target` to `present-to-agent`. If its target disappeared, the dispatch fails. Avoid chaining `:target (find-agent-target ...)`. A failed lookup gives you `nil` and that means “use my active target”. The exercise in `tests/agent-desk.lisp` uses two private agents so a wrong choice can't type into a live terminal.
+
+A custom target can have a jump function or a window of its own. {sym:agent-window} treats a string as a case-insensitive substring of the title or application ID. The **first** match wins. That is a different search from choosing an agent by name. With a concrete window, the registry keeps its surface ID and declines to follow an entry that has since been reused. If an older image had a stored window without that identity, reassign the verified window. A jump command returning a target object doesn't establish where keyboard input went. Check [[session-focus#failure|the focused window]].
 
 Follow `deliver` to the transport to decide what a receipt means.
 

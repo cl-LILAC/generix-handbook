@@ -9,6 +9,8 @@ status: draft
 part: desktop
 order: 90
 covers:
+  - cmd:open-in-gbc-studio
+  - sym:open-rom-entry
   - cmd:view-fs-image
   - presentation:fs-image-file
   - cmd:edit-source
@@ -61,6 +63,14 @@ The row represents an {presentation:fs-entry}. Select an {presentation:fs-direct
 Select a PNG you [[screenshots#annotate|saved from Screenshot Studio]]. **Inspect** in the preview header shows the {presentation:fs-image-file}. Check its path and size. Press Return on the row or choose **Pop Out** in the embedded viewer to open the file in a separate viewer. You can also pass the entry to {cmd:view-fs-image}. Try [[pixels#tip|zooming in]] and **Inspect** in the new viewer. Now you can check the dimensions and decoded pixel storage. A small PNG can occupy far more memory than its size on disk.
 
 For [[diffusion-studio#repeat|an img2img source]], use **Send to Diffusion** on the file. Opening Studio can contact the configured renderer. Use an image and endpoint you trust.
+
+## Check the destination before opening a cartridge {#game}
+
+**Save your work in CHROMA Studio first.** Return on a supported game file or **CHROMA Studio** in the preview can replace the current game in an existing Studio window, even on a different Activity. There is no confirmation step. With several windows open, check [[studio-design|which one is active]]. To inspect the file without loading it, stay in the preview.
+
+Try a prediction. You rolled the active Studio window up to its title strip before coming back to the Browser. Will opening a different game replace it behind that strip?
+
+Follow {cmd:open-in-gbc-studio} into {sym:open-rom-entry}. The desktop route checks the session's native window list. With no live target there it can launch a fresh Studio. With a live but shaded target it leaves the game alone. Unshade that window first. A window that vanishes **during** the switch also cancels the load. The Activity may already have changed. Compare the [[ownership#handoff|image handoff]], where selecting the source still leaves a separate render button.
 
 ## Copy a pair of files
 

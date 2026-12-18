@@ -63,7 +63,7 @@ Follow today's three paths with that failure in mind.
 
 All three paths reach {sym:reveal-window}. With an explicit `:bring-to` it moves the target first. Otherwise it follows the target to its Activity. It uses the normal Activity command so the other tools see the switch. Then it looks up the ID **again** before calling {cmd:focus-window}, which can also raise a floating window.
 
-Why repeat a lookup inside one Lisp call? A switch can run other code. That code can close a window. Generix can reuse the same surface entry for a new occupant. A saved ID gives the second lookup something independent to compare against. [[windows#inventory|Try the inventory]] again after the move. The Activity should have changed while the ID and your date survived.
+Why repeat a lookup inside one Lisp call? A switch can run other code. That code can close a window. Generix can reuse the same surface entry for a new occupant. A saved ID gives the second lookup something independent to compare against. Focus can run callbacks too. The session checks for the same target and its focused ID once more before returning success. That matters when the caller's next move could [[files#game|replace a game]]. [[windows#inventory|Try the inventory]] again after the move. The Activity should have changed while the ID and your date survived.
 
 ### Predict the next Activity {#handoff}
 

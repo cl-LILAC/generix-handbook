@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 70
 covers:
+  - sym:focus-nyxt-window
   - cmd:nyxt-sync-theme
   - presentation:nyxt-resource
   - presentation:nyxt-history-entry
@@ -61,6 +62,10 @@ Restart Nyxt after saving work, then click **Refresh**. **Sync theme** runs {cmd
 When taking text onward to [[llm-studio]], remove access tokens, identifying URL parameters and unrelated page text. A quoted list keeps a passage inert in the editor. A model can still interpret instructions inside the passage.
 
 ## Under the hood
+
+### Which window got the page? {#focus}
+
+The bridge makes two choices. Inside Nyxt it can ask for a specific buffer by ID. On the desktop {sym:focus-nyxt-window} looks for the first surface matching its Nyxt test. It follows that window to its Activity and checks the surface ID again. With several browser windows, a successful buffer switch can still leave you looking at the wrong window. Refresh the buffer list and compare the URL before copying anything.
 
 ### Rehearse a browser reply {#reply}
 
