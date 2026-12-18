@@ -53,7 +53,9 @@ A protocol names the operations a caller can ask for and describes the agreement
 (multiple-value-list (generix.protocol:protocol-compliance-report 'generix.lispamp:audio-deck-protocol 'generix.lispamp:mock-audio-deck-backend))
 ```
 
-Expect `(T NIL)`. The first value means the checker found a method for every operation by its matching rule. The second is the list of missing operations, empty here. The checker needed only two names. You closed the window and it still worked. It never played a track or moved a slider.
+Read the full answer beside **=>** at the bottom of the Listener. Expect `(T NIL)`. You may also see a single **NIL** button in the history. When the Listener can present individual items in a list, it shows those buttons in place of the printed list. Here only the second item gets a button.
+
+The first value means the checker found a method for every operation by its matching rule. The second is the list of missing operations, empty here. The checker needed only two names. You closed the window and it still worked. It never played a track or moved a slider.
 
 ## Under the hood
 
@@ -69,7 +71,7 @@ Give your practice class the same parent as the demo. Leave this deck disconnect
 (multiple-value-list (generix.protocol:protocol-compliance-report 'generix.lispamp:audio-deck-protocol 'practice-deck))
 ```
 
-Expect `(NIL (GENERIX.LISPAMP:DECK-POLL-STATE))`. You wrote zero methods and got credit for fourteen. Open {file:generix/apps/lispamp/protocol.lisp} and count the fifteen `:generic` clauses. Each names a Common Lisp generic function. The arguments to a call determine which methods get to run. In {file:generix/apps/lispamp/backends.lisp}, look for the methods whose first argument is specialized on `audio-source`. These apply to instances of its subclasses too.
+Check **=>** again. Expect `(NIL (GENERIX.LISPAMP:DECK-POLL-STATE))`. The same **NIL** button now goes with a failed check. You wrote zero methods and got credit for fourteen. Open {file:generix/apps/lispamp/protocol.lisp} and count the fifteen `:generic` clauses. Each names a Common Lisp generic function. The arguments to a call determine which methods get to run. In {file:generix/apps/lispamp/backends.lisp}, look for the methods whose first argument is specialized on `audio-source`. These apply to instances of its subclasses too.
 
 Supply the missing operation. A poll will return a four-minute track, creating it once per deck. Keeping the same object lets a later poll observe a position change.
 

@@ -78,11 +78,15 @@ The viewer is a Wayland client in our example. The panel is a native Generix win
 
 ## Try it with your Inspector {#practice}
 
-First [[agent-tools#practice|verify the practice Agent Bus socket]] and the dedicated client’s explicit path. Skip this exercise if either is uncertain. In that practice desktop, use the [[windows|Inspector and Listener exercise]] to put one Object Inspector on WEB and return to the Listener on DEV. Window titles from **every** Activity can reach that client, including names of unrelated documents. Stay with the paper example on a private desktop.
+First [[agent-tools#practice|verify the practice Agent Bus socket]] and the dedicated client’s explicit path. Skip this exercise if either is uncertain. Window titles from **every** Activity can reach that client, including names of unrelated documents. Stay with the paper example on a private desktop.
+
+Keep the Listener on DEV. In the inner **λ → Meta-Run...** enter `>open-inspector` and press Return. Use the menu button at the left of the Inspector title bar and choose **Move to Activity → Web**. Expect the Listener to expand and lose the Inspector row. Stay on DEV. Use the [[windows#two-windows|inner window menu]] throughout. An outer Generix keeps Super shortcuts and can move the entire practice window.
 
 > Use only system status and the window list. Find exactly one window with app object-inspector on WEB. Tell me its title, workspace and both IDs. Stop there if anything is missing or ambiguous. Wait for me before changing focus.
 
-Compare the report with the window you moved. When ready, have the client list again and focus that same row by its current small integer ID once, provided both IDs and the workspace still match. Check WEB and the Inspector. Use the return steps in [[windows]] to restore your layout. The instruction to wait is an agreement with the client. The system tool itself has no confirmation prompt.
+Compare the report with the window you moved. When ready, have the client list again and focus that same row by its current small integer ID once, provided both IDs and the workspace still match. Check WEB and the Inspector. The instruction to wait is an agreement with the client. The system tool itself has no confirmation prompt.
+
+To restore your layout, use the Inspector title bar menu to choose **Move to Activity → Dev**, then click **DEV** on the inner Front Panel.
 
 If the agent finds no matching window, resist the temptation to substitute {mcp:sys_launch_app}. It takes a registered name or title and asks for a fresh window. {key:open-inspector} uses the session's remembered Inspector when it's still live. See [[ownership]] for how launchers choose.
 

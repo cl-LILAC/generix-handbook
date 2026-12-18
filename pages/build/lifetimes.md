@@ -63,7 +63,11 @@ Each row holds six seats. Lisp has reached the missing row count. The call to `e
 
 With Workbench focused, click the same **Workbench** face once. On a standalone desktop use {key:toggle-super-workbench}. The window should disappear. If it came forward instead, you had focus elsewhere. Check the title before pressing again.
 
-Look in the Listener's window list. The Workbench row should be gone. Click **Workbench** again to bring it back. Find the same scratch text and the waiting question. Type `7` in **USE-VALUE argument** and click **USE-VALUE / Supply the row count**. Look for **42** below the expression. You never pressed Eval a second time.
+Look in the Listener's window list. The Workbench row should be gone. Click **Workbench** again to bring it back. Find the same scratch text. Where did the question go?
+
+The Front Panel opens Workbench as a floating console. When you bring that console back, its drawer closes. Click **DRAWER** to reopen it. Look under **Debugger** (**Debug** or **Dbg** at narrower widths) for the same question. If you started in a tiled Workbench, the drawer can already be open.
+
+Type `7` in **USE-VALUE argument** and click **USE-VALUE / Supply the row count**. Look for **42** below the expression. You never pressed Eval a second time.
 
 ## Take the calculation away {#close}
 
@@ -77,13 +81,15 @@ To recover this exercise, enter the line again and rerun it. For a real document
 
 ### Watch from a second window {#probe}
 
-Repeat the experiment, stopping to ask the Listener this question before stowing, while stowed and after bringing the window back. Open the Listener with {key:open-listener}. It evaluates Lisp inside the running desktop. Read the single line below before using **Eval**. Click back inside Workbench before trying to stow it. With the window already stowed, the same shortcut brings it back.
+Repeat the experiment with the Listener alongside Workbench. For this pass start with Workbench closed and choose **λ → Meta-Run...** inside the practice desktop. Enter `>open-workbench` for a tiled window. Keep the Listener visible. If you need to open it, use `>open-listener` in the same launcher, or {key:open-listener} on a standalone desktop.
+
+Ask the Listener this question before stowing, while stowed and after bringing the window back. It evaluates Lisp inside the running desktop. Read the single line below before using **Eval**. Click back inside Workbench before trying to stow it. Use the **Workbench** face on the panel to stow and restore it.
 
 ```lisp
 (let ((w (session-workbench-win *active-session*))) (when w (list (generix.windows:native-window-live-p w) (generix.workbench::observed-state (generix.windows:native-window-app w)))))
 ```
 
-The first item tests whether the window still has a live surface. The second asks the application for the last evaluation state it observed. The double colon reaches an internal Workbench accessor.
+Read the whole result beside **=>**. A single **NIL** button in the history can stand for one item in a longer list. The first item tests whether the window still has a live surface. The second asks the application for the last evaluation state it observed. The double colon reaches an internal Workbench accessor.
 
 - Before stowing, expect `(T :STOPPED)`.
 - While stowed, expect `(NIL :STOPPED)`. There is still a window object to ask.
@@ -96,7 +102,11 @@ Read {cmd:toggle-super-workbench} in {file:generix/apps/workbench/workbench.lisp
 
 The old wrapper gets a detached surface entry. The engine is free to give the original slot to another window. That explains the checks inside {sym:native-window-live-p}. An active entry must still point back at this wrapper. Once stowed, the wrapper fails that check, yet {sym:session-sync-workspace} still calls {sym:workbench-sync} through the session reference. A job can finish while the window is away.
 
-On {cmd:open-workbench}, follow the `lisp-workbench` constructor. It removes the old wrapper from the session list and gives the new window the **same application**. The application still holds the buffer, evaluator and job. To distinguish reuse from reconstruction in a test, keep both wrappers and compare them with `eq`. Expect false for the wrappers and true for their applications.
+On {cmd:open-workbench}, follow the `lisp-workbench` constructor. It removes the old wrapper from the session list and gives the new window the **same application**. The application still holds the buffer, evaluator and job.
+
+Look for `set-docking` in the toggle command. When it restores the floating console it passes `:drawer nil`. The stop that originally opened the Debugger has already been observed. Until the job changes state or reaches a new stop, `workbench-sync` has no reason to call `show-stop` again. That's why you can have a waiting restart behind a closed drawer.
+
+To distinguish reuse from reconstruction in a test, keep both wrappers and compare them with `eq`. Expect false for the wrappers and true for their applications.
 
 Through {cmd:close-window}, the same cleanup callbacks run with stowing off. The app asks {sym:save-workbench-state} to write preferences, closes its tools and calls {sym:close-evaluator}. The next constructor starts a new application. Compare the fields that {sym:restore-workbench-state} reads in {file:generix/apps/workbench/workbench-jump.lisp} with the ones you would need to resume. A recent pathname and a mode can bring back [[workbench-tools#state|familiar landmarks]]. There is no scratch text, suspended stack or restart to read back.
 
