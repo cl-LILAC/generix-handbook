@@ -53,9 +53,10 @@
                           (pushnew (sb-sys:sap-ref-32 (generix.canvas:canvas-sap canvas) (* 4 i)) seen))
                         (length seen))
                    (generix.canvas:destroy-rgba-canvas canvas)))))
-      ;; Discovery in Workbench and acceptance by the setting are separate.
+      ;; Registration alone does not make a theme a selectable preference.
       (preset crimson :handbook-sample)
-      (assert (member :handbook-sample (generix.workbench::%theme-setting-choices)))
+      (assert (generix.theme:find-theme :handbook-sample))
+      (assert (not (member :handbook-sample (generix.workbench::%theme-setting-choices))))
       (assert (not (typep :handbook-sample
                           (generix.protocol:setting-value-type
                            (generix.protocol:find-setting :active-theme)))))

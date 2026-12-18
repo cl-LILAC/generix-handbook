@@ -6,7 +6,7 @@
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
      :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
-             escape names input)
+             escape names input themes)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
               ("settings" . "Change the system") ("calendar" . "Applications")
@@ -14,7 +14,7 @@
     (:id "workbench" :label "Workbench" :title "Working in the live desktop"
      :files "pages/workbench/*.md" :output "WORKBENCH.md"
      :intro "Look up a command, open its definition and follow the next keystroke to the right pane. Before saving anything, find out which copy you have."
-     :tests (bench-book workbench-languages)
+     :tests (bench-book workbench-languages tour)
      :groups (("workbench" . "Follow the focus") ("notes" . "Keep your place")
               ("glish" . "Other languages")))
     (:id "apps" :label "Applications" :title "Everyday applications"
@@ -38,8 +38,8 @@
     (:id "build" :label "Building Generix" :title "Building Generix"
      :files "pages/build/*.md" :output "BUILD.md"
      :intro "Make a window that measures its own work. Use it to see what happens between a button press and the moment a new picture reaches the display."
-     :tests (lisp-machine contracts typography)
-     :groups (("architecture" . "A working instrument") ("colophon" . "Type and pixels")))
+     :tests (lisp-machine contracts compositor typography)
+     :groups (("architecture" . "A working instrument") ("compositor" . "Type and pixels")))
     (:id "chroma" :label "CHROMA Studio" :title "Inside CHROMA Studio"
      :files "pages/*.md" :output "CHROMA.md"
      :intro "Start with a slime, build a cartridge, then find out what happens when two windows edit different games."
