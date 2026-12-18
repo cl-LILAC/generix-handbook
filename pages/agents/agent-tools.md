@@ -45,11 +45,29 @@ Imagine the agent lists Workbench tools but says it can't see your open test. Be
 - {file:generix/scripts/generix-workbench-mcp} looks for `workbench-mcp.sock`. Its default auto mode can supply a built-in tool list when the live server fails to answer. A successful listing is weak evidence. Ask for {mcp:wb_status} to check a real Workbench.
 - {file:generix/scripts/generix-gbc-mcp} can use `gbc-mcp.sock` or start a separate headless emulator in auto mode. If you need the running CHROMA Studio, use `--mode attach` and check `studio_attached`, `socket_path` and `mcp_transport` in {mcp:gbc_status} before changing anything.
 
+## Verify the practice desktop {#practice}
+
+An agent started in your usual terminal can reach your everyday desktop even while you're looking at [[inside-generix#practice|the practice desktop]]. Keep the agent disconnected for now. Find **Temporary home** in the terminal that started `make try-desktop`. Call that exact directory `P`. The launcher gives the nested desktop its own runtime directory, `P/run`. Both desktops can run servers with the same filenames.
+
+The practice session tries to start two servers. Either can fail. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. The first checks Workbench. The second checks the system Agent Bus.
+
+```lisp
+(and (generix.workbench:workbench-mcp-running-p) (generix.workbench::%wb-active-socket-path))
+(and (generix.agent-bus:agent-bus-running-p) (generix.agent-bus:agent-bus-socket-path))
+```
+
+For the server you need, require a complete path matching the printed temporary home and the correct suffix below. Stop on a missing, clipped or different result. A path under your usual runtime directory would put other work in reach.
+
+- Workbench uses `P/run/generix/workbench-mcp.sock`. A dedicated practice client must launch `scripts/generix-workbench-mcp` with `--mode attach` and `--socket` followed by that absolute path.
+- System tools use `P/run/generix/generix-mcp.sock`. Give `scripts/generix-mcp` the explicit `--socket` argument for that path.
+
+Substitute the printed directory for `P`. Check the actual launcher arguments before connecting. Use only a client you trust with your account and only the one server the exercise needs. The separate runtime directory keeps the names apart. The Lisp image still has your permissions. If you can't isolate the client, use the [[agent-tools#fixture|local Lamp exercise]] instead. Disconnect the client when you finish. A new practice run gets a new path.
+
 ## Ask for one read {#read}
 
-For a trusted client on a practice desktop, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench and a disposable file called `lamp.txt`. Put `expected 2` and `actual 1` on separate lines. Leave the second line unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
+After verifying the Workbench path, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench. Have the dedicated client ask for status alone. Check that `socket_path` matches the Listener reading before requesting a buffer list. Even status can disclose the active file. Stop on an error or mismatch. Open a disposable file called `lamp.txt`. Put `expected 2` and `actual 1` on separate lines. Leave the second line unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
 
-> Use only the Generix Workbench tools. Check status and list the open buffers. If there's exactly one lamp.txt, read only lines 1 and 2 of it by full path. Report the path, modified flag and counts. Stop on any ambiguity. Leave the buffer and disk alone.
+> Use only the Generix Workbench tools. List the open buffers. If there's exactly one lamp.txt, read only lines 1 and 2 of it by full path. Report the path, modified flag and counts. Stop on any ambiguity. Leave the buffer and disk alone.
 
 Expect {mcp:wb_list_buffers} to mark the buffer modified and {mcp:wb_read_buffer} to include the unsaved count. Check it against the editor. Undo the practice edits or discard the disposable buffer. A request like this limits the **task**. The same server may accept tools that change the desktop.
 
