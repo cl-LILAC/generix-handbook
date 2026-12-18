@@ -39,7 +39,7 @@
   a code, a span, kbd { color: #145e56; }
   pre, blockquote, .alert { background: #f5f3f9; border-color: #8774b5; padding: 2.7mm 4mm; }
   pre { break-inside: avoid; line-height: 1.45; font-size: 9pt; }
-  pre.listing { break-inside: auto; font-size: 8.5pt; }
+  pre.listing { break-inside: auto; font-size: 8.5pt; orphans: 8; widows: 8; }
   .alert { background: #f7f1e4; color: #633e19; border-color: #b87e3e; }
   figure { margin: 4mm 0; }
   figure img { max-height: 96mm; }
@@ -47,6 +47,11 @@
   .tile { width: 30%; margin: 1mm 3% 3mm 0; }
   .tile figcaption { font-size: 8.6pt; }
   .back, .more { font-size: 9pt; margin: 4mm 0 0; border-color: #c9bfda; break-before: avoid; }
+  section > p:has(+ :is(.back, .more, .related)) { break-inside: avoid; }
+  h2.related { font-size: 12pt; break-before: avoid; margin: 4mm 0 1.5mm; }
+  h2.related + p, h2.related + ul { font: 9.5pt/1.45 "Noto Sans", sans-serif; break-inside: avoid; }
+  .jump { white-space: nowrap; color: #625478; font: 8pt "Noto Sans", sans-serif; }
+  .jump [data-for] { display: inline-block; width: 3ch; font-variant-numeric: tabular-nums; }
   .toc { font-size: 11pt; }
   .toc li { margin: 0; }
   .toc .group { margin: 2.65mm 0 1mm; }

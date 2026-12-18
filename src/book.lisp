@@ -310,7 +310,8 @@
     (destructuring-bind (name title caption) fig
       (unless (gethash name seen)
         (setf (gethash name seen) t)
-        (format out "~%![~A](../examples/figures/~A.png)~%~%*~A. ~A*~%" caption name title caption)))))
+        (format out "~%![~A](../examples/figures/~A.png)~%~%*~A~A ~A*~%" caption name title
+                (if (find (char title (1- (length title))) ".!?…") "" ".") caption)))))
 
 (defun write-widget-links (widgets revision out)
   (let ((entries (remove-duplicates (coerce widgets 'list) :key (lambda (w) (getf w :id))

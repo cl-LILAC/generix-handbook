@@ -68,6 +68,13 @@ class Reading:
         target = slug(doc) + ('--' + slug(fragment) if fragment else '')
         return (doc + '.xhtml' if self.epub else '') + '#' + target
 
+    def cross_reference(self, doc, label, fragment=None):
+        url = self.url(doc, fragment)
+        if not self.epub:
+            # Keep the folio attached to the final word, even in a narrow line.
+            label += f'<span class="jump"> p. <span data-for="{url[1:]}">000</span></span>'
+        return a(url, label)
+
     def source(self, part, label):
         repo, path = part['source'].split('/', 1)
         rev = self.repos[repo]
@@ -84,7 +91,7 @@ class Reading:
                 raw = s.strip('`')
                 code = f'<code>{esc(raw)}</code>'
                 if raw.startswith('examples/') and raw[9:] in self.files:
-                    code = a(self.url(self.files[raw[9:]]), code)
+                    code = self.cross_reference(self.files[raw[9:]], code)
                 result.append(code)
             elif s.startswith('**') and s.endswith('**') and len(s) > 4:
                 result.append(f'<strong>{self.inline(s[2:-2])}</strong>')
@@ -102,7 +109,7 @@ class Reading:
             return ''
         if kind == 'link':
             doc, _, fragment = part['target'].partition('#')
-            return a(self.url('ch-' + doc, fragment), label)
+            return self.cross_reference('ch-' + doc, label, fragment)
         tag = 'kbd' if kind == 'key' else 'code' if kind in ('file', 'sym', 'cmd', 'mcp') else 'span'
         return self.source(part, f'<{tag}>{label}</{tag}>')
 
@@ -137,12 +144,13 @@ class Reading:
         for f in page['figures']:
             if anchor == f['anchor']:
                 for im in f['images']:
+                    mark = '' if im['title'].endswith(('.', '!', '?', '…')) else '.'
                     yield ('<figure>' + self.image(im['name'], im['title'])
-                           + '<figcaption><b>' + esc(im['title']) + '.</b> '
+                           + '<figcaption><b>' + esc(im['title']) + mark + '</b> '
                            + esc(im['caption']) + '</figcaption></figure>')
         pair = page['id'], anchor
         if pair == ('bindings', 'stock'):
-            yield '<p>See the ' + a(self.url('shortcuts'), 'stock shortcut table') + ' in the appendix.</p>'
+            yield '<p>See the ' + self.cross_reference('shortcuts', 'stock shortcut table') + ' in the appendix.</p>'
         if pair in [('windows', 'third'), ('dividing', 'exchange')]:
             yield self.diagram('moves' if page['id'] == 'dividing' else 'layout')
 
@@ -239,6 +247,8 @@ class Reading:
                 parts[0] = first.lstrip('# ')
                 if tag == 'h2' and line['layer'] in LAYERS:
                     attr += ' class="layer"'
+                elif tag == 'h2' and parts[0] == 'See also':
+                    attr += ' class="related"'
             elif match:
                 tag = 'li'
                 if group == 'ol':
@@ -262,10 +272,10 @@ class Reading:
             raise ValueError(f'Unclosed listing in {ident}')
         if p['examples']:
             yield '<p class="more">Examples in this book ' + ' · '.join(
-                a(self.url(self.files[file]), esc(file)) for file in p['examples']) + '</p>'
-        yield ('<p class="back">' + a(self.url('vol-' + volume['id']), esc(volume['label']) + ' contents')
-               + '  /  ' + a(self.url('contents'), 'All volumes') + '  /  '
-               + a(self.url('sources'), 'Sources') + '</p>')
+                self.cross_reference(self.files[file], esc(file)) for file in p['examples']) + '</p>'
+        yield ('<p class="back">' + self.cross_reference('vol-' + volume['id'], esc(volume['label']) + ' contents')
+               + '  /  ' + self.cross_reference('contents', 'All volumes') + '  /  '
+               + self.cross_reference('sources', 'Sources') + '</p>')
 
     def toc(self, doc, label, number=None):
         n = f'<span class="num">{number}</span>' if number else ''
@@ -300,7 +310,7 @@ class Reading:
                'Use the inner λ menu. The host can take Super shortcuts. '
                'Read each example before trying it.</p>')
         yield ('<p>Chapter links stay in the book. Definition links open the '
-               + a(self.url('sources'), 'reviewed source revisions') + ' on GitHub. '
+               + self.cross_reference('sources', 'reviewed source revisions') + ' on GitHub. '
                'The offline HTML edition adds search and interactive experiments.</p>')
 
     def reading_order(self):
@@ -313,7 +323,8 @@ class Reading:
             '<p class="subtitle">From a click to a live Lisp system</p>',
             self.image('clock', 'The Generix desktop with the Listener and Calendar open'),
             '<p class="edition">' + esc(self.date) + f'  /  {len(self.volumes)} volumes  /  {len(self.chapters)} chapters</p>',
-            '<p>' + a(self.url('guide'), 'Reading guide') + '  /  ' + a(self.url('contents'), 'Contents') + '</p>',
+            '<p>' + self.cross_reference('guide', 'Reading guide') + '  /  '
+            + self.cross_reference('contents', 'Contents') + '</p>',
             '<p class="blurb">Change a shortcut. Trace a running program across windows and machines. '
             'Build a window and measure exactly what gets redrawn.</p>'])
         self.add('guide', 'Where to begin', self.opening())
@@ -362,7 +373,7 @@ class Reading:
     def shortcuts(self):
         yield title('Appendix', 'Stock shortcuts')
         yield ('<p>These are the published global bindings. Compare them with the '
-               + a(self.url('ch-bindings', 'lookup'), 'live map') + ' before moving a key. '
+               + self.cross_reference('ch-bindings', 'live map', 'lookup') + ' before moving a key. '
                'Different arguments can give the same command different effects.</p>')
         yield '<table><thead><tr><th>Shortcut</th><th>Command</th></tr></thead><tbody>'
         for row in self.d['shortcuts']:
@@ -397,7 +408,7 @@ class Reading:
         yield ('<p>The chapters are drafts checked against these versions. Local settings, '
                'reloaded definitions and a different session can change what you see. '
                'To compare a newer build, start with ' +
-               a(self.url('ch-maintaining'), 'the maintenance chapter') + '.</p>')
+               self.cross_reference('ch-maintaining', 'the maintenance chapter') + '.</p>')
         yield '<ul class="versions">'
         for repo, rev in self.repos.items():
             value = a(BASE + slug(repo) + '/tree/' + rev, rev) if re.fullmatch(

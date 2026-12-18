@@ -61,7 +61,7 @@ Use trusted sources. Snapshot, integration and preview load Lisp from the checko
 ```sh
 git clone https://github.com/cl-LILAC/generix.git ../generix
 git clone https://github.com/cl-LILAC/cl-side2.git ../cl-side2
-git -C ../generix checkout --detach 9e4b33b
+git -C ../generix checkout --detach 83b63cc
 git -C ../cl-side2 checkout --detach 227b01d
 make desktop-test
 make preview
@@ -84,7 +84,7 @@ bin/lilac-handbook which cli:'side2d ctl fleet'
 
 ## Reading copies
 
-These targets use the published data in `examples/`. They don't load Generix. For a local draft, run `make preview` first and pass `EDITION=build` to the targets below. Use Python 3.10 or newer. The PDF and reflow checks also need Node 18 or newer, Chrome and `pdftotext` from Poppler. Set `CHROME` to your executable if it differs from `google-chrome-stable`.
+These targets use the published data in `examples/`. They don't load Generix. For a local draft, run `make preview` first and pass `EDITION=build` to the targets below. Use Python 3.10 or newer. The PDF and reflow checks also need Node 18 or newer, Chrome and the Poppler tools `pdftotext` and `pdfinfo`. Set `CHROME` to your executable if it differs from `google-chrome-stable`.
 
 ```sh
 make epub
@@ -92,7 +92,7 @@ make pdf
 make reading-test
 ```
 
-Look in `build/` for `Generix-Handbook.epub` and `Generix-Handbook.pdf`. The PDF uses two passes to resolve page numbers. [The checks](tests/reading.py) rebuild the EPUB to compare bytes, resolve internal links, compare the figures and listings, and reflow each reading document in a narrow browser with no online requests. PDF timestamps can change. Only the EPUB goes into Git. The readings include the outcomes of the interactive examples. To change their inputs, open the HTML reader.
+Look in `build/` for `Generix-Handbook.epub` and `Generix-Handbook.pdf`. The first PDF pass reads the page behind each internal link, including links to headings partway through a chapter. The second inserts the numbers and checks that none of those destinations moved. [The checks](tests/reading.py) rebuild the EPUB to compare bytes, resolve internal links, compare the figures and listings, and reflow each reading document in a narrow browser with no online requests. PDF timestamps can change. Only the EPUB goes into Git. The readings include the outcomes of the interactive examples. To change their inputs, open the HTML reader.
 
 ## Read a preview in Generix
 
@@ -110,7 +110,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make -C ../generix test-handbook
 make -C ../generix stage-handbook HANDBOOK_DIR="$PWD"
 ```
 
-The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
+The first command tests the preview. The second installs `examples/handbook.json` and its figures in the ignored `handbook/edition/` tree in Generix. Run it before building a LILAC OS generation. Packaged readers use their own generation's edition. The independent [reader tests](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-handbook.lisp) also exercise a tiny fixture when a full edition is absent.
 
 ## Try the desktop
 
@@ -150,7 +150,7 @@ GENERIX_HANDBOOK_DIR="$PWD/build" make desktop-smoke
 make world-test
 ```
 
-[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [The launcher test](tests/status.py) asks the actual system and Workbench clients for status on private sockets and checks that both report the same desktop process. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/9e4b33b4e243840b2c68546c71374b937a601301/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
+[The workspace test](tests/workspace.lisp) uses a private home and a headless wlroots output. It drives the clock, Meta-Run, object gestures, window placement, key capture, the panel and an agenda edit. It launches the practice desktop as a Wayland client, closes the foreign window and checks that the child exits. It then opens Handbook from Meta-Run, follows a shortcut to Settings, jumps to a Lisp heading from the Listener and checks Back and Forward. [The launcher test](tests/status.py) asks the actual system and Workbench clients for status on private sockets and checks that both report the same desktop process. [World tests in Generix](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-world-workbench.lisp) use disposable source trees and a CLI stand-in. Ordinary checks don't install a desktop or request a trial.
 
 For a deeper cross-repository check, use a separate LILAC OS build directory or checkout. Its `make test-world-runtime` builds and replaces its local `build/gen-001`. Supply absolute `GENERIX_DIR` and `CL_SIDE2_DIR`. With the appropriate shims already built, `REBUILD_SHIMS=0` reuses them. See [the runtime exercise](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-runtime.lisp), [client checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-client.lisp) and [selection and recovery checks](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/tests/test-world-storage.lisp). These tests exercise isolated builds, workers and service state. They don't verify a physical login.
 
