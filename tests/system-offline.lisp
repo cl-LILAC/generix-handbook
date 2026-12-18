@@ -103,18 +103,21 @@
 
 (in-package #:cl-init)
 
-;; Repeat the pure initrd decision on invented descriptors and paths.
-(let ((state '(:active "os-005" :known-good "os-004" :trial "os-005" :max-trial-boots 2))
-      (descriptors '((:id "os-005" :subvol "@snapshots/os-005")
-                     (:id "os-004" :subvol "@snapshots/os-004"))))
-  (dolist (expected '("os-005" "os-005" "os-004"))
-    (multiple-value-bind (choice subvol next event)
-        (resolve-os-generation-boot state descriptors :available-subvols '("@snapshots/os-004" "@snapshots/os-005"))
-      (declare (ignore subvol event))
-      (assert (equal expected choice))
-      (setf state next)))
-  (assert (equal '("os-005") (getf state :unhealthy)))
-  (assert (null (getf state :trial))))
+;; The provider's two attempts and Epoch's explicit single attempt both
+;; use the initrd decision. No real subvolumes or boots are involved.
+(dolist (budget '(1 2))
+  (let ((state (list :active "os-005" :known-good "os-004" :trial "os-005" :max-trial-boots budget))
+        (descriptors '((:id "os-005" :subvol "@snapshots/os-005")
+                       (:id "os-004" :subvol "@snapshots/os-004"))))
+    (dolist (expected (append (make-list budget :initial-element "os-005") '("os-004")))
+      (multiple-value-bind (choice subvol next event)
+          (resolve-os-generation-boot state descriptors
+                                      :available-subvols '("@snapshots/os-004" "@snapshots/os-005"))
+        (declare (ignore subvol event))
+        (assert (equal expected choice))
+        (setf state next)))
+    (assert (equal '("os-005") (getf state :unhealthy)))
+    (assert (null (getf state :trial)))))
 
 ;; Use only data transitions. In particular, never run START-SERVICE or poll the due retries.
 (let* ((*services* (make-hash-table :test #'eq))

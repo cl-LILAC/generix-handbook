@@ -5,7 +5,7 @@
 (defparameter *volumes*
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
-     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world
+     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
              escape names input)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
@@ -32,7 +32,7 @@
     (:id "system" :label "LILAC OS" :title "Running LILAC OS"
      :files "pages/system/*.md" :output "SYSTEM.md"
      :intro "Find the running generation. Follow an unhealthy service to its supervisor, look for evidence in the log, and learn which decisions survive a reboot."
-     :tests (system-book)
+     :tests (system-book transfer)
      :groups (("generations" . "Read the running machine") ("lilac-ctl" . "Control and recovery")
               ("herbarium" . "Decide what to install")))
     (:id "build" :label "Building Generix" :title "Building Generix"
