@@ -1,0 +1,57 @@
+(in-package #:generix-handbook)
+
+(defun run-contracts-tests ()
+  "Exercise the audio protocol on a private class and a paused mock, without a player."
+  (let* ((page (uiop:read-file-string (at-root "pages/build/protocols.md")
+                                     :external-format :utf-8))
+         (protocol 'generix.lispamp:audio-deck-protocol)
+         (*read-eval* nil)
+         (sandbox (make-package (symbol-name (gensym "DECK-TEST-")) :use '(:cl)))
+         (class (intern "PRACTICE-DECK" sandbox))
+         (methods nil)
+         (report "(multiple-value-list (generix.protocol:protocol-compliance-report 'generix.lispamp:audio-deck-protocol 'practice-deck))")
+         (seek "(handler-case (generix.lispamp:deck-seek (make-instance 'practice-deck) 120) (error (c) (princ-to-string c)))")
+         (counts "(let ((d (make-instance 'practice-deck))) (list (length (compute-applicable-methods #'generix.lispamp:deck-seek (list d 120))) (length (compute-applicable-methods #'generix.lispamp::send-control (list d :seek 120)))))"))
+    (flet ((exercise (trusted)
+             ;; Only the fixed test strings go to the Lisp reader.
+             (assert (search (format nil "~%```lisp~%~A~%```~%" trusted) page))
+             (let ((*package* sandbox)) (eval (read-from-string trusted)))))
+      (unwind-protect
+           (progn
+             (assert (= 15 (length (generix.protocol:protocol-operations
+                                    (generix.protocol:find-protocol protocol)))))
+             (assert (equal '(t nil)
+                            (exercise "(multiple-value-list (generix.protocol:protocol-compliance-report 'generix.lispamp:audio-deck-protocol 'generix.lispamp:mock-audio-deck-backend))")))
+             (assert (generix.protocol:protocol-compliance-report
+                      protocol 'generix.lispamp:mpris-cockpit-backend))
+             (exercise "(defclass practice-deck (generix.lispamp:audio-source) () (:default-initargs :name \"CLOCK\"))")
+             (assert (equal '(nil (generix.lispamp:deck-poll-state)) (exercise report)))
+             (push (exercise "(defmethod generix.lispamp:deck-poll-state ((d practice-deck)) (or (generix.lispamp:deck-track d) (setf (generix.lispamp:deck-track d) (generix.lispamp:make-audio-track :title \"Practice\" :duration-sec 240))))")
+                   methods)
+             (assert (equal '(t nil) (exercise report)))
+             (assert (equal '(generix.lispamp:audio-source "CLOCK")
+                            (exercise "(multiple-value-list (generix.protocol:present-object (make-instance 'practice-deck)))")))
+             (assert (equal '(1 0) (exercise counts)))
+             (assert (search "send-control" (exercise seek) :test #'char-equal))
+             (push (exercise "(defmethod generix.lispamp:deck-seek ((d practice-deck) seconds) (let ((track (generix.lispamp:deck-poll-state d))) (setf (generix.lispamp:track-position-sec track) (max 0 (min seconds (generix.lispamp:track-duration-sec track))))))")
+                   methods)
+             (assert (= 120 (exercise seek)))
+             (assert (equal '(2 0) (exercise counts)))
+             (assert (equal '(t nil) (exercise report)))
+             (assert (equal '(120 60 0 240)
+                            (exercise "(let ((d (make-instance 'practice-deck))) (loop for seconds in '(120 60 -5 300) do (generix.lispamp:deck-seek d seconds) collect (generix.lispamp:track-position-sec (generix.lispamp:deck-poll-state d))))")))
+             ;; The actual player adapter performs the same poll after seeking.
+             (let ((mock (make-instance 'generix.lispamp:mock-audio-deck-backend :playing-p nil)))
+               (assert (= 167 (generix.lispamp:track-position-sec (generix.lispamp:deck-track mock))))
+               (dolist (deck (list mock (make-instance class)))
+                 (assert (equal '(120 60 0 240)
+                                (loop for s in '(120 60 -5 300)
+                                      collect (generix.lispamp:track-position-sec
+                                               (generix.lispamp::run-operation deck :seek s))))))
+               (assert (null (compute-applicable-methods #'generix.lispamp:deck-jump
+                                                         (list mock "Practice")))))
+             t)
+        (dolist (method methods)
+          (remove-method (sb-mop:method-generic-function method) method))
+        (setf (find-class class) nil)
+        (delete-package sandbox)))))
