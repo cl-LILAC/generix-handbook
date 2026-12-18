@@ -34,10 +34,11 @@ Find the running generation. Follow an unhealthy service to its supervisor, look
 6. [Which fork made this desktop?](#chapter-next-login) — Follow three ways to save a desktop and explain how each can return the same ID.
 7. [Why the greeter is waiting](#chapter-pid1) — Walk the login dependencies, then predict which failure ends a restart loop.
 8. [Which change would you undo?](#chapter-recovery) — Read desktop and OS trial records and check whether a restore point still matches.
-9. [What did Herbarium actually verify?](#chapter-herbarium) — Spot a stale catalog and trace a signed release through installation and verification.
-10. [How much of this machine should travel?](#chapter-transfer) — Choose what leaves the machine and predict what a recipient can safely try.
-11. [Edit a service without starting it](#chapter-service-manifests) — Translate a sample unit, repair its readiness test and see what survives a reload.
-12. [What can a guest application reach?](#chapter-guests) — Check a viewer’s file and network access in an offline launch plan.
+9. [Which Handbook did we ship?](#chapter-builder) — Trace a missing edition from the build plan to the desktop selected at login.
+10. [What did Herbarium actually verify?](#chapter-herbarium) — Spot a stale catalog and trace a signed release through installation and verification.
+11. [How much of this machine should travel?](#chapter-transfer) — Choose what leaves the machine and predict what a recipient can safely try.
+12. [Edit a service without starting it](#chapter-service-manifests) — Translate a sample unit, repair its readiness test and see what survives a reload.
+13. [What can a guest application reach?](#chapter-guests) — Check a viewer’s file and network access in an offline launch plan.
 
 ---
 
@@ -652,6 +653,8 @@ Suppose the terminal picked 010. The client requests a frozen copy for 010. If i
 
 In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp), the host also checks a local child's parent digest against the installed parent. The offline exercise stops short of that filesystem check. Even an exact match identifies the starting build. It says nothing about a particular edit in a writable directory.
 
+For a second way to get a correct ID and the wrong contents, [build three trees from the same plan](#chapter-builder-capture). One reader has no Handbook. The other two disagree about the edition.
+
 If the recorded parent **does** match your intention, check which edits reached disk before the freeze. Compare the editor's path with the reviewed path. At B, [`working-root`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world.lisp#L93) follows B's own fork, so it won't locate your 009 edit. Look for a later [journal definition](DESKTOP.md#chapter-world-precedence) too. For the person doing the next build, ask for the parent, child and a check of the changed behavior in that child. Each answers a different question.
 
 [Back to contents](#contents)
@@ -859,9 +862,110 @@ That's why a useful recovery report ends with two observations. Which OS actuall
 
 ---
 
+<a id="chapter-builder"></a>
+
+## 09 · Which Handbook did we ship?
+
+A colleague can read your new chapter in a checkout. On the machine you delivered, **Handbook** opens an older edition. Both desktops report the expected Generix revision. Before rebuilding anything, ask which file each reader opened.
+
+<a id="chapter-builder-edition"></a>
+
+### Find the book
+
+In the desktop you're investigating, ask the [Listener](DESKTOP.md#chapter-inside-generix-query) for one path. Keep it local.
+
+```lisp
+(generix.handbook:handbook-path)
+```
+
+In a checkout, the reader can find `../generix-handbook/examples/handbook.json` beside Generix. With a packaged desktop, look under that generation for `handbook/edition/handbook.json`. An explicit `GENERIX_HANDBOOK_DIR` redirects either reader. The path tells you what the reader would open now. Choose **Reload**, check for an error, then search for a distinctive phrase from your chapter. For `NIL`, see [If only the quick guides appear](DESKTOP.md#chapter-first-steps-edition).
+
+Now imagine you have the builder's report. Here are the request and two lines from a plan for our example machine.
+
+```text
+lilac-build desktop --plan --id gen-012
+  Slot / ID:      desktop / gen-012
+    1. Assemble self-contained generation tree (2 shims)
+```
+
+A **shim** here is a native library the Lisp desktop calls. This plan found two. Which book would arrive if the builder assembled the tree now? What if you changed the book while leaving the plan alone?
+
+<a id="chapter-builder-capture"></a>
+
+### Try three captures
+
+Use an offline exercise from the Handbook checkout. It needs SBCL, GNU `cp` and `sha256sum`, and a trusted sibling `lilac-os` checkout. Set `LILAC_OS_DIR` for another source location. Run only the script for this exercise.
+
+```sh
+sbcl --no-sysinit --no-userinit --script tests/builder.lisp
+```
+
+The script makes a disposable source tree under `build/`. It captures the desktop once with no book, once with the letter A in the edition file, and once after replacing A with B. **The third capture uses the plan made for A.** A spare file is sitting alongside the edition directory. Predict whether it comes along too.
+
+```text
+gen-012  same plan  absent -> A -> B  spare.txt included
+```
+
+The plan stayed identical in all three cases. The captures held three different answers. A and B stand for file contents. They aren't readable editions. The test copies a placeholder in place of the desktop executable and checks the captured files. It never runs them, packs an archive, installs a generation or contacts a registry.
+
+### Under the hood
+
+<a id="chapter-builder-stage"></a>
+
+#### When does a filename become a build input?
+
+Start with [`lilac-build desktop`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp#L239) in [`lilac-os/lisp/build-cli.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp). Follow `parse-build-cli-args` to the desktop branch. With `--plan` it prints the plan and exits. The normal planner can inspect local directories, Git state and installed generation IDs. Specifying an ID supplies a name for the calculation. It reserves nothing.
+
+In [`lilac-os/lisp/build.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build.lisp), compare `plan-desktop-build` with `%build-assemble-desktop-tree`. The planner checks for files including `generix.asd` and the core build script. It lists the native libraries it finds. The assembler later asks whether a directory named `handbook` exists **in the chosen Generix tree**. If present, it copies the whole directory. That's how `spare.txt` got in.
+
+Where did that directory come from? The `stage-handbook` target in the [Generix Makefile](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/Makefile) takes the JSON and PNG figures from the Handbook checkout's `examples/` tree. Editing a chapter or building a preview under `build/` leaves those inputs alone. The target writes into `handbook/edition/` and can leave older files in place.
+
+Generix ignores `handbook/edition/` in Git. Two trees at the same revision with clean Git status can ship different editions. For a release, start with a clean staging tree, check the intended edition and figures, and review **everything** under `handbook/` before assembly. A spare screenshot can travel even when no page mentions it.
+
+From the Handbook checkout, `make check-staged` compares the tree against `examples/handbook.json` and the images that edition names. Set `GENERIX_DIR` to your Generix checkout. The check reports the spare file and leaves it alone. Resolve any differences before you assemble the desktop.
+
+The [LILAC OS Makefile](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/Makefile) calls the builder for `gen-001` in `build-generix-core`. Its `stage-generation` step copies the assembled tree into the image. When you open Handbook, the lookup rule in [`generix/apps/handbook/edition.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/handbook/edition.lisp) explains why the packaged reader can miss the edition sitting beside your original checkout.
+
+<a id="chapter-builder-inputs"></a>
+
+#### Can the compiler catch the mix-up?
+
+In `tests/builder.lisp`, find the comparison of `(first a)` with `(first b)`. Each capture returns a two-element list from `%build-inputs`. For A and B the sorted traversal finds identical names and file modes. Even the two markers' lengths agree. The SHA-256 results differ.
+
+The normal source build writes `bundle-manifest.sexp`, fingerprints the staged inputs, compiles the desktop and checks for a worker greeting. Then it moves the new executable aside and fingerprints the inputs again. Suppose B was present before the first fingerprint and stayed there. **Both checks can agree on B.** The comparison can catch a rewrite during compilation. It has no record that your colleague wanted A.
+
+### System design
+
+<a id="chapter-builder-install"></a>
+
+#### Could installing this change tomorrow's desktop?
+
+Keep the remaining switches on paper. `--output` requests an archive and can replace an existing file at that path. `--install` asks the builder to install into the chosen generations root. Suppose we request an ordinary system install of `gen-012` with no activation options. The exercise models this decision in memory and prints two predictions.
+
+```text
+empty  active gen-012  known good gen-012  trial -
+existing  active gen-011  known good gen-011  trial -
+```
+
+Find `%world-published-state` in [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp). With no prior slot record, the first install establishes both the active and known-good choices. With a record already naming 011, the same request leaves that choice alone. Adding `--activate` to this second install would normally put 012 on trial and retain 011 as the fallback. **Known good** on that first line came from initialization. Nobody observed a successful login.
+
+Now follow `%world-install-locked` one step up. For a personal install with an owner UID, the host keeps the existing selection. Even a first [Pull for me](#chapter-herbarium-install) needs a separate trial to select the desktop. To predict a particular account's launch, check its [next login](#chapter-generations-status) as well as the system default.
+
+<a id="chapter-builder-publish"></a>
+
+#### Which operation should you repeat?
+
+[`lilac-build publish`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp#L237) takes an existing archive. It has no `--plan` mode. Publishing can change a registry's channel default. It won't pick up a newer file in your checkout. Follow `publish-generation-to-registry` in [`lilac-os/lisp/registry.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/registry.lisp) to see where the archive digest enters the request. For Herbarium, follow [the signing decision](#chapter-herbarium-publish) to the server.
+
+The desktop builder can also take `--push`. In `build-and-push-desktop-generation` any requested local install happens **before** publication. If publication fails, check the installed ID and selection before retrying. If the wrong book was already in the archive, go back to staging. A successful retry of publication alone could deliver exactly the same wrong book.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-herbarium"></a>
 
-## 09 · What did Herbarium actually verify?
+## 10 · What did Herbarium actually verify?
 
 Two people compare **Herbarium** in [Generix Epoch](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp#L127). Both see **Signed index** for the same channel. One sees `gen-011` marked **Default**. The other sees `gen-012`. Could they both be reading genuine records?
 
@@ -992,7 +1096,7 @@ Someone able to produce trusted signatures, or authorized to publish through the
 
 <a id="chapter-transfer"></a>
 
-## 10 · How much of this machine should travel?
+## 11 · How much of this machine should travel?
 
 A second machine needs your fix to a window command. Does it also need your password database? In **Transfer** in [Generix Epoch](DESKTOP.md#chapter-epoch), that question matters even with **Leave /home on each machine** selected. The password database lives on the root filesystem.
 
@@ -1082,7 +1186,7 @@ Inspect the sealed receipt, local desktop identity and inactive pair before any 
 
 <a id="chapter-service-manifests"></a>
 
-## 11 · Edit a service without starting it
+## 12 · Edit a service without starting it
 
 Imagine a report viewer that comes up empty at login. Closing and reopening it a few seconds later works. Its index service has a PID the whole time. Does the service manager know when the index is ready to answer?
 
@@ -1216,7 +1320,7 @@ Keep the original complete definition outside the scanned directory. To reason a
 
 <a id="chapter-guests"></a>
 
-## 12 · What can a guest application reach?
+## 13 · What can a guest application reach?
 
 Our [report indexer](#chapter-service-manifests) has produced a text file. We'd like to open it in an ordinary Linux viewer. The viewer needs a window and read access to the reports. Why would it need to rewrite them or use the network?
 

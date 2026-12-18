@@ -35,7 +35,8 @@ Look up a command, open its definition and follow the next keystroke to the righ
 7. [Find your place in a project](#chapter-workbench-tools) — Find the right copy of a file, pin a command and predict what will survive a restart.
 8. [What crossed the pipe?](#chapter-glish) — Count arguments, then insert cat into a Lisp pipeline to see where numbers become text.
 9. [What survives a glish subshell?](#chapter-shell-state) — Change a directory, an export and a Lisp value. Find out what reaches the next tab.
-10. [Predict two pixels before pressing Compile](#chapter-shaders) — Read a fragment shader, test it on two pixels and see what Apply Backdrop shares.
+10. [Which tab can resume my job?](#chapter-jobs) — Stop a reader mid-conversation. Find the shell that can give it the keyboard again.
+11. [Predict two pixels before pressing Compile](#chapter-shaders) — Read a fragment shader, test it on two pixels and see what Apply Backdrop shares.
 
 ---
 
@@ -997,6 +998,8 @@ Before writing a relative filename, check `/usr/bin/pwd` in the new tab. The emu
 
 Suppose you add a **Preview lamp** button beside **+ GLISH**. Opening a new tab in the right directory would still lose the lamp setting. Pass the color explicitly to the job or ask the user to launch it from the shell that exported the value. If a Lisp experiment needs fresh definitions, give it a fresh process. A matching path tells you where a program can look for files. It says little about which values it can see.
 
+Try this distinction with a running program in [two tabs with one stopped job](#chapter-jobs-second). The second shell can start in the right directory without knowing that the job exists.
+
 <a id="chapter-shell-state-undo"></a>
 
 #### Put the first tab back
@@ -1021,9 +1024,153 @@ Look for `empty` and the starting path. Repeat the first probe for `absent`. Thi
 
 ---
 
+<a id="chapter-jobs"></a>
+
+## 10 · Which tab can resume my job?
+
+You press `Ctrl+Z` in a terminal. The shell prints `Stopped` and offers another prompt. Is it safe to start the program again? The first copy could still have your half-written message in memory.
+
+**At the original glish prompt, run `jobs -l`.** Match the command and its state. If the row says `[3]` and you want to interact with that program again, use `fg %3` there. When the row is missing, check the tab before trying another number. A different shell can have its own job 3.
+
+<a id="chapter-jobs-reader"></a>
+
+### Get a line back
+
+Try this in a fresh disposable [glish tab](#chapter-glish-prompt) in Workbench. Press `Ctrl+5` and choose **+ GLISH**. Call this tab A. Use the stock Linux setup with `/usr/bin/cat`. Click in the terminal and enter one line at a time. Start with [`jobs`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L740).
+
+```glish
+jobs -l
+```
+
+Expect no rows. If you see any, leave that shell alone and start fresh. Now run a reader that numbers its input lines. The final `&` lets you keep the prompt.
+
+```glish
+/usr/bin/cat -n &
+```
+
+```glish
+jobs -l
+```
+
+If you catch it `Running`, ask again. Look for a line like this one. Your second number will vary.
+
+```text
+[1] 4812 Stopped   /usr/bin/cat -n
+```
+
+Job 1 tried to read from the terminal in the background. Linux stopped it. Give it the foreground with [`fg`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L763).
+
+```glish
+fg %1
+```
+
+Once glish prints the command and leaves you without a prompt, type `echo amber` and press Enter. Look for a numbered line containing the **whole** phrase, including `echo`. The reader got those words. The shell would have printed only `amber`.
+
+Press `Ctrl+Z`. Expect `[1]+ Stopped` and the prompt again. Check `jobs -l`. Both numbers should be unchanged. Leave A open.
+
+<a id="chapter-jobs-second"></a>
+
+#### Can a second tab help?
+
+Choose **+ GLISH** again. In this fresh tab B, check `jobs -l`. Only if the table is empty, try `fg %1`. Expect `no such job`. Even a [matching directory](#chapter-shell-state-tab) gives B no handle on A's reader.
+
+Return to A, verify the stopped row and try [`bg`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L766).
+
+```glish
+bg %1
+```
+
+Check `jobs -l` again. The shell announced a restart. The reader still needs input and stops again. A calculation reading from a file might finish in the background. This reader needs the terminal.
+
+<a id="chapter-jobs-count"></a>
+
+#### One job left. Which one?
+
+Give A a second reader. This one numbers only nonempty lines.
+
+```glish
+/usr/bin/cat -b &
+```
+
+Wait until `jobs -l` shows both readers stopped, `[1]` with `-n` and `[2]` with `-b`. Use `fg %1` again. Type `echo blue` and press Enter. Predict the line number before looking.
+
+**Line 2** means the first reader kept its place through both stops. On the empty line immediately after the numbered reply, press `Ctrl+D` once. This gives the reader end of input. At an empty shell prompt the same key can exit glish. If you already see a prompt, skip the keystroke.
+
+Look at the stock prompt. It should show `[1]`. Ask `jobs -l` before deciding what to resume. Its only row begins with `[2]`. The prompt counts jobs. The row identifies one. Confirm that the remaining command ends in `-b`. For a Lisp view, try the next probe before finishing.
+
+### Under the hood
+
+<a id="chapter-jobs-table"></a>
+
+#### Ask the shell that owns the table
+
+To repeat the exercise without a desktop, run `make try-jobs` from the Handbook checkout. Point `GENERIX_GLISH_BIN` at the built `glish` executable beside `libglish_spawn.so`. The test uses two private Linux terminals and checks which process group is in front. It can catch a shell mistake. It can't tell you whether Workbench intercepted a key.
+
+Enter this at A's ordinary glish prompt, including the comma.
+
+```glish
+,(mapcar #'glish.jobs:job-id (glish.jobs:list-jobs))
+```
+
+Expect `2`. The expression returns a list of job IDs. The shell prints one element per line. The line editor in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/line-editor.lisp) takes the length of that same list and passes it to the jobs segment in [`glish/lisp/prompt.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/prompt.lisp). That's how the prompt got `1`.
+
+Finish the reader in A.
+
+```glish
+fg %2
+```
+
+Type `echo green` and press Enter. Expect line 1. Press `Ctrl+D` once on the empty line while the reader still has the terminal. Check `jobs -l` for an empty table. You can now close the disposable tabs or keep A for one more experiment.
+
+<a id="chapter-jobs-wait"></a>
+
+#### Where did the exit status go?
+
+Use A with the empty table. Enter the first command as a single line so glish gets no intervening prompt. It launches a child that immediately exits with status 7 and uses [`wait`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L769) to collect the result.
+
+```glish
+/bin/sh -c 'exit 7' & wait %1
+```
+
+```glish
+echo $?
+```
+
+Expect `7`. Try collecting it again.
+
+```glish
+wait %1
+```
+
+```glish
+echo $?
+```
+
+Expect `127`. Job 1 was available for reuse when the table emptied. The first wait consumed the new entry. The second found no such job. There's another way to lose the entry. Before each prompt, [`glish/lisp/main.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/main.lisp) calls `notify-completed-jobs`. A fast background command can earn a `Done (7)` notice and disappear before you type a separate wait.
+
+Avoid `wait %1` on a stopped reader. An explicit wait can block waiting for exit without ever continuing the job. Use `fg` to give a reader input again. After the two status checks you can close A.
+
+### System design
+
+<a id="chapter-jobs-control"></a>
+
+#### Who actually gets the keystrokes?
+
+In [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/terminal.lisp), follow `terminal-encode-key`. With ordinary terminal settings, `Ctrl+Z` becomes byte 26. Linux interprets it as a request to suspend the terminal's **foreground process group**, the set of processes currently sharing control of that terminal. The other stop in the exercise comes from a background group trying to read. The two signals are `SIGTSTP` and `SIGTTIN`. The external child starts with normal handling for both in [`glish/c/glish_spawn.c`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/c/glish_spawn.c).
+
+A **job** is glish's record connecting a short ID and command to a process group, member processes and their state. The second number in the long listing is the group ID. A pipeline of external programs can share one group and one row. The asynchronous branch of `eval-ast` in [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/eval.lisp) also supports work on a Lisp thread. The thread itself gets no such row. An empty table answers a narrower question than “Is anything running?”
+
+Follow `fg` and `bg` from [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp) to [`glish/lisp/jobs.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/jobs.lisp). Both ask the group to continue. Only `continue-job-foreground` first hands it the terminal. The foreground wait gives control back to glish on a stop or exit. A stopped foreground command gets a job entry if it needs one. That's why the same recovery works when you started a program without `&`.
+
+If you're looking at a [SIDE2 pane](SESSIONS.md#chapter-terminals-close), the server can keep a terminal alive across changes to the layout. To resume a glish job there you need the original shell still running in that terminal and a chance to type at its prompt. Opening another shell on the same host repeats the tab B experiment. A [SIDE2 wait](SESSIONS.md#chapter-terminal-read-receipt) can succeed on an agent report while the shell still has a stopped child. For a decision about that child, look for the job row or its completion status.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-shaders"></a>
 
-## 10 · Predict two pixels before pressing Compile
+## 11 · Predict two pixels before pressing Compile
 
 A fragment shader answers a small question many times. At this position on the surface, at this instant, what colour should the compositor draw? The answer has four channels. Red, green, blue and opacity each range from zero to one.
 

@@ -33,13 +33,14 @@ Leave a mark in a shell and find it from another client. Then trace who owns the
 5. [A live hub and a missing host](#chapter-fleet) — Read both ends of a fleet connection and recover without removing a shared peer.
 6. [Why does the daemon reject a command its own client accepts?](#chapter-command-lines) — Predict where the first word goes before you blame the fleet or restart a service.
 7. [Did the command finish?](#chapter-terminal-read) — Recover 91 missing rows and catch a successful wait while the program is still blocked.
-8. [Cedar is available. Who has it?](#chapter-switchyard) — Read a host observation, a compute offer and a lease without mistaking one for another.
-9. [Take the same session to a small screen](#chapter-cadrlet) — Find the session in Desk, read the log and decide what to do with an unsent key.
-10. [What will the agent see?](#chapter-agents-at-your-desk) — Stage a failed test, inspect its packet and send it to a local stand-in.
-11. [Who answered the question?](#chapter-attention) — Follow one approval through a lost connection. Find out what a resolved item can prove.
-12. [Which desktop can the agent reach?](#chapter-agent-tools) — Trace a call to a particular buffer, then build a temporary read-only tool.
-13. [Which window will the agent focus?](#chapter-session-focus) — Follow a window across Activities and predict which title match wins.
-14. [Why can a clean merge break the panel?](#chapter-agent-bus) — Watch two good branches produce a bad result. Find the check Git could never run for you.
+8. [Find a SIDE2 terminal without the desktop](#chapter-rescue) — Reach an existing job from a text login, read its history and leave it running.
+9. [Cedar is available. Who has it?](#chapter-switchyard) — Read a host observation, a compute offer and a lease without mistaking one for another.
+10. [Take the same session to a small screen](#chapter-cadrlet) — Find the session in Desk, read the log and decide what to do with an unsent key.
+11. [What will the agent see?](#chapter-agents-at-your-desk) — Stage a failed test, inspect its packet and send it to a local stand-in.
+12. [Who answered the question?](#chapter-attention) — Follow one approval through a lost connection. Find out what a resolved item can prove.
+13. [Which desktop can the agent reach?](#chapter-agent-tools) — Trace a call to a particular buffer, then build a temporary read-only tool.
+14. [Which window will the agent focus?](#chapter-session-focus) — Follow a window across Activities and predict which title match wins.
+15. [Why can a clean merge break the panel?](#chapter-agent-bus) — Watch two good branches produce a bad result. Find the check Git could never run for you.
 
 ---
 
@@ -474,6 +475,8 @@ At the hub, `ensure_peer_binding` in [`side2d/daemon/ws_v2.cpp`](https://github.
 
 Now trace the return path. Generix looks up a grid by session number **inside one endpoint**. If you pooled all the sockets and keyed only by session number, output from one 41 could appear under another. [Cadrlet](#chapter-cadrlet) uses a shared connection and needs another way to preserve that address.
 
+The [rescue console](#chapter-rescue-host) can show the wrong session at this revision. On a failed request for a peer, it can fall back to a local terminal with that same number. Check the destination before attaching.
+
 ### System design
 
 #### Repair only what broke
@@ -675,7 +678,134 @@ Back in `side2ctl.cpp`, the client checks existing reports before it starts its 
 
 The fixture checks that [`side2d ctl send`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp#L2552) with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
 
+Compare that result with [collecting a status in glish](WORKBENCH.md#chapter-jobs-wait). There a second wait can fail because the first one consumed the exit status. Ask which program owns the record and what happens to it when you read it.
+
 For a build runner I'd give each invocation a fresh ID. Have the runner save the exit status and artifact identity under that ID after finishing. Then a reader can distinguish a missing finish record, a completed failure and a successful result from a previous run. A terminal gives you a way to investigate all three.
+
+[Back to contents](#contents)
+
+---
+
+<a id="chapter-rescue"></a>
+
+## 08 · Find a SIDE2 terminal without the desktop
+
+The desktop is gone. You have a text login on the same machine. In the SIDE2 space **Bench** you left a job in **Proof** and a monitor in **Watch**. You want the first line of Proof's output. The last thing you want to send the job is a stray Return.
+
+The console is another client of the running daemon. You can get there even if Generix won't start. The route below assumes a **local SIDE2 terminal**. For a job started elsewhere, check [which terminal you launched](#chapter-terminals-external).
+
+<a id="chapter-rescue-address"></a>
+
+### Find the number before attaching
+
+Use the same account, a private screen and the unified `side2d` executable. Replace `PATH` below with the known binary control socket for that daemon. With the stock setup look for `side2/side2d.sock` under `XDG_RUNTIME_DIR`. An explicit `SIDE2_SOCKET` can point elsewhere. The desktop's `ws.sock` speaks a different protocol.
+
+First take an inventory. These examples use invented numbers. You can [rehearse the route privately](#chapter-rescue-practice) without a running desktop.
+
+```text
+side2d ctl --socket PATH tab ls
+7   space=2   Proof   nodes=1
+8   space=2   Watch   nodes=1
+
+side2d ctl --socket PATH shell ls --tab 7
+41  tab=7  index=0  active=1  alive=1  Proof
+
+side2d ctl --socket PATH term-list
+41 80x24 running
+42 80x24 running
+```
+
+1. Find the title with [`side2d ctl tab`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp#L2234) using `ls`. The first number is the **tab**. If the title repeats, use [`side2d ctl space`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp#L2196) with `ls` to match the space number to its name and working directory.
+2. Give that tab number to [`side2d ctl shell`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp#L2300) with `ls --tab`. The first number now names a **terminal session**. With several panes, `active=1` marks the selected pane inside that tab. Both tabs can have an active pane.
+3. Check the grid and process with [`side2d ctl term-list`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp#L2169). A terminal can outlive its tab. If you have the session number for one of those, you can still go straight to it. A living process can be [waiting for input](#chapter-terminal-read-evidence).
+
+**Stop before attaching** if the socket or host is uncertain, the inventory looks unfamiliar or the machine restarted. Check for [pending recovery](#chapter-terminal-read-evidence) first. Opening a missing session can start a replacement process. Even a read-only attach can clear the terminal's unread and attention flags. Keep to the inventory if those signals matter.
+
+<a id="chapter-rescue-keys"></a>
+
+### Get in and back out
+
+**For a remote job, stop here.** A failed `--host` request can attach you to a [local job with the same number](#chapter-rescue-host). Don't add a peer name to the example below.
+
+For the known local job, use [`side2d tui`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2_unified.cpp#L168) with **41**. This opens a direct view with the sidebar hidden. Leave off `--session 41` to start from the workspace selection instead. That can open another terminal immediately.
+
+```text
+side2d tui --socket PATH --session 41 --readonly --no-resize
+```
+
+Check the bottom line for `[SIDE2] local > Bench > Proof (#41)`, `[NO-RESIZE]` and `[RO]`. Wait for notices to clear. Widen the console if the line is cut off. **Local** means the daemon at the socket you chose.
+
+Press `Ctrl+]`, release it, then press the indicated key. The console shows `[PREFIX ^]]` while it waits. Start in the live view.
+
+| Keys | What to look for |
+|---|---|
+| `Ctrl+] [` | `[SCROLL` and an offset. With no history you stay live. |
+| `g` in scrollback | The oldest retained rows. Use `k` for older and `j` for newer. |
+| `q` in scrollback | Back to live output. Reaching the bottom can also return you to live input. |
+| `Ctrl+] s` | Focus the sidebar. Move down with `j`, up with `k`. Space folds or opens a space. |
+| Return on a terminal row | Attach and return to the grid. Escape leaves the sidebar without choosing. |
+| `Ctrl+] b` | Toggle the sidebar. Hiding it gives the grid more room. |
+| `Ctrl+] p` or `Ctrl+] n` | Previous or next terminal tab, even across spaces. |
+| `Ctrl+] o` | Cycle terminal panes within the current tab. |
+| `Ctrl+] l` | Redraw a garbled display. This uses a lowercase L. |
+| `Ctrl+] Ctrl+]` | Send one literal prefix byte to a writable live terminal. |
+| `Ctrl+] ?` | Help. Press Space once to dismiss it. |
+| `Ctrl+] d` | Detach from the live view and return to the outer shell. |
+
+For Proof, enter scrollback, wait for **SCROLL**, press `g` and read the first line. Press `q` once to get back, then detach. In scrollback the console handles `d` itself as half a page down. Leave that mode before trying the detach sequence.
+
+**Where did the prompt go?** The console reserves one row for status. At 80 columns by 24 rows it can show only the top 23 rows of an unchanged 80 by 24 grid, even with the sidebar hidden. Try a taller terminal. Below 56 columns the sidebar can have keyboard focus while its rows are invisible. Check for **SIDEBAR** and use Escape.
+
+**Before taking over**, coordinate with anyone else using the job. Recheck the host and number, then reconnect without `--readonly`, keeping `--no-resize`. A visible sidebar can leave focus in the grid. Look for **SIDEBAR** before using its keys. In a writable live grid plain `q`, Return and `Ctrl+C` go to the terminal.
+
+In the sidebar `q` detaches and `n` creates a shell tab. Avoid `x` even on an indented pane. It asks to close the **whole tab**. Answer `N` to cancel.
+
+### Under the hood
+
+<a id="chapter-rescue-practice"></a>
+
+#### Who gets the letter q?
+
+From a Handbook checkout on Linux, use Python 3 and a built `../side2d/build/side2d` or set `SIDE2D` to its full path. The exercise starts a disposable daemon with private Unix sockets, an empty fleet and two programs that count input lines. It drives the real console through a simulated 100 by 30 terminal. No typing is required.
+
+```sh
+python3 tests/rescue.py
+```
+
+Predict two results. Which tab will open on the second visit if the first visitor leaves Proof on screen? If the console announces **PTY resize enabled**, which grid dimensions will the daemon report?
+
+- **First visit.** Watch is selected. The fixture uses `Ctrl+] s`, `k` and Return to attach Proof. It finds `start of Proof` with `g` in scrollback and leaves with `q`. A line typed in the live view gets no reply. `Ctrl+] c` requests a shell and gets **read-only mode**. Both programs remain at 80 by 24.
+- **Second visit.** Watch opens again. The visitor takes `Ctrl+] p` to Proof and presses `Ctrl+] R` with a capital R. The notice says **PTY resize enabled**. Both grids stay at 80 by 24.
+- **Missing peer.** The exercise repeats the read-only attach with an invented host. Check the [host in the sidebar](#chapter-rescue-host).
+- **Writable visit.** The visitor goes directly to Proof with `--no-resize`. Plain `q` followed by Return produces `receipt 1 <q>`. The same resize toggle now gives Proof **100 by 29**. After detaching it stays that size. Watch keeps its original grid.
+
+Read `handle_stdin` in [`side2d/tools/tui.cpp`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/tui.cpp). Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
+
+Now find `maybe_resize_attached`. Either `--readonly` or `--no-resize` blocks a resize. The first visit used only `--readonly`. The second started with both. `Ctrl+] R` flips only the no-resize flag and reports its new value. The read-only check still holds. In a writable console, enabling resize takes effect immediately. Disabling it stops further requests from this client. To restore a size, arrange for the [client with the intended dimensions](#chapter-terminals-size) to claim it again.
+
+<a id="chapter-rescue-attach"></a>
+
+#### What changed on the daemon?
+
+Compare the inventory requests in [`side2d/tools/side2ctl.cpp`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/tools/side2ctl.cpp) with `attach_session` in the console. The latter asks for a frame with `TerminalAttach` and sends `TerminalClearFlags` even in read-only mode. In [`side2d/daemon/server.cpp`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/daemon/server.cpp), the first handler can attempt pending recovery. The second clears unread and attention and can publish the change to other viewers. A separate agent report can still say **blocked**.
+
+The console remembers its own current tab. Moving to Proof with the previous-tab shortcut sends no workspace tab selection. Choosing an indented shell row in a writable sidebar can request a new active pane for that tab. Look for `TabUpdateIfRevision`. The console can attach even if that [shared edit](#chapter-two-writers-calls) fails. A view of the requested shell alone gives you no receipt for the edit.
+
+### System design
+
+<a id="chapter-rescue-host"></a>
+
+#### Which host answered?
+
+Imagine two machines with session 41. You name the second machine with `--host` and see a familiar prompt. How could you still have the first machine's shell?
+
+The missing-peer case in the exercise asks the private daemon for an invented fleet member and the number of Proof. In [`side2d/daemon/fleet.cpp`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/daemon/fleet.cpp), `bind_client` looks up the member in memory. With no such peer the bind fails. At this revision the console's `connect_host` can fall back to local. Then `select_initial_session` uses the requested number there. The console can show **unknown fleet peer** and local Proof's output together. Showing the sidebar reveals **SPACES @local**.
+
+On a bind error, detach with `Ctrl+] d` before typing into the grid. If you have an authorised text login on the [intended machine](#chapter-fleet-identity), take the inventory there through that machine's own control socket. Confirm the job and use the local procedure from that login. If all you have is the failed fleet route, leave the job alone until you can verify the destination.
+
+A safer console would stop on a failed explicit bind and require a new choice before attaching anywhere else. That decision belongs before the attach, since even viewing can affect the wrong terminal.
+
+Finally, if the console works while Generix can't connect, compare the two entrances. The console uses the binary socket selected in [`side2d/shared/io.cpp`](https://github.com/cl-LILAC/side2d/blob/4ffd5c9421a1cb672daa85edb82420dd05dcbd68/shared/io.cpp). The desktop's `side2-connect` in [`generix/apps/side2/side2-client.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/side2/side2-client.lisp) requires [WebSocket v2](#chapter-cl-side2-welcome). A healthy console gives you a way to finish reading while you investigate the desktop connection. Keep the daemon holding the job running.
 
 [Back to contents](#contents)
 
@@ -683,7 +813,7 @@ For a build runner I'd give each invocation a fresh ID. Have the runner save the
 
 <a id="chapter-switchyard"></a>
 
-## 08 · Cedar is available. Who has it?
+## 09 · Cedar is available. Who has it?
 
 You want to check an image on a shared workstation called Cedar. Its terminal in SIDE2 stopped updating. Switchyard Desk shows a **fresh** host with **Available** beside it in the compute pool. The Front Panel shows **1 alert**. Should you reconnect, start the check or wait?
 
@@ -805,7 +935,7 @@ A listed file alone cannot tell you that Cedar ran the intended test or that it 
 
 <a id="chapter-cadrlet"></a>
 
-## 09 · Take the same session to a small screen
+## 10 · Take the same session to a small screen
 
 Cadrlet is a terminal interface with its own Lisp image. You can use it as a second window onto a SIDE2 shell, including one you started from Generix. The shell stays on the owning host. What changes is the client sending keys and painting its screen.
 
@@ -871,7 +1001,7 @@ That gives you a design test for another client. Simulate two hosts with session
 
 <a id="chapter-agents-at-your-desk"></a>
 
-## 10 · What will the agent see?
+## 11 · What will the agent see?
 
 A test called Lamp expected two lights and found one. You have its result in Lisp. You want a second opinion on the count. The question is small enough that you can follow every character from a button on the desktop to the agent's input.
 
@@ -993,7 +1123,7 @@ Now suppose you want the agent to see the failed test **on screen**. The image m
 
 <a id="chapter-attention"></a>
 
-## 11 · Who answered the question?
+## 12 · Who answered the question?
 
 Lamp is checking a picture. A notification asks “Replace the reference image?” While you compare the old picture with the new one, the terminal connection drops. The question vanishes. Later you find a resolved record. Who chose **Replace**?
 
@@ -1086,7 +1216,7 @@ If you extend this history, keep the local resolution and record a confirmed rem
 
 <a id="chapter-agent-tools"></a>
 
-## 12 · Which desktop can the agent reach?
+## 13 · Which desktop can the agent reach?
 
 The [Lamp packet](#chapter-agents-at-your-desk-receipt) described one failure. Tomorrow you'd like the agent to check the result again. With the Model Context Protocol (MCP) the agent can ask a server for a fresh observation. The question changes from "What did I send?" to "Which operations can this client request, and on what?"
 
@@ -1208,7 +1338,7 @@ For Lamp, decide how much access the next observation deserves. A reviewed packe
 
 <a id="chapter-session-focus"></a>
 
-## 13 · Which window will the agent focus?
+## 14 · Which window will the agent focus?
 
 An agent says it found your app. You're still looking at the wrong window. Ask it for the **window ID and workspace**. If it can only give you the app name and title, it may have found the app in the catalogue. It can do that even with every window closed.
 
@@ -1327,7 +1457,7 @@ A final trap is asking for a picture to prove focus. [`sys_screenshot`](https://
 
 <a id="chapter-agent-bus"></a>
 
-## 14 · Why can a clean merge break the panel?
+## 15 · Why can a clean merge break the panel?
 
 [`try-train.sh`](../examples/try-train.sh) · [`train.lisp`](../examples/train.lisp)
 

@@ -283,6 +283,15 @@
    ("glish/lisp/env.lisp" :WHOLE)
    ("glish/lisp/eval.lisp" :WHOLE)
    ("glish/lisp/line-editor.lisp" :WHOLE))
+ ("jobs"
+   ("generix/lisp/terminal.lisp" :WHOLE)
+   ("glish/c/glish_spawn.c" :WHOLE)
+   ("glish/lisp/builtins.lisp" :WHOLE (766 766 "glish:bg") (763 763 "glish:fg") (740 740 "glish:jobs") (769 769 "glish:wait"))
+   ("glish/lisp/eval.lisp" :WHOLE)
+   ("glish/lisp/jobs.lisp" :WHOLE)
+   ("glish/lisp/line-editor.lisp" :WHOLE)
+   ("glish/lisp/main.lisp" :WHOLE)
+   ("glish/lisp/prompt.lisp" :WHOLE))
  ("shaders"
    ("generix/apps/workbench/workbench-shaders.lisp" :WHOLE (854 856 "cmd:open-shader-playground") (859 864 "mode:shaders") (554 611 "sym:shader-playground-compile"))
    ("generix/lisp/session-chrome.lisp" :WHOLE (851 866 "cmd:cycle-backdrop-shader") (827 849 "cmd:set-backdrop-shader"))
@@ -445,6 +454,14 @@
    ("side2d/daemon/server.cpp" :WHOLE)
    ("side2d/daemon/terminal.cpp" :WHOLE)
    ("side2d/tools/side2ctl.cpp" :WHOLE (2165 2165 "cli:side2d ctl buf-list") (2525 2525 "cli:side2d ctl read") (1447 1447 "cli:side2d ctl recover-sessions") (2590 2590 "cli:side2d ctl report-agent") (2552 2552 "cli:side2d ctl send") (2169 2169 "cli:side2d ctl term-list") (2173 2173 "cli:side2d ctl term-new") (2659 2659 "cli:side2d ctl wait")))
+ ("rescue"
+   ("generix/apps/side2/side2-client.lisp" :WHOLE)
+   ("side2d/daemon/fleet.cpp" :WHOLE)
+   ("side2d/daemon/server.cpp" :WHOLE)
+   ("side2d/shared/io.cpp" :WHOLE)
+   ("side2d/tools/side2_unified.cpp" NIL (168 168 "cli:side2d tui"))
+   ("side2d/tools/side2ctl.cpp" :WHOLE (2300 2300 "cli:side2d ctl shell") (2196 2196 "cli:side2d ctl space") (2234 2234 "cli:side2d ctl tab") (2169 2169 "cli:side2d ctl term-list"))
+   ("side2d/tools/tui.cpp" :WHOLE))
  ("switchyard"
    ("generix/apps/side2/side2-ui-ext.lisp" :WHOLE)
    ("generix/apps/switchyard/switchyard-app.lisp" :WHOLE (834 835 "app:switchyard-desk") (836 837 "cmd:open-switchyard") (843 845 "cmd:open-switchyard-artifact") (839 841 "cmd:open-switchyard-desk") (35 35 "presentation:sy-artifact") (32 32 "presentation:sy-host") (34 34 "presentation:sy-job") (33 33 "presentation:sy-lease") (327 373 "sym:decode-row") (375 380 "sym:fetch-topic") (667 676 "sym:fleet-rows") (322 325 "sym:lease-state") (814 817 "sym:make-switchyard-workbench-view") (702 726 "sym:poll-switchyard") (433 439 "sym:publish-badge") (404 431 "sym:publish-row") (382 402 "sym:refresh-switchyard") (441 443 "sym:switchyard-workbench-badge"))
@@ -596,6 +613,14 @@
    ("lilac-os/lisp/install.lisp" :WHOLE)
    ("lilac-os/lisp/replica-storage.lisp" :WHOLE)
    ("lilac-os/lisp/world-client.lisp" :WHOLE)
+   ("lilac-os/lisp/world-storage.lisp" :WHOLE))
+ ("builder"
+   ("generix/Makefile" :WHOLE)
+   ("generix/apps/handbook/edition.lisp" :WHOLE)
+   ("lilac-os/Makefile" :WHOLE)
+   ("lilac-os/lisp/build-cli.lisp" :WHOLE (239 239 "cli:lilac-build desktop") (237 237 "cli:lilac-build publish"))
+   ("lilac-os/lisp/build.lisp" :WHOLE)
+   ("lilac-os/lisp/registry.lisp" :WHOLE)
    ("lilac-os/lisp/world-storage.lisp" :WHOLE))
  ("herbarium"
    ("generix/apps/epoch/epoch.lisp" :WHOLE (127 129 "app:epoch"))
