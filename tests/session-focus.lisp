@@ -67,7 +67,10 @@
     (proto::%register-application 'lamp "Lamp" :web "Sample" #'identity nil)
     (command-stub 'proto:switch-activity
                   (lambda (ws) (push ws calls) (setf (tier:engine-active-activity engine) ws)))
-    (command-stub 'proto:focus-window (lambda (entry) (push entry calls)))
+    (command-stub 'proto:focus-window
+                  (lambda (entry)
+                    (push entry calls)
+                    (setf (tier:engine-focused-surface-id engine) (tier:surface-entry-id entry))))
     ;; A working dispatcher and a catalog can exist with no session.
     (assert (zerop (gethash "window_count" (payload "sys_status"))))
     (let ((apps (gethash "apps" (payload "sys_list_apps"))))
@@ -100,7 +103,17 @@
       (assert (= before (length bus::*events*))))
     (assert (= 2 (gethash "id" (payload "sys_focus_window" "id" 2))))
     (assert (equal (list lamp :web) calls))
+    (assert (= (tier:surface-entry-id lamp) (tier:engine-focused-surface-id engine)))
     (assert (equal "web" (gethash "workspace" (payload "sys_status"))))
+    ;; The activity and table can still agree while focus went elsewhere.
+    (command-stub 'proto:focus-window
+                  (lambda (entry)
+                    (push entry calls)
+                    (setf (tier:engine-focused-surface-id engine) 0)))
+    (let ((result (gethash "result" (request "sys_focus_window" "id" 2))))
+      (assert (equal (list lamp lamp :web) calls))
+      (assert (eq t (gethash "isError" result)))
+      (assert (search "Window target changed" (gethash "error" (gethash "structuredContent" result)))))
     (setf (tier:surface-entry-active-p lamp) nil calls nil)
     (let* ((result (gethash "result" (request "sys_focus_window" "id" 2 "title" "Lamp log")))
            (data (gethash "structuredContent" result)))
