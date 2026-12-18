@@ -57,6 +57,27 @@
     (assert (eq :missing (match "local" nil)))
     (assert (eq :untracked (match nil)))))
 
+;; Exercise syntax and selection only. These invented indexes carry no signature.
+(flet ((entry (id digit created)
+         (let ((sha (make-string 64 :initial-element digit)))
+           (list :id id :created-at created :sha256 sha :size-bytes 5000
+                 :blob (format nil "blobs/~A.tar.zst" sha))))
+       (catalog (time latest entries)
+         (validate-registry-index
+          (list :version 1 :registry "sample" :updated-at time
+                :channels (list (list :name "desktop/x86_64" :slot :desktop
+                                      :arch :x86_64 :latest latest :entries entries))))))
+  (let* ((a (entry "gen-011" #\a 10))
+         (b (entry "gen-012" #\b 20))
+         (new (registry-index-find-channel (catalog 21 "gen-012" (list a b)) "desktop/x86_64"))
+         (old (registry-index-find-channel (catalog 11 "gen-011" (list a)) "desktop/x86_64")))
+    (assert (equal "gen-012" (getf (registry-index-find-entry new) :id)))
+    (assert (equal "gen-011" (getf (registry-index-find-entry old) :id)))
+    (assert (equal (getf a :sha256) (getf (registry-index-find-entry new "gen-011") :sha256)))
+    (assert (handler-case (progn (catalog 21 "gen-011" (list a a)) nil)
+              (registry-error () t)))))
+(format t "~&[PASS] Herbarium schema, latest pointer and explicit generation lookup.~%")
+
 ;; The store assigns real sequence numbers. Make a burst longer than one tail page.
 (ensure-directories-exist "build/")
 (let* ((dir (uiop:ensure-directory-pathname

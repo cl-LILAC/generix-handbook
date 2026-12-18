@@ -84,3 +84,5 @@ The client asks **lilac-hostd**, the host daemon. In {file:lilac-os/lisp/hostd.l
 In a packaged trial, look for {sym:report-trial-ready} in {file:generix/lisp/session.lisp}. The loop checks that a frame has been counted and the session survived the step without a new fault before sending readiness. The host daemon checks the calling user, compositor process, session, generation and trial deadline. A valid first report starts a stability interval. Repeated readiness messages can't extend it. Surviving that interval can promote the candidate automatically. The owner can also confirm a ready personal trial.
 
 That's an intentionally limited test. A compositor can draw a frame and stay alive while a file synchronizer repeatedly exits. Conversely, a damaged startup preference can affect several generations because the home directory survives selection changes. Keep the desktop report. Next, identify [[services|which supervisor supplied the failure]] before choosing anything to undo.
+
+For the other direction, follow a signed candidate from its [[herbarium#card|Herbarium card]] to this local ledger.
