@@ -30,7 +30,7 @@ A lesson can remember a function after you've erased every line of its definitio
 
 ## Start with a prediction {#start}
 
-Press {key:open-workbench-docs} and click **Guided Tour** in the Docs header. The table says where each lesson normally runs. Begin with **Sandbox**. Leave **Live** until you've read what the example does. Live forms run in the desktop itself and you can edit all the examples.
+Press {key:open-workbench-docs} and click **Guided Tour** in the Docs header. The table says where each lesson normally runs. Begin with **Sandbox**. Review the code first. The worker runs with your file access and can retain definitions between attempts. Leave **Live** until you've read what the example does. Live forms run in the desktop itself and you can edit all the examples.
 
 Choose {tour:arithmetic}. The lesson opens in Editor. Look for **Tour 1/8** above the code. Use **RUN SANDBOX** on that strip. The whole lesson runs, wherever the cursor is.
 

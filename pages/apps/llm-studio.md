@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 80
 covers:
+  - protocol:llm-backend-protocol
   - app:llm-chat
   - cmd:open-llm-chat
   - sym:llm-app-select-conversation
@@ -52,7 +53,9 @@ The store normally lives under `~/.local/share/generix/chats/`. Each chat has a 
 
 ## Stop a long reply {#cancel}
 
-Use **Stop** or Escape while a reply is streaming. **Stream cancelled** means the interface has asked the worker to stop. Leave that conversation selected while the worker finishes. Watch for **Stream stopped**, **Done** or a reported error. A partial assistant reply can remain in history and be sent again. To leave that context behind, start a new chat and check the draft and attachments again.
+Use **Stop** while a reply is streaming. Escape can first dismiss a confirmation. Look for **Stopped · turn unsaved**. The reply freezes where the desktop got to. The worker has been asked to stop. The host may have already received the entire prompt and attachments.
+
+**Unsaved doesn't mean forgotten.** The prompt and the part of the answer you've received are still in this conversation in memory. You can even have an empty assistant turn. Stop leaves the previous file alone. A later Send in this conversation can include that partial history. Completion or an error on the new turn can then save the whole chat. To leave that context behind, use New Chat and check the composer and attachments again.
 
 Before using **+ Buffer**, review the entire active Workbench buffer. It can include the URL and excerpt you brought in from [[nyxt]]. The attachment takes the buffer name and text, including unsaved material. **+ Screenshot** can pick an existing screenshot. Check the exact file before sending. Even after **ATTACHMENTS** clears, previous messages can carry those attachments into a later request or a fork.
 
@@ -72,7 +75,7 @@ Open {key:open-listener}, paste this one line and click **Eval**. The only input
 
 Look for two rows and a string with the buffer label and code before **Explain.** The system prompt took row zero. {sym:llm-app-send-prompt} passes the conversation's messages plus the new user message to the backend. The empty assistant message visible during generation belongs to the display and is excluded from this request.
 
-Compare the two formatters in {file:generix/apps/llm-chat/backends.lisp}. Both include text attachments in the message body. An image attachment holds a path. When constructing a request, one formatter reads the file into a data URI and the Ollama formatter builds an array of encoded images. A missing file can drop out. A replacement file at the same path can send new pixels in an old conversation.
+The three calls in {protocol:llm-backend-protocol} list models, probe telemetry and stream a chat. A successful model listing tests only the first of these. To diagnose a rejected conversation, compare the two formatters in {file:generix/apps/llm-chat/backends.lisp}. Both include text attachments in the message body. An image attachment holds a path. When constructing a request, one formatter reads the file into a data URI and the Ollama formatter builds an array of encoded images. A missing file can drop out. A replacement file at the same path can send new pixels in an old conversation.
 
 ### From bytes to a partial answer
 
@@ -88,9 +91,11 @@ Expect `"Dim"`. A later event could supply the rest of the sentence. {sym:parse-
 
 ### Who owns an unfinished turn? {#identity}
 
-Look at {sym:llm-app-cancel-stream} and `%llm-drain-inbox` in {file:generix/apps/llm-chat/llm-chat.lisp}. Stop sets a cancellation flag and clears the visible streaming state. The stream sequence advances on a new send. Until then, queued messages with the same sequence can still arrive. Finalization can save the currently selected conversation even if the pending reply belonged to another one.
+Suppose a completion has already reached the desktop's queue while you are pressing Stop. The producer can check a cancellation flag before writing to the queue. Can that prevent the completion from being handled?
 
-A safer design would bind a stream to a conversation ID and a specific assistant turn until completion. A second check at send time could show the actual destination and count attachments across the whole outgoing history. These checks belong where the application assembles the request. A warning on **+ Screenshot** alone would miss images inherited through {sym:fork-conversation}.
+Look at {sym:llm-app-cancel-stream} and `%llm-drain-inbox` in {file:generix/apps/llm-chat/llm-chat.lisp}. The consumer checks `%llm-current-turn-p`. A matching sequence alone would admit the completion until the next Send. The desktop also requires a stream in progress, an active assistant message and the same conversation object that started the request. Stop clears that ownership immediately. The first accepted completion releases it before saving, so a second completion can't save twice.
+
+Try predicting which files change in the Generix test `tests/test-llm-chat.lisp`. A mock holds back callbacks while the user switches conversations, forks or deletes. Switching leaves both saved chats alone. Forking explicitly saves the chosen prefix, including any selected partial turn, in the new branch. A late reply can't recreate a deleted chat. Contrast that with the draft and pending attachments, which belong to the app window across selections. A future preview of what the model will receive would have to count attachments in the outgoing history too. A check on **+ Screenshot** alone would miss images inherited through {sym:fork-conversation}.
 
 For a smaller handoff, follow {sym:llm-illustrate-turn} in {file:generix/apps/llm-chat/state.lisp}. A string of 400 letters becomes 360. A working destination must acknowledge the handoff. A successful result means the text reached the editor. It says nothing about whether the renderer is available or any image exists. If you're writing another receiver, return failure when there's nowhere to put the text.
 

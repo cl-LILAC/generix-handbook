@@ -9,6 +9,7 @@ status: draft
 part: desktop
 order: 25
 covers:
+  - protocol:panel-instrument-protocol
   - app:bar-customizer
   - cmd:open-bar-customizer
   - cmd:toggle-front-panel-reveal
@@ -95,6 +96,8 @@ A fresh hook gives `(NIL 0 "")`. A guarded call that signals a serious condition
 Look for `host-widget` in {file:generix/lisp/bar-widgets.lisp}. It keeps a snapshot, a sort key and formatted rows. In an ordinary interactive session its poll method can request a background sample about every two seconds. A pending request keeps it from starting another. A changed reply updates the snapshot and calls {sym:format-host}.
 
 A right click flips the sort key and formats the same snapshot again. The new ranking can appear before the next sample. You might see the same names twice if the same processes lead both lists.
+
+Already have a meter written for {protocol:panel-instrument-protocol}? Its four operations cover name, width, drawing and clicks. Look for the `bar-widget-render` method specialized on `fp:bar-item`. In the Front Panel it uses `paint-instrument-bay`. In the top strip a plain instrument can end up at `instrument-render`. That bridge explains how an older instrument still paints inside the newer bar. Start at the item's class before replacing a paint method.
 
 For a new meter, follow {sym:bar-widget-protocol}. Collect expensive data away from the paint method. Keep the last useful result on the widget, report changes from the poll method and describe the buttons in the mouse hints. Then {sym:paint-items} can concentrate on fitting those results into the available width. That's where to look when a value exists in the Inspector but the panel has room for only half its label.
 

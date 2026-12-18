@@ -9,6 +9,7 @@ status: draft
 part: hacking
 order: 10
 covers:
+  - protocol:application-protocol
   - sym:make-workspace-session
   - sym:session-step
   - sym:engine-drain-events
@@ -87,6 +88,8 @@ That detail matters when writing a test. Sending a click to a newly opened windo
 ### Who gets the release? {#capture}
 
 {sym:make-workspace-session} installs the callback. Follow the workspace branch into {sym:%dispatch-workspace-input}. A visible menu can consume the event before it reaches a window. That's how the first click could launch the meter. For the next click, with the menu closed, the engine can find the native surface under the pointer.
+
+Compare the five operations of {protocol:application-protocol} with the gesture you're performing. An app can answer `app-handle-click`. How do we cancel a click when the release is outside the button? We need a press and a release, and one widget must see both.
 
 The window hands the event to the application. The toolkit subtracts the surface position and the frame's content inset, then searches the widget tree at that local point. The **Sample** button answers the press with two values. It handled the event, and it wants to own the gesture. The session records the window, button code and widget. This arrangement is called **pointer capture**.
 

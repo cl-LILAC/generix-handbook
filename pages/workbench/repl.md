@@ -9,6 +9,7 @@ status: draft
 part: workbench
 order: 30
 covers:
+  - mode:repl
   - file:generix/apps/workbench/workbench.lisp
   - file:generix/apps/workbench/workbench-eval.lisp
   - file:generix/lisp/shell.lisp
@@ -21,7 +22,7 @@ verified: "2026-12-18 generix@bb92f7f"
 
 # A prompt with two interpreters
 
-In Workbench press `Ctrl+2`. Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
+In Workbench press `Ctrl+2` to select {mode:repl}. Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
 
 ```text
 (+ 20 22)

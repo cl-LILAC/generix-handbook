@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 45
 covers:
+  - sym:copy-clipboard-text
+  - file:generix/lisp/hal-abi.lisp
   - app:image-viewer
   - cmd:open-image-viewer
   - cmd:copy-swatch-hex
@@ -116,7 +118,7 @@ In {file:generix/apps/image-studio/image-viewer.lisp}, {sym:view-image} opens th
 
 The embedded {sym:make-image-viewer-panel} shares the viewport but wires a pick directly to clipboard copying. The same margin click that once added an unexpected history row in one window could overwrite your clipboard in another. Checking the position in the shared viewport protects both callers. Deciding how many old samples to keep still belongs to the standalone viewer.
 
-There is a second boundary after a valid pick. Follow `copy-text-to-clipboard` in {file:generix/apps/image-studio/presentations.lisp}. The C backends return the number of UTF-8 bytes accepted. The Lisp framebuffer returns the stored string. What would a test for a true value alone tell you in Lisp? Even −1 and zero count as true.
+There is a second boundary after a valid pick. Follow `copy-text-to-clipboard` in {file:generix/apps/image-studio/presentations.lisp}. It delegates to {sym:copy-clipboard-text} in {file:generix/lisp/hal-abi.lisp}. The same check now serves Handbook examples and the [[transfer|pull command]] in Epoch. The C backends return the number of UTF-8 bytes accepted. The Lisp framebuffer returns the stored string. What would a test for a true value alone tell you in Lisp? Even −1 and zero count as true.
 
 The chapter test gives the viewer a private backend that accepts six bytes of `#20C0C0`. The hash sign makes seven, so the status must say **Copy failed**. Change the answer to seven and the same action succeeds. That still leaves the receiving application's paste behavior to check separately.
 

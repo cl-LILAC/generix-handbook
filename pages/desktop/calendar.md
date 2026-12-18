@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 80
 covers:
+  - setting:calendar-world-clocks
+  - sym:world-clocks-refresh
   - app:calendar
   - cmd:open-calendar
   - sym:calendar-app-refresh
@@ -58,6 +60,18 @@ Before hunting through directories, ask the Listener which paths this image uses
 {sym:resolve-calendar-directory} checks the directory override, then {setting:calendar-directory}. With neither set it takes `generix/calendars/` under `XDG_DATA_HOME`, falling back to `~/.local/share/generix/calendars/`. Daily notes have a separate override and {setting:calendar-daily-notes-dir}. The stock default ends in `Documents/SilverBulletAiMemory/Daily/` under your home directory.
 
 Follow {sym:calendar-app-save-composer-event}. It reads the selected date and the entry fields, builds an event, asks the backend to save it, then rebuilds the agenda. For an all-day event on February 29 the stored end date is March 1, the first day outside the event. A visible row is an occurrence. {sym:expand-event-occurrences} can produce several of them with one identifier.
+
+### When is it tomorrow? {#clocks}
+
+Compare the local clock with the small clocks in Calendar. Pick a city with a different date. Why does its row have a day marker while your agenda stays on the same day? Try the following in the Listener. The input is February 29, 2028 at 16:00 UTC. The second argument is minutes east of UTC.
+
+```lisp
+(multiple-value-list (generix.calendar::%format-time-in-offset (encode-universal-time 0 0 16 29 2 2028 0) 540))
+```
+
+At 540 minutes east, Tokyo reads `("01:00" "2028-03-01")`. Try `-480` for `("08:00" "2028-02-29")`. {sym:world-clocks-refresh} caches a set of strings for the minute and compares each date with the desktop's local date to add `+1d` or `-1d`.
+
+There is a trap in the name of a clock. {setting:calendar-world-clocks} supplies labels and fixed offsets. The stock **London** entry uses zero year round and **Pacific** uses −480. Neither label loads a city's daylight saving rules. Check the offset before scheduling a summer call. A change to those rows affects the display. It doesn't move the stored meeting.
 
 ## System design
 

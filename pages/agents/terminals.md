@@ -9,6 +9,10 @@ status: draft
 part: agents
 order: 20
 covers:
+  - cmd:spawn-terminal
+  - setting:terminal-command
+  - file:generix/lisp/protocol.lisp
+  - file:generix/lisp/session.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-actions.lisp
@@ -28,6 +32,8 @@ verified: "2026-12-18 generix@bb92f7f side2d@4ffd5c9"
 # Did the build survive?
 
 A shell prompt comes back after a connection drops. You can see yesterday's tab name, the old command and the same session number. Does that prove the build is still running? Start by leaving evidence inside the process.
+
+**Which terminal did you open?** The stock {key:spawn-terminal} invokes {cmd:spawn-terminal}. It starts a separate terminal emulator. It doesn't ask SIDE2 for a new session. Workbench has a [[glish|glish shell]] as well. To follow this experiment, look for a SIDE2 host and a shell number.
 
 ## Leave a marker {#marker}
 
@@ -60,6 +66,16 @@ The **LAYOUT** action **CLOSE SHELL** removes a pane and closes its tab if it wa
 **DELETE** with **SHELL** selected is a different operation. Confirmation requests terminal closure, then attempts to remove the pane. A program may handle or ignore the signal and the second operation can fail separately. Check the process on the owning host before concluding it stopped.
 
 ## Under the hood
+
+### Why does my preferred terminal never start? {#external}
+
+From the desktop Listener ask for the argument list. This expression launches nothing.
+
+```lisp
+(generix.protocol:terminal-command-argv)
+```
+
+With the stock {setting:terminal-command}, expect `("alacritty")` even if Alacritty is missing and `$TERMINAL` names an installed program. Follow `resolve-terminal-command` in {file:generix/lisp/protocol.lisp}. Any nonblank configured string wins. An empty setting allows a search for an executable named by `$TERMINAL`, then the built-in list. A string such as `"foot -T Lamp"` would be one program name. In {file:generix/lisp/session.lisp}, `%spawn-terminal` passes that list on and doesn't wait for a successful launch.
 
 ### Trace three verbs
 

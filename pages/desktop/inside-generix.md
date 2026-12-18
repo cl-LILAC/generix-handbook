@@ -9,6 +9,7 @@ status: draft
 part: start
 order: 10
 covers:
+  - setting:hud-height
   - app:calendar
   - cmd:open-calendar
   - cmd:toggle-calendar
@@ -86,6 +87,12 @@ That order matters. An empty desktop can have successfully evaluated your startu
 Compare `examples/try-desktop.sh` and `examples/try-desktop.lisp`. The shell keeps the outer display's absolute address before changing the runtime directory. Two sessions can both offer a socket named `wayland-0` in different directories. The Lisp calls {sym:make-workspace-session} directly, asks for the Listener and skips user startup files, plugins and the TCP REPL. It enables automatic saves inside the temporary home.
 
 Why does the loop test two things? The inner {cmd:quit-session} can clear the running flag. Closing the window from the **outside** can instead remove the inner desktop's only display. In our first experiment the window was gone but the Lisp process kept running. This example also checks {sym:engine-output-ready-p} and calls {sym:destroy-desktop-session} on either exit. A session managing several monitors would need a different policy.
+
+### Can the list of settings mislead me? {#hud}
+
+Suppose you want a taller Listener. The index offers {setting:hud-height}. Before editing it, look for the code that reads it. Both launchers above call `make-workspace-session`. The Listener and Inspector are windows there. Manage them through the [[windows|layout]].
+
+The older `make-desktop-session` in {file:generix/lisp/session.lisp} does have a bottom overlay. At this revision it takes a `:hud-height` argument defaulting to 236, then caps that height according to the output. The setting has a default of 240. The constructor never reads it. Seeing the new number survive a save and reload would establish that you can store it. Finding the consumer is the next step.
 
 ### Ask the window for its date {#query}
 

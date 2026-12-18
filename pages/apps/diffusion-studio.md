@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 90
 covers:
+  - protocol:image-gen-backend-protocol
   - app:diffusion-studio
   - cmd:open-diffusion-studio
   - sym:diff-app-queue-render
@@ -80,7 +81,7 @@ The prompt stays unchanged. {sym:diffusion-append-snippet} finds the letters of 
 
 ### Whose queue would you cancel? {#cancel}
 
-The two queue controls name the scope of the request. **Clear server queue** and **Interrupt server** both act without a job ID. Avoid them on shared infrastructure unless you intend the full effect. Read the methods for {sym:diff-cancel-queued} in {file:generix/apps/diffusion-studio/backends.lisp}.
+Look up `diff-cancel-queued` and `diff-delete-job` in {protocol:image-gen-backend-protocol}. One asks to change the queue. The other names a job. The two queue controls name the scope of the request. **Clear server queue** and **Interrupt server** both act without a job ID. Avoid them on shared infrastructure unless you intend the full effect. Read the methods for {sym:diff-cancel-queued} in {file:generix/apps/diffusion-studio/backends.lisp}.
 
 - The Playground adapter requests cancellation of queued work.
 - The ComfyUI adapter requests a queue clear.

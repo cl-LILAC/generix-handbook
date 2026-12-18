@@ -9,7 +9,13 @@ status: draft
 part: start
 order: 20
 covers:
+  - app:meta-run
+  - app:command-palette
+  - app:run-launcher
   - cmd:open-meta-run
+  - cmd:open-palette
+  - cmd:open-launcher
+  - file:generix/lisp/session.lisp
   - cmd:quit-session
   - app:handbook
   - cmd:open-handbook
@@ -43,13 +49,19 @@ Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** ta
 
 ## Find an answer inside Generix {#handbook}
 
-In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Look for **Desktop** and **CHROMA Studio** in **Contents**. The first chapter should start with the clock. If you see only quick guides, put the `generix-handbook` checkout beside `generix` and choose **Reload**. A packaged desktop can include the edition when it's built.
+In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Open **Contents** if the chapter list is hidden. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading. If you only see the six quick guides, put the `generix-handbook` checkout beside `generix` and choose **Reload**. A packaged desktop can include the edition when it's built.
 
-1. Press `Ctrl+f`. Type `open-meta-run` and choose **Keys**. Select the command without an argument. Compare the live keys with the published default. **Find in Settings** filters the global map without assigning a key. Try [[bindings#move|moving the spare]] in a practice desktop.
-2. Back in Handbook, use **Find** to search both volumes, including deeper sections. Follow a result. **User** shows the task. **Lisp hacker** adds implementation and experiments. **System designer** adds the reasoning behind the boundaries. A link can reveal a deeper section automatically.
-3. Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** puts the original text on the clipboard. Review a form before running it.
+Try looking up the same thing three ways.
 
-If you're already in Workbench, choose **Docs → Handbook**. It has its own place in the book. **Quick guides** opens the six built-in chapters. **Examiner** browses the registries of the running desktop.
+1. **Which keys work here?** Press `Ctrl+f`, type `open-meta-run` and choose **Keys**. Select the command without an argument. Compare **Live global key** with **Published default**. **Find in Settings** filters the global map without assigning a key. Try [[bindings#move|moving the spare]] in a practice desktop.
+2. **Who declared this command?** Try **Find** with the same text. Open a declaration to see its documented purpose and source. Choose **Inspect live object** to examine the command in this session. For a directory of everything that shipped, including entries with no matching chapter yet, use **Index**.
+3. **How does it work?** Follow **Read in context** on a declaration, or go back to the search results and choose a passage. **Find** searches across books and depths. **User** shows the task. **Lisp hacker** adds experiments and implementation. **System designer** adds the reasoning behind the boundaries. A link can reveal a deeper section automatically.
+
+Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** puts the original text on the clipboard. Review a form before running it.
+
+If you're already in Workbench, choose **Docs → Handbook**. It has its own place in the book. **Quick guides** opens the built-in chapters. **Examiner** browses the registries in the running desktop.
+
+Reading the HTML edition? Press `/` to search. Try `open-meta-run` there too. Those keys belong to the published map. The file works offline and has no connection to your desktop.
 
 ## Find an existing window {#find}
 
@@ -95,6 +107,12 @@ On opening, {sym:meta-run-open-with-prefix} samples context before the chooser b
 
 Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row captures a command name and invokes it with `NIL`. A window row resolves a target, remembers the receiving Activity before dismissing the dialog, then follows or moves the window. An unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. The category and kind of row decide what Return means.
 
+### Why are there three launchers? {#launchers}
+
+Type `>open-palette` in {app:meta-run}, select {cmd:open-palette} and look at the replacement dialog. Dismiss it with Escape. Repeat with `>open-launcher`. The command {cmd:open-launcher} brings up a third window. Press Escape again.
+
+Compare {app:command-palette} with {app:run-launcher}. The first includes objects such as buffers and settings. The second can launch an installed program. Both share drawing and input machinery in {file:generix/lisp/palette.lisp}. The commands in {file:generix/lisp/session.lisp} each dismiss the other choosers and keep separate window references. A binding that invokes an older command can still get the older dialog. To start Meta-Run on Apps, look for `open-meta-run` with argument `"!"` in [[bindings#find|the global map]].
+
 ### Jump to a heading from Lisp {#jump}
 
 Try this in the Listener. The heading lives below the user instructions. Which reading depth opens?
@@ -104,6 +122,12 @@ Try this in the Listener. The heading lives below the user instructions. Which r
 ```
 
 {cmd:open-handbook} follows the existing reader, selects **Keyboard shortcuts** and exposes at least the Lisp hacker section. Pass a setting descriptor instead, for instance `(generix.handbook:open-handbook (find-setting :window-gap))`, to search the book for an object. The same operation backs **Find in Handbook** in the Inspector for commands, settings and applications.
+
+Try a direct index lookup. What is the declared type and default of the setting below? Follow **Read in context** to the [[settings#font|font experiment]]. Now open the setting in the Inspector and compare its current value.
+
+```lisp
+(generix.handbook:open-handbook "setting:ui-font-mode")
+```
 
 The reader asks {sym:handbook-path} for its local edition. If you're comparing versions, evaluate `(generix.handbook:handbook-path)` and compare the footer with your checkout. The edition contains a snapshot of command help and default keys. The highlighted shortcuts in native prose use the running global map when the page opens. Leave a shortcut open and choose **Reload** to compare it again after a change. **Needs review** means the preview was built from different sources than the last check or the chapter has no recorded check. A reviewed chapter can still differ from code you redefined in memory.
 

@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 60
 covers:
+  - protocol:hn-backend-protocol
   - app:hacker-news
   - cmd:open-hacker-news
   - sym:hn-fetch-feed
@@ -71,7 +72,7 @@ Suppose you selected a story at 12 comments. {sym:hn-mark-story-read} recorded 1
 
 ### Two sources of order, two kinds of delay {#order}
 
-Look at {sym:hn-fetch-feed} in {file:generix/apps/hacker-news/backends.lisp}. The normal **Best** path asks Algolia for stories above 150 points. Its fallback uses the Firebase best-stories list. **Top** uses a front-page tag or the Firebase top-stories list. Both normally request up to 30. A change in order after retry can start at the provider. To reproduce ranking complaints, record the source, received IDs and surviving IDs separately.
+Find the five fetch and search operations in {protocol:hn-backend-protocol}. Boosting and muting are absent. For the provider's part in the order, look at {sym:hn-fetch-feed} in {file:generix/apps/hacker-news/backends.lisp}. The normal **Best** path asks Algolia for stories above 150 points. Its fallback uses the Firebase best-stories list. **Top** uses a front-page tag or the Firebase top-stories list. Both normally request up to 30. A change in order after retry can start at the provider. To reproduce ranking complaints, record the source, received IDs and surviving IDs separately.
 
 {sym:hn-fetch-comments} tries an Algolia tree and can fall back to individual Firebase items. The defaults cap the result at 120 comments and depth 8 with roots at zero. A later failure can also arrive after you've moved on. In {file:generix/apps/hacker-news/hacker-news.lisp}, `%hn-drain-inbox` checks sequence numbers for successful results, but its error branch ignores the number. An old failure can replace a newer status.
 

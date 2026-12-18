@@ -9,6 +9,7 @@ status: draft
 part: agents
 order: 10
 covers:
+  - mode:side2
   - app:side2-mission-control
   - key:open-side2-mission-control
   - key:open-workbench
@@ -32,7 +33,7 @@ A shell is running a long build. You want to check it from another screen and go
 Open {app:side2-mission-control} with {key:open-side2-mission-control}. Opening Mission Control can connect to a local daemon and configured remote hosts. Use a practice host or one you're ready to use. You can follow the trace below without a running service.
 
 1. If you see **Spaces & Shells**, press **CMPT** to leave compact mode. Wait for **CONNECTED** and for **(syncing)** to clear. This badge reports the local endpoint or the first available entry. Locate your actual host under **Daemons / Spaces / Tabs / Shells**.
-2. Press {key:open-workbench}, then `Ctrl+Alt+S` for embedded Side2. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows, Enter chooses the highlighted item and Escape backs out.
+2. Press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows, Enter chooses the highlighted item and Escape backs out.
 3. Check the host and tab before choosing a shell. Selecting a terminal can mark it viewed. The compact Workbench view can also automatically claim its size. For a shared screen, check [[terminals#size|the sizing policy]] before opening it.
 
 The **DETACH** button in the Workbench header opens or focuses the standalone Mission Control. It leaves the embedded view in place. Neither moving to another mode nor opening a second window creates a second copy of the process.

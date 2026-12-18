@@ -287,4 +287,11 @@
 
 (defun run-agents-book-tests ()
   "Replay SIDE2 chapter fixtures using the shared client and Generix projection."
+  ;; Never spawn a terminal or consult the user's environment.
+  (let ((generix.protocol::*settings* (make-hash-table :test #'eq))
+        (generix.protocol:*setting-change-hook* nil))
+    (generix.protocol::%register-setting :terminal-command 'string "alacritty" "" nil)
+    (assert (equal '("alacritty") (generix.protocol:terminal-command-argv)))
+    (setf (generix.protocol:setting-value :terminal-command) " foot -T Lamp ")
+    (assert (equal '("foot -T Lamp") (generix.protocol:terminal-command-argv))))
   (generix-handbook.agents-test::check-all))

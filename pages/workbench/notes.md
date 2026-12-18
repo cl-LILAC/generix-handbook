@@ -9,6 +9,7 @@ status: draft
 part: workbench
 order: 40
 covers:
+  - mode:notes
   - file:generix/apps/workbench/workbench.lisp
   - file:generix/apps/workbench/workbench-notes.lisp
   - file:generix/lisp/editor.lisp
@@ -25,7 +26,7 @@ Opening Notes can resume queued writes from a previous session. Use a clean prac
 
 ## Find a page without publishing anything {#pages}
 
-Press `Ctrl+3`. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
+Press `Ctrl+3` to select {mode:notes}. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
 
 Choose a local **SilverBullet** page you can read. Check the relative filename above it. On an existing wiki link try `Ctrl+click` or place the cursor inside and press `Alt+.`. For this link Workbench looks for a local page whose ID is `Lab/Run`, corresponding to `Lab/Run.md`.
 
@@ -52,7 +53,7 @@ If a local page changed on disk, an ordinary save can refuse to overwrite it. Pr
 ## Recover a remote edit {#conflict}
 
 1. Check the individual row. **queued** means a retry is pending. **conflict** pauses automatic retry for that entry. Another note being sent can temporarily take precedence on the header.
-2. Click **REVIEW REMOTE** on the conflicted page. Workbench opens the current remote text in a separate Editor buffer. Check its title. The remote snapshot has no file, and edits to it stay separate. If fetching failed, return to the page and try again later.
+2. Click **REVIEW REMOTE** on the conflicted page. Keep that page selected and Notes primary until the reply arrives. If you switch away, a late reply can be discarded. Return to the page and repeat the review. Workbench opens the current remote text in a separate Editor buffer. Check its title. The remote snapshot has no file, and edits to it stay separate. If fetching failed, return to the page and try again later.
 3. Return to Notes with `Ctrl+3`. Your original text should still be there. Bring across any changes you want to keep. For a longer comparison you can [[workbench#split|put the two views side by side]].
 4. **KEEP MINE** asks Switchyard to replace the revision you reviewed with the text in **Notes**. If someone else has saved in between, you're back at review. If you don't want to replace the remote note, leave the conflict paused. Closing and reopening can bring your draft back. There is no automatic three-way merge here.
 

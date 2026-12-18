@@ -300,7 +300,10 @@
   ;; include secrets, user-specific directories, functions and path lists.
   (let ((name (generix.protocol:setting-name setting))
         (value (generix.protocol:setting-default-value setting)))
-    (cond ((eq name :lock-passphrase) "withheld")
+    (cond ((or (eq name :lock-passphrase)
+               (and (fboundp 'generix.protocol::sensitive-setting-p)
+                    (generix.protocol::sensitive-setting-p name)))
+           "withheld")
           ((or (integerp value) (keywordp value) (member value '(t nil)))
            (declaration-type value))
           ((equal value "") "empty string")

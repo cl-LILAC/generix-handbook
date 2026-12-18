@@ -9,6 +9,13 @@ status: draft
 part: workbench
 order: 20
 covers:
+  - mode:code
+  - mode:settings
+  - app:lisp-editor
+  - cmd:open-editor
+  - setting:editor-font-size
+  - setting:editor-line-wrap
+  - file:generix/apps/workbench/workbench-settings.lisp
   - file:generix/apps/workbench/workbench.lisp
   - file:generix/apps/workbench/workbench-ide.lisp
   - file:generix/apps/workbench/workbench-jump.lisp
@@ -24,7 +31,9 @@ Put the cursor on `+` in `(* 2 (+ 3 4))`. Will Eval give you 7 or 14? There's a 
 
 ## An experiment in scratch {#point}
 
-1. Press `Ctrl+Shift+P` inside Workbench. Leave the `>` prefix in place, type `New Scratch Buffer` and press Enter on that command. Check for a fresh empty Editor and the **SANDBOX** target. Click **LIVE** to switch it back to **SANDBOX** if needed.
+Use forms you trust. **SANDBOX** runs in another SBCL process with your file access. It can remember earlier definitions. [[live-lisp#processes|Compare process IDs]] if you're unsure which Lisp ran the last form.
+
+1. Press `Ctrl+1` in Workbench for {mode:code}. Press `Ctrl+Shift+P`. Leave the `>` prefix in place, type `New Scratch Buffer` and press Enter on that command. Check for a fresh empty Editor and the **SANDBOX** target. Click **LIVE** to switch it back to **SANDBOX** if needed.
 2. Click in the text area. Look for **INSERT**. If it says **NORMAL**, press `i`. Enter these two lines.
 
 ```lisp
@@ -71,6 +80,14 @@ Start at {sym:workbench-evaluate} in {file:generix/apps/workbench/workbench.lisp
 The Workbench submits that text with the current revision. A Guided Tour buffer has its own lesson evaluator. The Workbench still checks one active job slot before submission. If you get **Evaluation in progress**, check the Debugger drawer for a stopped job before submitting again.
 
 Try changing a line while a slow evaluation is under way. `remember-result` logs the completed value to Output but attaches an inline chip only for a matching revision. Undoing an edit restores text, so evaluate the restored form again for a current result. A missing chip says little about whether side effects occurred.
+
+### Two editors and one long line {#views}
+
+Try `>open-editor` in Meta-Run. The {cmd:open-editor} command finds a standalone {app:lisp-editor}. Look at its list of buffers. The scratch buffer you made in Workbench belongs to the other window. If you open the same file in both places, check which copy is newer before saving.
+
+Find `editor-core` in {file:generix/lisp/editor.lisp}. Both the standalone app and the Workbench's `ui-code-view` inherit cursor movement and display preferences from this class. To see one shared decision, look for **Soft Line Wrap** in **Editor & Notes** under {mode:settings} (`Ctrl+7`). Read {setting:editor-line-wrap} before and after toggling it. A long line breaks across rows without acquiring any newlines. Restore the original value. This is a desktop setting and can be saved as soon as you change it.
+
+Font size follows a different rule. In {file:generix/apps/workbench/workbench-settings.lisp}, compare the `:code` and `:notes` branches of `workbench-set-font-size`. Setting Editor size there updates both its view and {setting:editor-font-size}. Adjusting Notes changes its view. Each view can keep a local override, including one restored with Workbench state. `editor-effective-font-size` consults that override before it falls back to the desktop value. To diagnose two sizes, compare the views before changing the default again.
 
 ### Where a key went {#keys}
 

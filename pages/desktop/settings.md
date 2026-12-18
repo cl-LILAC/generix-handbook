@@ -9,6 +9,10 @@ status: draft
 part: desktop
 order: 60
 covers:
+  - setting:lock-passphrase
+  - file:generix/lisp/session-input.lisp
+  - sym:setting-display-value
+  - app:wm-settings
   - cmd:open-settings
   - setting:ui-font-mode
   - sym:setting-value
@@ -30,7 +34,7 @@ Look at a row of buttons, then at a line of Lisp. With the default pairing, a na
 
 **Look for “Live changes only.”** If Settings shows that warning after a load error, a font change can be visible now and gone at the next login. [[settings#partial|Check which file failed]] before relying on autosave. To preview without requesting a save, see [[settings#preview]].
 
-1. Open **Settings & Keybinds** with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
+1. Open {app:wm-settings} with {key:open-settings}. Choose **Settings**. Scroll past **Input & Power** into the alphabetical list. The filter on the other tab searches shortcuts.
 2. Find {setting:ui-font-mode}. Note its current value. The row also shows the default and who last wrote the setting. If you're already using `:MONO`, try **SANS** and reverse the steps below.
 3. Click **MONO**. Look at the labels in this window. The text should take up different widths. The selected option gains a `<*>` and the summary should read `:MONO (default :SANS, by :SETTINGS-UI)`. A code buffer may look exactly as before.
 4. To undo the change, click the option you wrote down. To keep the change, leave the new option selected. Check the file in either case.
@@ -57,6 +61,14 @@ At the next ordinary login, look for `:MONO` and `by :CONFIG`. That tag names th
 **Upgrading from the single-file desktop?** At `91d4aed`, Settings wrote everything into `~/.config/generix/config.lisp`. That file stays in place and still runs first with the default paths. If you set `XDG_CONFIG_HOME` elsewhere, compare both directories before moving any startup code. A later generated value for the same font wins. Make a private backup before removing obsolete settings or shortcut overrides. See [[bindings#defaults]] for a case where an old override can come back.
 
 Both files are executable Lisp. Review replacements before loading them. An export writes a new file and renames it over `settings.lisp`. It includes settings, activity and layout information when available, and global shortcut changes. Keep hand-written startup forms in `config.lisp`.
+
+## What else did the save include? {#private}
+
+A font edit can also write {setting:lock-passphrase}. Leave it alone for this exercise. If a helper asks to see your configuration, send only the relevant forms after reviewing them. The desktop masks this row even when the value is empty. **A masked value tells you nothing about whether a passphrase is set.**
+
+The stock session lock accepts Return with the default empty value. A configured passphrase is stored as readable Lisp in the generated settings file. Treat this as a convenience inside the session. Keep your login password out of it. The lock's text entry in {file:generix/lisp/session-input.lisp} accepts a restricted range of printable characters. Don't experiment with a different passphrase in a session you need.
+
+New exports are created with access for the owner alone and then renamed into place. Older files and backups retain their existing permissions until replaced. Save only after you've resolved any load errors. [[settings#partial|Check for skipped settings]] first.
 
 ## After a configuration error {#partial}
 
@@ -113,6 +125,12 @@ In `tests/desk-config.lisp` a disposable `settings.lisp` sets the font to mono, 
 Only the loader saw how far it got. It records a failure by destination path. Try spelling that path with an extra `./` in the directory. Both names still designate the same protected file. {sym:config-write-blocked-p} lets {sym:auto-save-user-config} and the explicit exporter check that same record. Reloading only the healthy startup file leaves the other path protected. Remove the failing form and reload the generated file. The gap becomes 23, saving resumes, and the next font change writes a snapshot containing 23.
 
 The temporary file and rename solve a different problem. A rename lets readers see one complete file at a time. The load record protects a complete file from an incomplete view of its contents. A warning confined to the font control would miss saves triggered by [[bindings|a shortcut edit]].
+
+### Who sees the value? {#display}
+
+Trace the masked row back to {sym:setting-display-value}. The setting descriptor still has a real value and a default. Display code asks for a safe representation. That lets Inspector, the command chooser and the Settings row agree. The lock check and the writer still use `setting-value`. A Lisp form you evaluate can do the same.
+
+To check the boundary without exposing a real value, run `make test-settings` in a disposable Generix checkout. Its test substitutes a made-up string, checks labels and inspection results, writes a temporary file and verifies that the original string loads back correctly. A separate agent test withholds the generated file from automatic excerpts. Review an [[agents-at-your-desk|agent handoff]] yourself, especially if you pasted text or included an image.
 
 ### What does a rollback restore? {#rollback}
 

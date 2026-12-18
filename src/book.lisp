@@ -5,7 +5,7 @@
 (defparameter *volumes*
   '((:id "desktop" :label "Desktop" :title "The Generix desktop"
      :files "pages/desktop/*.md" :output "DESKTOP.md"
-     :tests (desk-settings desk-config desk-windows desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
+     :tests (desk-settings desk-config desk-windows window-policy desk-panel desk-objects desk-calendar desk-lisp desk-world epoch
              escape names input themes)
      :intro "Start at the clock. Open a window, change how the keyboard works and follow your edit through the running Lisp image and back to disk."
      :groups (("inside-generix" . "Get oriented") ("bindings" . "Everyday mechanics")
@@ -20,13 +20,13 @@
     (:id "apps" :label "Applications" :title "Everyday applications"
      :files "pages/apps/*.md" :output "APPS.md"
      :intro "Follow a playing song to the right speakers. Measure a window, a process and a frame. Then see what an application can tell you about a service it depends on."
-     :tests (desk-apps network-apps quota)
+     :tests (desk-apps pixels network-apps quota)
      :groups (("hardware-rack" . "Devices and signals") ("lispcalc" . "Measurements")
               ("hacker-news" . "Connected apps")))
     (:id "sessions" :label "Sessions" :title "Sessions, agents and terminals"
      :files "pages/agents/*.md" :output "SESSIONS.md"
      :intro "Leave a mark in a shell and find it from another client. Then trace who owns the process, who can type, and where an approval goes."
-     :tests (agents-book agent-desk)
+     :tests (agents-book agent-desk switchyard)
      :groups (("side2" . "Keep a session") ("cl-side2" . "Follow the connection")
               ("agents-at-your-desk" . "Work with agents")))
     (:id "system" :label "LILAC OS" :title "Running LILAC OS"

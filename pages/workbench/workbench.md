@@ -9,6 +9,7 @@ status: draft
 part: workbench
 order: 10
 covers:
+  - mode:docs
   - app:lisp-workbench
   - key:open-workbench
   - key:open-workbench-docs
@@ -26,9 +27,11 @@ Ask the {app:lisp-workbench} how it opens its own documentation. We'll leave the
 
 ## Follow the command {#examiner}
 
+**On a connected desktop**, opening Workbench can connect to the local SIDE2 service and load saved hosts. Its [[side2#views|rail badge]] can be active before you've visited that pane. For an isolated exercise use a practice profile without saved connections and with auto-connect off.
+
 Press {key:open-workbench}. The strip on the left, the **rail**, chooses a mode for the large central area. Some modes, such as [[shaders|Shaders]], have editors of their own. The **drawer** on the right can follow what you're examining across changes of mode. If two modes are already visible, click inside the one to keep and press `Ctrl+Alt+W` to work in a single pane.
 
-1. Press {key:open-workbench-docs}. This goes directly to the **Examiner** inside Docs. Select **Commands** and replace any text in **Filter** with `open-workbench-docs`. Leave out package prefixes. The search checks for a substring anywhere in the displayed columns and ignores case.
+1. Press {key:open-workbench-docs}. This goes directly to the **Examiner** inside {mode:docs}. Select **Commands** and replace any text in **Filter** with `open-workbench-docs`. Leave out package prefixes. The search checks for a substring anywhere in the displayed columns and ignores case.
 2. Left-click the command row. Read the description in Inspector. You've selected a command descriptor, a Lisp object with a name, documentation and information about its implementation. Middle-click has a side effect here. It splices a reference into your Editor buffer.
 3. Click **OPEN SOURCE**. In a source checkout look for `(define-command open-workbench-docs` in `workbench.lisp`. Find the call to `display-docs`. Its second argument explains why the shortcut can take you straight back to **Commands** on a subsequent visit.
 

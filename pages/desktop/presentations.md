@@ -9,6 +9,10 @@ status: draft
 part: desktop
 order: 40
 covers:
+  - cmd:toggle-xray-mode
+  - cmd:toggle-hover-peek
+  - setting:hover-peek-mode
+  - file:generix/lisp/litho-overlays.lisp
   - app:presentation-listener
   - app:object-inspector
   - cmd:open-listener
@@ -71,6 +75,12 @@ Expect `T`. Two objects can print alike. For these command descriptors, `eq` ask
 **If the number stops working**, splice again. Each Listener keeps up to 128 objects by default. A new Listener has its own numbering. A lookup that misses can even fall through to the desktop HUD's table. Save the lookup by command name if you need a repeatable expression.
 
 ## Under the hood
+
+### What makes a hover card appear? {#peek}
+
+With the pointer over a presentation, distinguish the hint strip from the little card that can appear after a pause. To try the card with the stock settings, toggle {cmd:toggle-xray-mode} with {key:toggle-xray-mode}. Move back over a command and hold still for half a second. Look for the geometry labels and a description of the object. Toggle again to leave things as you found them.
+
+If the card doesn't appear, read `(setting-value :hover-peek-mode)` in the Listener. In {file:generix/lisp/litho-overlays.lisp}, `hover-peek-enabled-p` combines {setting:hover-peek-mode} with the current theme, the X-Ray switch and a master enable flag. The stock `:xray-only` follows X-Ray. `:off` suppresses the card. Even `:always` requires a Lithograph theme. {cmd:toggle-hover-peek} can change and save the preference. It alternates between `:always` and `:xray-only`, so use Settings to restore `:off`.
 
 ### Change the label for one call
 

@@ -9,6 +9,7 @@ status: draft
 part: system
 order: 30
 covers:
+  - mode:logs
   - app:service-manager
   - sym:svc-app-open-workbench-logs
   - cmd:open-workbench-logs
@@ -36,7 +37,7 @@ In our sample case there's a good reason to expect it to be missing. Service Man
 
 ## Find the fault {#filters}
 
-On a configured desktop, {cmd:open-workbench-logs} opens the Logs mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
+On a configured desktop, {cmd:open-workbench-logs} opens the {mode:logs} mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
 
 ```text
 #42  ERROR  service-event/syncthing  service-fault

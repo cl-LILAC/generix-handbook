@@ -9,6 +9,7 @@ status: draft
 part: apps
 order: 10
 covers:
+  - protocol:hardware-control-protocol
   - app:hardware-rack
   - cmd:open-hardware-rack
   - sym:read-hardware
@@ -64,7 +65,7 @@ In the Listener, enter this as one line. The first stream belongs to the mock Mu
 (let* ((b (make-instance 'generix.hardware-rack:mock-hardware-backend)) (s (generix.hardware-rack:read-hardware b :audio)) (song (first (generix.hardware-rack:rack-state-streams s))) (sink (generix.hardware-rack:default-audio-device s :sink))) (generix.hardware-rack:set-audio-volume b song 80) (mapcar #'generix.hardware-rack:audio-volume (list song sink)))
 ```
 
-Expect `(80 72)`. Replace `80` with `105` and expect `(100 72)`. Both backends clamp these writes to 0 through 100. Every run creates fresh devices. The mock changes a node already in the snapshot, so this example can read back the answer from the same object.
+Find `read-hardware` and `set-audio-volume` in {protocol:hardware-control-protocol}. The form calls both with a mock as the first argument. Expect `(80 72)`. Replace `80` with `105` and expect `(100 72)`. Both backends clamp these writes to 0 through 100. Every run creates fresh devices. The mock changes a node already in the snapshot, so this example can read back the answer from the same object.
 
 Linux needs another observation. Follow `audio-change` in {file:generix/apps/hardware-rack/hardware-rack.lisp}. A queued step looks up the node by ID in the latest snapshot and computes its new level. After a write, `sample-bay` forces another read. That matters when two minus clicks arrive before the first redraw. Starting at 85, the second step should subtract five from 80. {sym:refresh-hardware-rack} also bypasses the normal two-second Linux snapshot cache.
 

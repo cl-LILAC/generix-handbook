@@ -2,6 +2,11 @@
 
 (defun run-desk-calendar-tests ()
   "Use only throwaway calendars. Prove which edits the note and occurrences follow."
+  (let ((instant (encode-universal-time 0 0 16 29 2 2028 0)))
+    (assert (equal '("01:00" "2028-03-01")
+                   (multiple-value-list (generix.calendar::%format-time-in-offset instant 540))))
+    (assert (equal '("08:00" "2028-02-29")
+                   (multiple-value-list (generix.calendar::%format-time-in-offset instant -480)))))
   (let* ((dir (uiop:ensure-directory-pathname
                (sb-posix:mkdtemp (namestring (at-root "build/agenda-XXXXXX")))))
          (generix.calendar:*daily-notes-directory* dir)
