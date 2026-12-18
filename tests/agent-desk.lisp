@@ -91,7 +91,13 @@
         (assert (eq one (a:agent-target-source first)))
         (assert (eq two (a:agent-target-source second)))
         (assert (equal (a:agent-target-name first) (a:agent-target-name second)))
-        (assert (eq first (a:find-agent-target (a:agent-target-name second))))
+        ;; The same short name exists on two daemons. Keep the ID all the
+        ;; way to dispatch, since an explicit NIL would pick the active agent.
+        (let ((name (a:agent-target-name second)))
+          (multiple-value-bind (agent reason) (a:find-agent-target name)
+            (assert (null agent))
+            (assert (search "ambiguous" reason :test #'char-equal)))
+          (assert (eq :failed (a:dispatch-status (a:present-to-agent "Lamp" :target name :notify nil)))))
         (setf (a:agent-target-transport-fn second)
               (a:make-side2-transport two (lambda (agent text ack)
                                             (assert (eq agent two))

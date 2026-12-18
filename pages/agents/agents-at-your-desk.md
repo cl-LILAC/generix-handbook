@@ -101,7 +101,9 @@ The initial Markdown budgets for brief, standard and full are 600, 2400 and 9600
 
 Read `(mapcar #'generix.agentic:agent-target-id (generix.agentic:list-agent-targets))` in the Listener. An empty list is fine. The exercise created a private recipient without registering it. Inspect `(generix.agentic:active-agent-target)` to see the implicit destination. A dynamic selection can override the desktop default. Otherwise an explicit preference wins, followed by recent use and then registration order. Even a transport refusal can update the last-used time.
 
-The SIDE2 bridge mirrors non-exited agents as the model changes. An ID like `side2:7:41` uses Generix's daemon ID and the terminal's session number. Check both against the [[fleet#identity|owning host]]. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-ensure-daemon` can derive a fallback ID. Recheck after reconnecting. A short name can match multiple agents and name lookup takes the first match. {cmd:jump-to-agent} on a mirrored target opens Mission Control. Verify the selected session there.
+The SIDE2 bridge mirrors non-exited agents as the model changes. An ID like `side2:7:41` uses Generix's daemon ID and the terminal's session number. Check both against the [[fleet#identity|owning host]]. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-ensure-daemon` can derive a fallback ID. Recheck after reconnecting. {cmd:jump-to-agent} on a mirrored target opens Mission Control. Verify the selected session there.
+
+Try to choose between two entries that both say `codex #41`. `find-agent-target` rejects the ambiguous name and returns a reason as its second value. Pass the verified ID string directly as `:target` to `present-to-agent`. If its target disappeared, the dispatch fails. Avoid chaining `:target (find-agent-target ...)`. A failed lookup gives you `nil` and that means “use my active target”. The exercise in `tests/agent-desk.lisp` uses two private agents so a wrong choice can't type into a live terminal.
 
 Follow `deliver` to the transport to decide what a receipt means.
 
