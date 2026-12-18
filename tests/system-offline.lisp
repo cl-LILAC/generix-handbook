@@ -17,6 +17,22 @@
 
 (in-package #:cl-lblm)
 
+;; The two names in a save request need not name the same generation.
+(let* ((options (parse-ctl-args '("world" "save" "--base" "gen-010" "--id" "gen-011")))
+       (status '(:running "gen-009")))
+  (assert (eq :save (getf options :subcommand)))
+  (assert (equal "gen-011" (getf options :id)))
+  (assert (equal "gen-010" (%world-base status (getf options :base))))
+  (assert (equal "gen-009" (%world-base status))))
+(dolist (args '(("world" "discard") ("world" "publish" "gen-011")))
+  (assert (eq :error (getf (parse-ctl-args args) :command))))
+(dolist (pair '(("logs" :recent-logs (:limit 50)) ("list" :list-services nil)
+                ("generations" :list-generations nil)))
+  (let ((request (cl-init::%shortcut->control-request (first pair))))
+    (assert (eq (second pair) (getf request :op)))
+    (assert (equal (third pair) (getf request :args)))))
+(format t "~&[PASS] World save and supervisor shortcuts parsed without dispatch.~%")
+
 (let* ((args (parse-ctl-args '("--user" "--init-sock" "/example/user.sock" "--sexp"
                               "service" "inspect" "wireplumber")))
        (logs (parse-ctl-args '("logs" "--level" "warn" "--contains" "lock")))

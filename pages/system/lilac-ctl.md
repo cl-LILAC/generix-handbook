@@ -9,6 +9,9 @@ status: draft
 part: system
 order: 40
 covers:
+  - file:lilac-init/lisp/main.lisp
+  - file:lilac-os/lisp/world-commands.lisp
+  - file:lilac-os/lisp/world-client.lisp
   - file:lilac-os/lisp/ctl.lisp
   - file:lilac-os/lisp/backends/system.lisp
   - file:lilac-os/lisp/hostd-session.lisp
@@ -76,6 +79,14 @@ In {file:lilac-os/lisp/backends/system.lisp} the client routes operations to dif
 - `logs --limit 20` tries **lilac-logd**. On a connection error the simple listing can fall back to recent supervisor records. A richer query like `logs --level warn --contains lock` requires the log daemon. It has a separate `--logd-sock` option.
 
 Now predict what changes for `--user logs --limit 20`. Only the init destination changes. A responding log daemon can return the same records either way. If the simple listing succeeds and the filtered query cannot connect, check whether the first answer came from the fallback. That also explains how [[logs|Workbench Logs]] can be offline while a command still returns lines.
+
+### What is the next word allowed to mean? {#names}
+
+Find {cli:cl-init --ctl SOCKET logs} in the Handbook index. `SOCKET` stands for a path, and this name belongs to the supervisor program itself. In {file:lilac-init/lisp/main.lisp} the shortcut expands to `:recent-logs` with a limit of 50. Compare {cli:cl-init --ctl SOCKET list}. It becomes `:list-services`. The shortcut parser even accepts {cli:cl-init --ctl SOCKET generations} although the nearby usage line omits it. The list of shortcuts describes the parser. Permission to use the resulting request is a separate decision.
+
+Now find {cli:lilac-ctl world save}. Suppose the active desktop is `gen-010` and someone has named a child `gen-011`. Does `--id gen-011` tell the builder where to start? Read `*world-commands*` in {file:lilac-os/lisp/world-commands.lisp}. It accepts both `--id` and `--base`. Follow `%ctl-execute-world` into `save-desktop-world` in {file:lilac-os/lisp/world-client.lisp}. The ID names the **child**. The base names the **parent**. Leaving out the base can select a [[generations#route|different login]].
+
+You can check the spelling of {cli:lilac-ctl world discard} and {cli:lilac-ctl world publish} without making either request. The grammar lists permitted options. The code below it separately requires an explicit confirmation for the first operation and a channel for the second. The offline tests check these refusals. Avoid using a live write to discover the grammar.
 
 ### Run the offline cases {#offline}
 

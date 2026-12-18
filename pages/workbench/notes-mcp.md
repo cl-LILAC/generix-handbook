@@ -9,6 +9,8 @@ status: draft
 part: workbench
 order: 45
 covers:
+  - mcp:wb_open_file
+  - file:generix/tests/test-workbench-mcp.lisp
   - mcp:wb_list_notes
   - mcp:wb_read_note
   - mcp:wb_write_note
@@ -109,6 +111,8 @@ Try a second puzzle with two real filenames, `Run.2.md` and `Run.2.md.md`. Which
 
 There is another subtlety in that first period. In Lisp, printing a pathname with no type can escape a period in its name with a backslash. Workbench rejects backslashes in local IDs. To keep the ID usable, the scanner takes the relative pathname beneath the notebook root and converts its stem with `sb-ext:native-namestring`. The reverse trip uses `sb-ext:parse-native-namestring` so a bracket in a filename stays literal even while checking each directory for symbolic links.
 
+Try following `Bench [1]/Run?.*.md` from a list to an open buffer in {file:generix/tests/test-workbench-mcp.lisp}. The same `path` goes into {mcp:wb_open_file} and comes back as an ordinary filename. The asterisk is a character on disk. Older Workbench replies used Lisp escapes. When both spellings could name different files the opener refuses to guess. Once it's open, the [[workbench-tools#open-call|retained copy]] might have edits you haven't seen on disk.
+
 ### Give two writers the same starting text {#stale}
 
 Compare two saves in the test. Record the first text and file status using {sym:file-version}. The version includes the complete original text alongside device, inode, modification time and size. Use the MCP call to change the digit. Then try to save the stale text with the editor's original version via {sym:atomic-note-save}. It signals **Page changed on disk**. The bench log still says 2.
@@ -119,8 +123,11 @@ Now let a second MCP request submit the old body. It succeeds. The log says 1 ag
 
 ### What should a successful write promise? {#promise}
 
-In {file:generix/apps/workbench/workbench-notes.lisp}, {sym:write-note-atomically} writes a temporary file beside the destination, flushes and syncs it, runs a final check when supplied, then renames it into place. Readers opening the name see a whole file. For an existing note the MCP writer now shares the editor's save routine, including preservation of ordinary permission bits. The test sets mode `0640` and checks that it survives. For a new page the writer checks again for a file appearing before rename.
+In {file:generix/apps/workbench/workbench-notes.lisp}, {sym:write-note-atomically} writes a temporary file beside the destination and syncs its contents. How does it give the complete file its final name?
 
-There is still a gap between the check and rename. Even within the server, {sym:%wb-call-in-context} serializes an individual dispatch. It releases the lock while the agent shows you a preview. Other programs can write independently throughout. Re-reading shrinks the risk and helps diagnose errors. It gives no reservation.
+- **New page.** Both [[calendar#note|Calendar]] and a new MCP write use a hard link. Suppose another program creates the named document immediately after the writer's last check. The link fails. The other file survives. The directory must support hard links.
+- **Existing page.** The writer renames the temporary file over the destination. Beforehand it has to preserve the original owner, group and ordinary permission bits. Why that order? Suppose a research group shares a note with mode `0640`. A temporary file can belong to the writer's default group. Copying the bits alone could let the wrong people read the note. If the writer can't retain ownership it stops. This replacement doesn't copy all extended attributes or custom access lists.
 
-If your design requires a reviewed update, carry the version from the read into the write as an explicit precondition. Give creation its own condition that the path must still be absent. Decide which writers participate in enforcing those conditions before promising protection against simultaneous edits. Until then, the practical way to protect a busy notebook is to ask for the proposed change and apply it in the buffer that already owns your unsaved work.
+For an **existing** file there's still a gap between the last check and rename. Even within the server, {sym:%wb-call-in-context} serializes an individual dispatch. It releases the lock while the agent shows you a preview. Other programs can write independently throughout. Re-reading shrinks the risk and helps diagnose errors. It gives no reservation.
+
+If your design requires a reviewed update, carry the version from the read into the write as an explicit precondition. For creation, let the caller require that the path **still** be absent. Today, a file that appeared before the request arrived would enter the replacement path. Decide which writers participate in enforcing those conditions before promising protection against simultaneous edits. Until then, the practical way to protect a busy notebook is to ask for the proposed change and apply it in the buffer that already owns your unsaved work.

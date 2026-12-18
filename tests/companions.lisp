@@ -23,6 +23,16 @@
         (assert (equal (format nil (concatenate 'string expected "~%")) response)))))
   (format t "~&[PASS] ~D literal glish exercises against a fresh process per command.~%" (length examples)))
 
+;; Compare command description and execution in one shell, separate from the
+;; reader's session. If glish unifies the lookup rules, update this lesson.
+(let* ((page (uiop:read-file-string "pages/agents/command-lines.md" :external-format :utf-8))
+       (command "echo() { printf SHADOW; }; type echo; echo Hello"))
+  (assert (search (format nil "glish -c '~A'" command) page))
+  (assert (equal (format nil "echo is a shell function~%Hello~%")
+                 (uiop:run-program (list (namestring *companion-glish*) "-c" command)
+                                   :output :string :error-output :interactive :input nil)))
+  (format t "~&[PASS] glish type describes a function while the builtin runs.~%"))
+
 (let ((*compile-verbose* nil) (*load-verbose* nil))
   (asdf:load-asd (truename (merge-pathnames "glisp.asd" *companion-glisp*)))
   (asdf:load-system "glisp/egl"))

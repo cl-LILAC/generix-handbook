@@ -54,6 +54,7 @@
     ("Can I change this without restarting?" "live-lisp" "workbench" "repl" "lifetimes")
     ("Which copy did I change?" "files" "editor" "notes" "notes-mcp")
     ("Which decisions belong to the server?" "side2" "cl-side2" "two-writers" "terminals" "attention")
+    ("Where did this command run?" "glish" "command-lines" "lilac-ctl" "generations")
     ("Which changes survive a reboot?" "epoch" "generations" "services" "recovery")
     ("How did that window get drawn?" "architecture" "ui-toolkit" "compositor" "colophon")
     ("What changed on the cartridge?" "chroma" "studio-frame" "chroma-cartridge" "studio-live")))
@@ -91,6 +92,7 @@
     ("first-steps" "commands"
      ("launcher" "Meta-Run" "The > prefix selected Cmds. Return will run open-calendar. The Listener underneath lists the floating dialog as a third window."))
     ("first-steps" "handbook"
+     ("questions" "Read by question" "Follow Which copy did I change? from File Browser to Notes. Back returns to the question, even after crossing a volume boundary.")
      ("native" "Handbook and Settings" "Handbook lists three keys for the plain command. Settings includes a fourth row, Super+r. Its extra argument selects the Apps tab."))
     ("inside-generix" "neighbors"
      ("nested" "Two sessions" "Read the two Listener lists. One counts two windows. The other counts one. Both are right."))
@@ -164,8 +166,10 @@
     ("live-lisp" "late-binding.lisp")
     ("agent-bus" "try-train.sh" "train.lisp")
     ("two-writers" "try-writers.py" "two-writers.lisp")
+    ("command-lines" "try-writers.py")
     ("architecture" "paint-meter.lisp")
     ("plugins" "paint-meter.lisp")
+    ("ui-toolkit" "paint-meter.lisp")
     ("studio-anatomy" "window-tour.lisp" "load-studio.lisp")
     ("chroma-cartridge" "latch.chroma.lisp")
     ("chroma-game" "latch.chroma.lisp")
@@ -273,6 +277,10 @@
 (defun md-anchor (id &optional anchor)
   (format nil "chapter-~A~@[-~A~]" id anchor))
 
+(defun md-code (text)
+  ;; The Workbench chord ends with the same character as the delimiter.
+  (if (find #\` text) (format nil "`` ~A ``" text) (format nil "`~A`" text)))
+
 (defun md-reference (ref index revision out volume)
   (let* ((kind (getf ref :kind)) (target (getf ref :target))
          (record (resolve-reference index kind target))
@@ -288,7 +296,7 @@
       (t
        (let ((url (source-url record revision))
              (show (if (and (not (getf ref :label)) (not (equal "app" kind)))
-                       (format nil "`~A`" label) label)))
+                       (md-code label) label)))
          (if url (format out "[~A](~A)" show url) (write-string show out)))))))
 
 (defun write-images (id anchor seen out)
@@ -309,14 +317,19 @@
                 (if url (format nil "[`:~A`](~A)" id url) (format nil "`:~A`" id))
                 (getf widget :class))))))
 
-(defun verification-state (page sources)
+(defun verification-state (page sources &optional index)
   "Check every recorded revision and require one for each project cited."
   (let* ((recorded (field page "verified"))
          (pins (when recorded (cdr (page-tokens recorded))))
          (refs (append (mapcar #'cover-ref (covers page)) (getf page :refs)))
-         (required (cons "generix"
-                         (loop for ref in refs when (equal "file" (getf ref :kind))
-                               collect (split-first #\/ (getf ref :target))))))
+         (required
+           (cons "generix"
+                 (loop for ref in refs
+                       for kind = (getf ref :kind)
+                       for target = (getf ref :target)
+                       for path = (cond ((equal "file" kind) target)
+                                        (index (getf (resolve-reference index kind target) :source)))
+                       when path collect (split-first #\/ path)))))
     (cond ((null recorded) :unverified)
           ((and (subsetp required (mapcar (lambda (token) (split-first #\@ token)) pins)
                          :test #'equal)
@@ -345,17 +358,16 @@
   (loop for row across rows
         for label = (getf row :label) for url = (source-url row revision) do
     (format out "| ~A | ~{~A~^ · ~} |~%"
-            (if url (format nil "[`~A`](~A)" label url) (format nil "`~A`" label))
+            (if url (format nil "[~A](~A)" (md-code label) url) (md-code label))
             (loop for chord across (getf row :chords)
-                  collect (if (find #\` chord) (format nil "`` ~A ``" chord)
-                              (format nil "`~A`" chord)))))
+                  collect (md-code chord))))
   (format out "~%</details>~%"))
 
 (defun write-chapter (page number index revision widgets shortcuts seen out)
   (let ((id (page-id page)))
     (format out "~%---~%~%<a id=\"~A\"></a>~%~%## ~2,'0D · ~A~%~%"
             (md-anchor id) number (field page "title"))
-    (unless (eq :current (verification-state page revision))
+    (unless (eq :current (verification-state page revision index))
       (format out "> **Needs review.** Last checked against ~A. This preview uses different or uncommitted sources.~%~%"
               (or (field page "verified") "no recorded version")))
     (when (examples-for id)

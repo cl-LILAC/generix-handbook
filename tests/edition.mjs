@@ -64,7 +64,7 @@ assert.equal(data.files.length,new Set(data.pages.flatMap(p=>p.examples)).size);
 const anchors=new Map([["REFERENCE.md", new Set(
   [...reference.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m=>m[1]))]]);
 for (const [id,md] of books) {
-  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|mode|setting|tour|protocol|presentation|file|sym):|\{#[\w-]+\}/);
+  assert.doesNotMatch(md, /\[\[|\{(?:cmd|key|app|mcp|mode|setting|tour|protocol|presentation|file|sym|glish|cli):|\{#[\w-]+\}/);
   // A chapter can explain this message. Only a generated block quote flags drift.
   assert.doesNotMatch(md, /^> \*\*Needs review\.\*\*/m);
   assert.equal(md.split("```").length%2,1);
@@ -85,7 +85,7 @@ for (const [id,md] of books) {
   assert.equal(here.length,md.split("[Back to contents]").length-1,id);
   for (const p of data.pages.filter(p=>p.volume!==id)) assert.ok(!ids.includes("chapter-"+p.id));
 }
-const generated=new Set([...anchors.keys(),"reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp"]);
+const generated=new Set([...anchors.keys(),"reader.png","desktop.png","handbook.html","handbook.json","chroma.html","evidence.sexp","Generix-Handbook.epub"]);
 function links(source, base, current) {
   for (const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (url.startsWith("https://")) continue;
@@ -164,14 +164,19 @@ for (const r of data.catalog) {
   if (r.kind==="mcp" && r.owner==="generix-gbc-studio") assert.equal(r.guide,"studio-automation");
   assert.deepEqual(new Set(r.chapters),new Set(data.pages.filter(p=>r.chapters.includes(p.id)).map(p=>p.id)));
   assert.equal(new Set(r.chapters).size,r.chapters.length);
-  const file=r.source.split("/").slice(1).join("/"), line=r["source-line"];
-  assert.ok(r.source.startsWith("generix/") && trees.get("generix").has(file));
+  const [repo,...parts]=r.source.split("/"), file=parts.join("/"), line=r["source-line"];
+  const cli=r.kind==="cli", shell=r.kind==="glish";
+  assert.ok(trees.get(repo)?.has(file),r.source);
+  assert.ok(cli?["side2d","lilac-os","lilac-init","herbarium"].includes(repo):repo===(shell?"glish":"generix"));
   assert.ok(Number.isInteger(line) && line>0);
-  if (!sources.has(r.source)) sources.set(r.source,read(path.join(roots.generix,file)).split("\n"));
+  if (!sources.has(r.source)) sources.set(r.source,read(path.join(roots[repo],file)).split("\n"));
   const declaration=sources.get(r.source)[line-1]?.toLowerCase();
-  assert.ok([r.target,r.target.replaceAll("_","-")].some(name=>declaration?.includes(name)),
+  const target=cli?r.target.split(" ").at(-1):r.target;
+  const spellings=cli||shell?[JSON.stringify(target),":"+target+" ","defcmd "+target+" "]:
+    [target,target.replaceAll("_","-")];
+  assert.ok(spellings.some(name=>declaration?.includes(name)),
     "Missing declaration "+idOf(r)+" at "+r.source+":"+line);
-  refURLs.push("https://github.com/cl-LILAC/generix/blob/"+data.repos.generix+"/"+file+"#L"+line);
+  refURLs.push("https://github.com/cl-LILAC/"+repo+"/blob/"+data.repos[repo]+"/"+file+"#L"+line);
 }
 assert.deepEqual([...reference.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(m=>m[1]),refURLs);
 assert.deepEqual(new Set(data.catalog.map(r=>"registry-"+r.kind)),anchors.get("REFERENCE.md"));
@@ -180,6 +185,9 @@ assert.match(kindOf("setting").find(r=>r.target==="keyboard-repeat-delay").detai
 assert.ok(kindOf("app").find(r=>r.target==="calendar").chapters.includes("inside-generix"));
 assert.ok(kindOf("protocol").find(r=>r.target==="audio-deck-protocol").detail.includes("deck-seek"));
 assert.ok(kindOf("cmd").find(r=>r.target==="snap-window").chords.includes("Super+Left (:left)"));
+assert.match(kindOf("cli").find(r=>r.target==="side2d ctl fleet").detail,/Keep ctl/);
+assert.match(kindOf("cli").find(r=>r.target==="lilac-ctl world save").detail,/--base VALUE/);
+assert.equal(kindOf("glish").find(r=>r.target==="type").guide,"glish");
 const studioIds=new Set(studio.pages.map(p=>p.id));
 assert.deepEqual(studio.catalog, data.catalog
   .map(r=>({...r,chapters:r.chapters.filter(id=>studioIds.has(id)),guide:studioIds.has(r.guide)?r.guide:null}))
@@ -204,11 +212,11 @@ for (const [id,md] of books) {
     const link="https://github.com/cl-LILAC/"+repo+"/blob/"+data.repos[repo]+"/"+file+(line?"#L"+line:"");
     expectedUrls.set(link,(expectedUrls.get(link)||0)+1);
     assert.ok(evidence.includes('"'+ref.source+'"'),"No evidence for "+ref.source);
-    if (!sources.has(ref.source)) {
-      sources.set(ref.source,repo==="generix"?read(path.join(roots[repo],file)).split("\n"):[]);
-    }
     if (ref.kind==="file") continue;
-    const identifier=ref.id?":"+ref.id:ref.target.split(" ")[0].split(":").at(-1);
+    if (!sources.has(ref.source)) sources.set(ref.source,read(path.join(roots[repo],file)).split("\n"));
+    const identifier=ref.id?":"+ref.id:ref.kind==="cli"?ref.target.split(" ").at(-1):
+          ref.kind==="glish"?ref.target:ref.target.split(" ")[0].split(":").at(-1);
+    assert.ok(identifier,"Empty declaration identifier at "+link);
     const expected=ref.kind==="mcp"?[identifier,identifier.replaceAll("_","-")]:[identifier];
     assert.ok(expected.some(name=>sources.get(ref.source)[line-1]?.toLowerCase().includes(name.toLowerCase())),
               identifier+" missing at "+link);

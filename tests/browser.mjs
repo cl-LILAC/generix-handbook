@@ -69,6 +69,23 @@ try {
   await check("$$('.shortcuts kbd').length===1 && $('.shortcuts kbd').textContent==='Super+r'");
   await expr("$('#index').click()");
   await check("document.activeElement===$('#details input') && $$('.catalog-hit').length===book.catalog.length");
+  for (const [kind, name, repo, fact, guide] of [
+    ["cli","side2d ctl fleet","side2d","Keep ctl","command-lines"],
+    ["cli","lilac-ctl world save","lilac-os","--base","lilac-ctl"],
+    ["glish","type","glish","glish builtin","glish"],
+    ["glish","[","glish","glish builtin","glish"]
+  ]) {
+    const row=expected.catalog.find(r=>r.kind===kind && r.target===name);
+    assert.ok(row?.source.startsWith(repo+"/"));
+    await expr("$('#scope').value="+JSON.stringify(kind)+"; $('#details input').value="+JSON.stringify(name)+"; $('#details input').oninput()");
+    await expr("$$('.catalog-hit').find(btn=>btn.querySelector('small').textContent.endsWith(' · '+"+JSON.stringify(name)+")).click()");
+    await check("$('.ref-info').textContent.includes("+JSON.stringify(fact)+")");
+    assert.equal(await expr("$('#details a[target=_blank]').href"),
+                 "https://github.com/cl-LILAC/"+repo+"/blob/"+expected.repos[repo]+"/"+row.source.slice(repo.length+1)+"#L"+row["source-line"]);
+    await check("$('#details a[href^=\"#"+guide+"\"]')");
+    await expr("$('.return-results').click()");
+  }
+  await expr("$('#details input').value=''");
   await expr("$('#scope').value='setting'; $('#scope').onchange()");
   await check("$$('.catalog-hit').length===book.catalog.filter(r=>r.kind==='setting').length");
   await expr("$('#details input').value='ui-font-mode'; $('#details input').oninput(); $('.catalog-hit').click()");

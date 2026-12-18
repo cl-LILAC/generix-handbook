@@ -67,6 +67,8 @@ Both become `:LAMP-TEST`. If switching Activities takes you to an unexpected Spa
 
 ### Follow a host selection {#target}
 
+If you were given a terminal command instead of the application, check [[command-lines#try|the two spellings that reach the fleet client]]. `unknown option fleet` can occur before any machine has answered.
+
 In {file:generix/apps/side2/side2-ui-ext.lisp}, `%host-state-ext` chooses a short label. The connected, synced branch for a mesh child can return **MESH** before considering the peer's state. `%host-detail-ext` formats both. This is a useful place to change the display if a green link has misled you.
 
 `%add-host-ext` checks for a primary fleet endpoint. With one available, **+ ADD HOST** asks it to register or update a peer and connect automatically. A name like `user@lab` yields peer ID `lab`. Changing the user can update the same peer. Without a primary, the fallback asks Generix to manage an SSH tunnel. Adding a host changes connectivity and can change saved configuration.

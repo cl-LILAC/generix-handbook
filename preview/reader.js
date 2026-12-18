@@ -85,7 +85,8 @@ function sourceLink(part,label) {
 }
 const catalog = book.catalog || [];
 const families = {app:"Applications",mode:"Workbench modes",cmd:"Commands",setting:"Settings",
-                  tour:"Tour cards",mcp:"MCP tools",protocol:"Protocols",presentation:"Presentation types"};
+                  tour:"Tour cards",mcp:"MCP tools",protocol:"Protocols",presentation:"Presentation types",
+                  cli:"Command lines",glish:"glish shell"};
 function catalogEntry(part) {
   if (part.chapters) return part;
   if (!["sym","key",...Object.keys(families)].includes(part.kind)) return;

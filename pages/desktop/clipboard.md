@@ -9,6 +9,10 @@ status: draft
 part: desktop
 order: 45
 covers:
+  - sym:editor-cut
+  - sym:copy-text-or-notify
+  - file:generix/lisp/terminal.lisp
+  - file:generix/apps/side2/side2-ui.lisp
   - app:handbook
   - app:presentation-listener
   - cmd:open-calendar
@@ -67,6 +71,10 @@ Press Escape in the Listener to release the keyboard. Return to the end of your 
 In {file:generix/apps/handbook/handbook.lisp}, `chapter-widgets` joins the lines of a listing with newlines. The button calls {sym:copy-clipboard-text}. On the wlroots backend that function compares the accepted byte count with the UTF-8 length of the text. A 40,000-character string of `é` in its single-code-point form needs 80,000 UTF-8 bytes. The native backend declines that copy because its text limit is 65,535 bytes. The old selection stays put. Even a successful copy says nothing about the receiving field.
 
 Find the text input's `ui-handle-key` method in {file:generix/lisp/ui-widgets.lisp}. With Control held and the keysym for `v`, it reads the clipboard, looks for the first carriage return or newline, then replaces the selection with the prefix. A leading newline can even replace a selection with an empty string. In {file:generix/lisp/editor.lisp}, {sym:editor-paste} can insert the whole string. When the clipboard has no text, the editor can also fall back to its own yank register. Try to explain why pasting into the Editor after a [[screenshots#region|successful screenshot]] might insert an earlier line. The screenshot took the clipboard. The editor kept a second copy of the line.
+
+What if a copy fails while the clipboard still has text? The previous text wins on `Ctrl+V`. In the editor, a **register only** message means Copy still saved your selection locally. Move to a blank buffer in the same view, enter Insert mode and use `Ctrl+Y` before another operation replaces the register. A rejected **Cut** leaves both the selection and the previous register alone. Look for the early return in {sym:editor-cut}. A modal delete has different rules.
+
+[[terminals#size|SIDE2]] and the Workbench terminal both use {sym:copy-text-or-notify}. If you see **Copy failed**, keep your hands off the paste keys in a live terminal. The old text could end in a newline. Try copying a shorter selection. Paste in a scratch buffer first and read the whole result.
 
 This gives you two places to investigate a missing result. If a line is missing **before** Return, look at the field. If two expressions fit on one line but only one runs, read {sym:session-eval-listener-input}. It reads one form and evaluates it. For a program with several forms, use the [[editor#point|Editor's buffer evaluation]] after checking the whole buffer and its target.
 

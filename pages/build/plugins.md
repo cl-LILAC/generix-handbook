@@ -36,7 +36,7 @@ Start in the [[architecture#practice|practice desktop]] with the Handbook's `exa
 
 Choose **λ → Paint Meter** twice, starting with no meters open. Click **Sample** twice in the first window. You should see **Sample 2** there and **No sample yet** in the second. Even their content sizes can differ. The desktop tiles each arrival into the space available at the time.
 
-Open the Presentation Listener with {key:open-listener} if needed. Paste one line and click **Eval**. Look beside `=>` for the number of menu rows with our ID.
+Use the Listener that opened with the practice session. If you closed it, use **λ → Meta-Run...** and `>open-listener`. Paste one line and click **Eval**. Look beside `=>` for the number of menu rows with our ID.
 
 ```lisp
 (count :handbook-paint-meter generix.desktop-menu:*desktop-menu* :key #'generix.desktop-menu:desktop-menu-item-id)
@@ -60,7 +60,7 @@ Dismiss any open menu. In the Listener evaluate the following.
 
 Open **λ** again. **Paint Meter** is gone. Count the rows again if you like. The answer should be zero. Now click **Sample** in the first meter. You can still get **Sample 3**. Unloading removed a way to open windows. The windows you created belong to the session.
 
-Close each meter you no longer need with {key:close-window} while it has focus. To continue into [[ui-toolkit]], load the file again and keep exactly one meter open. For a completely clean image, close the outer practice desktop and start again.
+Close each meter you no longer need using its own title bar. The [[inside-generix#outer|outer desktop]] can intercept {key:close-window} and close the entire practice session. To continue into [[ui-toolkit]], load the file again and keep exactly one meter open. For a completely clean image, close the outer practice desktop and start again.
 
 ## Under the hood
 

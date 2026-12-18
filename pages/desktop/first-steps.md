@@ -51,10 +51,12 @@ Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** ta
 
 In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Open **Contents** if the chapter list is hidden. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading.
 
+For a problem that spans several books choose **All volumes → Read by question**. Pick **Which copy did I change?** and follow the files chapter. Choose **Back** to return to the question. Each chapter can live in a different volume.
+
 Try looking up the same thing three ways.
 
 1. **Which keys work here?** Press `Ctrl+f`, type `open-meta-run` and choose **Keys**. Select the command without an argument. Compare **Live global key** with **Published default**. **Find in Settings** filters the global map without assigning a key. Try [[bindings#move|moving the spare]] in a practice desktop.
-2. **Who declared this command?** Try **Find** with the same text. Open a declaration to see its documented purpose and source. Choose **Inspect live object** to examine the command in this session. For a directory of everything that shipped, including entries with no matching chapter yet, use **Index**.
+2. **Who declared this command?** Try **Find** with the same text. Open a declaration to see its documented purpose and source. Choose **Inspect live object** to examine the command in this session. Use **Index** for the published declarations, including entries without worked examples. **Command lines** and **glish** contain selected [[command-lines|companion commands]].
 3. **How does it work?** Follow **Read in context** on a declaration, or go back to the search results and choose a passage. **Find** searches across books and depths. **User** shows the task. **Lisp hacker** adds experiments and implementation. **System designer** adds the reasoning behind the boundaries. A link can reveal a deeper section automatically.
 
 Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** replaces the clipboard contents with the original text. Try [[clipboard#paste|one copy and two pastes]] to see what each window receives. Review a form before running it.

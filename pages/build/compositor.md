@@ -43,8 +43,8 @@ In the practice Listener paste the following line and click **Eval**. It asks th
 
 1. Look for a **FOREIGN** row in **Active windows**. The launcher can return the command string even if the program failed to start. If the row never appears, stop here. A window on the outer desktop would be talking to a different compositor.
 2. In the new terminal run `stty size`. Copy down the **rows then columns**. Compare with the Listener's **width then height** for that window. The Listener counts logical screen units across the entire tile. The terminal counts whole cells that fit inside its own margins and decorations.
-3. With the two windows tiled in BSP, press {key:bsp-toggle-split-axis}. Read the Listener again. Run `stty size` again too. The old numbers in the terminal scrollback are a record of the previous measurement. On a landscape screen split left and right to start with, expect more columns and fewer rows.
-4. Repeat the shortcut to put the split back. In the disposable shell type `exit`. Watch the row disappear and the Listener take the space back. Close the outer practice window when finished.
+3. With the two windows tiled in BSP, choose **λ → Meta-Run...** in the inner desktop and enter `>bsp-toggle-split-axis`. On a desktop that gets Super keys directly, use {key:bsp-toggle-split-axis}. Read the Listener again. Run `stty size` again too. The old numbers in the terminal scrollback are a record of the previous measurement. On a landscape screen split left and right to start with, expect more columns and fewer rows.
+4. Repeat the command to put the split back. In the disposable shell type `exit`. Watch the row disappear and the Listener take the space back. Close the outer practice window when finished.
 
 A small size change can disappear in the rounding to whole cells. A large change that leaves the terminal stuck at the old size is worth investigating. Check whether its frame moved, whether its text reflowed and whether a fresh command runs. Each observation tells you something different. If neither frame moved, first check that the desktop received the shortcut and that you're in BSP mode.
 

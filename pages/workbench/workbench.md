@@ -64,7 +64,7 @@ Quick Split picks the previous distinct mode. With no suitable history it can op
 
 ## Leave a place to return to {#stow}
 
-With Workbench focused, press {key:toggle-super-workbench} twice, pausing between presses. The first **stows** it. The second brings back the same work. If another window had focus the first press would have brought Workbench forward instead.
+With Workbench focused, press {key:toggle-super-workbench} (Super plus the grave-accent key) twice, pausing between presses. The first **stows** it. The second brings back the same work. If another window had focus the first press would have brought Workbench forward instead.
 
 **POP OUT** invokes {cmd:pop-out-super-workbench}. The window floats across Activity switches and the drawer closes to give you room. **DOCK** invokes {cmd:dock-super-workbench}, tiles the window in the current Activity and opens the drawer.
 

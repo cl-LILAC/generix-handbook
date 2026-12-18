@@ -1,7 +1,7 @@
 (in-package #:generix-handbook)
 
 ;; Keep the public reference finite. All Lisp definitions remain searchable on
-;; demand in the local snapshot. Only desktop descriptors reach the readers.
+;; demand in the local snapshot. Include selected companion commands.
 (defparameter *catalog-kinds*
   '(("app" "Applications" "first-steps")
     ("mode" "Workbench modes" "workbench")
@@ -10,11 +10,14 @@
     ("tour" "Tour cards" "tour")
     ("mcp" "MCP tools" "agent-tools")
     ("protocol" "Protocols" "protocols")
-    ("presentation" "Presentation types" "presentations")))
+    ("presentation" "Presentation types" "presentations")
+    ("cli" "Command lines" "command-lines")
+    ("glish" "glish shell" "glish")))
 
 (defun catalog-description (r)
   (let ((kind (getf r :kind)))
     (cond
+      ((getf r :detail))
       ((equal kind "cmd")
        (when (getf r :arguments) (format nil "Accepts ~{~a~^, ~}" (getf r :arguments))))
       ((equal kind "setting")
@@ -68,9 +71,10 @@ command in the directory. A key or symbol can name the same declaration."
 (defun overview-for (record default pages)
   ;; Even an operation with no worked example should lead to the right
   ;; server's setup. Keep the overview separate from actual citations.
-  (let ((guide (if (and (equal (getf record :kind) "mcp")
-                        (equal (getf record :owner) "generix-gbc-studio"))
-                   "studio-automation" default)))
+  (let ((guide (or (getf record :guide)
+                   (if (and (equal (getf record :kind) "mcp")
+                            (equal (getf record :owner) "generix-gbc-studio"))
+                       "studio-automation" default))))
     (when (find guide pages :key #'page-id :test #'equal) guide)))
 
 (defun reference-catalog (pages index snapshot &key cited-only)
@@ -126,7 +130,7 @@ command in the directory. A key or symbol can name the same declaration."
       (format out "# Generix reference~%~%")
       (write-source-list revisions out)
       (format out "Find a name, chord or operation with your reader's Find command. A linked name opens its declaration at the reviewed revision. In a local preview you may see a path and line number instead. **Read** links to chapters that use the entry. **Overview** points to a general guide when the book has no direct example.~%~%")
-      (format out "The descriptions come from the stock registries. Bindings and defaults may differ on your desktop. See [the live keymap](DESKTOP.md#chapter-bindings) and [settings](DESKTOP.md#chapter-settings) before making a change.~%~%")
+      (format out "Desktop descriptions come from the stock registries. The [command lines](#registry-cli) and [glish index](#registry-glish) annotate declarations from companion projects. Use these names to find a handler. They can omit arguments and say nothing about the installed version or your authority to act. See [the live keymap](DESKTOP.md#chapter-bindings) and [settings](DESKTOP.md#chapter-settings) before making a change.~%~%")
       (dolist (group *catalog-kinds*)
         (destructuring-bind (kind title guide) group
           (declare (ignore guide))

@@ -104,7 +104,7 @@
                       (list :id (page-id page) :label (field page "label")
                             :volume (getf page :volume) :group (volume-group page)
                             :verified (field page "verified")
-                            :verification (verification-state page (getf snapshot :sources))
+                            :verification (verification-state page (getf snapshot :sources) index)
                             :title (field page "title") :part (field page "part")
                             :status (field page "status") :precis (field page "precis")
                             :covers (coerce (covers page) 'vector)

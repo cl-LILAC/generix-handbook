@@ -65,7 +65,7 @@ Compare the Listener's **702 × 776** with the meter's **690 × 739**. Both desc
 
 **Layouts** counts passes that measured and positioned this window's controls. **Paints** counts times the window drew its contents. **Uploads** counts notifications that the native window completed its upload step. The numbers belong to this one meter. They tell you nothing directly about how many frames reached your monitor.
 
-Keep the window for the next exercise or close it with {key:close-window} while it's focused. To remove the menu entry too, use [[plugins#unload|Unload]]. You can always close the outer practice window and start over.
+For the [[plugins#two|plugin exercise]], close each meter using the close control on its title bar. Leave the practice desktop running and the plugin loaded. If you skip ahead to the [[ui-toolkit|toolkit exercise]], keep exactly one meter open. To remove the menu entry too, use [[plugins#unload|Unload]]. You can always close the outer practice window and start over.
 
 ## Under the hood
 

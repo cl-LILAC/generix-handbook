@@ -9,6 +9,7 @@ status: draft
 part: system
 order: 70
 covers:
+  - file:herbarium/lisp/cli.lisp
   - sym:herb-pull
   - sym:pull-release
   - app:epoch
@@ -85,6 +86,8 @@ The [[lilac-ctl#offline|offline script]] passes both invented catalogs to `valid
 ## Under the hood
 
 ### Where the signature comes from {#publish}
+
+Which end would you look at first? {cli:herbariumd serve} starts the registry. {cli:herbariumd mcp} starts a separate tool interface, with a choice of server configuration or URL. Find both in {file:herbarium/lisp/cli.lisp} by following `parse-cli-args`. A desktop publishing a generation uses a different program, {cli:lilac-ctl world publish}. Follow the archive from there to find out what the registry actually signs.
 
 On the server, uploading an archive and naming it in a channel are separate operations. In {file:herbarium/lisp/http.lisp} and {file:herbarium/lisp/auth.lisp}, a server can permit public reads. Publishing needs publishing authority for the target channel. Promoting an entry to another channel checks promotion authority on the destination. Neither operation changes a user's login.
 

@@ -49,10 +49,15 @@ Imagine the agent lists Workbench tools but says it can't see your open test. Be
 
 An agent started in your usual terminal can reach your everyday desktop even while you're looking at [[inside-generix#practice|the practice desktop]]. Keep the agent disconnected for now. Find **Temporary home** in the terminal that started `make try-desktop`. Call that exact directory `P`. The launcher gives the nested desktop its own runtime directory, `P/run`. Both desktops can run servers with the same filenames.
 
-The practice session tries to start two servers. Either can fail. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. The first checks Workbench. The second checks the system Agent Bus.
+The practice session tries to start two servers. Either can fail. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. Check **Workbench** first.
 
 ```lisp
 (and (generix.workbench:workbench-mcp-running-p) (generix.workbench::%wb-active-socket-path))
+```
+
+Check **Agent Bus** separately. If you paste both checks into the Listener in one go, the [[clipboard#line|second line never enters the field]].
+
+```lisp
 (and (generix.agent-bus:agent-bus-running-p) (generix.agent-bus:agent-bus-socket-path))
 ```
 

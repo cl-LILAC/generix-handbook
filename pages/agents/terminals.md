@@ -47,14 +47,19 @@ A shell prompt comes back after a connection drops. You can see yesterday's tab 
 
 ## Leave a marker {#marker}
 
-Use a disposable [[side2#add|shell on a practice host]]. Make sure you see a shell prompt in **Terminal**, with **CHAT** off. Click in the grid. In a Bourne-compatible shell type these two commands separately.
+Use a disposable [[side2#add|shell on a practice host]]. Make sure you see a shell prompt in **Terminal**, with **CHAT** off. Click in the grid. In a Bourne-compatible shell, **run the assignment once**.
 
 ```sh
 handbook_mark="lamp-$$"
+```
+
+**Probe the shell.** Run this second block now and after reconnecting.
+
+```sh
 printf '%s %s\n' "$handbook_mark" "$$"
 ```
 
-Record the two matching numbers. The variable belongs to this shell. It isn't exported or saved to disk. Close the standalone Mission Control window normally. Reopen it, find the same shell and issue only the `printf` line again. A **fresh** reply with the old variable and PID is evidence of continuity. An old line painted back onto a screen tells you less.
+Record the two matching numbers. The variable belongs to this shell. It isn't exported or saved to disk. Close the standalone Mission Control window normally. Reopen it, find the same shell and copy only the `printf` block again. Both numbers should match the one you wrote down. Repeating the assignment could make a new shell pass the test. A **fresh** reply with the old variable and PID is evidence of continuity. An old line painted back onto a screen tells you less.
 
 If you have a second client, leave the first one alone and try the same read from the second. Take turns typing. You are both writing to one program. End the experiment with `unset handbook_mark`. To retire a disposable shell with nothing left running, use `exit` in that shell. Check for remaining workspace entries afterwards.
 
@@ -66,7 +71,7 @@ With this shell to yourself, run `stty size` before and after a claim with a dif
 
 - `Ctrl+Shift+F` toggles the focused terminal layout. Press it again inside the terminal if navigation disappeared.
 - Use `Shift+PageUp` to revisit output. **FOLLOW TAIL** returns to live output. Typing to return can also send a key to the program.
-- Drag and use `Ctrl+Shift+C` to copy. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
+- Drag and use `Ctrl+Shift+C` to copy. If **Copy failed** appears, the clipboard may still contain an earlier command. Try a smaller selection and [[clipboard#line|check the contents]] in a scratch buffer. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
 - **link lost** means the displayed grid can be stale. Wait for the connection and attachment, then ask for fresh output before resubmitting work.
 
 ## Which Close? {#close}

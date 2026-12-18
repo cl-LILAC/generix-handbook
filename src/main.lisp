@@ -20,7 +20,7 @@
                         Check clean source trees for a new or published edition
   lookup QUERY          Find text, page IDs and references
   catalog [KIND [TEXT]] List chapter coverage or search a stock registry
-                        app mode cmd setting tour mcp protocol presentation
+                        app mode cmd setting tour mcp protocol presentation cli glish
   catalog sym TEXT      Search the local Lisp definition index
   preview [VOLUME]      Build build/index.html and GitHub editions
   export [VOLUME]       Write build/handbook.json for the preview reader

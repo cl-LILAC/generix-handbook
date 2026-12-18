@@ -52,7 +52,9 @@ system-offline:
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
-.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train try-writers
+.PHONY: desktop-smoke scenes-test world-test packaged-test try-desktop try-train try-writers try-routing
+try-routing:
+	python3 examples/try-writers.py --routing
 try-writers:
 	python3 examples/try-writers.py
 try-train:
@@ -82,8 +84,14 @@ pdf:
 	node tests/print.mjs
 reading-test: epub pdf
 	python3 tests/reading.py --edition "$(EDITION)"
+.PHONY: commands-test refresh-commands
+refresh-commands:
+	python3 src/commands.py --write
+commands-test:
+	python3 src/commands.py
 .NOTPARALLEL: edition-test
-edition-test: verify-roots browser-test
+edition-test: verify-roots commands-test browser-test
+	$(MAKE) -j1 reading-test EDITION=build
 	node tests/edition.mjs
 edition: edition-test
 	@set -e; for volume in $(VOLUMES); do \
@@ -97,4 +105,5 @@ edition: edition-test
 	cp build/chroma.html examples/chroma.html
 	cp build/anatomy.png examples/reader.png
 	cp build/desktop.png examples/desktop.png
+	cp build/Generix-Handbook.epub examples/Generix-Handbook.epub
 	cp build/evidence.sexp evidence.sexp

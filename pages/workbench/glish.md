@@ -35,7 +35,9 @@ The command {cmd:open-workbench-terminal} is an alias for the glish workspace. A
 
 Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. {file:generix/lisp/terminal.lisp} checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. The practice launcher clears the inherited environment, including `GENERIX_GLISH_BIN`. In Workbench press `Ctrl+,`, choose **glish & Logs** and put the absolute executable path in **glish Executable**. Click **APPLY**. Open a fresh **+ GLISH** tab after fixing discovery.
 
-At the normal glish prompt, enter the following lines one by one.
+At the normal glish prompt, try `type pwd` and `which pwd`. {glish:type} can report a builtin while {glish:which} finds a file. The first looks inside the shell as well. Try [[command-lines#shell|giving a function the same name as a builtin]] to see a case where the answer is misleading.
+
+Now enter the following lines one by one.
 
 ```glish
 ,(package-name *package*)

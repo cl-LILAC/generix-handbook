@@ -369,7 +369,8 @@ class Reading:
                'to discussions here. A star marks a general introduction to the category.</p>')
         categories = {'app': 'Applications', 'mode': 'Workbench modes', 'cmd': 'Commands',
                       'setting': 'Settings', 'tour': 'Tours', 'mcp': 'Agent tools',
-                      'protocol': 'Protocols', 'presentation': 'Presentation types'}
+                      'protocol': 'Protocols', 'presentation': 'Presentation types',
+                      'cli': 'Command lines', 'glish': 'glish shell'}
         for kind, label in categories.items():
             yield f'<h2>{label}</h2><ul class="refs">'
             entries = [e for e in self.d['catalog'] if e['kind'] == kind]

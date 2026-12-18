@@ -124,6 +124,23 @@
             (error "Invalid registry cache. Run lilac-handbook snapshot."))
           snapshot)))))
 
+(defun command-line-records (&optional (path (at-root "command-lines.sexp")))
+  "Use the reviewed dispatch index even in a two-checkout preview. The release
+gate independently regenerates it from Git blobs for the pinned revisions."
+  (with-open-file (in path :external-format :utf-8)
+    (with-standard-io-syntax
+      (let* ((*read-eval* nil) (data (read in)) (groups (getf data :groups)))
+        (unless (and (eql 1 (getf data :version)) (eq :eof (read in nil :eof))
+                     (equal (mapcar #'car groups) '(:glish :herbarium :lilac-init :lilac-os :side2d)))
+          (error "Invalid command index. Run make refresh-commands."))
+        (loop for (repo sha . rows) in groups append
+          (progn
+            (unless (equal sha (getf *companion-revisions* repo))
+              (error "Command index for ~A is stale. Run make refresh-commands." repo))
+            (loop for (kind name source line doc detail guide) in rows
+                  collect (list :kind kind :name name :label name :doc doc
+                                :source source :source-line line :detail detail :guide guide))))))))
+
 (defun refresh-snapshot (&key test volume)
   (let* ((asd (merge-pathnames "generix.asd" *generix*))
          (before (sources)))
@@ -139,7 +156,7 @@
       (asdf:load-system :generix :verbose nil)
       (load (at-root "src/extract.lisp")))
     (let* ((records (funcall (symbol-function 'extract-records) (truename *generix*)))
-           (snapshot (list :version 1 :sources before :records records
+           (snapshot (list :version 1 :sources before :records (append records (command-line-records))
                            :files (source-files))))
       (unless (equal before (sources))
         (error "Source versions changed during extraction. Retry with a consistent checkout."))
@@ -151,5 +168,5 @@
           (with-standard-io-syntax
             (let ((*print-pretty* nil)) (write snapshot :stream out)))))
       (format *error-output* "~d registry records, ~d files. Snapshot saved.~%"
-              (length records) (length (getf snapshot :files)))
+              (length (getf snapshot :records)) (length (getf snapshot :files)))
       snapshot)))
