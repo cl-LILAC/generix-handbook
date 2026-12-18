@@ -50,7 +50,9 @@ Opening {app:side2-mission-control} can connect to a local daemon and configured
 
 Selecting a terminal can mark it viewed. The embedded Workbench view can automatically [[terminals#size|claim its size]], changing the grid on another person's screen. For a shared terminal start with the standalone window, check for **observer** and skip the Workbench step. An observer with input permission can still send keystrokes.
 
-Open the standalone window with {key:open-side2-mission-control}.
+**No side2d endpoint** is expected in the [[inside-generix#practice|practice desktop]]. It starts with automatic connections disabled. **RECONNECT ALL** has no hosts to retry. Follow the trace here or [[two-writers#run|try a private daemon with two clients]] from the Handbook checkout.
+
+In a configured session open the standalone window with {key:open-side2-mission-control}.
 
 1. If you see **Spaces & Shells**, press **CMPT** to leave compact mode. Wait for **CONNECTED** and for **(syncing)** to clear. This badge reports the local endpoint or the first available entry. Locate your actual host under **Daemons / Spaces / Tabs / Shells**.
 2. With a terminal you can resize, press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows. Check the host and tab before choosing a shell. Enter chooses the highlighted item and Escape backs out.

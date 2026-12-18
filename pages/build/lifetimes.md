@@ -47,7 +47,7 @@ You need room on the screen. Workbench has a calculation waiting for your answer
 
 Use a fresh [[inside-generix#practice|practice desktop]] for this experiment. We'll deliberately discard one scratch buffer and a suspended job. The sandbox runs with your file permissions. The example only does arithmetic and asks a question.
 
-1. Open {app:lisp-workbench} with {key:open-workbench}. Press `Ctrl+1` for Editor, then `Ctrl+Shift+P`. Keep the `>` prefix and choose **New Scratch Buffer**. Note the buffer name. Check for **SANDBOX**. If the target reads **LIVE**, click it once and check again.
+1. Click **Workbench** on the inner Front Panel, below its drawer arrow. On a standalone desktop the shortcut for {app:lisp-workbench} is {key:open-workbench}. Press `Ctrl+1` for Editor, then `Ctrl+Shift+P`. Keep the `>` prefix and choose **New Scratch Buffer**. Note the buffer name. Check for **SANDBOX**. If the target reads **LIVE**, click it once and check again.
 2. Click in the empty editor and enter this one line. If the mode says **NORMAL**, press `i` before typing. You can also [[clipboard#paste|copy the example inside Generix]].
 
 ```lisp
@@ -61,15 +61,15 @@ Each row holds six seats. Lisp has reached the missing row count. The call to `e
 
 ## Take the window away {#stow}
 
-With Workbench focused, press {key:toggle-super-workbench} once. The window should disappear. If it came forward instead, you had focus elsewhere. Check the title before pressing again.
+With Workbench focused, click the same **Workbench** face once. On a standalone desktop use {key:toggle-super-workbench}. The window should disappear. If it came forward instead, you had focus elsewhere. Check the title before pressing again.
 
-Look in the Listener's window list. The Workbench row should be gone. Now press {key:toggle-super-workbench} again. Find the same scratch text and the waiting question. Type `7` in **USE-VALUE argument** and click **USE-VALUE / Supply the row count**. Look for **42** below the expression. You never pressed Eval a second time.
+Look in the Listener's window list. The Workbench row should be gone. Click **Workbench** again to bring it back. Find the same scratch text and the waiting question. Type `7` in **USE-VALUE argument** and click **USE-VALUE / Supply the row count**. Look for **42** below the expression. You never pressed Eval a second time.
 
 ## Take the calculation away {#close}
 
-Click **EVAL BUFFER** again. Wait for the same question. Check you're in the disposable Workbench with no other work to keep. This time press {key:close-window} while Workbench has focus. In the Listener the row disappears again.
+Click **EVAL BUFFER** again. Wait for the same question. Check you're in the disposable Workbench with no other work to keep. This time click the close control on **Workbench’s own title bar**. Keep the outer window open. An outer Generix can take {key:close-window} and close the whole practice desktop. In the Listener the row disappears again.
 
-Open Workbench with {key:open-workbench}. If the drawer is hidden, click **DRAWER**. Choose **Buffers** and look for your scratch text. Check **Debugger** for the waiting question. In a narrow window look for **Buf** and **Dbg**. Both are gone. Choosing **New Scratch Buffer** can even give you the old name again. Compare the contents. A familiar name, font or drawer position is poor evidence that your job survived.
+Click **Workbench** on the inner panel. If the drawer is hidden, click **DRAWER**. Choose **Buffers** and look for your scratch text. Check **Debugger** for the waiting question. In a narrow window look for **Buf** and **Dbg**. Both are gone. Choosing **New Scratch Buffer** can even give you the old name again. Compare the contents. A familiar name, font or drawer position is poor evidence that your job survived.
 
 To recover this exercise, enter the line again and rerun it. For a real document, use [[editor#save-as|Save As]] before closing and verify the contents in a separate reader. A saved program lets you start a new calculation. Repeating a program that has already written a file or sent a request can repeat that action too.
 

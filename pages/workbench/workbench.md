@@ -68,7 +68,7 @@ With Workbench focused, press {key:toggle-super-workbench} twice, pausing betwee
 
 **POP OUT** invokes {cmd:pop-out-super-workbench}. The window floats across Activity switches and the drawer closes to give you room. **DOCK** invokes {cmd:dock-super-workbench}, tiles the window in the current Activity and opens the drawer.
 
-Closing the window normally tears down live resources. Save work you need before doing that. Stowing keeps it in memory and gives you no protection against losing the session.
+Closing the window normally tears down live resources. Save work you need before doing that. Stowing keeps it in memory and gives you no protection against losing the session. Try [[lifetimes#rows|stowing a stopped calculation]] and see if you can still answer its question.
 
 ## Under the hood
 

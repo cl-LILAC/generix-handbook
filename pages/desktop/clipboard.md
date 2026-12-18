@@ -37,7 +37,7 @@ You copy a question about Calendar and a reminder for yourself. Both arrive in t
 
 ## One copy, two pastes {#paste}
 
-Use a [[inside-generix#practice|practice desktop]]. **Copying replaces the clipboard contents.** Preserve anything important first. If you're reading on the outer desktop, open {app:handbook} inside the practice window with {key:open-meta-run} and `>open-handbook`. In **Contents** look for **Clipboard and splices**.
+Use a [[inside-generix#practice|practice desktop]]. **Copying replaces the clipboard contents.** Preserve anything important first. Inside the [[inside-generix#outer|practice window]], choose **λ → Applications → Handbook**. This keeps {app:handbook} in the same desktop as both places you'll paste. In **Contents** look for **Clipboard and splices**.
 
 Click **Copy example** below these two lines in the inner Handbook. Look for **Copied to the clipboard**.
 
@@ -46,8 +46,8 @@ Click **Copy example** below these two lines in the inner Handbook. Look for **C
 "Meet at the clock."
 ```
 
-1. Open Workbench with {key:open-workbench}. In [[editor#point|a fresh scratch buffer]], click the text area and press `Ctrl+V`. Look for both lines, including the quotation marks. Leave the text there without running it.
-2. Open the {app:presentation-listener} with {key:open-listener}. Click the empty field beside `CL-USER>` and press `Ctrl+V`. Check that the input contains exactly the first line. If it contains anything else, stop here.
+1. Choose **λ → Meta-Run...** inside that window and enter `>open-workbench`. In [[editor#point|a fresh scratch buffer]], click the text area and press `Ctrl+V`. Look for both lines, including the quotation marks. Leave the text there without running it.
+2. Find the {app:presentation-listener} already open in the practice desktop. Click the empty field beside `CL-USER>` and press `Ctrl+V`. Check that the input contains exactly the first line. If it contains anything else, stop here.
 3. Press Return. Look for a button reading `#<COMMAND OPEN-CALENDAR>`. You asked for the description of {cmd:open-calendar}. Calendar itself can stay closed.
 
 If the field is empty or shows older text, check where you copied. In a nested desktop a program outside the practice window can have a different clipboard. Repeat **Copy example** inside, then click the Listener field again before pasting. A [[bindings|global shortcut]] can also take a key before the field gets it. Never use Return as a test for whether a paste worked. The Listener runs Lisp in your desktop.

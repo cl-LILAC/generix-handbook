@@ -86,6 +86,8 @@ For a tour of the controls, continue to [[first-steps]]. For the experiment belo
 
 ### Ask the window for its date {#query}
 
+New to Lisp? Try [[tour#start|changing 42 to 43 in the Sandbox]] first. Come back to Calendar when you can predict what changing a number in a function call will do.
+
 This expression walks the desktop's native windows, picks out the Calendar applications and asks each one for its selected date. Read it first. The Listener runs Lisp inside the desktop. Despite the `CL-USER>` prompt, it reads short names like `session-native-windows` in the `GENERIX.SESSION` package.
 
 **Copy example** replaces the clipboard contents. Click it in the native Handbook, then click the empty Listener field beside the prompt and press `Ctrl+V`. The field takes one line. Use Home and End to check that the expression starts with `(loop` and ends with `app)))` before clicking **Eval**.

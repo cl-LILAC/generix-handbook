@@ -60,7 +60,7 @@ On a managed system open [[epoch|Generix Epoch]]. Read **RUNNING DESKTOP** and *
 
 After promotion the banner disappears. Select the old known good in **Local**. For an eligible prior choice you may see **Return at next login…**. For another candidate you may see **Try at next login…**. Those actions affect your account. To tell whether something already changed, reread the top tiles and inspect **Activity** for a completed operation. The highlighted row alone tells you what you're inspecting.
 
-**OS trial** has a different clock. If you see that banner, record **RUNNING OS**, **NEXT BOOT** and the fallback. A trial scheduled from this version of Epoch allows one unconfirmed boot into the candidate. Rebooting to investigate an unrelated problem can consume that opportunity. Leave the machine-wide decisions to the person responsible for the system.
+**OS trial** has a different clock. If you see that banner, record **RUNNING OS**, **NEXT BOOT** and the fallback. A trial scheduled from this version of Epoch allows one unconfirmed boot into the candidate when the boot record can be saved. Rebooting to investigate an unrelated problem can consume that opportunity. Leave the machine-wide decisions to the person responsible for the system.
 
 ## Under the hood
 
@@ -97,6 +97,8 @@ The host checks the property of the subvolume itself in {file:lilac-os/lisp/epoc
 
 A match identifies a recorded source. It doesn't switch roots, prove the current writable filesystem has identical contents or recreate changes to home. The installation layout explains why. In {file:lilac-os/lisp/install.lisp}, the initial Btrfs generation uses writable `@root` and a read-only baseline at `@snapshots/os-001`. Later generations created through {file:lilac-os/lisp/hostd-providers.lisp} can have a read-only `@restore-points/<id>` and a separate writable boot target at `@snapshots/<id>`. Live ext4 media lack those Btrfs points.
 
+**Which password would work after a rollback?** The installer creates users before taking the baseline. A local recovery clone can bring back older accounts, password hashes and group memberships from the root. The separate home in {file:lilac-os/lisp/install-spec.lisp} can still hold today's files and SSH authorized keys. Verify a trusted login and recovery path before choosing that root. [[transfer|Preparing a replica]] has a separate step for local account files in {file:lilac-os/lisp/replica-storage.lisp}.
+
 ## System design
 
 ### One more counter {#boot}
@@ -112,6 +114,8 @@ choice 3     os-004     os-005 marked unhealthy, trial cleared
 ```
 
 The test models the provider's two-boot default. It never mounts a filesystem. Change the maximum to one on paper. The second choice now falls back to `os-004`. That's the path taken when an administrator approves **Try on next boot…** through Epoch. In {file:lilac-os/lisp/epoch-approval.lisp} the `:os-activate` operation supplies `:max-trial-boots 1`. After booting a trial, **Keep this OS…** requests confirmation of that running root.
+
+Look for `Failed persisting OS generation state` in {file:lilac-init/lisp/initrd.lisp}. Early boot can log that warning and still mount the selected root. If the counter didn't reach disk, the next boot can repeat the candidate. Check both the running and selected OS before relying on an automatic fallback.
 
 The [[pid1#budget|service retry count]] in {file:lilac-init/lisp/supervisor.lisp} and the desktop's readiness timer play no part in it.
 

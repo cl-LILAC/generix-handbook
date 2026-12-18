@@ -47,7 +47,7 @@ Compare the desktop pair with the following sample from `lilac-ctl world status`
 Running gen-010  Next login gen-011  Known good gen-010  Trial gen-011  Failures 0
 ```
 
-Cover everything after the first two fields. Which version must contain a bug you're seeing in this session, if the bug came from the installed desktop code? Start with **gen-010**. The new selection hasn't replaced the program you're using. A live edit could also have changed that program since login.
+Assume one managed login for this account. Cover everything after the first two fields. Which version must contain a bug you're seeing in this session, if the bug came from the installed desktop code? Start with **gen-010**. The new selection hasn't replaced the program you're using. A live edit could also have changed that program since login.
 
 Now uncover the rest. **Known good** is the recorded recovery choice. **Trial** identifies the candidate under evaluation. The zero belongs to its failure counter. It says nothing about the number of failed services. A service problem could predate the selection entirely.
 
@@ -85,6 +85,10 @@ Open {file:generix/apps/epoch/views.lisp} and follow `status-row`. The running t
 Where do the records come from? {sym:epoch-refresh} queues a local read. In {file:generix/apps/epoch/model.lisp}, {sym:read-local} normally asks a managed host for `world inventory` and separately asks `gen list` for the other supervisor slots. A slot query can fail without losing the desktop list. Older hosts can fall back to individual status, list and OS queries. When the only provider is a service backend, the rows come from its generation list. A slot named after a desktop can show up there even when the personal ledger is unavailable.
 
 In {file:lilac-os/lisp/world-client.lisp}, `desktop-world-inventory` asks **lilac-hostd** for `:epoch-inventory` and adds details about the installed desktops. Follow that request into {file:lilac-os/lisp/epoch-inventory.lisp}. It asks for the same status as the shorter CLI inquiry. In {file:lilac-os/lisp/hostd.lisp}, `%hostd-world-status` combines the session provider's running desktop with the ledger for the caller's user ID.
+
+**Suppose you have two logins under the same account.** In {file:lilac-os/lisp/hostd-session.lisp}, `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save.
+
+Why can a mistake here compile the wrong files? Follow [[world#handoff|Save World]] into `%world-base`. The desktop has checked for unsaved buffers in this image only. Passing `--base` keeps that choice of parent intact when the host has a different default. Two sessions editing the *same* fork can still have different unsaved buffers.
 
 If you encounter {sym:world-status} in {file:generix/lisp/world-session.lisp}, that's a separate command. In a packaged image it can open Epoch through the old {cmd:open-workbench-world} name and run `world status` as a job. The short output format lives in {file:lilac-os/lisp/world-commands.lisp}. The tiles get their values from structured records, so changing the CLI's English labels won't rename a tile.
 
