@@ -43,7 +43,7 @@ The terminal prints a temporary home. The new window contains a whole second des
 
 Open `examples/paint-meter.lisp` in a text editor first. It adds one menu item. Each time you choose it, it builds two buttons and a few labels in a native window. The [[plugins|next chapter]] walks through the source. A plugin runs as trusted Lisp with your file permissions, even in this temporary profile. Review the file before loading it.
 
-Click next to the prompt inside the practice desktop. Paste this as **one line** and click **Eval**. The input field stops at the first line break.
+Open this chapter in the [[first-steps#handbook|Handbook inside the practice desktop]]. Use **Copy example** below. It replaces the inner clipboard contents. Click the empty Listener field beside `CL-USER>` and press `Ctrl+V`. Check the path in the pasted expression and the closing parentheses before clicking **Eval**. If the field is empty or incomplete, check [[clipboard#paste|which desktop received the copy]]. The field stops at the first line break.
 
 ```lisp
 (generix.plugins:plugin-status (generix.plugins:load-generix-plugin-file (merge-pathnames "examples/paint-meter.lisp" (uiop:getenv-absolute-directory "GENERIX_HANDBOOK_DIR"))))

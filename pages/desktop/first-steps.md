@@ -49,7 +49,7 @@ Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** ta
 
 ## Find an answer inside Generix {#handbook}
 
-In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Open **Contents** if the chapter list is hidden. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading. If you only see the six quick guides, put the `generix-handbook` checkout beside `generix` and choose **Reload**. A packaged desktop can include the edition when it's built.
+In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Open **Contents** if the chapter list is hidden. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading.
 
 Try looking up the same thing three ways.
 
@@ -57,11 +57,21 @@ Try looking up the same thing three ways.
 2. **Who declared this command?** Try **Find** with the same text. Open a declaration to see its documented purpose and source. Choose **Inspect live object** to examine the command in this session. For a directory of everything that shipped, including entries with no matching chapter yet, use **Index**.
 3. **How does it work?** Follow **Read in context** on a declaration, or go back to the search results and choose a passage. **Find** searches across books and depths. **User** shows the task. **Lisp hacker** adds experiments and implementation. **System designer** adds the reasoning behind the boundaries. A link can reveal a deeper section automatically.
 
-Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** puts the original text on the clipboard. Review a form before running it.
+Use `Alt+Left` to go back to your previous position. Try `Alt+Right` to return. A figure opens in Image Viewer. **Copy example** replaces the clipboard contents with the original text. Try [[clipboard#paste|one copy and two pastes]] to see what each window receives. Review a form before running it.
 
 If you're already in Workbench, choose **Docs → Handbook**. It has its own place in the book. **Quick guides** opens the built-in chapters. **Examiner** browses the registries in the running desktop.
 
 Reading the HTML edition? Press `/` to search. Try `open-meta-run` there too. Those keys belong to the published map. The file works offline and has no connection to your desktop.
+
+### If only the quick guides appear {#edition}
+
+The six built-in guides work without a local edition. In the [[inside-generix#query|Listener]], click the empty field beside `CL-USER>`, type `(generix.handbook:handbook-path)` and press Return. A pathname tells you which file the reader found. If it returns `NIL`, check how you started Generix.
+
+- **Explicit directory.** If you launched with `GENERIX_HANDBOOK_DIR`, the reader looks there for `examples/handbook.json`, then `handbook.json`. A checkout can also take `HANDBOOK_DIR` when the first variable is unset. An override limits the search to that directory.
+- **Developer checkout.** With no override, put the `generix-handbook` checkout beside `generix`. Look for `examples/handbook.json` in the Handbook checkout. The reader also checks for an edition staged in Generix.
+- **Packaged desktop.** With no override, the reader looks for `handbook/edition/handbook.json` under the desktop's own root. A sibling checkout won't supply a missing edition here.
+
+Use **Reload** after restoring a file. If the reader found a file but couldn't load it, check its error message. The offline HTML edition stays usable separately.
 
 ## Find an existing window {#find}
 
