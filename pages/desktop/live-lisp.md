@@ -20,6 +20,9 @@ covers:
   - sym:%run-live
   - sym:spawn-worker
   - sym:expire-evaluations
+  - sym:resolve-chrome-fn
+  - sym:theme-paint-bevel
+  - file:generix/tests/test-wave-j2.lisp
   - file:generix/lisp/worker.lisp
   - file:generix/apps/workbench/workbench-eval.lisp
   - file:generix/apps/workbench/workbench.lisp
@@ -96,6 +99,20 @@ Replace the scratch buffer with `examples/late-binding.lisp`. Guess the two days
 ```
 
 The result is `(:MONDAY :TUESDAY)`. The first call holds the original function object. The second looks up the symbol's current function. Redefining a function changes the lookup. It can't go back through the heap and replace every reference to the old object.
+
+### What a button caches {#icon}
+
+Suppose you want to change how a button draws its icon. You find a function called `chrome-function` that looks up drawing functions. You replace it in a test. The icon stays the same. Did the reload fail?
+
+Look at the call in `generix.ui:draw-icon`. It uses {sym:resolve-chrome-fn}, a macro. In the Listener, expand one call without touching the renderer.
+
+```lisp
+(macroexpand-1 '(generix.ui::resolve-chrome-fn :generix.icons "CANVAS-DRAW-ICON"))
+```
+
+Find `LOAD-TIME-VALUE` and `SYMBOL-FUNCTION` in the result. Each compiled call has a cell. Once the lookup succeeds the cell holds the **symbol**. Each draw still asks it for the current **function**. Redefining `canvas-draw-icon` can change an existing button on its next repaint. Editing the macro means recompiling the caller. Editing `chrome-function` won't affect this path at all.
+
+That last mistake once hid a working renderer from its own {file:generix/tests/test-wave-j2.lisp|test}. Follow `call-with-fixtures` there. It temporarily installs an icon painter that draws a tiny square of a known color. Pressing a button should move that square one pixel down and right. The bevel follows a different path through {sym:theme-paint-bevel}. The test restores the original functions before measuring allocations. Run experiments like this in a separate Lisp process. A change to a global function binding affects every thread in the image.
 
 ## System design
 

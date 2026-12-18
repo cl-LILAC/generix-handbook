@@ -23,15 +23,33 @@
     (fmakunbound name)
     (assert (eq :monday (generix.protocol:invoke-command name)))))
 
+(defun desk-verify-chrome ()
+  (flet ((resolve ()
+           (generix.ui::resolve-chrome-fn :generix-handbook "DESK-PRIVATE-ICON")))
+    (let ((name 'desk-private-icon))
+      (assert (not (fboundp name)))
+      (unwind-protect
+           (progn
+             (assert (null (resolve)))
+             (setf (symbol-function name) (lambda () :monday))
+             (let ((saved (resolve)))
+               (setf (symbol-function name) (lambda () :tuesday))
+               (assert (eq :monday (funcall saved)))
+               (assert (eq :tuesday (funcall (resolve))))))
+        (fmakunbound name))
+      (assert (null (resolve))))))
+
 (defun run-desk-lisp-tests ()
   (desk-verify-command)
+  (desk-verify-chrome)
   (let* ((owner (generix.workbench-eval:make-evaluator :sandbox-mode :generix))
          (probe "(list (sb-posix:getpid) (package-name *package*))")
          (late (uiop:read-file-string (at-root "examples/late-binding.lisp")))
          (object "(generix.protocol:find-command 'generix.calendar:open-calendar)")
          (stop "(error \"Handbook practice\")"))
     (let ((chapter (uiop:read-file-string (at-root "pages/desktop/live-lisp.md"))))
-      (dolist (form (list probe late object stop))
+      (dolist (form (list probe late object stop
+                          "(macroexpand-1 '(generix.ui::resolve-chrome-fn :generix.icons \"CANVAS-DRAW-ICON\"))"))
         (assert (search form chapter) () "Missing reviewed form in live-lisp: ~A" form)))
     (flet ((execute (source target)
              (let ((job (generix.workbench-eval:submit-evaluation
