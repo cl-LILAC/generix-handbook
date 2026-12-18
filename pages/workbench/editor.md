@@ -1,0 +1,79 @@
+---
+id: editor
+title: "Which expression did I run?"
+label: "Editor"
+precis: "Edit a scratch buffer, evaluate a form and follow a Lisp call into the running system."
+type: concept
+reader: both
+status: draft
+part: workbench
+order: 20
+covers:
+  - file:generix/apps/workbench/workbench.lisp
+  - file:generix/apps/workbench/workbench-ide.lisp
+  - file:generix/apps/workbench/workbench-jump.lisp
+  - file:generix/lisp/editor.lisp
+  - sym:buffer-form-at-point
+  - sym:workbench-evaluate
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# Which expression did I run?
+
+Put the cursor on `+` in `(* 2 (+ 3 4))`. Will Eval give you 7 or 14? There's a second question hiding here. Does that answer depend on what you've highlighted?
+
+## An experiment in scratch {#point}
+
+1. Press `Ctrl+Shift+P` inside Workbench. Leave the `>` prefix in place, type `New Scratch Buffer` and press Enter on that command. Check for a fresh empty Editor and the **SANDBOX** target. Click **LIVE** to switch it back to **SANDBOX** if needed.
+2. Click in the text area. Look for **INSERT**. If it says **NORMAL**, press `i`. Enter these two lines.
+
+```lisp
+(* 2 (+ 3 4))
+(- 100 1)
+```
+
+3. Click inside the sum, then press `Ctrl+Enter`. Expect **14**. Select only the sum by dragging within that line and repeat. The cursor is still inside the same top-level form. Now click inside the subtraction and evaluate again for **99**.
+
+**EVAL FORM** finds the enclosing top-level expression at point, the cursor position. Selecting a fragment won't fence off other operations in that form. **EVAL BUFFER** (`Ctrl+Shift+Enter`) submits both expressions in order. With unfamiliar code, copy the complete expression you intend to run into fresh scratch and review it there.
+
+Click in the first line in Insert and press `Ctrl+E` then `Ctrl+U`. The line's text disappears. `Ctrl+Y` brings the killed text back. This pair uses an editor register. `Ctrl+V` pastes from the desktop clipboard.
+
+## Moving between styles {#styles}
+
+Press Escape to enter Normal. Try `gg` for the top, `j` to move down a logical line and `0` for the start of that line. With wrapping enabled, compare `k` with the Up arrow. The arrow moves one displayed row. `/100` then Enter searches for the number. Press `i` to resume inserting. Use Escape to dismiss an unfinished search or colon command first.
+
+An ordinary Workbench text view starts in Insert and can retain its mode when you change documents. Look at the badge if letters move the cursor or `:` appears in your text. In Insert, `Ctrl+A` goes to line start and `Alt+F` moves forward a word. `Ctrl+C` and `Ctrl+X` are clipboard commands here. Use `Ctrl+Enter` for evaluation even if you're used to a two-stroke SLIME chord.
+
+You can leave these two expressions in scratch. [[repl|The live object experiment]] starts with an empty buffer of its own. Scratch has no backing file. In this version **avoid** `:w path` in Workbench. Its write handler ignores the argument. It can fail on a scratch buffer or write to the original file on a visiting buffer. Start with an existing disposable file via [[workbench-tools|Open File]] if you want to save with `Ctrl+S`.
+
+## Follow a call and come back {#jump}
+
+In a source checkout, revisit [[workbench#examiner|the Docs command]] and open its source. Click in the name `display-docs` in the command body. Press `Alt+.` and look for the function definition. `Alt+,` returns to the saved line and column of the caller. Try `Ctrl+Shift+O` in Editor for an outline of definitions in this file.
+
+A name written into a buffer doesn't by itself make a definition available to the running image. If the jump misses, check the symbol, package and whether that version is loaded. For text you haven't loaded, try `Ctrl+P` and type `@` followed by part of the name to search the current buffer. Cancel with Escape.
+
+## Under the hood
+
+### What the evaluator receives {#submission}
+
+Start at {sym:workbench-evaluate} in {file:generix/apps/workbench/workbench.lisp}. The Workbench gets the buffer from its retained Editor view. It rescans up to the first 30 lines for a simple `(in-package ` prefix after leading spaces or tabs. This is a text heuristic with a `CL-USER` fallback. Put the declaration on its own line near the top or qualify symbols explicitly.
+
+{sym:buffer-form-at-point} in {file:generix/lisp/editor.lisp} returns source text and the first and last lines. It uses the Lisp reader with reading suppressed and reader evaluation disabled to find boundaries. A large buffer allows a local scan with a full scan on ambiguity. Whitespace can resolve to a nearby form. Click inside the intended expression.
+
+The Workbench submits that text with the current revision. A Guided Tour buffer has its own lesson evaluator. The Workbench still checks one active job slot before submission. If you get **Evaluation in progress**, check the Debugger drawer for a stopped job before submitting again.
+
+Try changing a line while a slow evaluation is under way. `remember-result` logs the completed value to Output but attaches an inline chip only for a matching revision. Undoing an edit restores text, so evaluate the restored form again for a current result. A missing chip says little about whether side effects occurred.
+
+### Where a key went {#keys}
+
+If the desktop passed the key to Workbench, trace the enclosing app before looking up the editor binding. Try `Ctrl+Shift+B` twice with Editor focused. The rail hides and returns. You'll also find that chord attached to the system browser in `ide-handle-code-key` in {file:generix/apps/workbench/workbench-ide.lisp}. The Workbench around method consumes it first. Likewise `Ctrl+Alt+B` toggles the slim rail before the IDE can move backward over an expression.
+
+The view itself handles an active prompt, definition jumps and the IDE hook before many ordinary keys. It leaves Tab for focus traversal. Use `Alt+I` for Lisp indentation. Keys that reach `editor-handle-key` still have to pass selection, clipboard and prefix handling. The shared editor has `Ctrl+C` prefix maps. The host decides whether it uses them through `editor-chords-p`.
+
+## System design
+
+### Three ways to find code
+
+The Examiner follows a **declaration**. For Lisp, `ide-jump-to-definition` asks the image about a **symbol**, tries a definition with a pathname and has a fallback through the editor's source lookup. Other languages need a ready language server for this route. Quick Jump's `@` in {file:generix/apps/workbench/workbench-jump.lisp} searches **buffer text**. A renamed function can therefore appear under its new name in one place and its old name in another.
+
+Follow a single edit through this division of labour. A buffer owns lines, point, undo and revision. The view owns Insert or Normal and any pending chord. The host decides where to save and what to run. To add a motion that should work in both Editor and Notes, check the shared keymaps and both hosts for earlier handlers. To change how a note is saved, start at [[notes|the Notes save method]]. Changing a keymap there would miss menu actions that call the same save method.
