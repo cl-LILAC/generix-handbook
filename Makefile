@@ -53,11 +53,16 @@ system-offline:
 	sbcl --noinform --no-sysinit --no-userinit --script tests/definitions.lisp
 	sbcl --noinform --no-sysinit --no-userinit --script tests/login.lisp
 	sbcl --noinform --no-sysinit --no-userinit --script tests/next-login.lisp
+	sbcl --noinform --no-sysinit --no-userinit --script tests/builder.lisp
 companion-test:
 	LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless \
 	  sbcl --noinform --no-sysinit --no-userinit --script tests/companions.lisp
 	sbcl --noinform --no-sysinit --no-userinit --script tests/shell-state.lisp
-.PHONY: desktop-smoke scenes-test world-test packaged-test check-staged try-desktop try-train try-writers try-routing try-read
+.PHONY: desktop-smoke scenes-test world-test packaged-test check-staged try-desktop try-train try-writers try-routing try-read try-rescue try-jobs
+try-rescue:
+	python3 tests/rescue.py
+try-jobs:
+	python3 tests/jobs.py
 try-read:
 	python3 tests/terminal-read.py
 try-routing:

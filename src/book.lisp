@@ -52,9 +52,9 @@
 (defparameter *reading-routes*
   '(("How do I put a shortcut back?" "first-steps" "bindings" "settings")
     ("Can I change this without restarting?" "live-lisp" "workbench" "repl" "lifetimes")
-    ("Which copy did I change?" "files" "editor" "notes" "notes-mcp")
+    ("Which copy did I change?" "files" "editor" "notes" "notes-mcp" "builder")
     ("Which decisions belong to the server?" "side2" "cl-side2" "two-writers" "terminals" "terminal-read" "attention")
-    ("Where did this command run?" "glish" "shell-state" "command-lines" "lilac-ctl" "generations")
+    ("Where did this command run?" "glish" "shell-state" "jobs" "command-lines" "rescue" "lilac-ctl" "generations")
     ("Who started this desktop?" "pid1" "login" "generations" "world" "next-login")
     ("Which changes survive a reboot?" "epoch" "generations" "services" "recovery")
     ("How did that window get drawn?" "architecture" "ui-toolkit" "compositor" "colophon")

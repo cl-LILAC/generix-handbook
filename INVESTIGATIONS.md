@@ -28,7 +28,21 @@ Two sessions for one account can share a runtime directory. The first Agent Bus 
 
 That protects the existing listener. You can still talk to the wrong one. Choose distinct paths before starting the sessions. [Compare `server_pid` with the Listener](examples/SESSIONS.md#chapter-agent-tools-practice). [Two real clients](tests/status.py) make this check on a private test desktop. The number is a local observation at the time of the request. It can't authenticate the peer or distinguish two windows in one Lisp image.
 
+### A remote terminal number finds a local job
+
+[The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In one view you can see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.
+
+The peer lookup failed. The console recovered the local connection and applied the original number there. A writable connection could send input to that local job. **Detach with `Ctrl+] d` on a bind error.** Check the inventory through the intended host's own control socket before attaching. Even a read-only attach can clear attention flags. [The test](tests/rescue.py) uses read-only mode for this case.
+
+The behavior remains in the reviewed SIDE2 console. I'd stop after an explicit peer selection fails and ask for a fresh choice before attaching. A warning over an already-connected terminal comes too late.
+
 ## What did I save?
+
+### One plan, three different books
+
+The [builder exercise](examples/SYSTEM.md#chapter-builder-capture) runs assembly three times. The plan can stay the same with no book, edition A or edition B in the resulting tree. The builder copies the contents of `handbook/` when it stages its inputs. A spare file from another project travels with the desktop too. [Check the staged files](CONTRIBUTING.md#read-a-preview-in-generix) before packaging.
+
+Now compare two decisions with the **same install flags**. An empty system slot makes the first desktop active and known good. An existing slot can leave yesterday's selection in place. A personal install takes a third path. [Walk through the selection records](examples/SYSTEM.md#chapter-builder-install) before interpreting **Known good** as evidence that a desktop has worked.
 
 ### The layout that followed you home
 
@@ -63,6 +77,8 @@ Try the [text case](examples/DESKTOP.md#chapter-clipboard-line) on paper. Forty 
 ### Wait returned zero twice
 
 [Run the terminal experiment](examples/SESSIONS.md#chapter-terminal-read-gap). The first wait succeeds while the program is still blocked for input. The second succeeds when it's finished. The child reports `result=7`. A wait can succeed because the condition you requested is true.
+
+Try the [same child exit status in glish](examples/WORKBENCH.md#chapter-jobs-wait). The first `wait` returned 7. The second returned 127 because the job was gone. The shell had consumed the result. SIDE2 had answered two questions about session state. A command name and a terminal number can't tell you which question you're asking.
 
 Now look for part 500 in the transcript. You asked for 500 extra lines. You got parts 008–416 and 508–530. On the reviewed SIDE2 server, one capped read of scrollback was followed by the visible screen. We held the screen still and asked for **91** extra rows. The missing interval came back. [The test](tests/terminal-read.py) starts a private daemon. Don't try to reconstruct a moving transcript by assuming fixed offsets.
 

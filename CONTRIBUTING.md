@@ -170,9 +170,14 @@ make try-train
 make try-routing
 make try-writers
 make try-read
+make try-rescue
 ```
 
 [The login trace](examples/login-trace.lisp) substitutes a recorder at the point where the LILAC OS provider would launch a process. The offline checks use lilac-init too. [The mock merge train](examples/try-train.sh) creates and removes a Git repository. [The two SIDE2 experiments](examples/try-writers.py) launch a private daemon with empty fleet information, a fresh state directory and private sockets. Build the sibling `side2d/build/side2d` first or set `SIDE2D` to an absolute path. Neither exercise needs a live terminal.
+
+[The builder check](tests/builder.lisp) in `system-offline` uses GNU `cp`, `sha256sum`, a placeholder executable and disposable input trees. It checks planning, assembly and the slot decision in memory. The packaged reader check above exercises the real compiled image.
+
+[The rescue console](tests/rescue.py) runs in a private Linux terminal. It checks the effect of attaching, detaching, sending a key, changing the grid and trying a missing peer. It uses an isolated SIDE2 with no fleet. Set `SIDE2D` to the unified executable if necessary.
 
 The [terminal experiment](tests/terminal-read.py) starts its own local SIDE2 and runs a child on a private terminal. It blocks the child on input, checks what a successful wait means, then recovers 91 missing rows. The [glish subshell test](tests/shell-state.lisp) looks inside the Lisp process. The [parent selection test](tests/next-login.lisp) parses three save requests against the same sample inventory without starting a build. [The pictures](tests/scenes.lisp) show how to check a proposed parent and cancel.
 
@@ -182,7 +187,10 @@ The [terminal experiment](tests/terminal-read.py) starts its own local SIDE2 and
 make -C ../glish -j1 all
 make -C ../glisp -j1 egl
 make companion-test
+make try-jobs
 ```
+
+[The jobs exercise](tests/jobs.py) uses two private Linux terminals. Build `libglish_spawn.so` beside `glish`. Both come from `make all`.
 
 [The companion check](tests/companions.lisp) compares actual glish pipelines with the chapter and exercises the shader compiler and a software EGL render. Set `GENERIX_GLISH_BIN`, `GLISP_DIR` and `GLISP_EGL_LIB` for nonstandard builds.
 

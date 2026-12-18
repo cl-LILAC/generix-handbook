@@ -73,6 +73,8 @@ Where did that directory come from? The `stage-handbook` target in the {file:gen
 
 Generix ignores `handbook/edition/` in Git. Two trees at the same revision with clean Git status can ship different editions. For a release, start with a clean staging tree, check the intended edition and figures, and review **everything** under `handbook/` before assembly. A spare screenshot can travel even when no page mentions it.
 
+From the Handbook checkout, `make check-staged` compares the tree against `examples/handbook.json` and the images that edition names. Set `GENERIX_DIR` to your Generix checkout. The check reports the spare file and leaves it alone. Resolve any differences before you assemble the desktop.
+
 The {file:lilac-os/Makefile|LILAC OS Makefile} calls the builder for `gen-001` in `build-generix-core`. Its `stage-generation` step copies the assembled tree into the image. When you open Handbook, the lookup rule in {file:generix/apps/handbook/edition.lisp} explains why the packaged reader can miss the edition sitting beside your original checkout.
 
 ### Can the compiler catch the mix-up? {#inputs}

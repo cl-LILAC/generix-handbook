@@ -15,6 +15,8 @@ You can try this with the pictures in the book. At a running desktop you can ask
 
 For a much shorter trip, [change a spare shortcut and put it back](examples/DESKTOP.md#chapter-bindings-move). For a longer one, [build a tiny instrument](examples/BUILD.md#chapter-architecture), count the paints caused by a cancelled click and change it while it runs.
 
+**If Generix won't start**, begin with [the recovery keys and consoles](examples/DESKTOP.md#chapter-escape-hatches). For a job running under SIDE2, [find the terminal from a text login](examples/SESSIONS.md#chapter-rescue). Before you type, check [which host answered](examples/SESSIONS.md#chapter-rescue-host).
+
 ## Seven books
 
 | Open the book | A question to take with you |

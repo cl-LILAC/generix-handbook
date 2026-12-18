@@ -125,4 +125,6 @@ Back in `side2ctl.cpp`, the client checks existing reports before it starts its 
 
 The fixture checks that {cli:side2d ctl send} with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
 
+Compare that result with [[jobs#wait|collecting a status in glish]]. There a second wait can fail because the first one consumed the exit status. Ask which program owns the record and what happens to it when you read it.
+
 For a build runner I'd give each invocation a fresh ID. Have the runner save the exit status and artifact identity under that ID after finishing. Then a reader can distinguish a missing finish record, a completed failure and a successful result from a previous run. A terminal gives you a way to investigate all three.

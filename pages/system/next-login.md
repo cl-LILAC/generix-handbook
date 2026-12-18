@@ -145,4 +145,6 @@ Suppose the terminal picked 010. The client requests a frozen copy for 010. If i
 
 In {file:lilac-os/lisp/world-storage.lisp}, the host also checks a local child's parent digest against the installed parent. The offline exercise stops short of that filesystem check. Even an exact match identifies the starting build. It says nothing about a particular edit in a writable directory.
 
+For a second way to get a correct ID and the wrong contents, [[builder#capture|build three trees from the same plan]]. One reader has no Handbook. The other two disagree about the edition.
+
 If the recorded parent **does** match your intention, check which edits reached disk before the freeze. Compare the editor's path with the reviewed path. At B, {sym:working-root} follows B's own fork, so it won't locate your 009 edit. Look for a later [[world#precedence|journal definition]] too. For the person doing the next build, ask for the parent, child and a check of the changed behavior in that child. Each answers a different question.

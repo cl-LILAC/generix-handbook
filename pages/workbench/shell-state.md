@@ -102,6 +102,8 @@ Before writing a relative filename, check `/usr/bin/pwd` in the new tab. The emu
 
 Suppose you add a **Preview lamp** button beside **+ GLISH**. Opening a new tab in the right directory would still lose the lamp setting. Pass the color explicitly to the job or ask the user to launch it from the shell that exported the value. If a Lisp experiment needs fresh definitions, give it a fresh process. A matching path tells you where a program can look for files. It says little about which values it can see.
 
+Try this distinction with a running program in [[jobs#second|two tabs with one stopped job]]. The second shell can start in the right directory without knowing that the job exists.
+
 ### Put the first tab back {#undo}
 
 In the original tab, remove the property, remove the shell variable with {glish:unset} and return to the previous directory. Use `cd -` only if you made no other directory changes after the trial.

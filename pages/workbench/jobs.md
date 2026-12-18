@@ -94,6 +94,8 @@ Look at the stock prompt. It should show `[1]`. Ask `jobs -l` before deciding wh
 
 ### Ask the shell that owns the table {#table}
 
+To repeat the exercise without a desktop, run `make try-jobs` from the Handbook checkout. Point `GENERIX_GLISH_BIN` at the built `glish` executable beside `libglish_spawn.so`. The test uses two private Linux terminals and checks which process group is in front. It can catch a shell mistake. It can't tell you whether Workbench intercepted a key.
+
 Enter this at A's ordinary glish prompt, including the comma.
 
 ```glish
