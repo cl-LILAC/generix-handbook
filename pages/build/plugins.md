@@ -9,6 +9,7 @@ status: draft
 part: hacking
 order: 20
 covers:
+  - cmd:reload-plugins
   - sym:define-generix-plugin
   - sym:load-generix-plugin-file
   - sym:unload-generix-plugin
@@ -102,7 +103,7 @@ When reloading an existing source, the loader deactivates the old contributions 
 
 ### What comes back at login? {#discovery}
 
-A manually loaded file can come back during {cmd:reload-generix}. With no explicit search paths, {sym:reload-generix-plugins} combines discovered files with the recorded paths of loaded plugins. That includes a file you loaded once from the Handbook checkout. Unload it before that reload if you want the experiment to end.
+The narrower {cmd:reload-plugins} command runs the external plugin loader. Use it only after checking the source files it can load. A manually loaded file can also come back during {cmd:reload-generix}. With no explicit search paths, {sym:reload-generix-plugins} combines discovered files with the recorded paths of loaded plugins. That includes a file you loaded once from the Handbook checkout. Unload it before that reload if you want the experiment to end.
 
 A normal new desktop session discovers trusted files using {setting:plugin-search-paths}. Inspect the actual value before putting anything there. A default search directory is `~/.config/generix/plugins/`. {sym:discover-generix-plugins} looks for Lisp files at the top level and `plugin.lisp` one directory down. An ASDF system definition takes precedence over those files in its directory. Unloading a discovered plugin leaves its source in place, so a later discovery can install it again.
 

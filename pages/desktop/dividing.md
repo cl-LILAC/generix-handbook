@@ -9,6 +9,13 @@ status: draft
 part: desktop
 order: 52
 covers:
+  - cmd:move-window-up
+  - cmd:move-window-down
+  - key:move-window-up
+  - key:move-window-down
+  - cmd:promote-master
+  - key:promote-master
+  - sym:engine-promote-to-master
   - cmd:bsp-resize-split-grow
   - cmd:bsp-resize-split-shrink
   - cmd:bsp-equalize
@@ -58,6 +65,12 @@ To restore the arrangement, hold Super and left-drag the Listener onto the Inspe
 
 To give C the larger right-hand slot, use {key:bsp-flip-parent-split}. Press it twice with C focused. The 60 percent share stays upstairs. If the entire stack travels across the display, you've flipped the root with {key:bsp-flip-split} or focused A.
 
+## Take the shortest route {#promote}
+
+Restore A left, B above C, with C focused. You want the Listener on the left for a minute. This time press {key:promote-master}. The Listener takes the tall slot. Pressing it again leaves the Listener there. **Promote** always asks for first place. To undo it, focus Settings in the lower right and promote that window. Focus the Listener again.
+
+For a shorter trip upstairs, {key:move-window-up} exchanges C with B. Use {key:move-window-down} to get back. Why does that pair reverse cleanly in this arrangement when left and right didn't? Both times there's only one neighbor across the horizontal edge of the smaller window.
+
 ## Under the hood
 
 ### Measure the cut {#measure}
@@ -79,6 +92,8 @@ The example workspace returns `(812 480 320)`. Compare your numbers to **Active 
 {setting:window-gap} defaults to 12. Lithograph raises gaps from 1 through 9 to 10. Small work areas can cap the gap. {sym:partition-bsp} rounds the first share and gives the remainder to the second, with a minimum size for each. {sym:engine-bsp-resize-split} clamps the ratio to 0.15 through 0.85. Once you hit a limit, counting keystrokes backwards can overshoot.
 
 ### Choose a neighbor {#neighbor}
+
+The commands {cmd:move-window-up} and {cmd:move-window-down} ask about neighbors. {cmd:promote-master} asks about order. In BSP, {sym:engine-promote-to-master} exchanges the target with the first leaf on its output. Try predicting where that leaf will be after a rotation before calling it the “left” slot.
 
 Open {sym:engine-bsp-move-window}. The engine considers tiles whose centers lie in the requested direction. It prefers a facing edge with positive overlap. Among those candidates the smaller gap wins, then the wider overlap. If no candidate overlaps, a diagonal neighbor can win on distance.
 

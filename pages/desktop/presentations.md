@@ -9,6 +9,7 @@ status: draft
 part: desktop
 order: 40
 covers:
+  - presentation:presentation-object
   - cmd:toggle-xray-mode
   - cmd:toggle-hover-peek
   - setting:hover-peek-mode
@@ -108,7 +109,7 @@ The printed value contains two elements. The history row offers one button. When
 
 ### What makes a command applicable? {#applicable}
 
-The command descriptor has type `DESKTOP-COMMAND`. The argument that the command expects has type `FS-ENTRY`. To ask which commands accept Lisp source files, start with the **file's** presentation type. Try this as one expression.
+At the root of the type tree is {presentation:presentation-object}. A command willing to accept anything there can be offered much more widely than a file operation. The command descriptor has type `DESKTOP-COMMAND`. The argument that the command expects has type `FS-ENTRY`. To ask which commands accept Lisp source files, start with the **file's** presentation type. Try this as one expression.
 
 ```lisp
 (find 'generix.file-browser:splice-pathname (find-commands-for-type 'generix.file-browser:fs-lisp-file) :key #'command-name)

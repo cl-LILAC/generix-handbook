@@ -9,6 +9,7 @@ status: draft
 part: system
 order: 30
 covers:
+  - presentation:service-log-line
   - mode:logs
   - app:service-manager
   - sym:svc-app-open-workbench-logs
@@ -59,6 +60,8 @@ Selecting a row opens its record in the Inspector. The extra data on our sample 
 ## Under the hood
 
 ### Two paths from one window {#stores}
+
+A {presentation:service-log-line} shows a level, a subsystem and a message. Try covering the message with your hand. Would the subsystem alone tell you which service produced the line? Now uncover it and look for the service name inside an error about a dependency. That can be a message **about** the service from an entirely different writer.
 
 Follow {sym:svc-read-logs} in {file:generix/apps/service-manager/backends.lisp}. The systemd implementation consults the journal. The LILAC implementation requests up to 80 recent records from the supervisor and looks for the service name in the subsystem or message. **If none match, it can show the whole batch.** A line beneath a service's name can concern an unrelated program. The supervisor keeps a bounded in-memory ring, by default 1,024 records, in {file:lilac-init/lisp/log.lisp}.
 

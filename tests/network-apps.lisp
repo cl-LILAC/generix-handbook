@@ -7,6 +7,13 @@
     (assert (search (format nil "~%```lisp~%~A~%```~%" line) body))))
 
 (defun check-network-stories ()
+  (check-network-listing "hacker-news"
+    "(generix.hacker-news:hn-fetch-user (make-instance 'generix.hacker-news:mock-hn-backend) \"lisper\")")
+  (let ((user (generix.hacker-news:hn-fetch-user
+               (make-instance 'generix.hacker-news:mock-hn-backend) "lisper")))
+    (multiple-value-bind (kind label) (generix.protocol:present-object user)
+      (assert (eq kind 'generix.hacker-news:hn-user))
+      (assert (equal "lisper (14820 karma)" label))))
   (let ((generix.hacker-news:*hn-mute-domains* '("quiet"))
         (generix.hacker-news:*hn-boost-predicates*
           (list (cons "LONG" (lambda (s) (> (generix.hacker-news:story-descendants s) 5)))
@@ -85,6 +92,11 @@
     (assert (= 360 (length seen)))))
 
 (defun check-network-render ()
+  (check-network-listing "diffusion-studio"
+    "(generix.diffusion-studio:diffusion-append-lora \"bridge <lora:ink:0.4>\" \"ink\" :weight 0.9)")
+  (dolist (name '("ink" "Ink"))
+    (let ((prompt "bridge <lora:ink:0.4>"))
+      (assert (equal prompt (generix.diffusion-studio:diffusion-append-lora prompt name :weight 0.9)))))
   (check-network-listing "diffusion-studio"
     "(generix.diffusion-studio:diffusion-append-snippet \"a footbridge at midnight\" \"night\")")
   (assert (equal "a footbridge at midnight"

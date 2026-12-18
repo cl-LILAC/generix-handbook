@@ -9,6 +9,10 @@ status: draft
 part: desktop
 order: 55
 covers:
+  - cmd:toggle-window-titlebars
+  - cmd:cycle-layout-mode
+  - cmd:open-window-menu
+  - cmd:raise-window
   - setting:auto-float-dialogs
   - setting:default-layout
   - setting:focus-policy
@@ -47,7 +51,7 @@ An answer of `(:DEV :BSP :BSP T :CLICK-TO-FOCUS)` means the current Activity is 
 
 Read **Active windows** below the result. Look for **FLOAT** on the dialog's own row. A window can float in BSP. A picker drawn inside the editor's own content has no separate row for Generix to arrange. If the editor lives on another Activity, remember that opening the Listener can take you back to the Listener's Activity.
 
-Try this with the Listener in an ordinary BSP tile. Press Escape to leave its input field. Use {key:switch-layout-mode :toggle-monocle} to switch to tabbed layout, then submit the probe again. Look for `:TABBED` in the second position and the old value in the third. Leave the field and repeat the shortcut to return to BSP. [[windows#split|Changing a split]] explains why a round trip through floating layout can disturb an arrangement.
+Try this with the Listener in an ordinary BSP tile. Press Escape to leave its input field. Use {key:switch-layout-mode :toggle-monocle} to switch to tabbed layout, then submit the probe again. Look for `:TABBED` in the second position and the old value in the third. Leave the field and repeat the shortcut to return to BSP. The separate {cmd:cycle-layout-mode} command advances from BSP to tabbed to floating and back to BSP. [[windows#split|Changing a split]] explains why a round trip through floating layout can disturb an arrangement.
 
 ## Move focus without moving the dialog {#focus}
 
@@ -64,6 +68,8 @@ For the dialog already on screen, {key:toggle-floating} on the focused window ch
 ## Check the frame {#frame}
 
 Leave the Settings window in view. Toggle **Enabled** at {setting:show-window-titlebars}. This one should affect existing frames immediately. Restore the starting value with the same control. In Workbench, `Ctrl+7` → **Theme** → **Window Titlebars** offers **Show** and **Hide** for the same setting. After a change there, look for `:WORKBENCH` as the writer in Settings.
+
+The command {cmd:toggle-window-titlebars} flips that same setting. Losing the frame can cost you an easy route to {cmd:open-window-menu}. With the menu open, Escape dismisses it. If your goal was to uncover a buried window, check the window list first. A floating window has a stacking order. {cmd:raise-window} changes that order. [[ownership#routes|Revealing a window]] also handles the case where you are on the wrong Activity.
 
 Which title survived? An application can draw its own header and Open button. Generix can remove the frame it draws around a client. A shaded window deliberately keeps its strip. If a window has rolled up to that strip, {key:toggle-shade-window} on the focused window opens it again.
 

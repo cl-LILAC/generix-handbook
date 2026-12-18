@@ -9,6 +9,7 @@ status: draft
 part: workbench
 order: 70
 covers:
+  - cmd:cycle-backdrop-shader
   - mode:shaders
   - cmd:open-shader-playground
   - cmd:set-backdrop-shader
@@ -78,7 +79,7 @@ Trace {sym:shader-playground-compile} in {file:generix/apps/workbench/workbench-
 
 The Playground calls {cmd:set-backdrop-shader} with the registered name. The command writes {setting:backdrop-shader}. In {file:generix/lisp/session-chrome.lisp}, `%sync-backdrop` looks that name up again and builds the desktop draw using the active theme. The slider list and preview clock stay in Workbench. If the desktop already uses that name, recompiling it can change the live background without another click on Apply.
 
-**CLEAR** selects the classic canvas. To restore a different previous backdrop, select its original program and apply it again. To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:generix/lisp/shader-library.lisp}.
+The unbound {cmd:cycle-backdrop-shader} command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To restore a different previous backdrop, select its original program and apply it again. To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:generix/lisp/shader-library.lisp}.
 
 ### Where would you add a new operator?
 

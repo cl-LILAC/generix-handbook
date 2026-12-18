@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 40
 covers:
+  - presentation:calc-button
+  - sym:define-calc-button
   - cmd:open-workbench-shell
   - cmd:splice-calc-entry
   - presentation:calc-entry
@@ -87,7 +89,9 @@ Follow `operate` in the application. It calls `operand-stack` to try a pending o
 
 Type `(- 7 -3)` and `(-7 - 3)` separately in ordinary mode. The first gives 10. The second gives −10. {sym:expression-form} gives special treatment to a spaced leading plus or minus followed by numeric Lisp arguments. In the second example the infix parser treats the first minus as part of the calculation inside the parentheses.
 
-{sym:calc-eval} disables evaluation by the Lisp reader, then deliberately evaluates a form. A numeric result check happens after evaluation. **Define key** uses that same route to install a function in the running image. Even a rejected result can have changed something outside the calculator. The stack recovery above has no way to undo that.
+{sym:calc-eval} disables evaluation by the Lisp reader, then deliberately evaluates a form. A numeric result check happens after evaluation. **Define key** uses that same route to install a function in the running image. Look at the label of a {presentation:calc-button}. It gives a name and an argument count. {sym:define-calc-button} puts the live function behind the label. Installing another key with the same name replaces it even if the capitalization differs. An old tape row keeps its computed value. Repeating the formula with the replacement function can produce a different one.
+
+Even a rejected result can have changed something outside the calculator. The stack recovery above has no way to undo that.
 
 A tool that accepts formulas from an untrusted document would need a restricted arithmetic language and limits on expensive calculations. Put that decision at the input boundary. Changing the precision of the screen or adding a confirmation to one button would leave other callers of the evaluator unchanged.
 

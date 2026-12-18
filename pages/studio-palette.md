@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 60
 covers:
+  - presentation:gbc-vram-tile
+  - presentation:gbc-palette
   - sym:gbc-studio-open-palette-in-pal
   - sym:chroma-load-palette-into-editor
   - sym:chroma-workbench-eval-and-patch
@@ -55,6 +57,8 @@ Double-click a slime. Studio opens **MAKE** → **SPR** with its tile and palett
 ## Under the hood
 
 ### Read one pixel
+
+The two things you can inspect answer different questions. A {presentation:gbc-vram-tile} carries a bank, an index and an address. A {presentation:gbc-palette} tells you which set of four colors to read and whether it's for the background or for sprites. A color index without that second choice can't tell you the color on screen.
 
 The first two rows of tile 2 in `ArenaTiles` look like this.
 

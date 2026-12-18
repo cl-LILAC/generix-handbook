@@ -9,6 +9,9 @@ status: draft
 part: desktop
 order: 25
 covers:
+  - cmd:reorder-bar-widget
+  - cmd:toggle-bar-widget
+  - presentation:bar-widget
   - protocol:panel-instrument-protocol
   - app:bar-customizer
   - cmd:open-bar-customizer
@@ -80,6 +83,10 @@ In the Listener, submit these two forms separately. Both read the current deskto
 The first gives the requested order. The second gives the IDs that actually resolved for this bar. A stock request starts with `:MENU-BUTTON :WORKBENCH :APPS-DRAWER :ACTIVITIES` and ends with `:LEGACY-ITEMS`. At that marker {sym:resolve-items} expands the enabled instruments and widget trees from {file:generix/lisp/front-panel.lisp}. For instance, the older `:CLOCK-DISPLAY` leads to the shared widget `:CLOCK`. Missing definitions and widgets restricted to the other bar can drop out.
 
 Notice how **Hook Breaker** comes before **Apps Drawer** in the picture even though the lamp is farther right on the panel. {sym:customizer-zone-rows} lists the remaining legacy group first. Its arrows rearrange that group through {sym:move-bar-item} and {setting:bar-layout}. Explicit placements go through {cmd:move-bar-widget} and {setting:front-panel-widgets} or {setting:top-bar-widgets}. After moving Apps back, compare the two forms again. {sym:save-order} can spell out previously implicit IDs and keep the expansion marker for future additions. The screen can look identical while the stored order has changed.
+
+To predict an exact position, trace one **Right** click in {file:generix/lisp/bar-widgets.lisp}. The relative move finds the widget's index and passes the next number to {cmd:reorder-bar-widget}. That command removes the ID, counts from zero and inserts it at the requested position, clamping at the ends. {cmd:toggle-bar-widget} removes or appends it. Removing and restoring an item in the middle loses its old position.
+
+There's a small trap for a Lisp extension here. A {presentation:bar-widget} is a live object. These commands expect a bar and a **widget ID**. Use the identifiers in the second result above when tracing the operation. The visible text can be a clock or the title of a song and change on the next frame.
 
 ### Read a fault without resetting it {#fault}
 

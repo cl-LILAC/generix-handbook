@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 50
 covers:
+  - presentation:now-playing-widget
+  - sym:lispamp-now-playing-snapshot
   - presentation:audio-source
   - cmd:media-prev
   - cmd:media-next
@@ -86,6 +88,8 @@ Automatic targeting can look for a browser stream. For a non-browser MPRIS playe
 ### Which player gets a media key?
 
 With the stock LispAmp handler, {cmd:media-play-pause} toggles playback and {cmd:media-pause} requests a pause. In the demo, {cmd:media-stop} also rewinds, while {cmd:media-next} and {cmd:media-prev} move between tracks. Follow `active-deck` in the deck source. It takes the first open deck in the session's native window list. Keyboard focus doesn't enter that search. The deck's current {presentation:audio-source} determines which backend receives the action. If you have two decks open, use the controls in the one showing the right title.
+
+Try explaining how a song title reaches the Front Panel. In the stock setup, a {presentation:now-playing-widget} can call {sym:lispamp-now-playing-snapshot}. The deck supplies the title, artist, playing flag and a copy of its level readings. Making this snapshot sends no request to the music player. The widget can show you the last sample while the deck waits for the next one.
 
 The controls have their own timing problem. {sym:request-deck} serializes real player jobs and keeps only the latest unsent volume or seek value of each kind. When a request completes, `publish-reply` checks whether its backend still owns the display. Switching sources clears pending actions, but an operation already sent can still affect the previous player. If you're leaving one track for another, pause the first and verify its state before switching.
 

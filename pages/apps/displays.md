@@ -9,6 +9,9 @@ status: draft
 part: apps
 order: 20
 covers:
+  - cmd:focus-next-output
+  - cmd:move-window-to-next-output
+  - presentation:desktop-output
   - presentation:display-profile
   - presentation:display-output
   - app:display-arranger
@@ -41,6 +44,12 @@ Open {key:open-meta-run}, type `>open-display-arranger` and press Return. Use on
 4. Press **RESET**. The diagram returns to the layout in force. Nothing in this experiment requires **APPLY**.
 
 **SET PRIMARY** chooses the main output. **FRONT PANEL HERE** lets you place the panel separately. **DISABLE** removes an output from use and can rearrange its neighbors. The Arranger won't let you disable the last enabled output.
+
+## Send the work across, or go there yourself? {#focus}
+
+You can work on another monitor without rearranging the displays. Imagine the editor on screen A and a shell on B. With the editor focused, {cmd:focus-next-output} selects the next output and looks for an active window there. If B is empty, it clears keyboard focus and makes B the destination for new windows. The editor stays on A.
+
+Now start from A again. {cmd:move-window-to-next-output} takes the window, looks for the next output relative to **that window**, moves it and requests focus there. A display profile has no reason to change in either case. The {presentation:display-output} you'll meet below is a specialization of {presentation:desktop-output}. It describes a display. The second command needs a window to move.
 
 ## Decide what survives {#confirm}
 

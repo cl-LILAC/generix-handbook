@@ -9,6 +9,9 @@ status: draft
 part: system
 order: 20
 covers:
+  - presentation:managed-service
+  - presentation:service-fault-record
+  - presentation:system-generation
   - app:service-manager
   - cmd:open-service-manager
   - sym:open-generations
@@ -66,6 +69,12 @@ With **Mock** still selected, click **Mark Failed**. The summary reads **No pend
 Now return to the Listener and evaluate the same line again. It supplies a fresh sample backend even if the window is already open. Check **Mock**, return to fault 1 and choose **Retry Service**. Check **All** and select **syncthing**. This time the sample has given it a PID and moved it to running. The sample never launched a synchronizer or moved any files. Close the focused sample window with {key:close-window}.
 
 ## Under the hood
+
+### Which object disappeared? {#records}
+
+Compare the presentation methods in {file:generix/apps/service-manager/protocol.lisp}. A {presentation:managed-service} has a name, a state and sometimes a process ID. A {presentation:service-fault-record} names an incident, the affected service and the condition. A {presentation:system-generation} names a slot, a generation ID and a status.
+
+All three labels can mention the same service. Only the fault row identifies the question you answered with **Mark Failed**. Removing that row leaves the service's state legible. Switching the version in a slot would require yet another operation. That distinction is why the next two tests ask you to check different views.
 
 ### What changed between attempts? {#backend}
 

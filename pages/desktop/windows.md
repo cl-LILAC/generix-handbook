@@ -9,6 +9,10 @@ status: draft
 part: desktop
 order: 50
 covers:
+  - presentation:desktop-activity
+  - presentation:desktop-window
+  - cmd:move-window-to-activity
+  - cmd:rename-current-activity
   - cmd:switch-activity
   - cmd:move-focused-to-activity
   - cmd:focus-next-window
@@ -46,6 +50,8 @@ Try this in a fresh Generix session with two empty Activities, one landscape out
 Press {key:open-inspector} again. **You go to WEB.** This command remembers its live Inspector, switches to the Activity containing it and focuses it. Press {key:open-listener} and you go back to DEV. These two commands give you a quick way to travel between the tools. Other launchers can create a fresh window on every invocation.
 
 To undo the move, return to the Inspector, verify that it's focused and press {key:move-focused-to-activity 1}. If your keyboard shows a shifted symbol in that shortcut, use the number-row key for position one. Return to DEV with {key:switch-activity 1}. You should see both rows again.
+
+**Give the Activity a name you recognize.** In the practice desktop, right-click its button on the Front Panel. Type a new name for this workspace and press Return. Generix converts it to upper case. If you see **Name already in use**, try a different name. Escape cancels the edit before you commit it. {cmd:rename-current-activity} opens the same editing control for the current Activity. Use the button's position to find it after a rename. Your windows stay together.
 
 ## Change one split {#split}
 
@@ -86,6 +92,8 @@ You get window presentations for this Activity. Now request a small report acros
 This input accepts one line. The form finds the first exact title match. Read the `=>` line below the history. Look for a result beginning `("Object Inspector" :WEB :NATIVE`. The final value is false. The Listener has focus because you're typing in it. Compare the Activity and output columns with the result after you send the Inspector back to DEV. The Activity changes. On this one-display setup the output ID stays the same.
 
 The word *active* has two uses here. {sym:engine-list-all-active-surfaces} returns occupied entries across Activities. {sym:engine-list-active-surfaces} filters those entries by current Activity. Even the shorter list can include several tabs with identical geometry. Counting rectangles drawn on screen answers a third question.
+
+An item in the surface list presents as a {presentation:desktop-window}. An Activity descriptor presents as a {presentation:desktop-activity}. The command {cmd:move-window-to-activity} takes one of each. The numbered shortcut you used above saves you from naming both. It takes the window that has focus and uses a position to find the destination.
 
 ### Predict the third tile {#third}
 

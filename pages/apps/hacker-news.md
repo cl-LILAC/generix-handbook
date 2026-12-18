@@ -9,6 +9,8 @@ status: draft
 part: apps
 order: 60
 covers:
+  - presentation:hn-user
+  - sym:hn-fetch-user
   - protocol:hn-backend-protocol
   - app:hacker-news
   - cmd:open-hacker-news
@@ -71,6 +73,16 @@ Open the Listener with {key:open-listener}. Paste this single line and click **E
 ```
 
 Read the `=>` line for `("first" "last")`. Raise the threshold to 10 and only `"last"` remains. {sym:hn-apply-filters} drops muted stories before testing boosts. A mute pattern matches a substring of the domain or the full URL, ignoring case. Keep these predicates cheap. They run when the desktop rebuilds the list, and an error inside a predicate can look like a missed match.
+
+### Is a byline a profile? {#profile}
+
+A story already contains its author's name. To see what a profile adds, ask the local sample provider for one. This form constructs its own mock and sends no request.
+
+```lisp
+(generix.hacker-news:hn-fetch-user (make-instance 'generix.hacker-news:mock-hn-backend) "lisper")
+```
+
+Look for `lisper (14820 karma)`. The answer is a {presentation:hn-user}. Inspect it for the creation time and About text. If you were adding profiles to a story list, calling {sym:hn-fetch-user} for every visible byline could turn one page of stories into a page of extra requests. Fetch the selected profile once and check the author again before displaying a late reply.
 
 ### What does +3 count?
 

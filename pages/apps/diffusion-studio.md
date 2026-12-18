@@ -9,6 +9,9 @@ status: draft
 part: apps
 order: 90
 covers:
+  - presentation:lora-spec
+  - sym:diffusion-append-lora
+  - sym:diff-app-apply-lora
   - sym:diff-app-set-source-image
   - cmd:send-generix-image-to-diffusion
   - cmd:send-screenshot-to-diffusion
@@ -91,6 +94,16 @@ Try a second local experiment with the text that goes into a prompt.
 ```
 
 The prompt stays unchanged. {sym:diffusion-append-snippet} finds the letters of “night” inside “midnight” and suppresses the addition. A style button that appears to do nothing may have met this substring rule before the backend saw any text.
+
+### Did the weight change? {#weight}
+
+A LoRA is an adapter a model can use to change how it renders a prompt. A {presentation:lora-spec} describes the name, weight and text to insert. Before paying for two jobs, try changing the weight in a string.
+
+```lisp
+(generix.diffusion-studio:diffusion-append-lora "bridge <lora:ink:0.4>" "ink" :weight 0.9)
+```
+
+The old `0.4` survives. In this build {sym:diffusion-append-lora} checks for the name with a colon after it, ignoring case. On a match it keeps the existing text. {sym:diff-app-apply-lora} can still report insertion in the footer. Edit the number in the field and verify the submitted prompt before comparing weights. Whether the chosen renderer even interprets the tag is a separate question.
 
 ## System design
 
