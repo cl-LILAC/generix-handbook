@@ -1,0 +1,101 @@
+---
+id: agent-tools
+title: "Which desktop can the agent reach?"
+label: "MCP tools"
+precis: "Trace a call to a particular buffer, then build a temporary read-only tool."
+type: task
+reader: both
+status: draft
+part: agents
+order: 65
+covers:
+  - cmd:open-workbench-settings
+  - mcp:wb_status
+  - mcp:wb_list_buffers
+  - mcp:wb_read_buffer
+  - mcp:wb_edit_buffer
+  - mcp:wb_eval_lisp
+  - mcp:wb_read_terminal
+  - mcp:wb_send_to_shell
+  - mcp:sys_screenshot
+  - mcp:gbc_status
+  - sym:register-workbench-mcp-tool
+  - file:generix/lisp/session.lisp
+  - file:generix/scripts/generix-mcp
+  - file:generix/scripts/generix-workbench-mcp
+  - file:generix/scripts/generix-gbc-mcp
+  - file:generix/apps/agent-bus/bus.lisp
+  - file:generix/apps/workbench/workbench-settings.lisp
+  - file:generix/apps/workbench/workbench-mcp.lisp
+  - file:generix/apps/gbc-studio/mcp-server.lisp
+verified: "2026-12-18 generix@bb92f7f"
+---
+
+# Which desktop can the agent reach?
+
+The [[agents-at-your-desk#receipt|Lamp packet]] described one failure. Tomorrow you'd like the agent to check the result again. With the Model Context Protocol (MCP) the agent can ask a server for a fresh observation. The question changes from "What did I send?" to "Which operations can this client request, and on what?"
+
+## Find the right connection {#route}
+
+Imagine the agent lists Workbench tools but says it can't see your open test. Before restarting anything, establish which launcher the harness runs. These three can all use local sockets under `$XDG_RUNTIME_DIR/generix/` and have different behaviour when a window is missing.
+
+- {file:generix/scripts/generix-mcp} forwards requests to `generix-mcp.sock` for system and [[agent-bus|Agent Bus]] operations. {mcp:sys_screenshot} can capture the actual desktop and return an image. That can include other windows and notifications.
+- {file:generix/scripts/generix-workbench-mcp} looks for `workbench-mcp.sock`. Its default auto mode can supply a built-in tool list when the live server fails to answer. A successful listing is weak evidence. Ask for {mcp:wb_status} to check a real Workbench.
+- {file:generix/scripts/generix-gbc-mcp} can use `gbc-mcp.sock` or start a separate headless emulator in auto mode. If you need the running CHROMA Studio, use `--mode attach` and check `studio_attached`, `socket_path` and `mcp_transport` in {mcp:gbc_status} before changing anything.
+
+## Ask for one read {#read}
+
+For a trusted client on a practice desktop, open Workbench and a disposable file called `lamp.txt`. Put `expected 2` and `actual 1` on separate lines. Leave the second line unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
+
+> Use only the Generix Workbench tools. Check status and list the open buffers. If there's exactly one lamp.txt, read only lines 1 and 2 of it by full path. Report the path, modified flag and counts. Stop on any ambiguity. Leave the buffer and disk alone.
+
+Expect {mcp:wb_list_buffers} to mark the buffer modified and {mcp:wb_read_buffer} to include the unsaved count. Check it against the editor. Undo the practice edits or discard the disposable buffer. A request like this limits the **task**. The same server may accept tools that change the desktop.
+
+## Under the hood
+
+### Give Lamp a small interface {#fixture}
+
+How much could a tool tell the agent without showing any buffer? Try a private registration in a scratch Workbench Editor buffer. Select **LIVE** and evaluate this one form with `Ctrl+Enter`. Restore your usual target afterwards. The two internal variables make this a test inside the current Lisp thread. No socket, agent or tool installation is needed.
+
+```lisp
+(let ((generix.workbench::*workbench-mcp-server* nil)
+      (generix.workbench::*%wb-extra-mcp-tools* nil)
+      (count 1))
+  (generix.workbench:register-workbench-mcp-tool
+   "wb_lamp_test" "Return the Lamp count." nil
+   (lambda (app args)
+     (declare (ignore app args))
+     (let ((result (make-hash-table :test 'equal)))
+       (setf (gethash "actual" result) count)
+       result)))
+  (generix.workbench:handle-workbench-mcp-json-line
+   "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"wb_lamp_test\"}}"))
+```
+
+Look for request ID 7, `isError` false and `actual` equal to 1 inside `structuredContent`. You'll see the same count encoded again for text clients. Change the binding to 2 and evaluate again. Then change only the **request's** tool name to `wb_lamp_typo`. Expect JSON-RPC error `-32602`. No handler ran on that last call.
+
+In {file:generix/apps/workbench/workbench-mcp.lisp}, {sym:register-workbench-mcp-tool} installs a description and a function. The handler receives an app, which can be absent, and a hash table of arguments. Here the function closes over the count. The response carries only the result. The temporary registration ends when the `let` unwinds. Keep those bindings. Global registration would expose a new handler to callers of this Workbench service. Use a fresh name because built-ins take precedence at dispatch.
+
+### Follow the real call {#dispatch}
+
+The synchronous exercise starts after transport. In the live path a socket worker reads a line. `%wb-call-in-context` serialises dispatch with a lock and can send the work through a running session's compositor mailbox. Keep handlers short. Even a read that takes seconds can hold up the desktop.
+
+`%require-mcp-workbench` looks for an explicit app, a configured override, the server's associated app, the session Workbench and finally an entry in the live table. Keyboard focus alone doesn't pick the destination. `%wb-find-buffer` accepts an exact buffer name before trying a path, case-insensitive name or file name. With no name it can fall back to the first document. That's why the request checks identity before reading.
+
+{mcp:wb_edit_buffer} changes an editor buffer immediately, either in full or by a one-based inclusive line range. Saving is a separate option. The request has no expected revision. If somebody else is editing, check the text again and review the result before saving. A series of tool calls holds no lock across the whole conversation.
+
+The same distinction matters for input. {mcp:wb_read_terminal} reads a Workbench terminal view. {mcp:wb_send_to_shell} can enter a mode to get a view and **appends Return by default**. The default kind is the Lisp shell. Use `"kind":"terminal"` for the other terminal and `"newline":false` to suppress the added Return. Embedded line breaks still matter. Neither kind addresses a [[terminals|SIDE2 session]] by number.
+
+## System design
+
+### Diagnose a missing server {#failure}
+
+1. If status reports `no_workbench`, the tool ran far enough to look for an app. Open Workbench and repeat the read. A JSON-RPC success envelope can carry a tool result with `isError` true.
+2. If the launcher reports the server isn't running, compare `GENERIX_WORKBENCH_MCP_SOCKET` and the runtime directory in both processes. Check **glish & Logs** under {cmd:open-workbench-settings}. The **Workbench MCP Server** row has **START** and **STOP**. Use START only when ready to expose the service. It replaces an existing server and associates this app. The callback in {file:generix/apps/workbench/workbench-settings.lisp} ignores startup errors, so confirm with a fresh status call.
+3. If a write timed out, inspect the destination before any retry. In the auto launcher, `query_live_socket` can return the same empty result for a missing socket and for a timeout after a successful send. The generic error message cannot settle which happened.
+
+Look at session startup and teardown in {file:generix/lisp/session.lisp}. A normal interactive session attempts to start the Workbench service even before you open the window. Session destruction stops it. Closing the editor and stopping the server are different operations. The system bus has its own lifecycle in {file:generix/apps/agent-bus/bus.lisp}, and CHROMA Studio reports its own attachment in {file:generix/apps/gbc-studio/mcp-server.lisp}.
+
+Try to predict whether closing every Workbench window prevents Lisp evaluation. Follow {mcp:wb_eval_lisp} to `%tool-wb-eval-lisp`. It ignores the app argument. It defaults to the sandbox, but accepts `live` and can run Lisp in the desktop image even when a status call reports `no_workbench`. A timeout can leave earlier changes in place.
+
+For Lamp, decide how much access the next observation deserves. A reviewed packet gives a recipient one reading. A purpose-built tool could return one count per call. Adding that tool to a server that already offers editor, shell and evaluation operations leaves those other operations available. Enforcing a count-only interface requires restricting what that client can actually call.
