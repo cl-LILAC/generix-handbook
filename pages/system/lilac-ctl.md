@@ -8,6 +8,14 @@ reader: both
 status: draft
 part: system
 order: 40
+aliases:
+  - lilac-ctl world
+  - lilac-ctl gen
+  - lilac-ctl --user
+  - poweroff
+  - halt
+  - shutdown
+  - reboot
 covers:
   - file:lilac-init/lisp/main.lisp
   - file:lilac-os/lisp/world-commands.lisp
@@ -27,7 +35,23 @@ verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9"
 
 # Who answers lilac-ctl?
 
+`lilac-ctl` routes service requests to cl-init, log queries to lilac-logd and host operations to lilac-hostd. Start with `--help` or `--sexp status`. The installed poweroff, reboot, halt and shutdown links can request real power changes. Use the client by its own name for inspection.
+
 A missing service can be harder to diagnose than a failed one. Imagine that a report from a LILAC machine shows a working audio session, yet the list from `lilac-ctl services` has no WirePlumber. Before deciding the installation is broken, ask which list you read.
+
+## Choose a command family {#families}
+
+- Follow [[services]] for `services` and `service inspect NAME`, [[service-manifests]] for `import-unit` and `reload`, [[recovery]] for `faults` and `fault resolve`, and [[logs]] for `logs` and `log-submit`.
+- Follow [[host-tools]] for `providers`, `mounts`, `net`, `audio` and `power`, [[login-helpers]] for `auth`, `do`, `session` and `greeter`, and [[guests]] for guest planning.
+- Follow [[next-login]] for `world`, [[generations]] for the older `gen` slot interface, [[packages]] for `pkg`, [[install-hooks]] for `os` and [[transfer]] for the administrator's `replica` entry. The latter dispatches before the normal global option parser.
+
+### Read the options by destination {#options}
+
+- **Supervisor.** `service inspect NAME` reads one service. `start`, `stop` and `restart` change its lifetime. For `reload`, compare `--path FILE` and `--dir DIR` with the active manifest and drop-ins. For `import-unit UNIT`, check `--name SLUG`, `--instance STR` and `--dropin-dir DIR` in the preview. `--enable` requests autostart. Review the destination with `--out PATH` before using `--write`. A later `--reload` affects the running supervisor.
+- **Logs.** Narrow `logs` with `--source`, `--level`, `--subsystem` and `--contains` before raising `--limit`. `log-submit LEVEL SUBSYSTEM MESSAGE` adds a record. Check the target socket first.
+- **Desktop.** `world save --base BASE --id ID --description TEXT` names two generations. Only the base identifies the starting point. For publication, `world publish ID --channel CH` accepts `--registry NAME`, `--registries-config FILE` and `--signing-key FILE`. `--no-latest` leaves the channel default alone. It still publishes.
+- **System slots.** In the older `gen` interface compare `remote-list` with `pull SLOT --plan` for the selected slot, registry, architecture and channel. `--allow-abi-mismatch` and `--unsigned` can hide reasons to refuse an install. Prefer compatible signed inputs. Activation options include `--grace` and `--max-failures`. `--no-trial` skips probation. For registry `gc`, review `--keep` and `--grace` in the dry run before considering `--apply`.
+- **OS.** `os create ID` accepts `--source`, `--description` and `--pinned`. `os activate ID` changes the next boot. Check `--max-boots` and avoid `--no-trial` while investigating. Check the running system before `confirm`. Inspect the fallback before `rollback`, `delete` or `prune --keep N`.
 
 ## Find the right supervisor {#scope}
 

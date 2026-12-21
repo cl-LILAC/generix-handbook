@@ -54,6 +54,13 @@
                    (let ((actual (read-line in nil)))
                      (assert (and actual (search declaration actual :test #'char-equal))
                              () "Expected ~A at ~A line ~D, found ~S" declaration source line actual))))))
+      (check-line "mcp" "wb_open_table" "\"wb_open_table\"")
+      (check-line "mcp" "wb_query_table" "\"wb_query_table\"")
+      (when (probe-file (merge-pathnames "apps/akiba/akiba.lisp" *generix*))
+        (dolist (name '("akiba_search" "akiba_product" "akiba_watchlist" "akiba_basket"))
+          (check-line "mcp" name (format nil "~S" name))))
+      (check-line "presentation" "phone-device" "(define-handle phone-device ")
+      (check-line "presentation" "feed-entry" "(define-resource feed-entry ")
       (check-line "key" "open-meta-run !" "(define-command open-meta-run ")
       (check-line "key" "switch-workbench-buffer" "(define-command switch-workbench-buffer ")
       (check-line "key" "find-workbench-file" "(define-command find-workbench-file ")
@@ -84,7 +91,10 @@
         (check-line "sym" "move-bar-widget" "(define-order-command move-bar-widget ")
         (check-line "sym" "plan-reload" "(defun plan-reload ")
         (check-line "cmd" "open-calendar" "(define-command open-calendar ")
-        ;; The keymap initializer is a single form on one line. Exercise both
+        (check-line "sym" "%define-global-keymap" "(defun %define-global-keymap ")
+        (let ((initializer (one "sym" "%define-global-keymap")))
+          (assert (< (getf initializer :source-line) (getf initializer :source-end))))
+        ;; The keymap variable is declared on one line. Exercise both
         ;; kinds of spans with declarations whose source we actually check.
         (check-line "sym" "*global-keymap*" "(defparameter *global-keymap* ")
         (let ((global (one "sym" "*global-keymap*"))

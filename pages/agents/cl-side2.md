@@ -8,6 +8,9 @@ reader: both
 status: draft
 part: agents
 order: 30
+aliases:
+  - cl-side2
+  - SIDE2 protocol
 covers:
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp

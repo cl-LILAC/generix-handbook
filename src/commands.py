@@ -52,6 +52,8 @@ CONTROL = {
 WORLD = {
     'status': 'Read the host report for the caller’s desktop generation.',
     'list': 'List installed desktop generations.',
+    'remote-list': 'Inspect the desktop registry and signed host recommendations.',
+    'fetch-host': 'Fetch the matching host release for review before approval.',
     'inventory': 'Assemble the desktop, fork and OS information used by Epoch.',
     'fork': 'Request a writable copy of a base generation.',
     'discard': 'Set aside the working copy. Requires explicit confirmation.',
@@ -159,6 +161,167 @@ def controls():
            '[--socket PATH] [--readonly] [--no-resize] [--session ID]', 'rescue')
 
 
+# Index the dispatch rather than copying the usage banner. Replica is
+# dispatched before PARSE-CTL-ARGS and the world/pkg grammars are separate.
+CTL = {
+    'status': ('host-tools', 'Read a system summary.'),
+    'services': ('services', 'List services in one supervisor.'),
+    'service': ('services', 'start|stop|restart|inspect NAME'),
+    'reload': ('service-manifests', '[--path PATH] [--dir DIR]'),
+    'import-unit': ('service-manifests', 'Preview a unit conversion before --write.'),
+    'faults': ('recovery', 'List pending faults.'),
+    'fault': ('recovery', 'resolve ID RESTART'),
+    'logs': ('logs', '[--limit N] [--source S] [--level L] [--subsystem S] [--contains TEXT]'),
+    'log-submit': ('logs', 'Submit LEVEL SUBSYSTEM MESSAGE.'),
+    'world': ('lilac-ctl', 'Inspect, build or select a desktop world.'),
+    'pkg': ('packages', 'Manage application packages independently of the base desktop.'),
+    'gen': ('generations', 'Legacy slot administration. Prefer world for desktops.'),
+    'os': ('install-hooks', 'list|create|activate|confirm|rollback|delete|prune'),
+    'mounts': ('host-tools', 'List mounts.'),
+    'net': ('host-tools', 'status|links|routes|dns|up|down|dhcp|set-dns'),
+    'providers': ('host-tools', 'List available host providers.'),
+    'power': ('host-tools', 'Inspect power state, inhibitors and policy before requesting sleep.'),
+    'audio': ('host-tools', 'status|volume|mute|default'),
+    'guest': ('guests', 'list|tiers|plan|run'),
+    'auth': ('login-helpers', 'status|login|revoke'),
+    'do': ('login-helpers', 'Run an authorized command with an explicit environment.'),
+    'session': ('login', 'list|status|login|logout|lock|unlock'),
+    'greeter': ('login-helpers', '[--seat S] [--vt N] [--once] [-- COMMAND ...]'),
+}
+TOOLS = {
+    'lilac-ctl': ('lisp/ctl.lisp', '(defun parse-ctl-args ', 'lilac-ctl', 'Route a request to its provider.'),
+    'lilac-logd': ('lisp/logd.lisp', '(defun lilac-logd-cli-main ', 'logs', 'Collect and query structured logs.'),
+    'lilac-hostd': ('lisp/hostd.lisp', '(defun lilac-hostd-cli-main ', 'host-tools', 'Serve policy-checked host requests.'),
+    'lilac-install': ('lisp/install.lisp', '(defun lilac-install-cli-main ', 'install-hooks', 'Plan a disk layout before any destructive install.'),
+    'lilac-build': ('lisp/build-cli.lisp', '(defun parse-build-cli-args ', 'builder', 'Plan and build distribution artifacts.'),
+    'lilac-splash': ('splash/console.lisp', '(defun main ', 'login-helpers', 'Draw the console greeter.'),
+    'lilac-auth': ('c/lilac_auth.c', 'int main(', 'login-helpers', 'Verify one PAM login for the daemon.'),
+    'lilac-approve': ('c/lilac_approve.c', 'int main(', 'login-helpers', 'Request consent for one operation on VT12.'),
+    'lilac-sync-kernel': ('scripts/lilac-sync-kernel', 'usage()', 'install-hooks', 'Refresh boot files on the EFI partition.'),
+    'lilac-pre-upgrade-snapshot': ('scripts/lilac-pre-upgrade-snapshot', 'usage()', 'install-hooks', 'Preserve a Btrfs snapshot before package changes.'),
+    'lilac-release': ('scripts/lilac-release', 'def main(', 'packages', 'Coordinate a release from pinned source trees.'),
+}
+INIT = {
+    'cl-init': ('lisp/main.lisp', '(defun cl-init-cli-main ', 'pid1', 'Supervise services or send a control request.'),
+    'lilac-spawn': ('c/lilac_spawn.c', 'int main(', 'boot-helpers', 'Prepare the process environment before exec.'),
+    'lilac-switch-root': ('c/lilac_switch_root.c', 'int main(', 'boot-helpers', 'Hand PID 1 to the installed root.'),
+}
+
+
+def utilities(repo, names):
+    for name, (path, marker, guide, description) in names.items():
+        n, = [i for i, line in enumerate(blob(repo, path), 1) if line.startswith(marker)]
+        yield 'cli', name, path, n, description, 'See the manual for options and scope.', guide
+
+
+SUBCOMMANDS = {
+    'gen': 'list activate rollback confirm install remote-list pull promote gc',
+    'net': 'status links routes dns up down dhcp set-dns',
+    'os': 'list create activate confirm rollback delete prune',
+    'power': ('poweroff reboot halt stop status backlight profile suspend hibernate '
+              'hybrid-sleep freeze inhibitors inhibit release policy event'),
+    'audio': 'status volume mute default',
+    'guest': 'list tiers plan run',
+    'auth': 'status login revoke',
+    'session': 'list status login logout lock unlock',
+}
+
+
+def subcommands(lines):
+    """Index the top-level CASE arms only. Fail if a parser changes shape."""
+    for family, expected in SUBCOMMANDS.items():
+        first = lines.index(f'(defun %ctl-parse-{family} (rest base)')
+        stop = next(i for i in range(first+1, len(lines)) if lines[i].startswith('(defun '))
+        indent = 12 if family == 'net' else 6
+        arms = [(i+1, verb) for i in range(first, stop)
+                if lines[i].startswith((' '*indent+'(:', ' '*indent+'((:'))
+                for verb in re.findall(r':([a-z-]+)', lines[i].split(')')[0])]
+        require([verb for _, verb in arms], expected.split(), family + ' dispatch')
+        for n, verb in arms:
+            yield family, verb, n
+    n, = [i for i, line in enumerate(lines, 1) if "(member action '(:" in line]
+    actions = re.findall(r':([a-z-]+)', lines[n-1].split(')')[0])
+    require(actions, ['start', 'stop', 'restart', 'inspect'], 'Service actions')
+    for action in actions:
+        yield 'service', action, n
+    yield 'fault', 'resolve', lines.index('                 (string-equal (first args) "resolve"))') + 1
+
+
+def host_commands():
+    yield from utilities('lilac-os', TOOLS)
+    installed = set(re.findall(r'/usr/local/(?:bin|libexec)/(lilac-[a-z-]+)\b',
+                               '\n'.join(blob('lilac-os', 'Makefile'))))
+    require(installed, (TOOLS.keys() - {'lilac-release'}) | {'lilac-spawn'}, 'Installed host tools')
+    path = 'lisp/ctl.lisp'
+    lines = blob('lilac-os', path)
+    rows = list(matches(lines, r'^          \(:([a-z-]+) +\(%ctl-parse-'))
+    require([name for _, name in rows], CTL, 'Control dispatch')
+    for n, verb in rows:
+        guide, detail = CTL[verb]
+        yield 'cli', 'lilac-ctl ' + verb, path, n, detail, 'Put global flags before the command.', guide
+    for family, verb, n in subcommands(lines):
+        guide, detail = CTL[family]
+        yield ('cli', f'lilac-ctl {family} {verb}', path, n, detail,
+               'Put global flags before the command. Check the manual before changing state.', guide)
+    n, = [i for i, line in enumerate(lines, 1) if '(equal "replica" (first effective-args))' in line]
+    yield 'cli', 'lilac-ctl replica', path, n, 'Administer private replicas.', 'init|trust|exchange|list', 'transfer'
+
+    path = 'lisp/replica.lisp'
+    rows = list(matches(blob('lilac-os', path), r'^      \(\(and \(equal op "([a-z-]+)"'))
+    args = {'init': 'NAME', 'trust': 'CARD SHA256', 'exchange': 'UID', 'list': 'No arguments.'}
+    require([verb for _, verb in rows], args, 'Replica dispatch')
+    for n, verb in rows:
+        yield 'cli', 'lilac-ctl replica ' + verb, path, n, 'Administrator only.', args[verb], 'transfer'
+
+    path = 'lisp/pkg-commands.lisp'
+    rows = list(matches(blob('lilac-os', path), r"^\s+'?\(?\(:([a-z-]+) ([012]) ([012])((?: :[a-z0-9-]+)*)\)+$"))
+    require([row[1] for row in rows],
+            'status list remote-list pull install activate rollback mark-unhealthy remove verify fork'.split(),
+            'Package grammar')
+    for n, verb, low, high, keys in rows:
+        args = (['BUNDLE'] if verb == 'install' else ['ID'] if low == '1' else
+                ['ID', 'VERSION'] if low == '2' else [])
+        if low != high:
+            args.append('[VERSION]')
+        for opt in keys.split():
+            flag = opt in (':activate', ':known-good', ':force', ':no-verify')
+            args.append('[--' + opt[1:] + (']' if flag else ' VALUE]'))
+        yield ('cli', 'lilac-ctl pkg ' + verb, path, n, 'Application package operation.',
+               ' '.join(args), 'packages')
+
+
+def releases():
+    phases = {
+        'fixture': 'Exercise a disposable registry with test keys.',
+        'preflight': 'Check defaults, candidate identifiers and local artifacts.',
+        'publish': 'Publish the verified candidates. Requires explicit authorization.',
+        'verify': 'Verify published entries and downloaded proofs.',
+    }
+    path = 'lisp/build-cli.lisp'
+    rows = list(matches(blob('lilac-os', path), r'^ +\(\(string= phase-str "([a-z]+)"\)'))
+    require([verb for _, verb in rows], phases, 'Builder release phases')
+    for n, verb in rows:
+        yield 'cli', 'lilac-build release ' + verb, path, n, phases[verb], '--spec FILE', 'packages'
+
+    path = 'scripts/lilac-release'
+    lines = blob('lilac-os', path)
+    modes = {
+        'init': 'Create a pinned release workspace.',
+        'build': 'Build bundles for the selected architectures.',
+        'audit': 'Check artifact contents, checksums and architectures.',
+        'verify-workers': 'Exercise the worker protocol and timeouts.',
+        'rehearse-arm64': 'Test a desktop in a disposable virtual machine.',
+    }
+    start, = [n for n, line in enumerate(lines) if line.startswith("def build_parser(")]
+    for pattern, expected in [(r'^    \w+ = sub\.add_parser\("([a-z0-9-]+)"', modes),
+                              (r'^        \("([a-z]+)", "', phases)]:
+        rows = [(n, verb) for n, verb in matches(lines, pattern) if n > start]
+        require([verb for _, verb in rows], expected, 'Release orchestrator')
+        for n, verb in rows:
+            yield ('cli', 'lilac-release ' + verb, path, n, expected[verb],
+                   'DIR followed by phase options. Check --help first.', 'packages')
+
+
 def world():
     path = 'lisp/world-commands.lisp'
     lines = blob('lilac-os', path)
@@ -173,29 +336,50 @@ def world():
         args = {('0', '0'): [], ('0', '1'): ['[ID]'], ('1', '1'): ['ID']}[(low, high)]
         for opt in keys.split():
             name = opt[1:]
-            option = '--' + name + ('' if name in ('yes', 'no-latest') else ' VALUE')
-            required = (verb, name) in [('publish', 'channel'), ('discard', 'yes')]
+            option = '--' + name + ('' if name in ('yes', 'no-latest', 'unsigned', 'trial') else ' VALUE')
+            required = (verb, name) in [('publish', 'channel'), ('discard', 'yes'), ('fetch-host', 'registry'), ('fetch-host', 'sha256')]
             args.append(option if required else '[' + option + ']')
         yield ('cli', 'lilac-ctl world ' + verb, path, n, WORLD[verb],
                ' '.join(args) or 'No command-specific arguments.', 'lilac-ctl')
 
+    yield from host_commands()
+    yield from releases()
     path = 'lisp/build-cli.lisp'
     lines = blob('lilac-os', path)
-    verbs = list(matches(lines, r'^      \(\(string/?= first-arg "([a-z]+)"\)'))
-    require([verb for _, verb in verbs], ['desktop', 'publish'], 'Builder dispatch')
+    verbs = list(matches(lines, r'^      \(\((?:and \()?string/?= first-arg "([a-z][a-z-]*)"\)'))
+    require([verb for _, verb in verbs], ['desktop', 'publish', 'host', 'host-baseline', 'pkg', 'release'], 'Builder dispatch')
     # PUBLISH has a separate option loop. For example --registry is an
     # alias for --push there, but the DESKTOP loop rejects it.
     publish, desktop = '\n'.join(lines).split('(defun parse-build-cli-args')
+    pkg, rest = publish.split('(defun %build-parse-release-args')
+    release, publish = rest.split('(defun %build-parse-publish-args')
+    require(re.findall(r'\(string= tok "([^"]+)"', pkg),
+            ('-h --help --sexp --allow-untagged --allow-dirty --no-latest --source --id --version '
+             '--arch --entry-asd --system --systems --reload-mode --check-fn --shim --description '
+             '--generix-api --tag --repo-name -o --output --push --registry --channel --signing-key '
+             '--registries-config').split(), 'Builder package options')
+    require(re.findall(r'\(string= tok "([^"]+)"', release),
+            '-h --help --spec --registry --registries-config --proof-dir --signing-key --sexp'.split(),
+            'Builder release options')
     common = ('-h --help --sexp --no-latest --no-abi-requires --push --id --channel '
               '--signing-key --registries-config --description --abi-glibc --abi-wlroots')
     for source, extra, verb in [
-            (publish, '--registry --slot --arch', 'publish'),
+            (publish, '--registry --slot --arch --desktop-id --desktop-sha256', 'publish'),
             (desktop, '--plan --install --activate --trial --no-trial --set-known-good --rebuild-shims '
                       '-o --output --generix-dir --lilac-os-dir --side2-bin --sameboy-lib --generations-root',
              'desktop')]:
         require(re.findall(r'\(string= tok "([^"]+)"', source), (common+' '+extra).split(),
                 'Builder options for ' + verb)
     for n, verb in verbs:
+        extra = {
+            'host': ('Pack built host userspace.', 'host-ID OUTPUT.tar.zst'),
+            'host-baseline': ('Record stock files in a staging root.', 'ROOT'),
+            'pkg': ('Build a live application package.', '--source DIR --id ID --version VER [--output PATH]'),
+            'release': ('Coordinate releases across architectures.', 'fixture|preflight|publish|verify --spec FILE'),
+        }
+        if verb in extra:
+            yield 'cli', 'lilac-build ' + verb, path, n, *extra[verb], 'packages'
+            continue
         if verb == 'desktop':
             summary = 'Plan or build a desktop generation. The first system install can also select it for login.'
             detail = 'Select --plan, --output PATH, --install or --push REGISTRY. Start with --plan alone.'
@@ -219,6 +403,7 @@ def registry():
 
 
 def shortcuts():
+    yield from utilities('lilac-init', INIT)
     path = 'lisp/main.lisp'
     lines = blob('lilac-init', path)
     rows = list(matches(lines, r'^    \(\(string-equal arg "([a-z-]+)"\)\s+\'\(:id 1 :op (:[a-z-]+) :args (.*)\)\)$'))

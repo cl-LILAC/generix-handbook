@@ -56,7 +56,12 @@ class Reading:
         self.repos = self.d['repos']
         self.chapters = self.d['pages']
         self.volumes = self.d['volumes']
-        self.date = max(p['verified'].split()[0] for p in self.chapters)
+        # New chapters may have no recorded review. Keep the last known
+        # review date for the book, and keep their individual warning visible.
+        dates = [p['verified'].split()[0] for p in self.chapters if p.get('verified')]
+        if not dates:
+            raise ValueError('This edition has no recorded review date')
+        self.date = max(dates)
         self.numbers = {p['id']: f'{n:02d}' for n, p in enumerate(self.chapters, 1)}
         self.figures = {fig_name(im['name']) for p in self.chapters
                         for f in p['figures'] for im in f['images']}

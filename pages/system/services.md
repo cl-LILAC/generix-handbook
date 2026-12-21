@@ -14,7 +14,7 @@ covers:
   - presentation:system-generation
   - app:service-manager
   - cmd:open-service-manager
-  - sym:open-generations
+  - sym:svc-app-open-epoch
   - protocol:service-manager-protocol
   - file:generix/apps/epoch/model.lisp
   - key:open-listener
@@ -84,7 +84,7 @@ Read {protocol:service-manager-protocol} in {file:generix/apps/service-manager/p
 
 ### Where did the third tab go? {#epoch}
 
-Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generix Epoch…** button both call {sym:open-generations}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
+Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generations…** button both call {sym:svc-app-open-epoch}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
 
 **Check which supervisor you would change.** Say you came from a user service on a custom socket. On a managed machine, `read-local` can take the host path and fetch service slots with `gen list` through the default control program. It doesn't pass that socket along. A matching name can highlight a system slot. The banner records how you got here. Verify the [[lilac-ctl#scope|scope]], slot and generation separately before considering an operation. A system change can affect everyone.
 

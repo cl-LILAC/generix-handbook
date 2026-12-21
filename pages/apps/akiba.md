@@ -12,6 +12,10 @@ covers:
   - app:akiba
   - cmd:open-akiba
   - cmd:toggle-akiba
+  - mcp:akiba_search
+  - mcp:akiba_product
+  - mcp:akiba_watchlist
+  - mcp:akiba_basket
   - sym:akiba-package-self-check
   - sym:japan-rabbit-estimate
   - file:generix/apps/akiba/protocol.lisp
@@ -59,7 +63,7 @@ The plist returns `:ok t` after exercising mock search, 24h/7d cache hits, lazy 
 
 ### Check MCP tool registration {#mcp}
 
-When Super-Workbench is loaded, Akiba registers four MCP tools (`akiba_search`, `akiba_product`, `akiba_watchlist`, `akiba_basket`) sharing the same local S-expression store and cache as the desktop window.
+When Super-Workbench is loaded, Akiba registers four MCP tools. {mcp:akiba_search} and {mcp:akiba_product} use the same cache as the desktop window. A cache miss can spend a Canopy credit. For a local check, pass the `list` action to {mcp:akiba_watchlist} or {mcp:akiba_basket} and compare the ASINs with the corresponding tab. The `add` and `remove` actions change that stored list.
 
 ## System design
 

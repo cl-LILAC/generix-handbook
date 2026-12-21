@@ -57,7 +57,7 @@ Each tab segment shows its 1-based number (`1:`, `2:`, ...), title, and vector s
 
 - **Left-click a tab:** runs {cmd:firefox-focus-tab} for that {presentation:firefox-tab}.
 - **Middle-click a tab** (or left-click `x` on the active tab): runs {cmd:firefox-close-tab}.
-- **Right-click a tab:** toggles pin; {kbd:Super+Right} inspects the live {presentation:firefox-tab} object in Object Inspector.
+- **Right-click a tab:** toggles pin; Super with the right mouse button inspects the live {presentation:firefox-tab} object in Object Inspector.
 - **Scroll wheel** over the strip: steps previous or next tab.
 - **Left-click `FF n/N` or `+`:** opens Meta-Run in `%` Web mode for tab switching or opening a new tab.
 

@@ -63,6 +63,8 @@ Private export needs an installed host with compatible support, a configured exc
 
 **Cancel request** applies while approval is pending. The request expires after 90 seconds. Once **Running on host** appears, closing the window cannot undo the work. If the connection breaks, check **Activity** and refresh inventory before considering another request. A missing reply leaves the outcome uncertain.
 
+Read the administrator’s dispatch in {file:lilac-os/lisp/replica.lisp} before setting up a peer. The four requests require root and the expected mount boundaries. `lilac-ctl replica list` reports machine and trusted peers. `init NAME` creates a public card. Verify its digest independently before `trust CARD SHA256`, which authorizes a privileged sender and recipient. `exchange UID` establishes a transfer directory for that account. None of those steps selects a desktop to send.
+
 ## Under the hood
 
 ### What can change between reviews? {#stale}

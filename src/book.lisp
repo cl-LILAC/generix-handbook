@@ -55,6 +55,7 @@
     ("Which copy did I change?" "files" "editor" "notes" "notes-mcp" "builder")
     ("Which decisions belong to the server?" "side2" "cl-side2" "two-writers" "terminals" "terminal-read" "attention")
     ("Where did this command run?" "glish" "shell-state" "jobs" "command-lines" "rescue" "lilac-ctl" "generations")
+    ("Which program handles this request?" "manual-search" "host-tools" "boot-helpers" "login-helpers" "install-hooks" "packages")
     ("Who started this desktop?" "pid1" "login" "generations" "world" "next-login")
     ("Which changes survive a reboot?" "epoch" "generations" "services" "recovery")
     ("How did that window get drawn?" "architecture" "ui-toolkit" "compositor" "colophon")

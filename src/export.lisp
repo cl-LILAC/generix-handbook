@@ -67,7 +67,7 @@
 (defun full-edition-p (pages)
   (every (lambda (volume) (volume-pages volume pages)) *volumes*))
 
-(defun preview-data (pages index snapshot)
+(defun preview-data (pages index snapshot &key edition-manuals)
   (check-figures pages)
   (when (or (find "windows" pages :key #'page-id :test #'equal)
             (find "dividing" pages :key #'page-id :test #'equal))
@@ -75,7 +75,11 @@
   (let ((ids (mapcar #'page-id pages)))
     (when (intersection '("editor" "nyxt" "attention" "services") ids :test #'equal)
       (load (at-root "src/lessons.lisp"))))
-  (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
+  (let* ((catalog (reference-catalog pages index snapshot :cited-only (not (full-edition-p pages))))
+         ;; A standalone copy cut from a full edition keeps the same aliases.
+         ;; Overlapping citations must not silently reroute global names.
+         (manuals (or edition-manuals (manual-index pages catalog))))
+    (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
         :routes (reading-routes pages)
         :recordings (when (find-package :generix-handbook.lessons)
                       (uiop:symbol-call :generix-handbook.lessons :recordings (mapcar #'page-id pages)))
@@ -86,7 +90,7 @@
                                        :title (getf v :title) :intro (getf v :intro)
                                        :start (page-id (first chapters)))) 'vector)
         :files (bundled-files pages)
-        :catalog (reference-catalog pages index snapshot :cited-only (not (full-edition-p pages)))
+        :catalog catalog
         :shortcuts (if (find "bindings" pages :key #'page-id :test #'equal)
                        (stock-shortcuts snapshot) #())
         :layout (if (find "windows" pages :key #'page-id :test #'equal)
@@ -107,12 +111,13 @@
                             :verification (verification-state page (getf snapshot :sources) index)
                             :title (field page "title") :part (field page "part")
                             :status (field page "status") :precis (field page "precis")
+                            :aliases (manual-names manuals (page-id page))
                             :covers (coerce (covers page) 'vector)
                             :examples (coerce (examples-for (page-id page)) 'vector)
                             :figures (preview-figures (page-id page))
                             :lines (map 'vector (lambda (l) (preview-line page l index pages))
                                         (getf page :lines))))
-                    pages)))
+                    pages))))
 
 (defun write-reader (path pages data)
   (write-atomically (at-root path)
@@ -142,5 +147,6 @@
               ;; Preserve the public, standalone Studio download.
               (when (equal "chroma" (getf volume :id))
                 (write-reader "build/chroma.html" chapters
-                              (preview-data chapters index snapshot)))))
+                              (preview-data chapters index snapshot
+                                            :edition-manuals (manual-index pages (getf data :catalog)))))))
     (format t "~a~%" (at-root (if html "build/index.html" "build/handbook.json")))))

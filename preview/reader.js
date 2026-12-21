@@ -1039,7 +1039,7 @@ function makeIndex(){
   }
   for (const p of allPages) {
     let fence=null;
-    result.push({p,hash:"#"+p.id,text:p.title+" · "+p.precis,layer:"chapter"});
+    result.push({p,hash:"#"+p.id,text:p.title+" · "+p.precis,layer:"chapter",names:[p.id,...(p.aliases||[])]});
     for (const line of p.lines) {
       if (line.kind==="fence") {fence=fence?null:line.line;continue}
       if (!line.parts.length) continue;
@@ -1103,10 +1103,11 @@ function searchBook(scope="all", initial="", restore) {
     const matches=[], seen=new Set();
     const hit=e=>e.text.toLowerCase().includes(term)||e.refs?.toLowerCase().includes(term);
     if (all||chapters) for (const e of entries) {
-      if (term ? !hit(e) : e.layer!=="chapter") continue;
+      const manual=term && e.names?.some(name=>name.toLowerCase()===term);
+      if (term ? !manual && !hit(e) : e.layer!=="chapter") continue;
       if (seen.has(e.hash)) continue;
       seen.add(e.hash);
-      const score=e.layer==="shortcut"?0:e.layer==="chapter"?2:4;
+      const score=manual?-1:e.layer==="shortcut"?0:e.layer==="chapter"?2:4;
       matches.push({e,score});
     }
     if (examples || (all && term)) for (const e of listings) {

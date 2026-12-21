@@ -53,20 +53,20 @@ These are three complete requests, one per line. A client sends them in order. T
 {"jsonrpc":"2.0","id":103,"method":"tools/call","params":{"name":"sys_list_windows","arguments":{}}}
 ```
 
-1. {mcp:sys_status} reports `workspace` and `activity` both equal to `"dev"`, one output and `window_count` of 2 in our example. The count includes other Activities. This reply also carries the app catalogue, registered agent count and a merge queue summary.
+1. {mcp:sys_status} reports `workspace` and `activity` both equal to `"dev"`, one output and `window_count` of 2 in our example. The count includes other Activities. This reply also carries the app catalogue, focused window ID and a merge queue summary.
 2. {mcp:sys_list_apps} returns the app list under `apps`. Here it contains one entry with `name` equal to `"lamp"` and `title` equal to `"Lamp"`. You can skip this second request if you already have the first reply.
-3. {mcp:sys_list_windows} supplies the missing evidence. Here's the complete `result.structuredContent` for request 103.
+3. {mcp:sys_list_windows} supplies the missing evidence. Here are selected fields from `result.structuredContent` for request 103.
 
 ```json
 {
   "windows": [
-    {"id":1,"surface_id":"4294967297","title":"Lamp log","base_title":"Lamp log","app":"lamp-log","floating":false,"workspace":"dev"},
-    {"id":2,"surface_id":"9223372036854775809","title":"Lamp — bench","base_title":"Lamp","app":"lamp","floating":true,"workspace":"web"}
+    {"id":1,"surface_id":"4294967297","title":"Lamp log","base_title":"Lamp log","app":"lamp-log","kind":"foreign","floating":false,"focused":false,"workspace":"dev"},
+    {"id":2,"surface_id":"9223372036854775809","title":"Lamp — bench","base_title":"Lamp","app":"lamp","kind":"native","floating":true,"focused":false,"workspace":"web"}
   ]
 }
 ```
 
-The viewer is a Wayland client in our example. The panel is a native Generix window showing the current bench in its title. Both occupy space managed by Generix. Only Lamp has a registered Generix constructor here. The window rows themselves omit the implementation kind. An app name or a changing title alone is a poor way to infer it.
+The viewer is a Wayland client in our example. The panel is a native Generix window showing the current bench in its title. Both occupy space managed by Generix. Only Lamp has a registered Generix constructor here. The window rows include the implementation kind, geometry, output and parking state. An app name or a changing title alone is a poor way to infer it.
 
 **Choose window 2.** Request 104 changes keyboard focus and can change what you see across displays. Finish typing first. Ask the agent to stop after the focus request.
 
@@ -74,7 +74,7 @@ The viewer is a Wayland client in our example. The panel is a native Generix win
 {"jsonrpc":"2.0","id":104,"method":"tools/call","params":{"name":"sys_focus_window","arguments":{"id":2}}}
 ```
 
-{mcp:sys_focus_window} follows the panel to WEB. The panel stays there. Expect a single window row back. Compare its `id` and `surface_id` with the listing. A fresh status should say `web`. Look at the focus decoration yourself before typing. Neither listing includes a focused flag. To return to the log, check the rows again and focus the viewer on DEV. That restores your place but can change the order of recently used windows.
+{mcp:sys_focus_window} follows the panel to WEB. The panel stays there. Expect a single window row back. Compare its `id` and `surface_id` with the listing. A fresh status should say `web`. Look at the focus decoration yourself before typing. Look for `focused` true and compare the returned ID with `focused_window_id` in status. Focus can change again between two requests. To return to the log, check the rows again and focus the viewer on DEV. That restores your place but can change the order of recently used windows.
 
 ## Try it with your Inspector {#practice}
 
@@ -120,7 +120,7 @@ Expect `(11 12 12)`. Here the second record relies on its app ID for the exact m
 
 The `--status` option on `scripts/generix-mcp` asks for the first reading and prints the structured result. Keep the verified `--socket` argument even for this check. The server reads its local merge queue to produce the summary. Use it only on the intended desktop. In ordinary stdio mode {file:generix/scripts/generix-mcp} opens a fresh local socket connection per request. A restart between two calls can put the same client in front of a different session.
 
-In {file:generix/apps/agent-bus/bus.lisp}, {sym:dispatch-bus-mcp-request} routes `tools/call` to the registry. The dispatcher validates the arguments, counts the call and records a tool event **before** invoking the handler. A client can also [[agent-bus#tap|post a similar event]]. Match the reply to your request ID and check for a tool error. For request 104, verify the focus decoration on the intended desktop as well.
+In {file:generix/apps/agent-bus/bus.lisp}, {sym:dispatch-bus-mcp-request} routes `tools/call` to the registry. The dispatcher validates the arguments, counts the call and records a tool event **before** invoking the handler. See [[agent-bus#tap|what the tap proves]]. Match the reply to your request ID and check for a tool error. For request 104, verify the focus decoration on the intended desktop as well.
 
 On a live socket worker, {sym:desktop-call} hands a server-built function to {sym:%session-enqueue-eval}. In {file:generix/lisp/session-workspace.lisp} the desktop thread drains this queue. For request 103 the function walks {sym:engine-list-all-active-surfaces}. {sym:window-json} asks a native peer's app for its current title, falling back to the stored title. A foreign window uses the stored title. {sym:mcp-window-id} gives each surface ID a small integer alias so clients can preserve the full identity even when their number representation would round a 64-bit integer. Keep the original `surface_id` string intact.
 

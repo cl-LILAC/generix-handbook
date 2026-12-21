@@ -51,6 +51,40 @@ The [EPUB](examples/Generix-Handbook.epub) includes the examples and outcomes fo
 
 **Want to try it?** On Linux under Wayland, [build the two native libraries](CONTRIBUTING.md#try-the-desktop) and run `make try-desktop` here. It opens Generix in a window with a temporary home and a Listener. Use the inner λ menu. Programs can still reach your real files, so use sample data. Ordinary exit removes what you saved in that home.
 
+## Find a manual by name
+
+In this source checkout, use SBCL to find a [utility, command or protocol](pages/workbench/manual-search.md). Quote names that contain spaces.
+
+```sh
+bin/lilac-handbook which lilac-hostd
+bin/lilac-handbook lookup 'lilac-ctl pkg pull'
+bin/lilac-handbook search 'cl-init protocol'
+bin/lilac-handbook show lilac-spawn --reader designer
+```
+
+The first result for an exact name is its manual. Other matches explain where the program is used. For desktop registry names, run `make snapshot` against [trusted companion sources](CONTRIBUTING.md) first. Try `which cmd:open-calendar` or `which protocol:display-backend`. The source changes here are ahead of the published reading copies in `examples/`.
+
+### Headless MCP
+
+Use Go 1.22 or later to build the dependency-free stdio server. Build the preview with the same sources used for the desktop. Copy only the executable and JSON file to a machine that needs to answer queries. No Lisp runtime or desktop is needed there.
+
+```sh
+make preview mcp-test
+build/lilac-handbook-mcp --edition build/handbook.json
+```
+
+The equivalent launcher is `bin/lilac-handbook mcp`. Use absolute paths in client configurations and provide the edition at startup. The server reads one v2 edition (up to 8 MiB) and JSON-RPC messages on stdin (under 64 KiB per line). It writes only protocol replies to stdout. EOF ends the process. Use a trusted, read-only copy and restart the process when replacing it.
+
+| Tool | Required argument | What comes back |
+| --- | --- | --- |
+| `handbook_search` | `query` | Exact manual first, then matching passages. `limit` defaults to 3, maximum 5 |
+| `handbook_lookup` | `query` | One exact manual or an empty list |
+| `handbook_excerpt` | `id` | A chapter passage from `offset` (default 0) |
+
+Each tool accepts `depth` (`user` by default, `hacker`, `designer`) and `max_chars` (1–1200 per hit, default 320). Replies include the revision, depth and hits in `structuredContent` and as JSON text. Continue at `next_offset` using the same ID, revision and depth. Check each hit's verification status before quoting it. The JSON contains plain text and example commands. Treat them as reading material.
+
+For short spoken answers, request one user hit. A local client such as Familiar can use its existing search permission and run the server over private pipes. The desktop's `wb_handbook` also supports live references and shortcuts. Its `read` action can return a whole chapter.
+
 ## Using a different revision?
 
 These seven books are drafts. The descriptions and stock bindings refer to the revisions below. Your running image, settings and installed generation can differ. On an older desktop, [read the repair notes](INVESTIGATIONS.md) before experimenting with saves.

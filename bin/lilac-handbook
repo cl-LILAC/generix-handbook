@@ -1,4 +1,20 @@
 #!/bin/sh
 set -eu
 root=$(dirname "$(dirname "$(realpath "$0")")")
+if [ "${1:-}" = mcp ]; then
+    shift
+    server="$root/build/lilac-handbook-mcp"
+    if [ ! -x "$server" ]; then
+        echo "Build the offline server with make mcp first." >&2
+        exit 1
+    fi
+    if [ "$#" -eq 0 ]; then
+        if [ ! -f "$root/build/handbook.json" ]; then
+            echo "Run make preview or specify --edition PATH." >&2
+            exit 1
+        fi
+        set -- --edition "$root/build/handbook.json"
+    fi
+    exec "$server" "$@"
+fi
 exec sbcl --noinform --no-sysinit --no-userinit --script "$root/src/main.lisp" "$@"

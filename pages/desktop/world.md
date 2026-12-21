@@ -2,7 +2,7 @@
 id: world
 title: "What survives a reload, a build or a login?"
 label: "Reload and Save World"
-precis: "Give F1 its name. Follow two edits from the running desktop to tomorrow’s login."
+precis: "Give F1 a different name. Follow two edits from the running desktop to tomorrow’s login."
 type: task
 reader: both
 status: draft
@@ -34,7 +34,7 @@ verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f"
 
 # What survives a reload, a build or a login?
 
-Yesterday you taught the desktop to display a key as **F1**. You tested the change and chose **Save World**. This morning the key is called **0xFFBE** again. Before you edit anything, check which desktop started.
+Yesterday you taught the desktop to display a key as **Help**. You tested the change and chose **Save World**. This morning the key is called **F1** again. Before you edit anything, check which desktop started.
 
 ## Find the running generation {#generation}
 
@@ -57,11 +57,11 @@ This exercise changes a source file. Try it in a clean working copy you control.
 (generix.protocol:format-key-chord 0 #xffbe)
 ```
 
-1. On the stock build, expect `"0xFFBE"`. The first argument means no modifiers. The number is the key symbol for F1. This experiment changes its printed name. It leaves every binding alone.
+1. On the stock build, expect `"F1"`. The first argument means no modifiers. The number is the key symbol for F1. This experiment changes its printed name. It leaves every binding alone.
 2. On LILAC select **Running desktop** in Epoch. In the Inspector choose **Fork World…** then **Open working copy**, or **Open working copy** directly if one exists. Check the ID and path. Reopen any source buffers you opened before the fork. In standalone development, work in your checkout.
-3. Press {key:open-workbench}. In the Workbench Editor open **Buffers**, enter the full path to the fork’s `lisp/protocol.lisp` under **File path** and choose **Open file**. Find `(defun format-key-chord`. Inside the `case` above `(#xFF0D "Return")` add a clause `(#xFFBE "F1")`. Save the buffer with `Ctrl+S`.
-4. Finish any evaluations you care about. Press {key:reload-generix} for {cmd:reload-generix} and wait for the completion message. Run the probe in the Listener again. You should see `"F1"`. A worker you started earlier can still have another version of the code.
-5. To undo the exercise, remove the clause you added, save and reload again. The old label should return. If you want to keep it, leave it in the file and read on.
+3. Press {key:open-workbench}. In the Workbench Editor open **Buffers**, enter the full path to the fork’s `lisp/protocol.lisp` under **File path** and choose **Open file**. Find `(defun format-key-chord`. Inside the `case` change `(#xFFBE "F1")` to `(#xFFBE "Help")`. Save the buffer with `Ctrl+S`.
+4. Finish any evaluations you care about. Press {key:reload-generix} for {cmd:reload-generix} and wait for the completion message. Run the probe in the Listener again. You should see `"Help"`. A worker you started earlier can still have another version of the code.
+5. To undo the exercise, restore the original label, save and reload again. The old label should return. If you want to keep it, leave it in the file and read on.
 
 If you're running a packaged desktop **without a fork**, Reload still reads your startup Lisp, settings and trusted plugins. It has no edited source tree to load. If a reload reports a partial failure, correct the named file and retry. Even code earlier in the failing file can be live. A fresh login into a known-good generation drops those in-memory changes. It will read your home configuration again.
 
@@ -118,7 +118,7 @@ Reload reads the changed source file. A fresh World build loads ordinary sources
 
 That gives you a way to narrow a failure. No child ID points first to the build or its reply. A child ID with the parent still selected points to the trial request. A new ID with the old behavior calls for comparing the fork, journal and startup code. The daemon writes the login choice independently of whether Epoch can display the result.
 
-The desktop exercises use disposable generation files and a synthetic Epoch inventory. A separate LILAC test built a parent and a child. The parent's worker printed `"0xFFBE"`, the child's printed `"F1"`, and a failed rebuild left the saved archive intact. The 73 and 74 example uses the actual reload and recording functions and reproduces the builder's load order. Selection and recovery were checked against source and isolated service tests. No trial was booted.
+The desktop exercises use disposable generation files and a synthetic Epoch inventory. An earlier LILAC test, before the stock F1 label was added, built a parent and a child. The parent's worker printed `"0xFFBE"`, the child's printed `"F1"`, and a failed rebuild left the saved archive intact. The 73 and 74 example uses the actual reload and recording functions and reproduces the builder's load order. Selection and recovery were checked against source and isolated service tests. No trial was booted.
 
 ## See also
 

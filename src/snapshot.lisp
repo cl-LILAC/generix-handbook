@@ -3,13 +3,13 @@
 ;; The only projects loaded into the registry process are Generix and its
 ;; Lisp client. Read the other trees as Git objects at the reviewed commits.
 (defparameter *companion-revisions*
-  '(:lilac-os "80b7f3fa86465e16c85b668fec19d2724a3e3be8"
-    :lilac-init "a2d78a9887461ca42d15274c1058ac412aad4fa7"
-    :herbarium "cfe252660a02ac046a4a5e58867d3ba434ddc528"
-    :side2d "4ffd5c9421a1cb672daa85edb82420dd05dcbd68"
-    :cadrlet "d8acd8967f9d8f109877c924e6abb4a5213da50e"
-    :glish "099750024ea4c99141be79d551ba6fdd9a472d27"
-    :glisp "4613e5899ab5fb0803ad2179d03ad843c779e0be"
+  '(:lilac-os "b229eb9e7597a7d1c264e7a542158bfa1bffd6c2"
+    :lilac-init "2ff15607e6647c217de87c0da21d171569d42032"
+    :herbarium "6615f20dd5c6efcb443cac0abcdebd39b6d7efea"
+    :side2d "acfca567cb9d8e18bb1e99a5fcade082bcd827f6"
+    :cadrlet "22073fe50e9409014a29c7610d59c70df35d249e"
+    :glish "686102a245b134e879124b5b1f1dda03402d07c4"
+    :glisp "7b5f93b457805b95ce3dbccdd3447648e8faca47"
     :generix-font "21017a38765e1bda5b551de32589a9eb17b606c6"))
 
 (defun projects ()
@@ -154,6 +154,7 @@ gate independently regenerates it from Git blobs for the pinned revisions."
       (asdf:load-asd (truename (merge-pathnames "cl-side2.asd" *side2*)))
       (asdf:load-asd (truename asd))
       (asdf:load-system :generix :verbose nil)
+      (asdf:load-system "generix/merge-train" :verbose nil)
       (load (at-root "src/extract.lisp")))
     (let* ((records (funcall (symbol-function 'extract-records) (truename *generix*)))
            (snapshot (list :version 1 :sources before :records (append records (command-line-records))

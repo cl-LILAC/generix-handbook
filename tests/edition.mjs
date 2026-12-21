@@ -172,13 +172,38 @@ assert.deepEqual(data.layout.map(f=>f.focus),["A","A","B","C","C","A","C"]);
 assert.deepEqual(data.layout[4].tiles.at(-1).rect,[250,0,250,700]);
 assert.deepEqual(data.layout.at(-1).tiles,[{name:"C",rect:[0,0,1000,700]}]);
 const chords=data.shortcuts.flatMap(r=>r.chords);
-assert.equal(chords.length,94);
+assert.equal(chords.length,107);
 assert.equal(new Set(chords).size,chords.length);
 for (const row of data.shortcuts) {
   const line=books.get("desktop").split("\n").find(s=>s.startsWith("| [`"+row.label+"`]("));
   assert.ok(line && row.chords.every(c=>line.includes(c)),row.label);
 }
 
+// Standalone entry points are often called main. Verify both the file and
+// the declaration. The Python inventory also checks the installation names.
+const programs=new Map([
+  ["lilac-ctl","lilac-os/lisp/ctl.lisp","(defun parse-ctl-args "],
+  ["lilac-build","lilac-os/lisp/build-cli.lisp","(defun parse-build-cli-args "],
+  ["lilac-hostd","lilac-os/lisp/hostd.lisp","(defun lilac-hostd-cli-main "],
+  ["lilac-logd","lilac-os/lisp/logd.lisp","(defun lilac-logd-cli-main "],
+  ["lilac-install","lilac-os/lisp/install.lisp","(defun lilac-install-cli-main "],
+  ["lilac-splash","lilac-os/splash/console.lisp","(defun main "],
+  ["lilac-sync-kernel","lilac-os/scripts/lilac-sync-kernel","usage()"],
+  ["lilac-pre-upgrade-snapshot","lilac-os/scripts/lilac-pre-upgrade-snapshot","usage()"],
+  ["lilac-release","lilac-os/scripts/lilac-release","def main("],
+  ["cl-init","lilac-init/lisp/main.lisp","(defun cl-init-cli-main "],
+  ["lilac-auth","lilac-os/c/lilac_auth.c","int main("],
+  ["lilac-approve","lilac-os/c/lilac_approve.c","int main("],
+  ["lilac-spawn","lilac-init/c/lilac_spawn.c","int main("],
+  ["lilac-switch-root","lilac-init/c/lilac_switch_root.c","int main("],
+].map(([name,file,entry])=>[name,{file,entry}]));
+function program(ref, line) {
+  const item=ref.kind==="cli" && programs.get(ref.target);
+  if (!item) return false;
+  assert.equal(ref.source,item.file);
+  assert.ok(line?.startsWith(item.entry),ref.target);
+  return true;
+}
 // Covers can cite a source without ever printing it in the Markdown.
 const sources=new Map();
 const trees=new Map(projects.map(name=>[name,new Set(
@@ -215,7 +240,9 @@ for (const r of data.catalog) {
   const target=cli?r.target.split(" ").at(-1):r.target;
   const spellings=cli||shell?[JSON.stringify(target),":"+target+" ","defcmd "+target+" "]:
     [target,target.replaceAll("_","-")];
-  assert.ok(spellings.some(name=>declaration?.includes(name)),
+  const arm=cli && r.source==="lilac-os/lisp/ctl.lisp" && /^(?:[a-z]+-?)+$/.test(target)
+            && new RegExp(":"+target+"(?=[ )]|$)").test(declaration);
+  assert.ok(program(r,declaration) || arm || spellings.some(name=>declaration?.includes(name)),
     "Missing declaration "+idOf(r)+" at "+r.source+":"+line);
   refURLs.push("https://github.com/cl-LILAC/"+repo+"/blob/"+data.repos[repo]+"/"+file+"#L"+line);
 }
@@ -272,7 +299,7 @@ for (const [id,md] of books) {
       /^\(defstruct\s+[\w-]+\s+(?:"(?:\\.|[^"\\])*"\s+)?([\s\w-]+)\)/i);
     const generated=fields && fields[1].trim().toLowerCase().split(/\s+/)
       .some(slot=>def[1]+"-"+slot===identifier.toLowerCase());
-    assert.ok(generated || expected.some(name=>head?.includes(name.toLowerCase())),
+    assert.ok(program(ref,head) || generated || expected.some(name=>head?.includes(name.toLowerCase())),
               identifier+" missing at "+link);
     lines++;
   }

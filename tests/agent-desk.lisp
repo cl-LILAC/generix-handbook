@@ -141,8 +141,8 @@
                    (assert (eq :false (gethash "isError" result)))
                    (assert (= i (gethash "actual" (gethash "structuredContent" result)))))))
       (assert (= -32602 (gethash "code" (gethash "error" (call-tool "wb_lamp_test")))))
-      (assert (eq :lisp-shell (wb::%wb-parse-terminal-kind nil)))
-      (assert (eq :terminal (wb::%wb-parse-terminal-kind "terminal"))))))
+      (assert (eq :repl (wb::%wb-parse-mode nil "shell")))
+      (assert (eq :lisp-shell (wb::%wb-parse-mode nil "terminal"))))))
 
 (defun run ()
   (let ((generix.session:*active-session* nil)

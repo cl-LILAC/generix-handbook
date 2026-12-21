@@ -39,7 +39,7 @@
           ((and tool (eq kind :literal) (> (- end start) 2)
                 (char= (char text start) #\") (char= (char text (1- end)) #\")
                 (loop for i from (1+ start) below (1- end)
-                      always (find (char text i) "abcdefghijklmnopqrstuvwxyz_0123456789-")))
+                      always (find (char text i) "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789-")))
            (values (string-upcase (subseq text (1+ start) (1- end))) end))
           ((eq kind :symbol)
            (let ((colon (position #\: text :start start :end end :from-end t)))
@@ -50,7 +50,9 @@
   ;; Keep both ends of leading trivia. SBCL can point to the end of the
   ;; previous form, several comment lines before the opening parenthesis.
   (let ((names (make-hash-table :test #'equal)) (pending nil)
-        (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0))
+        (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0)
+        (has-registrar (search "REGISTER-WORKBENCH-MCP-TOOL" text :test #'char-equal))
+        (indirect-tool nil))
     (loop
       (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text pos)
         (unless kind (return))
@@ -63,27 +65,49 @@
           (setf end (+ start 3)))
         (case kind
           ((:open :vector)
-           (when (zerop depth) (setf protocol nil))
+           (when (zerop depth) (setf protocol nil indirect-tool nil))
            (when (eq kind :open)
              (multiple-value-bind (op after) (declaration-word text end)
+               ;; Optional apps can look up the Workbench registrar at load time.
+               ;; Match a local binding and its FUNCALL in the same top-level
+               ;; form. No package lookup or execution of the inspected code.
+               (when (and has-registrar op (plusp depth) (not indirect-tool))
+                 (multiple-value-bind (binding lookup-start lookup-end)
+                     (generix.lisp-intel::next-token text after)
+                   (declare (ignore lookup-start))
+                   (when (eq binding :open)
+                     (multiple-value-bind (lookup name-pos) (declaration-word text lookup-end)
+                       (when (and (equal lookup "FIND-SYMBOL")
+                                  (equal (declaration-word text name-pos :tool t)
+                                         "REGISTER-WORKBENCH-MCP-TOOL"))
+                         (setf indirect-tool op))))))
+               (when (and indirect-tool (equal op "FUNCALL"))
+                 (multiple-value-bind (target next) (declaration-word text after)
+                   (when (equal target indirect-tool)
+                     (setf op "REGISTER-WORKBENCH-MCP-TOOL" after next))))
                (when (and op (or (and (zerop depth) (not (eq previous :prefix))
                                       (uiop:string-prefix-p "DEF" op))
                                  (and protocol (= depth 1) (equal op "GENERIC"))
                                  ;; Some optional commands are installed by
                                  ;; EVAL from a template when their app loads.
                                  (and (plusp depth) (equal op "DEFINE-COMMAND"))
-                                 (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL") :test #'equal)
+                                 (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL" "REGISTER-WORKBENCH-MCP-TOOL") :test #'equal)
                                  ;; Modes and tour lessons are registered by calls
                                  ;; inside an installer, sometimes in another app.
                                  (equal op "DEFINE-WORKBENCH-MODE")
                                  (equal op "CARD")))
                  (setf protocol (or protocol (equal op "DEFINE-PROTOCOL")))
-                 (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT")
-                                              :tool (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL")
-                                                            :test #'equal))))
+                 (multiple-value-bind (name name-end)
+                     (declaration-word text after :wrapped (equal op "DEFSTRUCT")
+                                      :tool (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL"
+                                                         "REGISTER-WORKBENCH-MCP-TOOL")
+                                                    :test #'equal))
                    (when name
-                     (incf line (count #\Newline text :start counted :end start))
-                     (setf counted start)
+                     ;; Extensions may place the quoted public name on
+                     ;; the line following the registration call.
+                     (let ((position (if (equal op "REGISTER-WORKBENCH-MCP-TOOL") name-end start)))
+                       (incf line (count #\Newline text :start counted :end position))
+                       (setf counted position))
                      (push (cons depth line) pending)
                      (when (equal op "DEFSTRUCT")
                        (push (list name pos start line) (gethash :structures names)))
@@ -137,8 +161,9 @@ reference in the file is insufficient. Leave custom prefixes unlocated."
                     (:variable '("DEFVAR" "DEFPARAMETER"))
                     (:constant '("DEFCONSTANT"))
                     (:command '("DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
-                    (:tool '("REGISTER-BUS-TOOL" "MERGE-TOOL"))
-                    (:presentation '("DEFINE-PRESENTATION-TYPE" "DEFINE-BUS-RECORD"))
+                    (:tool '("REGISTER-BUS-TOOL" "MERGE-TOOL" "REGISTER-WORKBENCH-MCP-TOOL"))
+                    (:presentation '("DEFINE-PRESENTATION-TYPE" "DEFINE-BUS-RECORD"
+                                     "DEFINE-RESOURCE" "DEFINE-HANDLE"))
                     (:mode '("DEFINE-WORKBENCH-MODE"))
                     (:tour '("CARD"))
                     (:application '("DEFINE-APPLICATION"))
@@ -272,6 +297,17 @@ reference in the file is insufficient. Leave custom prefixes unlocated."
                generix.workbench::*%wb-mcp-tool-dispatch*
                generix.workbench::*%wb-extra-mcp-tools*
                "generix/apps/workbench/workbench-mcp.lisp"))
+    ;; The merge queue has its own headless server. Read the exported
+    ;; descriptors without opening a queue or scanning a checkout.
+    (let* ((source "generix/apps/merge-train/merge-train.lisp")
+           (lines (uiop:read-file-lines (merge-pathnames (subseq source 8) root))))
+      (loop for tool across generix.merge-train::*merge-mcp-tools*
+            for name = (gethash "name" tool)
+            for marker = (format nil "j:json-object ~S ~S" "name" name)
+            for line = (position-if (lambda (s) (search marker s)) lines)
+            do (unless line (error "Missing merge tool declaration ~A" name))
+               (push (registry-record "mcp" name name source (gethash "description" tool)
+                                      "generix-merge-train" (1+ line)) records)))
     (dolist (tool (generix.agent-bus:list-bus-tools))
       (let ((name (generix.agent-bus:bus-tool-name tool)))
         (unless (eq tool (gethash name generix.agent-bus::*federated-tools*))

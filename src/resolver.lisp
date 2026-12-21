@@ -130,7 +130,8 @@ citations also match individual lines. Use published ranges without a snapshot."
                (let ((kind (getf ref :kind)) (target (getf ref :target)))
                  (and target
                       (or (string-equal (format nil "~a:~a" kind target) query)
-                          (and (equal "sym" kind) (string-equal query target))
+                          (and (member kind '("sym" "cli" "cmd" "protocol" "mcp" "glish") :test #'equal)
+                               (string-equal query target))
                           (and file
                                (if (equal "file" kind)
                                    (file-cover-p target file)

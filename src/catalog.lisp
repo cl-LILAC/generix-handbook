@@ -205,3 +205,47 @@ command in the directory. A key or symbol can name the same declaration."
                (format t "  Read ~{~a~^, ~}~%" (coerce (getf r :chapters) 'list)))))
          rows)
     (if (plusp n) 0 1)))
+
+(defun manual-index (pages catalog)
+  "Route exact names once, at edition time, with explicit chapter aliases first.
+Leave conflicting bare registry names to the reference search."
+  (let ((result (make-hash-table :test #'equalp))
+        (derived (make-hash-table :test #'equalp)))
+    (labels ((claim (name id)
+               (let ((other (gethash name result)))
+                 (when (and other (not (equal other id)))
+                   (error "Duplicate manual name ~S in ~A and ~A" name other id))
+                 (setf (gethash name result) id)))
+             (offer (name id)
+               (when id (pushnew id (gethash name derived) :test #'equal))))
+      (dolist (page pages)
+        (claim (page-id page) (page-id page))
+        (dolist (name (field page "aliases")) (claim name (page-id page))))
+      (loop for row across catalog
+            for kind = (getf row :kind)
+            for name = (getf row :target)
+            for owner = (getf row :owner)
+            for guide = (getf row :guide)
+            for cited = (find-if #'identity (getf row :chapters))
+            for id = (or (gethash name result) (and (equal kind "cli") guide) cited guide)
+            when (member kind '("cmd" "cli" "mcp" "protocol" "glish") :test #'equal) do
+              (offer name id)
+              (offer (format nil "~A:~A" kind name) id)
+              (when owner
+                (offer (format nil "~A:~A~A~A" kind owner (if (equal kind "mcp") "/" ":") name) id)))
+      (maphash (lambda (name ids)
+                 (unless (or (rest ids) (gethash name result)) (claim name (first ids))))
+               derived))
+    result))
+
+(defun manual-names (manuals id)
+  (coerce (sort (loop for name being the hash-keys of manuals using (hash-value page)
+                      when (and (equal id page) (not (equal name id))) collect name)
+                #'string<) 'vector))
+
+(defun source-manual (pages query index snapshot)
+  "Cold CLI lookups still have the checked companion command names."
+  (let* ((data (or snapshot (list :records (command-line-records))))
+         (catalog (reference-catalog pages (if snapshot index (make-index pages data)) data))
+         (id (gethash (page-trim query) (manual-index pages catalog))))
+    (when id (find id pages :test #'equal :key #'page-id))))

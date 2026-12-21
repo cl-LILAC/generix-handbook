@@ -8,6 +8,9 @@ reader: both
 status: draft
 part: workbench
 order: 70
+aliases:
+  - glisp
+  - glisp/egl
 covers:
   - file:generix/tests/test-shader-desktop.lisp
   - cmd:cycle-backdrop-shader
@@ -64,7 +67,7 @@ Expect these two lists, in order.
 ((0.25 0.25 0.75 1.0) (0.75 0.25 0.25 1.0))
 ```
 
-The left pixel is blue with a little red and green. The right has swapped the red and blue. `compile-shader-from-string` in {file:glisp/lisp/compiler.lisp} produced both a Lisp function and GLSL source. `shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
+The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` in {file:glisp/lisp/compiler.lisp} produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
 
 ### What does a failed edit leave behind? {#fault}
 
@@ -98,7 +101,7 @@ To keep a custom program across sessions, preserve the Lisp source separately. T
 
 ### Where would you add a new operator?
 
-Generix imports the compiler from {file:glisp/lisp/compiler.lisp}. The bridge in {file:generix/lisp/shader.lisp} re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Add the operator in glisp so both callers can use it.
+Generix imports the compiler from {file:glisp/lisp/compiler.lisp}. The bridge in {file:generix/lisp/shader.lisp} re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Try the same comparison with `gx.shader:*shaders*` and `glisp:*shaders*`. Binding either name isolates the same registry. Add the operator in glisp so both callers can use it. Rebuild the dependent system before trying the change in a running desktop.
 
 Before extending the language, give the CPU evaluator and a GLES draw through {file:glisp/lisp/egl.lisp} the same two-pixel input. Compare the channels. Then try a missing symbol and check that the old program still evaluates. This separates language changes from colour conversion and fallback errors.
 

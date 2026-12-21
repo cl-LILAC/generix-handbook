@@ -8,6 +8,11 @@ reader: both
 status: draft
 part: agents
 order: 10
+aliases:
+  - side2d
+  - side2ctl
+  - side2.v2
+  - agent.v1
 covers:
   - mode:side2
   - app:side2-mission-control
@@ -101,11 +106,11 @@ A workspace mutation and its readback have separate replies. `%workspace-edit` i
 
 ### Two sessions numbered 41
 
-The approval bar in `refresh-moshi-chat-prompt-bar` in {file:generix/apps/side2/side2-chat-ui.lisp} builds buttons around a particular prompt. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It checks that the captured {presentation:side2-prompt} is still the current one. A prompt can link back to its {presentation:side2-agent}. The question itself is the object that takes the answer. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
+Terminal and Chat share a prompt sheet. In {file:generix/apps/side2/side2-chat-ui.lisp}, `refresh-moshi-chat-prompt-bar` keeps the old inline bar hidden. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It checks that the captured {presentation:side2-prompt} is still the current one. A prompt can link back to its {presentation:side2-agent}. The question itself is the object that takes the answer. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
 
 For example, the Inspector labels the first option **[1]**. Its button invokes {cmd:side2-answer-prompt} with index `0`. Dismissing from the card uses {cmd:side2-cancel-prompt}, which passes `-1`. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-send-prompt-answer` checks the connection, live daemon, membership, open state and option range. It sends the question ID and epoch with the choice or cancellation. **Answer sent to side2d** can still mean `:answering`. An error reply can return the question to `:open`.
 
-Here's a test for that view. Put session 41 on each of two daemons and open a question only on the first. View the second. The bar should be empty. Now open a question there too, even using the same prompt number. The second question alone belongs in the bar. Compare the lookup with `%terminal-has-open-prompt-p` in {file:generix/apps/side2/side2-ui-ext.lisp}. A search by session number needs a daemon boundary, as in [[fleet#identity|a terminal grid lookup]].
+Here's a test for that view. Put session 41 on each of two daemons and open a question only on the first. View the second. The second session should have no prompt. Now open a question there too, even using the same prompt number. The second question alone belongs on its sheet. Compare the lookup with `%terminal-has-open-prompt-p` in {file:generix/apps/side2/side2-ui-ext.lisp}. A search by session number needs a daemon boundary, as in [[fleet#identity|a terminal grid lookup]].
 
 ### Give the view a job it can finish
 

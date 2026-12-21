@@ -104,6 +104,7 @@ refresh-commands:
 	python3 src/commands.py --write
 commands-test:
 	python3 src/commands.py
+	python3 -B tests/commands.py
 .NOTPARALLEL: edition-test
 edition-test: verify-roots commands-test browser-test
 	python3 tests/roots.py
@@ -122,3 +123,12 @@ edition: edition-test
 	cp build/chroma.html examples/chroma.html
 	cp build/Generix-Handbook.epub examples/Generix-Handbook.epub
 	cp build/evidence.sexp evidence.sexp
+
+.PHONY: mcp mcp-test
+mcp:
+	mkdir -p build
+	cd mcp && CGO_ENABLED=0 go build -trimpath -o ../build/lilac-handbook-mcp .
+mcp-test: EDITION = build
+mcp-test: mcp
+	cd mcp && go test ./...
+	python3 tests/handbook_mcp.py $(wildcard $(EDITION)/handbook.json)

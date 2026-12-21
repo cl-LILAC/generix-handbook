@@ -56,13 +56,17 @@
                        (dolist (plan plans)
                          (destructuring-bind (base id) plan
                            (format out "~A  ~A" base (printed-world :save (list :id id))))))))
-    ;; The list's STATE column cannot reveal a change of reported login.
-    (assert (equal (printed-world :list rows)
-                   (printed-world :list
+    ;; The host now includes the running flag alongside active and known-good.
+    (let ((changed (printed-world :list
                                   (loop for row in rows for i from 1
                                         for copy = (copy-list row)
                                         do (setf (getf copy :running-p) (= i 3))
                                         collect copy))))
+      (assert (not (equal (printed-world :list rows) changed)))
+      (let ((row (find-if (lambda (line) (search "gen-011" line))
+                          (uiop:split-string changed :separator '(#\Newline)))))
+        (assert (search "running,known-good" row))
+        (assert (not (search "next-login" row)))))
     (let* ((text (printed-world :epoch (list* :id child meta)))
            (heading (subseq text 0 (position #\Newline text))))
       (assert (search heading page)))
