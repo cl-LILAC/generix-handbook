@@ -2,20 +2,20 @@
 
 # Running LILAC OS
 
-Generix Handbook · Draft · Generix `83b63cc`
+Generix Handbook · Draft · Generix `65a631e`
 
 <details>
 <summary>Source revisions for this edition</summary>
 
-- [generix](https://github.com/cl-LILAC/generix/tree/83b63cc28ed3df465b24fe0563d4416ba9cd1557) `83b63cc28ed3df465b24fe0563d4416ba9cd1557`
-- [cl-side2](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) `227b01d2eb0d9e160258a7b9af8ab4271e7644dc`
-- [lilac-os](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8) `80b7f3fa86465e16c85b668fec19d2724a3e3be8`
-- [lilac-init](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7) `a2d78a9887461ca42d15274c1058ac412aad4fa7`
-- [herbarium](https://github.com/cl-LILAC/herbarium/tree/cfe252660a02ac046a4a5e58867d3ba434ddc528) `cfe252660a02ac046a4a5e58867d3ba434ddc528`
-- [side2d](https://github.com/cl-LILAC/side2d/tree/4ffd5c9421a1cb672daa85edb82420dd05dcbd68) `4ffd5c9421a1cb672daa85edb82420dd05dcbd68`
-- [cadrlet](https://github.com/cl-LILAC/cadrlet/tree/d8acd8967f9d8f109877c924e6abb4a5213da50e) `d8acd8967f9d8f109877c924e6abb4a5213da50e`
-- [glish](https://github.com/cl-LILAC/glish/tree/099750024ea4c99141be79d551ba6fdd9a472d27) `099750024ea4c99141be79d551ba6fdd9a472d27`
-- [glisp](https://github.com/cl-LILAC/glisp/tree/4613e5899ab5fb0803ad2179d03ad843c779e0be) `4613e5899ab5fb0803ad2179d03ad843c779e0be`
+- [generix](https://github.com/cl-LILAC/generix/tree/65a631e6348991049fc8a6a909e4ceeebf900dc7) `65a631e6348991049fc8a6a909e4ceeebf900dc7`
+- [cl-side2](https://github.com/cl-LILAC/cl-side2/tree/abb70c71cdd464ce481247da5cc24e2fc16526ca) `abb70c71cdd464ce481247da5cc24e2fc16526ca`
+- [lilac-os](https://github.com/cl-LILAC/lilac-os/tree/7390162b6c19390c09fb6e7844996d7ab3eba582) `7390162b6c19390c09fb6e7844996d7ab3eba582`
+- [lilac-init](https://github.com/cl-LILAC/lilac-init/tree/57eb3134ae6b6d90228fb07f7ab345b97445c41c) `57eb3134ae6b6d90228fb07f7ab345b97445c41c`
+- [herbarium](https://github.com/cl-LILAC/herbarium/tree/84f2a11a0d24d23e603c7f03dbdd06584ca49042) `84f2a11a0d24d23e603c7f03dbdd06584ca49042`
+- [side2d](https://github.com/cl-LILAC/side2d/tree/1b46311412999837127c73d17dd01bbef526d578) `1b46311412999837127c73d17dd01bbef526d578`
+- [cadrlet](https://github.com/cl-LILAC/cadrlet/tree/22073fe50e9409014a29c7610d59c70df35d249e) `22073fe50e9409014a29c7610d59c70df35d249e`
+- [glish](https://github.com/cl-LILAC/glish/tree/6dad837cdf32c4cdf31387de5654387da28d6661) `6dad837cdf32c4cdf31387de5654387da28d6661`
+- [glisp](https://github.com/cl-LILAC/glisp/tree/7b5f93b457805b95ce3dbccdd3447648e8faca47) `7b5f93b457805b95ce3dbccdd3447648e8faca47`
 - [generix-font](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6) `21017a38765e1bda5b551de32589a9eb17b606c6`
 
 </details>
@@ -28,23 +28,31 @@ Find the running generation. Follow an unhealthy service to its supervisor, look
 
 1. [Which desktop are you actually running?](#chapter-generations) — Separate the running desktop, the next login and the OS underneath both.
 2. [What starts after you sign in?](#chapter-login) — Count three desktops and two supervisors. See which one keeps the old environment.
-3. [A failed service with no pending faults](#chapter-services) — Diagnose a sample sync failure and try two different responses in memory.
-4. [Why did the failure disappear from Logs?](#chapter-logs) — Read two sample events, test three filters and find the gap in a live tail.
-5. [Who answers lilac-ctl?](#chapter-lilac-ctl) — Locate a missing user service and distinguish a bad request from a denied one.
-6. [Which fork made this desktop?](#chapter-next-login) — Follow three ways to save a desktop and explain how each can return the same ID.
-7. [Why the greeter is waiting](#chapter-pid1) — Walk the login dependencies, then predict which failure ends a restart loop.
-8. [Which change would you undo?](#chapter-recovery) — Read desktop and OS trial records and check whether a restore point still matches.
-9. [Which Handbook did we ship?](#chapter-builder) — Trace a missing edition from the build plan to the desktop selected at login.
-10. [What did Herbarium actually verify?](#chapter-herbarium) — Spot a stale catalog and trace a signed release through installation and verification.
-11. [How much of this machine should travel?](#chapter-transfer) — Choose what leaves the machine and predict what a recipient can safely try.
-12. [Edit a service without starting it](#chapter-service-manifests) — Translate a sample unit, repair its readiness test and see what survives a reload.
-13. [What can a guest application reach?](#chapter-guests) — Check a viewer’s file and network access in an offline launch plan.
+3. [The greeter, the account and one approval](#chapter-login-helpers) — Trace lilac-splash, lilac-auth and lilac-approve from the console to hostd.
+4. [A failed service with no pending faults](#chapter-services) — Diagnose a sample sync failure and try two different responses in memory.
+5. [Why did the failure disappear from Logs?](#chapter-logs) — Read two sample events, test three filters and find the gap in a live tail.
+6. [Who answers lilac-ctl?](#chapter-lilac-ctl) — Locate a missing user service and distinguish a bad request from a denied one.
+7. [Who can put the machine to sleep?](#chapter-host-tools) — Trace a power request from lilac-ctl through hostd, policy and the kernel.
+8. [Which fork made this desktop?](#chapter-next-login) — Follow three ways to save a desktop and explain how each can return the same ID.
+9. [Why the greeter is waiting](#chapter-pid1) — Walk the login dependencies, then predict which failure ends a restart loop.
+10. [From the first root to a ready service](#chapter-boot-helpers) — Locate a failed handoff between the initramfs, cl-init and lilac-spawn.
+11. [Which change would you undo?](#chapter-recovery) — Read desktop and OS trial records and check whether a restore point still matches.
+12. [What can I recover after a kernel upgrade?](#chapter-install-hooks) — Separate disk installation, the pre-upgrade snapshot and the EFI boot files.
+13. [Which Handbook did we ship?](#chapter-builder) — Trace a missing edition from the build plan to the desktop selected at login.
+14. [Rebuild the ARM64 desktop after losing a build machine](#chapter-arm64-recovery) — Restore a Debian builder, check ARM execution and rebuild a disposable MNT Reform 2 guest.
+15. [What did Herbarium actually verify?](#chapter-herbarium) — Spot a stale catalog and trace a signed release through installation and verification.
+16. [Which update needs a new login?](#chapter-packages) — Trace a package, a desktop generation and a host release from build to rollback.
+17. [How much of this machine should travel?](#chapter-transfer) — Choose what leaves the machine and predict what a recipient can safely try.
+18. [Edit a service without starting it](#chapter-service-manifests) — Translate a sample unit, repair its readiness test and see what survives a reload.
+19. [What can a guest application reach?](#chapter-guests) — Check a viewer’s file and network access in an offline launch plan.
 
 ---
 
 <a id="chapter-generations"></a>
 
 ## 01 · Which desktop are you actually running?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
 
 Your desktop looks unchanged after an update. A sync tool has stopped working. A service window shows a failed row. You could spend the afternoon chasing a bad release. First establish whether the release has even run.
 
@@ -54,7 +62,7 @@ In this book we'll follow that report from the screen to the program that starte
 
 ### Read one line
 
-On a managed LILAC desktop use [`Super+Space`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/palette.lisp#L1854), enter `>open-epoch` and choose [`open-epoch`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp#L153). The old Workbench World controls moved into [Generix Epoch](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp#L127). Wait for the inventory and read the four tiles across the top. In a narrow window they can wrap. The first pair compares **RUNNING DESKTOP** with **NEXT LOGIN**. The second compares **RUNNING OS** with **NEXT BOOT**.
+On a managed LILAC desktop use [`Super+Space`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/palette.lisp#L2730), enter `>open-epoch` and choose [`open-epoch`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/epoch.lisp#L176). The old Workbench World controls moved into [Generix Epoch](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/epoch.lisp#L150). Wait for the inventory and read the four tiles across the top. In a narrow window they can wrap. The first pair compares **RUNNING DESKTOP** with **NEXT LOGIN**. The second compares **RUNNING OS** with **NEXT BOOT**.
 
 Suppose the first pair shows `gen-010` and `gen-011`, while both OS tiles show `os-004`. Which change needs a reboot? Neither desktop choice requires one. The machine can keep the same root through two logins that run different versions of Generix.
 
@@ -97,23 +105,23 @@ A useful report records the user scope, the running desktop ID and the mounted O
 - **Service.** The CLI's `gen list` asks the supervisor about generation slots. A slot is a named place for a choice of implementation. Comparing the newest-looking names in that list won't establish the identity of your running compositor.
 - **OS.** `world epoch gen-011` describes the OS recorded at save time and the current OS context. It can report a matching restore point. We'll examine that match in [the recovery exercise](#chapter-recovery-epoch).
 
-To predict which desktop a command will describe, inspect `%world-base` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp). An explicit ID wins. Otherwise it prefers the reported running ID, then a generation named in the process environment, then the selected ID. In our first report an unqualified epoch inquiry can describe the old desktop. Include the ID when comparing reports.
+To predict which desktop a command will describe, inspect `%world-base` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp). An explicit ID wins. Otherwise it prefers the reported running ID, then a generation named in the process environment, then the selected ID. In our first report an unqualified epoch inquiry can describe the old desktop. Include the ID when comparing reports.
 
 <a id="chapter-generations-route"></a>
 
 #### Follow Status through the system
 
-Open [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp) and follow `status-row`. The running tile uses the packaged image’s generation ID. In a source checkout it can instead show the host's `:running` value. Next login reads `:active`. Running OS reads `:os-snapshot`. Next boot looks for a snapshot row flagged `:active-p`. Swapping the meanings of running and active would put the first fault report against the wrong code.
+Open [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp) and follow `status-row`. The running tile uses the packaged image’s generation ID. In a source checkout it can instead show the host's `:running` value. Next login reads `:active`. Running OS reads `:os-snapshot`. Next boot looks for a snapshot row flagged `:active-p`. Swapping the meanings of running and active would put the first fault report against the wrong code.
 
-Where do the records come from? [`epoch-refresh`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp#L23) queues a local read. In [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp), [`read-local`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp#L169) normally asks a managed host for `world inventory` and separately asks `gen list` for the other supervisor slots. A slot query can fail without losing the desktop list. Older hosts can fall back to individual status, list and OS queries. When the only provider is a service backend, the rows come from its generation list. A slot named after a desktop can show up there even when the personal ledger is unavailable.
+Where do the records come from? [`epoch-refresh`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp#L24) queues a local read. In [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp), [`read-local`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp#L249) normally asks a managed host for `world inventory` and separately asks `gen list` for the other supervisor slots. A slot query can fail without losing the desktop list. Older hosts can fall back to individual status, list and OS queries. When the only provider is a service backend, the rows come from its generation list. A slot named after a desktop can show up there even when the personal ledger is unavailable.
 
-In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp), `desktop-world-inventory` asks **lilac-hostd** for `:epoch-inventory` and adds details about the installed desktops. Follow that request into [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/epoch-inventory.lisp). It asks for the same status as the shorter CLI inquiry. In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd.lisp), `%hostd-world-status` combines the session provider's running desktop with the ledger for the caller's user ID.
+In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp), `desktop-world-inventory` asks **lilac-hostd** for `:epoch-inventory` and adds details about the installed desktops. Follow that request into [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-inventory.lisp). It asks for the same status as the shorter CLI inquiry. In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp), `%hostd-world-status` combines the session provider's running desktop with the ledger for the caller's user ID.
 
-**Suppose you have two logins under the same account.** In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp), `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save. If the host disagrees, work through [the missing edit](#chapter-next-login).
+**Suppose you have two logins under the same account.** In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp), `%session-user-world` returns the first matching live session it finds, including locked sessions. It needn't be the one with your keyboard. Ask the Listener in front of you for `(generix.world:generation-id)`. Compare that result with the running tile and the ID of the fork you mean to save. If the host disagrees, work through [the missing edit](#chapter-next-login).
 
 Why can a mistake here compile the wrong files? Follow [Save World](DESKTOP.md#chapter-world-handoff) into `%world-base`. The desktop has checked for unsaved buffers in this image only. Passing `--base` keeps that choice of parent intact when the host has a different default. Two sessions editing the *same* fork can still have different unsaved buffers. Try [the three-login experiment](#chapter-login-predict) to see why the sessions might share a supervisor as well.
 
-If you encounter [`world-status`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L114) in [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp), that's a separate command. In a packaged image it can open Epoch through the old [`open-workbench-world`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L109) name and run `world status` as a job. The short output format lives in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp). The tiles get their values from structured records, so changing the CLI's English labels won't rename a tile.
+If you encounter [`world-status`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L114) in [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp), that's a separate command. In a packaged image it can open Epoch through the old [`open-workbench-world`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L109) name and run `world status` as a job. The short output format lives in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp). The tiles get their values from structured records, so changing the CLI's English labels won't rename a tile.
 
 ### System design
 
@@ -121,7 +129,7 @@ If you encounter [`world-status`](https://github.com/cl-LILAC/generix/blob/83b63
 
 #### What does a successful trial prove?
 
-In a packaged trial, follow the call to [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L73) from [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp) to the World session code. The loop checks that a frame has been counted and the session survived the step without a new fault before sending readiness. The host daemon checks the calling user, compositor process, session, generation and trial deadline. A valid first report starts a stability interval. Repeated readiness messages can't extend it. Surviving that interval can promote the candidate automatically. The owner can also confirm a ready personal trial.
+In a packaged trial, follow the call to [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L73) from [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp) to the World session code. The loop checks that a frame has been counted and the session survived the step without a new fault before sending readiness. The host daemon checks the calling user, compositor process, session, generation and trial deadline. A valid first report starts a stability interval. Repeated readiness messages can't extend it. Surviving that interval can promote the candidate automatically. The owner can also confirm a ready personal trial.
 
 That's an intentionally limited test. A compositor can draw a frame and stay alive while a file synchronizer repeatedly exits. Conversely, a damaged startup preference can affect several generations because the home directory survives selection changes. Keep the desktop report. Next, identify [which supervisor supplied the failure](#chapter-services) before choosing anything to undo.
 
@@ -134,6 +142,8 @@ For the other direction, follow a signed candidate from its [signed release entr
 <a id="chapter-login"></a>
 
 ## 02 · What starts after you sign in?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
 
 [`login-trace.lisp`](../examples/login-trace.lisp)
 
@@ -200,19 +210,19 @@ This uses a temporary directory under `build/`. The script stages two invented d
 
 #### The first process has a surprising name
 
-Start in [`lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/desktop/mkosi.extra/etc/lilac/services.lisp). The [greeter service](#chapter-pid1-graph) runs `lilac-ctl greeter --seat seat0 --vt 1 --loop`. This is another job for the [control program](#chapter-lilac-ctl-scope). It runs as the greeter user. Read `run-greeter-session` in [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/ctl.lisp). It can wait for an existing session on that seat and virtual terminal to end.
+Start in [`lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/desktop/mkosi.extra/etc/lilac/services.lisp). The [greeter service](#chapter-pid1-graph) runs `lilac-ctl greeter --seat seat0 --vt 1 --loop`. This is another job for the [control program](#chapter-lilac-ctl-scope). It runs as the greeter user. Read `run-greeter-session` in [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp). It can wait for an existing session on that seat and virtual terminal to end.
 
-Follow `login-os-session` through [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/backends/system.lisp) to [`lilac-os/lisp/backends/hostd-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/backends/hostd-client.lisp). It becomes a `:session-login` request to **lilac-hostd**, the host daemon. In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd.lisp) find the matching operation, then `provider-login-session` in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp). The normal password path resolves the account and verifies the login before choosing a compositor.
+Follow `login-os-session` through [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/backends/system.lisp) to [`lilac-os/lisp/backends/hostd-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/backends/hostd-client.lisp). It becomes a `:session-login` request to **lilac-hostd**, the host daemon. In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp) find the matching operation, then `provider-login-session` in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp). The normal password path resolves the account and verifies the login before choosing a compositor.
 
 <a id="chapter-login-choose"></a>
 
 #### Which executable?
 
-In [`lilac-os/image/desktop/mkosi.extra/etc/lilac/session.sexp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/desktop/mkosi.extra/etc/lilac/session.sexp) you'll see a compositor path containing `gen-001`. On the same screen find `:manage-compositor` and `:generation-slot`. Is this desktop stuck on version 001?
+In [`lilac-os/image/desktop/mkosi.extra/etc/lilac/session.sexp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/desktop/mkosi.extra/etc/lilac/session.sexp) you'll see a compositor path containing `gen-001`. On the same screen find `:manage-compositor` and `:generation-slot`. Is this desktop stuck on version 001?
 
-For the ordinary managed login with no command override, `%session-resolve-compositor-spec` consults the slot. Trace `%world-login-selection` into [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp). A personal ledger can take precedence. The launch check can also reject an incompatible installation and look for a compatible recovery choice. A resolved generation supplies its own command, working directory information and environment. The configured compositor is a fallback when no selection supplies a command. A failed integrity check can stop login.
+For the ordinary managed login with no command override, `%session-resolve-compositor-spec` consults the slot. Trace `%world-login-selection` into [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-storage.lisp). A personal ledger can take precedence. The launch check can also reject an incompatible installation and look for a compatible recovery choice. A resolved generation supplies its own command, working directory information and environment. The configured compositor is a fallback when no selection supplies a command. A failed integrity check can stop login.
 
-In our example `stage-os-generation` in [`lilac-os/lisp/generations.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/generations.lisp) writes the descriptors under a temporary root. Their commands name files that don't exist. We wanted to know what the host would ask to launch. The example provides no evidence about the contents of an installed generation.
+In our example `stage-os-generation` in [`lilac-os/lisp/generations.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/generations.lisp) writes the descriptors under a temporary root. Their commands name files that don't exist. We wanted to know what the host would ask to launch. The example provides no evidence about the contents of an installed generation.
 
 <a id="chapter-login-reuse"></a>
 
@@ -230,11 +240,11 @@ The recorder replaces the final spawn via `:spawn-fn`. Its numeric replies stand
 
 #### Which key identifies the thing you want?
 
-Suppose a trial at B needs to report a successful first frame. Using the supervisor's login name would identify A. Using the user ID could identify **either** A or B. Using the build would confuse B with C. Follow [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L73) in [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp) to `%session-world-ready` in the host. The host can check the session ID, generation, user and sending process against the compositor it launched. The [stability test](#chapter-generations-ready) comes later.
+Suppose a trial at B needs to report a successful first frame. Using the supervisor's login name would identify A. Using the user ID could identify **either** A or B. Using the build would confuse B with C. Follow [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L73) in [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp) to `%session-world-ready` in the host. The host can check the session ID, generation, user and sending process against the compositor it launched. The [stability test](#chapter-generations-ready) comes later.
 
-Now look at `workbench-mcp-socket-path` in [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp). One default is a fixed name beneath `XDG_RUNTIME_DIR`. Our A and B share that directory. A path chosen that way can't tell those two desktops apart. On older images the second Workbench server could remove the first one's address. The first Agent Bus could still be answering at its usual address. One agent could now be reading A's windows and B's files.
+Now look at `workbench-mcp-socket-path` in [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp). One default is a fixed name beneath `XDG_RUNTIME_DIR`. Our A and B share that directory. A path chosen that way can't tell those two desktops apart. On older images the second Workbench server could remove the first one's address. The first Agent Bus could still be answering at its usual address. One agent could now be reading A's windows and B's files.
 
-The current listeners share the checks in [`generix/lisp/local-listener.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/local-listener.lisp). The second server refuses a live socket. This preserves the first listener. It still leaves a client pointed at A when you may be looking at B. Each service starts independently.
+The current listeners share the checks in [`generix/lisp/local-listener.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/local-listener.lisp). The second server refuses a live socket. This preserves the first listener. It still leaves a client pointed at A when you may be looking at B. Each service starts independently.
 
 Give each session distinct private paths for `GENERIX_MCP_SOCKET` and `GENERIX_WORKBENCH_MCP_SOCKET` **before either desktop starts**. Configure each client to match. [Compare the serving process with the Listener](SESSIONS.md#chapter-agent-tools-practice) before giving an agent a task. If you can't tell the sessions apart, keep the agent out of both.
 
@@ -244,9 +254,47 @@ Here's a useful review question for a new background tool. Would you expect a se
 
 ---
 
+<a id="chapter-login-helpers"></a>
+
+## 03 · The greeter, the account and one approval
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+`lilac-splash` presents the console login. Hostd uses `lilac-auth` to check an account and `lilac-approve` to collect consent for a specific privileged operation. If an unexpected approval appears on VT12, press Escape. Compare the request, account and release details with [Generix Epoch](DESKTOP.md#chapter-epoch) before considering another attempt.
+
+<a id="chapter-login-helpers-demo"></a>
+
+### Try the display without signing in
+
+On a spare terminal run `lilac-splash --demo --ascii`. Press `Ctrl+C` to leave. `--preview` selects the same mode, `--16` limits the palette and `--ascii` changes glyphs. Keep the mode first. A demo tells you about rendering. For a missing native login, check seatd and [hostd](#chapter-host-tools) from the recovery console first.
+
+- Native `--vt1` samples supervisor state and hands login to hostd. Leaving the desktop command unset lets the session provider resolve the user's World. A named public desktop is a one-session choice.
+- `--greeter` speaks greetd IPC through `GREETD_SOCK`. `LILAC_SESSION` overrides the desktop executable. A missing socket raises an error. See [`lilac-os/splash/greetd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/splash/greetd.lisp).
+- The CLI also offers `lilac-ctl greeter` with seat, VT and one-shot options. Inspect `lilac-ctl session list` and `session status ID` after login. `session lock`, `unlock` and `logout` target an existing session. Logout ends work, so save first.
+
+For `lilac-ctl greeter` compare `--once`, `--wait` and `--loop`. The loop also requests a wait. `--seat` and `--vt` identify the launch site. Arguments after `--` supply the desktop command. A session login can take the same seat, VT and command overrides. Use a protected input stream for `--password-stdin` on login or unlock.
+
+If the session is up but a remote login can’t find its socket, check `XDG_RUNTIME_DIR`. On the hardware image, [`lilac-os/image/hardware/mkosi.extra/etc/profile.d/lilac-runtime-dir.sh`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/profile.d/lilac-runtime-dir.sh) supplies the runtime directory named for the numeric UID under `/run/user` to a login shell only when the directory already exists and the variable is empty. The script neither creates the directory nor starts a session.
+
+### Under the hood
+
+Predict which process knows the requested generation. Follow [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp) into [`lilac-os/c/lilac_auth.c`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/c/lilac_auth.c). The non-setuid helper accepts `--service NAME` and two NUL-terminated fields on standard input, username then password, within 4096 bytes. Never pass a password in arguments. The hardware PAM stack is [`lilac-os/image/hardware/mkosi.extra/etc/pam.d/lilac-auth`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/pam.d/lilac-auth). Exit 0 means success, 1 means denial and 2 means a usage, input or initialization problem. Hostd still has to choose the generation and launch the session.
+
+Now follow [`lilac-os/lisp/epoch-approval.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-approval.lisp). The root-owned console helper takes positional service, account, originating VT, request identifier and display lines. It checks the active VT while collecting consent. In [`lilac-os/c/lilac_approve.c`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/c/lilac_approve.c), cancellation and expiry have distinct exits, 3 and 4. It cannot run a command or grant a reusable ticket.
+
+### System design
+
+Separate the login, temporary authorization and specific transaction. `lilac-ctl auth status` inspects authorization. `auth login` accepts `--password-stdin` and a `--ttl` in seconds. `auth revoke` withdraws it. `lilac-ctl do` takes an explicit command, optional `--working-dir` and repeated `--env` under host policy. An Epoch approval instead binds a displayed operation to daemon state. The target can change while the user reads the screen. Hostd must recheck it before acting. For a confirmed host followed by an unchanged desktop, continue with [Packages and releases](#chapter-packages) and [The missing edit](#chapter-next-login).
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-services"></a>
 
-## 03 · A failed service with no pending faults
+## 04 · A failed service with no pending faults
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
 
 A file hasn't arrived. The desktop works and the network icon looks fine. Is the synchronizer even alive? We'll use a built-in simulation of a broken machine. Two ways of dealing with the same failure will teach us how much we can infer from a healthy-looking screen.
 
@@ -254,15 +302,15 @@ A file hasn't arrived. The desktop works and the network icon looks fine. Is the
 
 ### Open the sample machine
 
-Opening [Service Manager](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L1263) with [`open-service-manager`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L1286) can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
+Opening [Service Manager](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L1290) with [`open-service-manager`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L1313) can contact a real supervisor. For this lesson use the Handbook's practice desktop (`make try-desktop` from a prepared Handbook checkout) and explicitly request the **Mock** backend. A temporary home directory alone doesn't prevent a program from acting with your permissions.
 
-Use the Listener that opens in the fresh practice window. If you closed it, use the inner **λ → Meta-Run...** and `>open-listener`. On a standalone desktop its shortcut is [`Super+l`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1345). Evaluate this as one line.
+Use the Listener that opens in the fresh practice window. If you closed it, use the inner **λ → Meta-Run...** and `>open-listener`. On a standalone desktop its shortcut is [`Super+l`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1518). Evaluate this as one line.
 
 ```lisp
 (generix.service-manager:open-service-manager :backend (generix.service-manager:detect-service-backend :prefer :mock) :backend-choice :mock)
 ```
 
-Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Skip **Workbench Logs**, agent tools and **Generix Epoch…**. Beware the `3` shortcut. In Service Manager it opens Epoch on **Local**. In Epoch it can open **Herbarium** and contact a registry, even after you came from Mock. We'll use only the sample rows and fault buttons here.
+Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Skip **Workbench Logs**, agent tools and both **Generix Epoch** buttons. Avoid shortcuts `3` and `4`. Watch where `3` leads. In Service Manager it opens Epoch on **Local**. In Epoch it can open **Herbarium** and contact a registry, even after you came from Mock. We'll use only the sample rows and fault buttons here.
 
 <a id="chapter-services-find"></a>
 
@@ -300,7 +348,7 @@ Choose **2 Faults & Restarts** and select fault 1. On this sample machine, what 
 
 With **Mock** still selected, click **Mark Failed**. The summary reads **No pending faults reported**. Look up at the header. It still counts **1 FAIL**. Go back to Services and choose **Failed**. The synchronizer is still there. You've answered the supervisor's question about what to do next. You haven't started a process.
 
-Now return to the Listener and evaluate the same line again. It supplies a fresh sample backend even if the window is already open. Check **Mock**, return to fault 1 and choose **Retry Service**. Check **All** and select **syncthing**. This time the sample has given it a PID and moved it to running. The sample never launched a synchronizer or moved any files. Close the focused sample window with [`Super+q`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L573).
+Now return to the Listener and evaluate the same line again. It supplies a fresh sample backend even if the window is already open. Check **Mock**, return to fault 1 and choose **Retry Service**. Check **All** and select **syncthing**. This time the sample has given it a PID and moved it to running. The sample never launched a synchronizer or moved any files. Close the focused sample window with [`Super+q`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L680).
 
 ### Under the hood
 
@@ -308,7 +356,7 @@ Now return to the Listener and evaluate the same line again. It supplies a fresh
 
 #### Which object disappeared?
 
-Compare the presentation methods in [`generix/apps/service-manager/protocol.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp). A [`managed-service`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L349) has a name, a state and sometimes a process ID. A [`service-fault-record`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L352) names an incident, the affected service and the condition. A [`system-generation`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L355) names a slot, a generation ID and a status.
+Compare the presentation methods in [`generix/apps/service-manager/protocol.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp). A [`managed-service`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L349) has a name, a state and sometimes a process ID. A [`service-fault-record`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L352) names an incident, the affected service and the condition. A [`system-generation`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L355) names a slot, a generation ID and a status.
 
 All three labels can mention the same service. Only the fault row identifies the question you answered with **Mark Failed**. Removing that row leaves the service's state legible. Switching the version in a slot would require yet another operation. That distinction is why the next two tests ask you to check different views.
 
@@ -316,25 +364,25 @@ All three labels can mention the same service. Only the fault row identifies the
 
 #### What changed between attempts?
 
-The form passed a new object into a window that can be reused. Switching tabs with [`svc-app-select-tab`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L721) leaves that object in place. The object owns the sample services, log lines and pending faults. In [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/backends.lisp), follow [`detect-service-backend`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/backends.lisp#L1142) through its `:mock` branch. Compare the default path. Auto tries a LILAC supervisor, then picks **systemd User** if it finds `systemctl`, then falls back to sample data. Finding the command on disk doesn't prove the user manager is reachable. A real machine can even display these exact sample failures if detection falls through to Mock.
+The form passed a new object into a window that can be reused. Switching tabs with [`svc-app-select-tab`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L738) leaves that object in place. The object owns the sample services, log lines and pending faults. In [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/backends.lisp), follow [`detect-service-backend`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/backends.lisp#L1147) through its `:mock` branch. Compare the default path. Auto tries a LILAC supervisor, then picks **systemd User** if it finds `systemctl`, then falls back to sample data. Finding the command on disk doesn't prove the user manager is reachable. A real machine can even display these exact sample failures if detection falls through to Mock.
 
-Read [`service-manager-protocol`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L501) in [`generix/apps/service-manager/protocol.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp) for the questions every implementation has to answer. Listing services and listing faults are separate calls. In [`generix/apps/service-manager/service-manager.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp), the header counts service states. The empty-fault summary looks at the other list. A failed fault query can also yield an empty list on the LILAC backend. When the two disagree, record the backend, connection status and individual service state before interpreting the summary.
+Read [`service-manager-protocol`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L501) in [`generix/apps/service-manager/protocol.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp) for the questions every implementation has to answer. Listing services and listing faults are separate calls. In [`generix/apps/service-manager/service-manager.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp), the header counts service states. The empty-fault summary looks at the other list. A failed fault query can also yield an empty list on the LILAC backend. When the two disagree, record the backend, connection status and individual service state before interpreting the summary.
 
 <a id="chapter-services-epoch"></a>
 
 #### Where did the third tab go?
 
-Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in [`svc-app-select-tab`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L721). Outside a text field, the key and the **Generix Epoch…** button both call [`open-generations`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L715). It opens or focuses [Generix Epoch](DESKTOP.md#chapter-epoch) on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
+Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in [`svc-app-select-tab`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L738). Outside a text field, the key and the **Generations…** button both call [`svc-app-open-epoch`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L724). It opens or focuses [Generix Epoch](DESKTOP.md#chapter-epoch) on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot. **OS & Btrfs…** or `4` opens the OS view without a selected service.
 
 **Check which supervisor you would change.** Say you came from a user service on a custom socket. On a managed machine, `read-local` can take the host path and fetch service slots with `gen list` through the default control program. It doesn't pass that socket along. A matching name can highlight a system slot. The banner records how you got here. Verify the [scope](#chapter-lilac-ctl-scope), slot and generation separately before considering an operation. A system change can affect everyone.
 
-With Mock, the local inventory uses the backend's sample generation slots. It has no personal desktop ledger. See `read-local` in [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp). Now compare the third entry of `+pages+` with the third shortcut in the manager. Epoch's third page, [Herbarium](#chapter-herbarium), has its own source of data. A mock service backend can supply a convincing list of slots without isolating the next window's other tools.
+With Mock, the local inventory uses the backend's sample generation slots. It has no personal desktop ledger. See `read-local` in [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp). Now compare the third entry of `+pages+` with the third shortcut in the manager. Epoch's third page, [Herbarium](#chapter-herbarium), has its own source of data. A mock service backend can supply a convincing list of slots without isolating the next window's other tools.
 
 <a id="chapter-services-restart"></a>
 
 #### Whose restart is it?
 
-[`svc-app-invoke-fault-restart`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L811) sends a choice associated with a particular fault. Mock handles it immediately. Real work can finish asynchronously. On LILAC, the supervisor in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/supervisor.lisp) can start another process for **Retry Service**, suppress future automatic retries for **Disable Service**, or acknowledge the failure. Disabling at runtime doesn't edit the installed service declaration. The ordinary Start, Stop and Restart controls act on a service directly and can affect a live machine.
+[`svc-app-invoke-fault-restart`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L828) sends a choice associated with a particular fault. Mock handles it immediately. Real work can finish asynchronously. On LILAC, the supervisor in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/supervisor.lisp) can start another process for **Retry Service**, suppress future automatic retries for **Disable Service**, or acknowledge the failure. Disabling at runtime doesn't edit the installed service declaration. The ordinary Start, Stop and Restart controls act on a service directly and can affect a live machine.
 
 ### System design
 
@@ -342,32 +390,49 @@ A service is a named responsibility. A process is one attempt to fulfill it. A p
 
 That distinction matters when writing a monitor. Count failed services if you're answering “what's down?” and pending faults if you're answering “who needs a decision?” To find out what happened before either count changed, follow the [two paths to the logs](#chapter-logs).
 
+<a id="chapter-services-sleep-bridge"></a>
+
+#### Where does Suspend go?
+
+On LILAC, **Suspend** and **Hibernate** in Service Manager use the same desktop sleep bridge as Settings. Without the bridge the request stops. The supervisor accepts shutdown actions only. Older supervisors could power off when sent a suspend request, so upgrade clients and supervisor together. Use [the read-only checks](#chapter-lilac-ctl-sleep) to diagnose host policy and storage before trying a transition.
+
 [Back to contents](#contents)
 
 ---
 
 <a id="chapter-logs"></a>
 
-## 04 · Why did the failure disappear from Logs?
+## 05 · Why did the failure disappear from Logs?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
 
 You found a lock warning under **RECENT LOGS** in [Service Manager](#chapter-services). You'd like to see what happened around it. The obvious next button is **Workbench Logs**. Will the same warning be there?
 
 In our sample case there's a good reason to expect it to be missing. Service Manager got those four lines from a simulated machine. Workbench has its own connection to a log daemon. The button can open a window on the real host, even while Service Manager says Mock. Leave it closed for this exercise. We'll read a small invented extract instead.
 
-**Which history?** If you followed **Generix Epoch…** from [Service Manager](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L1263), **Details** opens Epoch's **Activity** page. It lists operations from this desktop session. Use it to see whether an installation finished. To look for the service's warning, go back to the service row or use Workbench Logs. An empty Activity page tells you nothing about the supervisor.
+**Which history?** If you followed **Generix Epoch…** from [Service Manager](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L1290), **Details** opens Epoch's **Activity** page. It lists operations from this desktop session. Use it to see whether an installation finished. To look for the service's warning, go back to the service row or use Workbench Logs. An empty Activity page tells you nothing about the supervisor.
+
+<a id="chapter-logs-daemon"></a>
+
+### Ask lilac-logd directly
+
+`lilac-logd` collects structured records for the desktop and command line. Try `lilac-logd --ctl /run/lilac/logd.sock stats` on a configured host. Compare `ping` for liveness and `query` for records. The control interface also accepts a data expression and a destructive `shutdown` operation. In the v0 line protocol check the reply ID and success field before interpreting a short page.
+
+For the supervised `--serve` path check `--socket`, `--store-dir` (normally `/var/log/lilac`) and `--init-socket` (normally `/run/cl-init/control.sock`). `--no-init` and `--no-kmsg` remove separate inputs. A responding daemon with no kernel records can be correctly configured that way. Compare `lilac-ctl logs --source kernel --limit 10` with the service arguments. The [host daemon](#chapter-host-tools) submits its own records.
 
 <a id="chapter-logs-filters"></a>
 
 ### Find the fault
 
-On a configured desktop, [`open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-logs.lisp#L522) opens the [`Logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-logs.lisp#L527) mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
+On a configured desktop, [`open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-logs.lisp#L854) opens the [`Logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-logs.lisp#L859) mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
 
 ```text
-#42  ERROR  service-event/syncthing  service-fault
-#41  WARN   cl-init/service          Scheduling restart 3/3 for :SYNCTHING
+#   Level  Source         Subsystem  Message
+42  ERROR  service-event  syncthing  service-fault
+41  WARN   cl-init        service    Scheduling restart 3/3 for :SYNCTHING
 ```
 
-Read from the bottom up. One row reports an intention to try again. The next records a fault. The **Origin** column joins two fields. The part before the slash identifies the source of the record. The part after it identifies the subsystem.
+Read from the bottom up. One row reports an intention to try again. The next records a fault. Compare **Source** with **Subsystem**. The former tells you how the record arrived. The latter names the component. **Data** starts hidden. Show it to inspect a short rendering of the structured fields, then hide it again for more message space.
 
 Imagine starting with **CLEAR FILTERS** before each of the following inquiries. Predict the rows you'd see after **APPLY**.
 
@@ -385,17 +450,17 @@ Selecting a row opens its record in the Inspector. The extra data on our sample 
 
 #### Two paths from one window
 
-A [`service-log-line`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L358) shows a level, a subsystem and a message. Try covering the message with your hand. Would the subsystem alone tell you which service produced the line? Now uncover it and look for the service name inside an error about a dependency. That can be a message **about** the service from an entirely different writer.
+A [`service-log-line`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L358) shows a level, a subsystem and a message. Try covering the message with your hand. Would the subsystem alone tell you which service produced the line? Now uncover it and look for the service name inside an error about a dependency. That can be a message **about** the service from an entirely different writer.
 
-Follow [`svc-read-logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/protocol.lisp#L523) in [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/backends.lisp). The systemd implementation consults the journal. The LILAC implementation requests up to 80 recent records from the supervisor and looks for the service name in the subsystem or message. **If none match, it can show the whole batch.** A line beneath a service's name can concern an unrelated program. The supervisor keeps a bounded in-memory ring, by default 1,024 records, in [`lilac-init/lisp/log.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/log.lisp).
+Follow [`svc-read-logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/protocol.lisp#L523) in [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/backends.lisp). The systemd implementation consults the journal. The LILAC implementation requests up to 80 recent records from the supervisor and looks for the service name in the subsystem or message. **If none match, it can show the whole batch.** A line beneath a service's name can concern an unrelated program. The supervisor keeps a bounded in-memory ring, by default 1,024 records, in [`lilac-init/lisp/log.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/log.lisp).
 
-Follow [`svc-app-open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp#L901) in [`generix/apps/service-manager/service-manager.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/service-manager.lisp). It can pass the selected service along. The caller catches command errors and can still print **Opened Super-Workbench Logs**. Check the actual window. The Workbench route in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp) selects a mode. Entering it refreshes the query with the existing filter state. Clear any previous investigation's filters before assuming the service name was applied.
+Follow [`svc-app-open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp#L919) in [`generix/apps/service-manager/service-manager.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/service-manager.lisp). It can pass the selected service along. The caller catches command errors and can still print **Opened Super-Workbench Logs**. Check the actual window. The Workbench route in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp) selects a mode. Entering it refreshes the query with the existing filter state. Clear any previous investigation's filters before assuming the service name was applied.
 
-In [`generix/apps/workbench/workbench-logs.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-logs.lisp), a background worker asks **lilac-logd** through `/run/lilac/logd.sock` by default. An offline indication can coexist with earlier rows still on screen.
+In [`generix/apps/workbench/workbench-logs.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-logs.lisp), a background worker asks **lilac-logd** through `/run/lilac/logd.sock` by default. An offline indication can coexist with earlier rows still on screen.
 
-In [`lilac-os/lisp/logd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/logd.lisp), `%ingest-init-event` converts an ordinary supervisor log into a `:cl-init` record. It turns a service fault event into a `:service-event` error. A report and the event it describes can both appear. Count distinct incidents by correlating the service, time and fault details. Counting every red row can double the estimate. This feed also depends on what the daemon subscribed to. A per-user supervisor can have records outside the system feed.
+In [`lilac-os/lisp/logd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/logd.lisp), `%ingest-init-event` converts an ordinary supervisor log into a `:cl-init` record. It turns a service fault event into a `:service-event` error. A report and the event it describes can both appear. Count distinct incidents by correlating the service, time and fault details. Counting every red row can double the estimate. This feed also depends on what the daemon subscribed to. A per-user supervisor can have records outside the system feed.
 
-To explain the third history, find `history-page` in [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp). Each row starts as a time, operation title and status from `world::*history*`. In [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp), `announce` keeps at most 100 entries, including starts and completions. Closing Epoch leaves that list in the running Lisp image. It has no log daemon sequence number. Compare timestamps and actions across views before assuming two records describe the same event.
+To explain the third history, find `history-page` in [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp). Each row starts as a time, operation title and status from `world::*history*`. In [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp), `announce` keeps at most 100 entries, including starts and completions. Closing Epoch leaves that list in the running Lisp image. It has no log daemon sequence number. Compare timestamps and actions across views before assuming two records describe the same event.
 
 <a id="chapter-logs-tail"></a>
 
@@ -403,13 +468,15 @@ To explain the third history, find `history-page` in [`generix/apps/epoch/views.
 
 **LIVE TAIL** polls roughly once a second while active. Imagine the last sequence number on screen is 42. Between polls, 205 records arrive and all pass the filters. Their numbers run from 43 through 247.
 
-The next request asks for entries strictly after 42, with a limit of 200. In [`lilac-os/lisp/log-store.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/log-store.lisp), `query-log-store` takes the newest matching entries and returns them in chronological order. The answer begins at **48** and ends at **247**. The Workbench remembers 247 for the next request. Entries 43 through 47 never crossed the screen. The Handbook's [offline exercise](#chapter-lilac-ctl-offline) checks this arithmetic against the real store.
+The next request asks for entries strictly after 42, with a limit of 200. In [`lilac-os/lisp/log-store.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/log-store.lisp), `query-log-store` takes the newest matching entries and returns them in chronological order. The answer begins at **48** and ends at **247**. The Workbench remembers 247 for the next request. Entries 43 through 47 never crossed the screen. The Handbook's [offline exercise](#chapter-lilac-ctl-offline) checks this arithmetic against the real store.
 
-A second limit applies after the reply. Workbench keeps up to 400 rows and reverses them for display. It can send a recognized subsystem keyword to the daemon. For a name handled as a plain string it filters the returned rows locally. An older match can fall outside the batch before the client checks the name.
+A second limit applies after the reply. Workbench keeps up to 400 rows by default and reverses them for display. It can send a recognized subsystem keyword to the daemon. For a name handled as a plain string it filters the returned rows locally. An older match can fall outside the batch before the client checks the name.
+
+Watch the total in the connection badge while a filter is active. New entries can raise that total even when no rows match. An empty reply can also clear an offline warning or apply a lower row limit. If nothing changes, **LIVE TAIL** keeps polling without laying out the window again. A full refresh with no matches clears the table.
 
 ### System design
 
-The supervisor needs recent context even during early startup. A separate log daemon can combine sources and retain more history on disk. The default store keeps 2,048 recent entries in memory and rotates files under `/var/log/lilac`. Retention still has a limit.
+The supervisor needs recent context even during early startup. A separate log daemon can combine sources and retain more history on disk. The default store keeps 2,048 recent entries in memory and rotates files under `/var/log/lilac`. For the last ten matches, the daemon walks backward from the newest entry and stops at the tenth match. A selective filter can take it into older files. It still returns the results oldest first.
 
 When a line goes missing, reconstruct the path in order. Which supervisor observed it? Did the daemon ingest it? Did it survive retention and the query limit? Did the interface filter it out? A gap in a filtered view alone settles none of those questions. Next we'll work out [which program receives a request](#chapter-lilac-ctl) when you use the command line.
 
@@ -419,9 +486,32 @@ When a line goes missing, reconstruct the path in order. Which supervisor observ
 
 <a id="chapter-lilac-ctl"></a>
 
-## 05 · Who answers lilac-ctl?
+## 06 · Who answers lilac-ctl?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
+
+`lilac-ctl` routes service requests to cl-init, log queries to lilac-logd and host operations to lilac-hostd. Start with `--help` or `--sexp status`. The installed poweroff, reboot, halt and shutdown links can request real power changes. Use the client by its own name for inspection.
 
 A missing service can be harder to diagnose than a failed one. Imagine that a report from a LILAC machine shows a working audio session, yet the list from `lilac-ctl services` has no WirePlumber. Before deciding the installation is broken, ask which list you read.
+
+<a id="chapter-lilac-ctl-families"></a>
+
+### Choose a command family
+
+- Follow [Service Manager](#chapter-services) for `services` and `service inspect NAME`, [Service manifests](#chapter-service-manifests) for `import-unit` and `reload`, [Recovery decisions](#chapter-recovery) for `faults` and `fault resolve`, and [Following a log record](#chapter-logs) for `logs` and `log-submit`.
+- Follow [Host daemon](#chapter-host-tools) for `providers`, `mounts`, `net`, `audio` and `power`, [Login helpers](#chapter-login-helpers) for `auth`, `do`, `session` and `greeter`, and [Guest definitions](#chapter-guests) for guest planning.
+- Follow [The missing edit](#chapter-next-login) for `world`, [Reading a generation](#chapter-generations) for the older `gen` slot interface, [Packages and releases](#chapter-packages) for `pkg`, [Install and boot files](#chapter-install-hooks) for `os` and [Transfer](#chapter-transfer) for the administrator's `replica` entry. The latter dispatches before the normal global option parser.
+
+<a id="chapter-lilac-ctl-options"></a>
+
+#### Read the options by destination
+
+- **Supervisor.** `service inspect NAME` reads one service. `start`, `stop` and `restart` change its lifetime. For `reload`, compare `--path FILE` and `--dir DIR` with the active manifest and drop-ins. For `import-unit UNIT`, check `--name SLUG`, `--instance STR` and `--dropin-dir DIR` in the preview. `--enable` requests autostart. Review the destination with `--out PATH` before using `--write`. A later `--reload` affects the running supervisor.
+- **Logs.** Narrow `logs` with `--source`, `--level`, `--subsystem` and `--contains` before raising `--limit`. `log-submit LEVEL SUBSYSTEM MESSAGE` adds a record. Check the target socket first.
+- **Desktop.** `world save --base BASE --id ID --description TEXT` names two generations. Only the base identifies the starting point. For publication, `world publish ID --channel CH` accepts `--registry NAME`, `--registries-config FILE` and `--signing-key FILE`. `--no-latest` leaves the channel default alone. It still publishes.
+- **System slots.** In the older `gen` interface compare `remote-list` with `pull SLOT --plan` for the selected slot, registry, architecture and channel. `--allow-abi-mismatch` and `--unsigned` can hide reasons to refuse an install. Prefer compatible signed inputs. Activation options include `--grace` and `--max-failures`. `--no-trial` skips probation. For registry `gc`, review `--keep` and `--grace` in the dry run before considering `--apply`.
+- **OS.** `os create ID` accepts `--source`, `--description` and `--pinned`. `os activate ID` changes the next boot. Check `--max-boots` and avoid `--no-trial` while investigating. Check the running system before `confirm`. Inspect the fallback before `rollback`, `delete` or `prune --keep N`.
+- **Local swap.** [Compare live swap with the next boot](#chapter-install-hooks-swap) using `swap status`. This family runs locally with administrator access. It rejects `--user` and socket overrides. The one-shot boot service uses `swap activate` to honor an earlier opt-in.
 
 <a id="chapter-lilac-ctl-scope"></a>
 
@@ -442,9 +532,28 @@ lilac-ctl --user services
 
 **lilac-ctl** is the command-line client. The first request normally goes to the system supervisor, the first process on the machine. The second asks a separate supervisor started for a login. Both can speak the same protocol and both can be right.
 
-On the hardware image look in [`lilac-os/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp). This is a template for a new home directory. It gives WirePlumber two dependencies, `:pipewire` and `:dbus-session`. An existing account's files can differ. In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp), follow the launch of `cl-init --serve`. Its arguments point into the user's home at `.config/lilac/services.lisp` and `.config/lilac/services.d/`.
+On the hardware image look in [`lilac-os/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp). This is a template for a new home directory. It gives WirePlumber two dependencies, `:pipewire` and `:dbus-session`. An existing account's files can differ. In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp), follow the launch of `cl-init --serve`. Its arguments point into the user's home at `.config/lilac/services.lisp` and `.config/lilac/services.d/`.
 
 If WirePlumber were missing from the second list too, check whether the request reached that supervisor at all. A connection failure leaves the list unknown. A successful list with no matching row raises a different question about what definitions that instance loaded. A row marked waiting points you toward [startup dependencies](#chapter-pid1).
+
+<a id="chapter-lilac-ctl-sleep"></a>
+
+### Why did closing the lid do nothing?
+
+Save your work and keep the lid open. These queries leave the machine awake.
+
+```sh
+lilac-ctl power status --sexp
+lilac-ctl power policy
+lilac-ctl power inhibitors
+lilac-ctl services
+```
+
+Find `:targets` under `:sleep-capabilities` in the [`lilac-ctl power status`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L757) reply. If you see `:mem`, compare `:lid-battery` with `:lid-ac` in [`lilac-ctl power policy`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L804). Both start at `:ignore`. Check `:ac-online-p` as well. Unknown power, an active external display or a missing lid switch can explain why the laptop stayed awake. An inhibitor can also block the transition. Leave other people's inhibitors alone.
+
+Look for **lilac-power-input** in the service list. A running reader needs a kernel input device advertising `SW_LID`. The Classic Reform 2 keyboard can advertise power and sleep buttons without any lid switch. Both use the button setting. A missing battery reading on this model warrants a check for the `reform2_lpc` kernel driver. See [the battery gauge](DESKTOP.md#chapter-front-panel-battery).
+
+To enable lid sleep on battery, first record your policy, make sure you know how to wake the machine and set a [`lock-passphrase`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L529). As root or an authenticated wheel member, run `lilac-ctl power policy set lid-battery mem`. Restore your previous value to undo it, usually `lilac-ctl power policy set lid-battery ignore`. A change applies to future events. Avoid sending test events on a working machine because they can put it to sleep.
 
 ### Under the hood
 
@@ -452,7 +561,9 @@ If WirePlumber were missing from the second list too, check whether the request 
 
 #### Stop before the socket
 
-Read `parse-ctl-args` in [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/ctl.lisp). The parser can turn arguments into data without sending anything. Here's a sample input to that function and part of the result.
+Time `lilac-ctl --help` to include the cost of starting the client without waiting for a supervisor. The `build-ctl` target in [`lilac-os/Makefile`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/Makefile) saves an uncompressed Lisp core. It uses more space on disk and avoids decompressing the core on each invocation. The long-running daemons have their own build targets.
+
+Read `parse-ctl-args` in [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp). The parser can turn arguments into data without sending anything. Here's a sample input to that function and part of the result.
 
 ```lisp
 ("--user" "--init-sock" "/example/user.sock" "--sexp"
@@ -464,7 +575,7 @@ Read `parse-ctl-args` in [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/
 
 The explicit socket wins. Without it the system default is `/run/cl-init/control.sock`. The user option normally uses `$XDG_RUNTIME_DIR/cl-init.sock`. If the helper can't supply a path, the parser falls back to `cl-init.sock` in the runtime directory for UID `1000`. On a shared machine, compare that assumption with `id -u` before treating a reply as yours. The `--sexp` option requests a Lisp-readable reply.
 
-Put global options first. Swapping `--user services` to `services --user` produces a parser error. No permission change can make that input valid. You can use the parser to check a desktop client, too. Suppose [Service Manager](#chapter-services) has picked the user supervisor. The direct connection breaks during a refresh. In [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/service-manager/backends.lisp), `%lilac-cli-args-for-op` can rebuild the service listing as `--init-sock PATH --sexp services`. The socket is the one Service Manager chose. The switch for Lisp output tells the CLI to return a list the desktop can read. An empty list is a valid reply.
+Put global options first. Swapping `--user services` to `services --user` produces a parser error. No permission change can make that input valid. You can use the parser to check a desktop client, too. Suppose [Service Manager](#chapter-services) has picked the user supervisor. The direct connection breaks during a refresh. In [`generix/apps/service-manager/backends.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/service-manager/backends.lisp), `%lilac-cli-args-for-op` can rebuild the service listing as `--init-sock PATH --sexp services`. The socket is the one Service Manager chose. The switch for Lisp output tells the CLI to return a list the desktop can read. An empty list is a valid reply.
 
 Try three other cases on paper. The same fallback can list `faults` and `gen list desktop`. It won't retry a restart. A missing reply can mean the first restart succeeded and only the acknowledgment got lost. Check the service's state and PID before deciding whether to act again. Logs have their own reason to stay off this fallback, which the next example exposes.
 
@@ -472,7 +583,7 @@ Try three other cases on paper. The same fallback can list `faults` and `gen lis
 
 #### Predict the destination
 
-In [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/backends/system.lisp) the client routes operations to different providers.
+In [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/backends/system.lisp) the client routes operations to different providers.
 
 - `services`, `faults` and `gen list` ask **cl-init** about services, decisions and generation slots.
 - `world status` and `os list` ask **lilac-hostd** about the desktop selection and OS generations. The host daemon has its own `--hostd-sock` option.
@@ -480,15 +591,29 @@ In [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/b
 
 Now predict what changes for `--user logs --limit 20`. Only the init destination changes. A responding log daemon can return the same records either way. If the simple listing succeeds and the filtered query cannot connect, check whether the first answer came from the fallback. That also explains how [Workbench Logs](#chapter-logs) can be offline while a command still returns lines.
 
+<a id="chapter-lilac-ctl-lid-decision"></a>
+
+#### Predict a lid decision
+
+In a Lisp session with CL-LBLM loaded, try the same policy with three different power readings. Predict which reading permits sleep. This calls a pure decision function.
+
+```lisp
+(loop for source in '(t nil :unknown)
+      collect (cl-lblm:power-policy-action
+               '(:lid-ac :ignore :lid-battery :mem) :lid-close source))
+```
+
+Expect `(:ignore :mem :ignore)`. The provider in [`lilac-os/lisp/hostd-power-audio.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-power-audio.lisp) samples the power source. Follow `:power-event` in [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp) to see the additional display, inhibitor and session lock checks. The supervised reader runs `lilac-hostd --power-input` in a separate process and sends edges over the host socket. It never writes a kernel sleep state.
+
 <a id="chapter-lilac-ctl-names"></a>
 
 #### What is the next word allowed to mean?
 
-Find [`cl-init --ctl SOCKET logs`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/main.lisp#L243) in the Handbook index. `SOCKET` stands for a path, and this name belongs to the supervisor program itself. In [`lilac-init/lisp/main.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/main.lisp) the shortcut expands to `:recent-logs` with a limit of 50. Compare [`cl-init --ctl SOCKET list`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/main.lisp#L241). It becomes `:list-services`. The shortcut parser even accepts [`cl-init --ctl SOCKET generations`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/main.lisp#L244) although the nearby usage line omits it. The list of shortcuts describes the parser. Permission to use the resulting request is a separate decision.
+Find [`cl-init --ctl SOCKET logs`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/main.lisp#L243) in the Handbook index. `SOCKET` stands for a path, and this name belongs to the supervisor program itself. In [`lilac-init/lisp/main.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/main.lisp) the shortcut expands to `:recent-logs` with a limit of 50. Compare [`cl-init --ctl SOCKET list`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/main.lisp#L241). It becomes `:list-services`. The shortcut parser even accepts [`cl-init --ctl SOCKET generations`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/main.lisp#L244) although the nearby usage line omits it. The list of shortcuts describes the parser. Permission to use the resulting request is a separate decision.
 
-Now find [`lilac-ctl world save`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L9). Suppose the active desktop is `gen-010` and someone has named a child `gen-011`. Does `--id gen-011` tell the builder where to start? Read `*world-commands*` in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp). It accepts both `--id` and `--base`. Follow `%ctl-execute-world` into `save-desktop-world` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp). The ID names the **child**. The base names the **parent**. Leaving out the base can select a [different login](#chapter-generations-route).
+Now find [`lilac-ctl world save`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L10). Suppose the active desktop is `gen-010` and someone has named a child `gen-011`. Does `--id gen-011` tell the builder where to start? Read `*world-commands*` in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp). It accepts both `--id` and `--base`. Follow `%ctl-execute-world` into `save-desktop-world` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp). The ID names the **child**. The base names the **parent**. Leaving out the base can select a [different login](#chapter-generations-route).
 
-You can check the spelling of [`lilac-ctl world discard`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L8) and [`lilac-ctl world publish`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L16) without making either request. The grammar lists permitted options. The code below it separately requires an explicit confirmation for the first operation and a channel for the second. The offline tests check these refusals. Avoid using a live write to discover the grammar.
+You can check the spelling of [`lilac-ctl world discard`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L9) and [`lilac-ctl world publish`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L18) without making either request. The grammar lists permitted options. The code below it separately requires an explicit confirmation for the first operation and a channel for the second. The offline tests check these refusals. Avoid using a live write to discover the grammar.
 
 <a id="chapter-lilac-ctl-offline"></a>
 
@@ -504,13 +629,21 @@ The script loads the source systems, parses the sample arguments and checks the 
 
 ### System design
 
+<a id="chapter-lilac-ctl-resume"></a>
+
+#### Why is disk sleep missing?
+
+A kernel may list `disk` under `:states` while leaving it out of `:targets`. Check `:resume-storage`. A ready configuration uses a dedicated GPT swap partition on the fixed root disk, an offset of zero pages and enough free swap to cover physical memory. Zram and files, including Btrfs swap files, cannot satisfy these checks.
+
+The matching initrd in [`lilac-init/lisp/initrd.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/initrd.lisp) must process `lilac.resume=PARTUUID=<GUID>` **before** mounting a filesystem or choosing a Btrfs generation. It attempts to restore a saved image and hands off an activated swap partition on a clean boot. Changing a desktop alone won't install that initrd. Keep the storage trusted and never mount a hibernated system's filesystems elsewhere. Read the storage and recovery instructions in [`lilac-os/docs/hostd-protocol.md`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/docs/hostd-protocol.md) before planning a change.
+
 <a id="chapter-lilac-ctl-permissions"></a>
 
 #### Who can see, who can act?
 
-A Unix socket has file permissions. A daemon can also ask the kernel who connected and apply its own rules. Look at [`lilac-init/lisp/socket.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/socket.lisp). PID 1 sets its control socket to mode `0666` for local inspection. A separate supervisor uses `0600`. In [`lilac-init/lisp/protocol.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/protocol.lisp), listing services and faults is read-only. Changing service state requires root or the supervisor's effective user ID on this transport. The same person can own the session supervisor and have only inspection rights on PID 1.
+A Unix socket has file permissions. A daemon can also ask the kernel who connected and apply its own rules. Look at [`lilac-init/lisp/socket.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/socket.lisp). PID 1 sets its control socket to mode `0666` for local inspection. A separate supervisor uses `0600`. In [`lilac-init/lisp/protocol.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/protocol.lisp), listing services and faults is read-only. Changing service state requires root or the supervisor's effective user ID on this transport. The same person can own the session supervisor and have only inspection rights on PID 1.
 
-The host daemon evaluates its own rules in order, with a default denial in [`lilac-os/lisp/policy.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/policy.lisp). Take the shipped hardware example in [`lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/hardware/mkosi.extra/etc/lilac/policy.sexp). A sample peer in group `seat` can read World status and the OS list, yet receives a denial for OS rollback. A second peer in `wheel` gets a requirement to authenticate for that operation. Neither result confers any rights on the init socket.
+The host daemon evaluates its own rules in order, with a default denial in [`lilac-os/lisp/policy.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/policy.lisp). Take the shipped hardware example in [`lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/lilac/policy.sexp). A sample peer in group `seat` can read World status and the OS list, yet receives a denial for OS rollback. A second peer in `wheel` gets a requirement to authenticate for that operation. Neither result confers any rights on the init socket.
 
 When reporting a failure, include the parsed operation, destination, user scope and stage that failed. “Cannot connect”, “unknown service” and “permission denied” now give another person three different places to start.
 
@@ -518,9 +651,67 @@ When reporting a failure, include the parsed operation, destination, user scope 
 
 ---
 
+<a id="chapter-host-tools"></a>
+
+## 07 · Who can put the machine to sleep?
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+`lilac-hostd` runs the host services that need privileges. It checks who made the request, applies policy and calls a provider. Start with these observations if a lid close did nothing. They leave the machine awake.
+
+```sh
+lilac-ctl providers
+lilac-ctl power status
+lilac-ctl power policy
+lilac-ctl power inhibitors
+```
+
+If the first request fails, check `lilac-ctl service inspect lilac-hostd` and [Following a log record](#chapter-logs). A responding daemon may lack the provider. A policy can ignore the lid on AC while allowing sleep on battery. A client may have reserved time to finish a write. Wait for that job or ask its owner. Repeating a sleep request after a lost reply could suspend a newly awakened machine.
+
+A policy needs an event. Use `lilac-ctl service inspect lilac-power-input` to check the supervised reader. In the graphical profiles it runs [`lilac-hostd`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp#L1681) in `--power-input` mode. Starting a second copy can duplicate requests. See [lid settings and undo](#chapter-lilac-ctl-sleep) and [how the panel reads a missing gauge](DESKTOP.md#chapter-front-panel-battery).
+
+<a id="chapter-host-tools-providers"></a>
+
+### Which interface?
+
+- Use [lilac-ctl](#chapter-lilac-ctl) with global `--hostd-sock PATH` for an alternate daemon. `net status`, `links`, `routes` and `dns` inspect networking. Changes include `up IFACE`, `down IFACE`, `dhcp IFACE` and `set-dns IP ... --search DOMAIN`. Record the previous resolver and route first. Dropping your only remote connection can prevent recovery.
+- `audio status` identifies the nodes for `volume ID VALUE`, `mute ID on|off|toggle` and `default ID`. Save the old values. Sending an explicit state twice differs from toggling twice. Refresh the IDs after reconnecting hardware.
+- `power backlight PERCENT [--device DEV]` and `power profile power-saver|balanced|performance` change hardware state. For sleep the grammar accepts `suspend --state mem|s2idle|deep|freeze|disk|hybrid-sleep`, with shortcuts including `hibernate`. Hardware support varies. Check the active session and lock readiness before considering sleep.
+- `power inhibit REASON --seconds N` returns an ID for `power release ID`. The CLI accepts 1 through 86400 seconds. Reservations disappear on daemon restart. The separate authorization for `--force` concerns application inhibitors. Protected host operations still block sleep.
+
+### Under the hood
+
+<a id="chapter-host-tools-provider"></a>
+
+#### Predict the first socket
+
+Compare `(cl-lblm:parse-ctl-args '("power" "inhibitors"))` with the same arguments prefixed by `"--user"` in a development image with cl-lblm loaded. Both parse as power commands. Trace `suspend-os` in [`lilac-os/lisp/backends/system.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/backends/system.lisp) to the host client. The user switch selects a different init socket. It cannot turn an unprivileged process into a host administrator.
+
+For the direct client, `lilac-hostd --ctl /run/lilac/hostd.sock ping` tests the control channel. Compare `providers`, `links`, `routes`, `dns`, `status`, `snapshots`, `power`, `audio` and `sessions`. Keep `shutdown` out of probes. The daemon's private `--epoch-job` entry belongs to its worker.
+
+<a id="chapter-host-tools-options"></a>
+
+#### Read the service definition
+
+The `--serve` path uses `--socket` for the listening address. Compare `--sys-net-dir`, `--resolv-conf` and `--network-config` with the normal Linux interfaces, `/etc/resolv.conf` and `/etc/lilac/network.sexp`. `--no-auto-dhcp` disables automatic configuration and `--dhcp-timeout` takes seconds. Check `--os-generations-dir` against `/var/lib/lilac/os-generations`.
+
+`--session-config`, `--policy`, `--auth-helper`, `--pam-service`, `--spawn-helper` and `--logd-socket` connect [login](#chapter-login-helpers), authorization, [process launch](#chapter-boot-helpers) and logging. Look for `/etc/lilac/session.sexp`, `/etc/lilac/policy.sexp` and `/etc/lilac/power.sexp`. The last stores event policy. Editing an event action cannot grant the caller permission to perform it.
+
+### System design
+
+The hostd v0 protocol uses one UTF-8 data expression per line over a Unix socket. For example, a client sends `(:id 1 :op :net-links :args nil)`. Match the ID and inspect `:ok` before using `:result`. The 64 KiB request cap, restricted reader and peer checks serve different purposes. A well-formed request can still be denied. See [`lilac-os/docs/hostd-protocol.md`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/docs/hostd-protocol.md) and compare the dispatch in [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp).
+
+For a new sleep mode follow the parser, provider and inhibition checks through [`lilac-os/lisp/hostd-power-audio.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-power-audio.lisp). Check the event source too. A desktop menu, lid event and command line should agree on hard blockers. Keep the [supervisor](#chapter-pid1) responsible for process lifetime. Routing sleep through the supervisor's shutdown sequence risks tearing down the session the caller wanted to resume.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-next-login"></a>
 
-## 06 · Which fork made this desktop?
+## 08 · Which fork made this desktop?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
 
 You asked someone to package a fix for an older desktop. You saved the [F1 key label](DESKTOP.md#chapter-world-reload) in the working copy of `gen-009`. They send back a single line from Save World, `gen-012`. Before trusting a login to that build, can you tell whether they picked up your edit?
 
@@ -542,13 +733,15 @@ Keep this investigation on paper. We'll use the [two logins for account 4100](#c
 
 *The copy with the fix. Read the first two lines of the review at right. They name gen-009 and its directory. Neither number at the top changed. Cancel leaves the example there.*
 
-Here's the report from [`lilac-ctl world status`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L4) in our example.
+Here's the report from [`lilac-ctl world status`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L4) in our example.
 
 ```text
-Running gen-010  Next login gen-011  Known good gen-011  Trial -  Failures 0
+Running:     gen-010  [clean]
+Next login:  gen-011
+Known good:  gen-011   Trial: -   Failures: 0
 ```
 
-At B, [Generix Epoch](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp#L127) shows **RUNNING DESKTOP** `gen-011` and **Host reports gen-010** underneath. The [Listener in front of you](#chapter-login-report) reports `gen-011` too. The host found A first when it looked through this account's live sessions. A refresh needn't change either answer.
+At B, [Generix Epoch](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/epoch.lisp#L150) shows **RUNNING DESKTOP** `gen-011` and **Host reports gen-010** underneath. The [Listener in front of you](#chapter-login-report) reports `gen-011` too. The host found A first when it looked through this account's live sessions. A refresh needn't change either answer.
 
 If you already have working copies on a managed desktop, you can follow along with your own IDs. Open [Epoch](#chapter-generations-status) and stay on **Local**. There's no need to create a fork, run Reload or build anything.
 
@@ -562,21 +755,21 @@ This last check gives you something useful to ask for before anyone starts a bui
 
 ### Inspect the result
 
-Select `gen-012` under **Installed desktops** and look for **Parent** in the Inspector. Here's the same investigation using [`lilac-ctl world list`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L5). Which column would make you stop?
+Select `gen-012` under **Installed desktops** and look for **Parent** in the Inspector. Here's the same investigation using [`lilac-ctl world list`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L5). Which login does the star mark?
 
 ```text
-ID       SCOPE   STATE       ORIGIN    PARENT   OS AT SAVE  DESCRIPTION
-gen-009  system  available   verified  -        -           Old release
-gen-010  system  available   verified  -        -           First login
-gen-011  system  known-good  verified  -        -           Current default
-gen-012  user    available   local     gen-010  os-004      Saved from gen-010
+MARK  ID       SCOPE   STATE                  OVERLAY  ORIGIN    OS AT SAVE  DESCRIPTION
+      gen-009  system  available              clean    verified  -           Old release
+*     gen-010  system  running                clean    verified  -           First login
+>     gen-011  system  next-login,known-good  clean    verified  -           Current default
+      gen-012  user    available              clean    local     os-004      Saved from gen-010
 ```
 
-**Parent is gen-010.** The builder used A's base. Given our one edited file, this child missed the fix. Keep the working copy of `gen-009` and leave the login choice alone. Switching to the child to test the key would put the wrong build on trial.
+The star marks the running desktop in the host report. The arrow marks the next login. The description suggests A’s base. Check the recorded parent before relying on it. Given our one edited file, this child missed the fix. Keep the working copy of `gen-009` and leave the login choice alone. Switching to the child to test the key would put the wrong build on trial.
 
-For a longer report, [`lilac-ctl world epoch`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L11) takes a desktop ID immediately after `epoch`. With `gen-012` the first line reads `Desktop gen-012  Origin local  Parent gen-010`. Giving the ID matters. Without it, this inquiry could describe the parent itself.
+For a longer report, [`lilac-ctl world epoch`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L12) takes a desktop ID immediately after `epoch`. With `gen-012` the first line reads `Desktop gen-012  Origin local  Parent gen-010`. Giving the ID matters. Without it, this inquiry could describe the parent itself.
 
-Now cover **PARENT** and **DESCRIPTION**. Could you reconstruct the two logins from **STATE**? Even the desktop identified as running in the status report says `available`.
+Now cover **DESCRIPTION**. Could you reconstruct both logins from **STATE**? The host lists one running desktop for the account. It can’t tell you which terminal issued the save.
 
 ### Under the hood
 
@@ -586,8 +779,8 @@ Now cover **PARENT** and **DESCRIPTION**. Could you reconstruct the two logins f
 
 Rewind the case to the moment before anyone built `gen-012`. Consider three independent requests. Start each with the same installed IDs. Predict the parent and child for each.
 
-1. Someone in B's terminal uses [`lilac-ctl world save`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L9) with no options.
-2. In B, someone invokes the direct desktop command [`save-world`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L148).
+1. Someone in B's terminal uses [`lilac-ctl world save`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L10) with no options.
+2. In B, someone invokes the direct desktop command [`save-world`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L148).
 3. In B's Epoch, someone chooses the working copy of `gen-009` and approves its review.
 
 Here's the calculation in the Handbook's `tests/next-login.lisp`. It uses the [argument parser](#chapter-lilac-ctl-parse) inside the LILAC OS package. It stops before dispatch.
@@ -617,7 +810,7 @@ gen-011  gen-012
 gen-009  gen-012
 ```
 
-The inventory stayed the same. In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp), `%world-base` prefers an explicit base. Failing that, the host's running ID wins even over the generation in the terminal's environment. Meanwhile `%next-world-id` looks for the highest generation number in the inventory and adds one. The plain save reply prints only that second column. You can't use it to distinguish these requests. These are alternatives. After the first successful installation a fresh inventory includes `gen-012`.
+The inventory stayed the same. In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp), `%world-base` prefers an explicit base. Failing that, the host's running ID wins even over the generation in the terminal's environment. Meanwhile `%next-world-id` looks for the highest generation number in the inventory and adds one. The plain save reply prints only that second column. You can't use it to distinguish these requests. These are alternatives. After the first successful installation a fresh inventory includes `gen-012`.
 
 With SBCL and a trusted sibling checkout of LILAC OS, run this from the Handbook root. Set `LILAC_OS_DIR` if the checkout lives elsewhere.
 
@@ -631,15 +824,15 @@ The test uses invented records and the real report printer. It also tries giving
 
 #### Why the labels disagree
 
-Follow `%session-user-world` in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp). A locked desktop can qualify. Hash table traversal decides which match comes first. The order in which you logged in gives no guarantee.
+Follow `%session-user-world` in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp). A locked desktop can qualify. Hash table traversal decides which match comes first. The order in which you logged in gives no guarantee.
 
-Compare `row-state` in [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp) with `%ctl-print-world` in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp). Epoch's installed rows show **Host report** for 010 and **This session** for 011. The CLI leaves out the running flag and prints known good ahead of active. The test moves the running flag from 010 to 011 in a copy of the rows. The entire printed list stays identical.
+Compare `row-state` in [`generix/apps/epoch/model.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp) with `%ctl-print-world` in [`lilac-os/lisp/world-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp). Epoch's installed rows show **Host report** for 010 and **This session** for 011. The CLI combines states. The test moves the running flag from 010 to 011 in a copy of the rows. The running label moves with it. The known good label stays on 011. When that row is also running, the list suppresses the next login label. Check status to confirm the choice.
 
-In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp) the top tile and the working copy Inspector now agree about which desktop is in front of you. Follow [running](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp#L66) and [`fork-info`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp#L398). Both consult the packaged image. The second uses that ID to decide whether to offer **Reload**.
+In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp) the top tile and the working copy Inspector now agree about which desktop is in front of you. Follow [running](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp#L75) and [`fork-info`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp#L595). Both consult the packaged image. The second uses that ID to decide whether to offer **Reload**.
 
 For a regression check, use only a disposable [LIVE review](DESKTOP.md#chapter-world-review) of your own in B. Choose **Back to working copy**. You should land on B's fork, 011. The proposal stays open and can still block a save. Reopen **Review LIVE definition…** on 011 and choose **Keep transient** to clear your test proposal without recording it. The evaluation itself remains live. Leave an existing review to its author.
 
-Older builds could show 010 as **Current session** and return you to that fork after recording source in 011. The next save could build a perfectly good child of the wrong desktop. In [`generix/tests/test-epoch.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-epoch.lisp), `two-login-test` follows the buttons built by [`live-review`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp#L367), then checks the proposed parent in the Save World review without ever starting a build.
+Older builds could show 010 as **Current session** and return you to that fork after recording source in 011. The next save could build a perfectly good child of the wrong desktop. In [`generix/tests/test-epoch.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/tests/test-epoch.lisp), `two-login-test` follows the buttons built by [`live-review`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp#L564), then checks the proposed parent in the Save World review without ever starting a build.
 
 ### System design
 
@@ -647,15 +840,15 @@ Older builds could show 010 as **Current session** and return you to that fork a
 
 #### Could a wrong choice pass every check?
 
-Yes. In [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp), the direct command checks this image's fork and sends its base. In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp), [`save-fork`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp#L229) checks the chosen working directory and sends that fork's ID. A separate terminal can ask for a build without going through either editor check.
+Yes. In [`generix/lisp/world-session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp), the direct command checks this image's fork and sends its base. In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp), [`save-fork`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp#L265) checks the chosen working directory and sends that fork's ID. A separate terminal can ask for a build without going through either editor check.
 
-Suppose the terminal picked 010. The client requests a frozen copy for 010. If its ID and parent digest match, the builder can truthfully record 010. In [`lilac-os/lisp/world-provenance.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-provenance.lisp), `world-manifest-metadata` compares the build's ancestry with the delivery record. The offline test changes the parent alone in one record, then the digest alone. Both disagreements fail. Two records agreeing on 010 pass that comparison.
+Suppose the terminal picked 010. The client requests a frozen copy for 010. If its ID and parent digest match, the builder can truthfully record 010. In [`lilac-os/lisp/world-provenance.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-provenance.lisp), `world-manifest-metadata` compares the build's ancestry with the delivery record. The offline test changes the parent alone in one record, then the digest alone. Both disagreements fail. Two records agreeing on 010 pass that comparison.
 
-In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp), the host also checks a local child's parent digest against the installed parent. The offline exercise stops short of that filesystem check. Even an exact match identifies the starting build. It says nothing about a particular edit in a writable directory.
+In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-storage.lisp), the host also checks a local child's parent digest against the installed parent. The offline exercise stops short of that filesystem check. Even an exact match identifies the starting build. It says nothing about a particular edit in a writable directory.
 
 For a second way to get a correct ID and the wrong contents, [build three trees from the same plan](#chapter-builder-capture). One reader has no Handbook. The other two disagree about the edition.
 
-If the recorded parent **does** match your intention, check which edits reached disk before the freeze. Compare the editor's path with the reviewed path. At B, [`working-root`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world.lisp#L93) follows B's own fork, so it won't locate your 009 edit. Look for a later [journal definition](DESKTOP.md#chapter-world-precedence) too. For the person doing the next build, ask for the parent, child and a check of the changed behavior in that child. Each answers a different question.
+If the recorded parent **does** match your intention, check which edits reached disk before the freeze. Compare the editor's path with the reviewed path. At B, [`working-root`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world.lisp#L93) follows B's own fork, so it won't locate your 009 edit. Look for a later [journal definition](DESKTOP.md#chapter-world-precedence) too. For the person doing the next build, ask for the parent, child and a check of the changed behavior in that child. Each answers a different question.
 
 [Back to contents](#contents)
 
@@ -663,7 +856,9 @@ If the recorded parent **does** match your intention, check which edits reached 
 
 <a id="chapter-pid1"></a>
 
-## 07 · Why the greeter is waiting
+## 09 · Why the greeter is waiting
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
 
 Imagine receiving these four service states from a machine that hasn't reached its login screen. Which service would you investigate first?
 
@@ -676,11 +871,19 @@ lilac-logd    failed
 
 The log daemon has the most alarming status. The better lead for the missing greeter is **seatd**. We can explain why using the desktop virtual machine's shipped service declarations. Other images can have different sets of services.
 
+<a id="chapter-pid1-program"></a>
+
+### Which cl-init is this?
+
+`cl-init` is the executable built by lilac-init. PID 1 takes the boot path and can enter initrd mode. Another invocation can check definitions with `--dry-run`, start a supervisor with `--serve` or send `--ctl SOCKET EXPR`. Use `cl-init --ctl /run/cl-init/control.sock ping` for the system instance. The user instance normally listens at `$XDG_RUNTIME_DIR/cl-init.sock`.
+
+Compare `--manifest FILE` and `--manifest-dir DIR` with `/etc/lilac/services.lisp` and the configured service directory. `--socket PATH`, `--control-dev DEV`, `--console` and `--generations-root DIR` select local resources. In the v0 protocol a shortcut such as `list` sends a request with an ID, operation and arguments. Check the matching reply before assuming a process started. Follow [Boot helpers](#chapter-boot-helpers) for the difference between launching and reporting ready.
+
 <a id="chapter-pid1-graph"></a>
 
 ### Draw the path to login
 
-Open [`lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/desktop/mkosi.extra/etc/lilac/services.lisp). A **manifest** is a set of declarations describing how to start programs, what they need and what to do when they exit. Find the entry named `:greeter`. Put a finger on `:dependencies` and trace each name backward.
+Open [`lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/desktop/mkosi.extra/etc/lilac/services.lisp). A **manifest** is a set of declarations describing how to start programs, what they need and what to do when they exit. Find the entry named `:greeter`. Put a finger on `:dependencies` and trace each name backward.
 
 ```text
 udevd → udev-trigger → seatd       → greeter
@@ -699,11 +902,11 @@ What about **lilac-logd**? Both the greeter and host daemon list it in `:wants`.
 
 #### Who launches the launcher?
 
-The Linux process with ID 1 has special duties. It has to get the machine far enough to run ordinary services and collect the exit status of orphaned processes it inherits. On this image those duties belong to **cl-init**, a Lisp program. In [`lilac-init/lisp/main.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/main.lisp), `%boot-pid1` sets up early mounts, reads startup options and prepares the supervisor. The supervisor also has a smaller role available to a [user session](#chapter-lilac-ctl-scope).
+The Linux process with ID 1 has special duties. It has to get the machine far enough to run ordinary services and collect the exit status of orphaned processes it inherits. On this image those duties belong to **cl-init**, a Lisp program. In [`lilac-init/lisp/main.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/main.lisp), `%boot-pid1` sets up early mounts, reads startup options and prepares the supervisor. The supervisor also has a smaller role available to a [user session](#chapter-lilac-ctl-scope).
 
-In [`lilac-init/lisp/service.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/service.lisp), `resolve-start-order` first collects all the named targets, their hard dependencies and registered wants. Then it orders that set, detecting cycles. A third kind of relationship, `:after`, affects order only when both services are already in the set. If you replace a hard dependency with an ordering hint in your drawing, you lose both the guarantee of including the other program and the readiness check.
+In [`lilac-init/lisp/service.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/service.lisp), `resolve-start-order` first collects all the named targets, their hard dependencies and registered wants. Then it orders that set, detecting cycles. A third kind of relationship, `:after`, affects order only when both services are already in the set. If you replace a hard dependency with an ordering hint in your drawing, you lose both the guarantee of including the other program and the readiness check.
 
-Startup remains an ongoing decision. Read `supervisor-step` in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/supervisor.lisp). One pass handles pending signals, control requests and device events, reaps orphans when configured and checks the services. That last step can let a waiting service run, recognize a timeout or notice a scheduled retry is due. The machine can still answer an inspection request while a program takes seconds to become ready.
+Startup remains an ongoing decision. Read `supervisor-step` in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/supervisor.lisp). One pass handles pending signals, control requests and device events, reaps orphans when configured and checks the services. That last step can let a waiting service run, recognize a timeout or notice a scheduled retry is due. The machine can still answer an inspection request while a program takes seconds to become ready.
 
 <a id="chapter-pid1-readiness"></a>
 
@@ -739,7 +942,7 @@ The [offline script](#chapter-lilac-ctl-offline) supplies four failure reports d
 
 ### System design
 
-A supervisor separates the installed declaration from the current process and from the policy decision after a failure. For example, `reload-service-manifests` in [`lilac-init/lisp/manifest.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/manifest.lisp) adds new definitions and updates stopped services with no live PID. It skips active ones. Editing a file and reloading declarations can leave a running instance entirely unchanged.
+A supervisor separates the installed declaration from the current process and from the policy decision after a failure. For example, `reload-service-manifests` in [`lilac-init/lisp/manifest.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/manifest.lisp) adds new definitions and updates stopped services with no live PID. It skips active ones. Editing a file and reloading declarations can leave a running instance entirely unchanged.
 
 A further decision comes before ordinary backoff. A service with a trial generation can exhaust its trial budget and fall back to a known version. That's a different counter from the three retries above. The desktop and boot environment have their own tests for success. We'll use [three recovery decisions](#chapter-recovery) to work out which one could actually help.
 
@@ -747,9 +950,53 @@ A further decision comes before ordinary backoff. A service with a trial generat
 
 ---
 
+<a id="chapter-boot-helpers"></a>
+
+## 10 · From the first root to a ready service
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+`lilac-switch-root` hands PID 1 to the installed system. `lilac-spawn` prepares an individual child process. Neither is a service to restart. If a service has a PID but its dependents keep waiting, inspect that service and its readiness setting before investigating the boot disk.
+
+```sh
+lilac-ctl services
+lilac-ctl faults
+lilac-ctl logs --limit 20
+```
+
+When no installed supervisor ever appeared, use the boot console and a known working entry. Compare the root selection and initrd with [Install and boot files](#chapter-install-hooks). When one child fails repeatedly, return to [the manifest](#chapter-service-manifests) and [Recovery decisions](#chapter-recovery). Save any local override before reversing it.
+
+### Under the hood
+
+<a id="chapter-boot-helpers-ready"></a>
+
+#### Change one launch argument
+
+Predict what happens if a service with a notification contract inherits an old `LILAC_NOTIFY_FD` but no FIFO. Read [`lilac-init/c/lilac_spawn.c`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/c/lilac_spawn.c). The helper removes that variable. With `--notify-fifo PATH` it supplies descriptor 3. The daemon writes `ready` followed by a newline after initialization. Compare the binding and provider startup in [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp). A successful exec alone cannot satisfy this contract.
+
+The helper takes options followed by `-- PROGRAM ARGS...`. `--cgroup DIR` joins the group before running the program. `--cgroup-optional` turns a join failure into a warning. `--setsid`, `--tty DEVICE` and `--null-stdin` control session and terminal setup. `--chdir DIR`, `--clear-env` and repeated `--env KEY=VALUE` shape the environment. `--user USER` and `--group GROUP` select credentials. Compare the effective UID and directory with the permissions on the intended socket.
+
+<a id="chapter-boot-helpers-root"></a>
+
+#### Find the earlier handoff
+
+The builder in [`lilac-os/scripts/build-initrd.sh`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/build-initrd.sh) stages `/init`, `/etc/lilac/initrd-mode` and `/usr/local/libexec/lilac-switch-root` into `lilac-initrd.cpio.zst`. Its helper takes positional `NEWROOT INIT [ARGS...]`. Walk the refusal paths in [`lilac-init/c/lilac_switch_root.c`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/c/lilac_switch_root.c) on paper. PID 1, an old ramfs or tmpfs, a different mounted filesystem and an executable new init are prerequisites. A missing target init stops the handoff before the old files are removed.
+
+The optional [hibernate restore](#chapter-lilac-ctl-resume) runs before the first filesystem mount. Even a temporary mount to select a Btrfs generation must wait. On a clean boot the initrd reports the activated swap partition in `/run/lilac-resume`. Follow the move of `/run` in the switch helper to see why the new host daemon can read that record.
+
+### System design
+
+The switch helper moves the early mounts, reclaims files on the old root and executes the real init in the new root. It cannot repair a missing storage driver. The installed [cl-init](#chapter-pid1) then owns reaping, service ordering and restart decisions. Both a supervised daemon and an authenticated desktop can use the spawn helper. Their owners supply different credentials, readiness contracts and terminal policies. Changing a default in this small C program can therefore affect both boot and [From login to desktop](#chapter-login).
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-recovery"></a>
 
-## 08 · Which change would you undo?
+## 11 · Which change would you undo?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
 
 The safest time to understand recovery is while the machine still works. We'll take the same report three ways and decide what we'd want to recover. All the IDs below are examples. Leave the real selections alone.
 
@@ -795,9 +1042,9 @@ After promotion the banner disappears. Select the old known good in **Local**. F
 
 #### Why a clean exit can still matter
 
-Follow [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/world-session.lisp#L73) into the host's session logic in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp). An exit with code zero before readiness can count as a failed launch. The user got no usable desktop. An orderly exit with code zero after readiness can count as logout, leaving a short trial undecided. A caller can't keep an unready program alive indefinitely by replaying readiness messages from an old session.
+Follow [`report-trial-ready`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/world-session.lisp#L73) into the host's session logic in [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp). An exit with code zero before readiness can count as a failed launch. The user got no usable desktop. An orderly exit with code zero after readiness can count as logout, leaving a short trial undecided. A caller can't keep an unready program alive indefinitely by replaying readiness messages from an old session.
 
-In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp), `%world-current-trial` checks the selected ID, trial ID and trial token. Why a token when the name already agrees? Imagine cancelling a trial, then trying the same generation again. A late exit from the first attempt has the right name but belongs to a different decision.
+In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-storage.lisp), `%world-current-trial` checks the selected ID, trial ID and trial token. Why a token when the name already agrees? Imagine cancelling a trial, then trying the same generation again. A late exit from the first attempt has the right name but belongs to a different decision.
 
 On success `%world-promote` moves the previous known good into `:previous-good` and makes the candidate known good. This changes how a rollback target is chosen. With a trial pending, the implicit target is the known good. After promotion it's normally the previous good, with the active generation's parent as a further fallback. An explicit target takes precedence. The target must pass launch checks, and an unhealthy entry needs a new trial before it can earn trust again.
 
@@ -805,9 +1052,9 @@ On success `%world-promote` moves the previous known good into `:previous-good` 
 
 #### Why a review can expire
 
-In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp), [`choose-desktop`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp#L185) shows the intended running and next-login choices before submitting the change. A return from the desktop Inspector names the target ID explicitly. Suppose you leave a review open while the host promotes the running candidate. The fallback you read is now out of date.
+In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp), [`choose-desktop`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp#L221) shows the intended running and next-login choices before submitting the change. A return from the desktop Inspector names the target ID explicitly. Suppose you leave a review open while the host promotes the running candidate. The fallback you read is now out of date.
 
-While a desktop trial is pending, Epoch normally refreshes the local inventory about every five seconds. It holds off during a review. When you approve the review, the worker asks for fresh status. [`check-selection`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp#L179) compares active, trial, running, known good and OS snapshot with what you reviewed. A difference can stop the request with **The current selection changed**. Refresh and inspect the new fallback before deciding again. The comparison catches this race before submission. It doesn't lock the host ledger or replace the trial token checks. The Handbook's `tests/system-book.lisp` feeds two invented records through this comparison.
+While a desktop trial is pending, Epoch normally refreshes the local inventory about every five seconds. It holds off during a review. When you approve the review, the worker asks for fresh status. [`check-selection`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp#L215) compares active, trial, running, known good and OS snapshot with what you reviewed. A difference can stop the request with **The current selection changed**. Refresh and inspect the new fallback before deciding again. The comparison catches this race before submission. It doesn't lock the host ledger or replace the trial token checks. The Handbook's `tests/system-book.lisp` feeds two invented records through this comparison.
 
 <a id="chapter-recovery-epoch"></a>
 
@@ -820,17 +1067,17 @@ An **epoch** report relates a desktop to the OS recorded when it was saved. Cons
 (:id "os-004" :restore-id "local" :restore-subvol "@restore-points/os-004")
 ```
 
-Read `%world-restore-point` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp). The sample matches. Now change the desktop's tag to `"elsewhere"`. The answer becomes `:different`, even though the names agree. Two machines could each have numbered a point 004. Remove the local descriptor instead and the point is `:missing`. Without a recorded tag the reference is `:untracked`. Without a recorded OS ID there's no reference at all.
+Read `%world-restore-point` in [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp). The sample matches. Now change the desktop's tag to `"elsewhere"`. The answer becomes `:different`, even though the names agree. Two machines could each have numbered a point 004. Remove the local descriptor instead and the point is `:missing`. Without a recorded tag the reference is `:untracked`. Without a recorded OS ID there's no reference at all.
 
-Compare the app with the CLI. Select the desktop on **Epoch map** and read the link between the two halves. **Different restore identity** and **Restore point missing** explain two of the failures above. In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp), when the link fails the OS tiles in the diagram can show the *running* OS. A visible restore point below the link can belong to that OS instead of the selected desktop's recorded base.
+Compare the app with the CLI. Select the desktop on **Epoch map** and read the link between the two halves. **Different restore identity** and **Restore point missing** explain two of the failures above. In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp), when the link fails the OS tiles in the diagram can show the *running* OS. A visible restore point below the link can belong to that OS instead of the selected desktop's recorded base.
 
-For **Recorded OS base**, click the link and choose **Inspect recorded point**. Check **Mode** and **Boot**. The point itself says **Never directly**. The CLI checks a recorded subvolume path. Epoch's [`restore-link`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/model.lisp#L103) also recognizes an explicitly missing subvolume, but it can report a match while the mode is **Unverified** or **Writable**. Look for **Read-only** before treating the point as sealed.
+For **Recorded OS base**, click the link and choose **Inspect recorded point**. Check **Mode** and **Boot**. The point itself says **Never directly**. The CLI checks a recorded subvolume path. Epoch's [`restore-link`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/model.lisp#L112) also recognizes an explicitly missing subvolume, but it can report a match while the mode is **Unverified** or **Writable**. Look for **Read-only** before treating the point as sealed.
 
-The host checks the property of the subvolume itself in [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/epoch-inventory.lisp). When system approval is available, **Create recovery clone…** on a read-only point proposes a separate writable copy. Creating a clone and choosing a boot target are separate decisions. See [Transfer](#chapter-transfer) for the approval boundary.
+The host checks the property of the subvolume itself in [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-inventory.lisp). When system approval is available, **Create recovery clone…** on a read-only point proposes a separate writable copy. Creating a clone and choosing a boot target are separate decisions. See [Transfer](#chapter-transfer) for the approval boundary.
 
-A match identifies a recorded source. It doesn't switch roots, prove the current writable filesystem has identical contents or recreate changes to home. The installation layout explains why. In [`lilac-os/lisp/install.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/install.lisp), the initial Btrfs generation uses writable `@root` and a read-only baseline at `@snapshots/os-001`. Later generations created through [`lilac-os/lisp/hostd-providers.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-providers.lisp) can have a read-only `@restore-points/<id>` and a separate writable boot target at `@snapshots/<id>`. Live ext4 media lack those Btrfs points.
+A match identifies a recorded source. It doesn't switch roots, prove the current writable filesystem has identical contents or recreate changes to home. The installation layout explains why. In [`lilac-os/lisp/install.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/install.lisp), the initial Btrfs generation uses writable `@root` and a read-only baseline at `@snapshots/os-001`. Later generations created through [`lilac-os/lisp/hostd-providers.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-providers.lisp) can have a read-only `@restore-points/<id>` and a separate writable boot target at `@snapshots/<id>`. Live ext4 media lack those Btrfs points.
 
-**Which password would work after a rollback?** The installer creates users before taking the baseline. A local recovery clone can bring back older accounts, password hashes and group memberships from the root. The separate home in [`lilac-os/lisp/install-spec.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/install-spec.lisp) can still hold today's files and SSH authorized keys. Verify a trusted login and recovery path before choosing that root. [Preparing a replica](#chapter-transfer) has a separate step for local account files in [`lilac-os/lisp/replica-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/replica-storage.lisp).
+**Which password would work after a rollback?** The installer creates users before taking the baseline. A local recovery clone can bring back older accounts, password hashes and group memberships from the root. The separate home in [`lilac-os/lisp/install-spec.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/install-spec.lisp) can still hold today's files and SSH authorized keys. Verify a trusted login and recovery path before choosing that root. [Preparing a replica](#chapter-transfer) has a separate step for local account files in [`lilac-os/lisp/replica-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/replica-storage.lisp).
 
 ### System design
 
@@ -838,7 +1085,7 @@ A match identifies a recorded source. It doesn't switch roots, prove the current
 
 #### One more counter
 
-The early userspace program in [`lilac-init/lisp/initrd.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/initrd.lisp) must choose a root before any desktop can report readiness. The [offline exercise](#chapter-lilac-ctl-offline) calls `resolve-os-generation-boot` three times on invented descriptors, carrying the returned state forward. Both candidate paths are available and nothing confirms the trial between calls.
+The early userspace program in [`lilac-init/lisp/initrd.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/initrd.lisp) must choose a root before any desktop can report readiness. The [offline exercise](#chapter-lilac-ctl-offline) calls `resolve-os-generation-boot` three times on invented descriptors, carrying the returned state forward. Both candidate paths are available and nothing confirms the trial between calls.
 
 ```text
 Active os-005    Known good os-004    Trial os-005    Maximum trial boots 2
@@ -848,11 +1095,11 @@ choice 2     os-005
 choice 3     os-004     os-005 marked unhealthy, trial cleared
 ```
 
-The test models the provider's two-boot default. It never mounts a filesystem. Change the maximum to one on paper. The second choice now falls back to `os-004`. That's the path taken when an administrator approves **Try on next boot…** through Epoch. In [`lilac-os/lisp/epoch-approval.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/epoch-approval.lisp) the `:os-activate` operation supplies `:max-trial-boots 1`. After booting a trial, **Keep this OS…** requests confirmation of that running root.
+The test models the provider's two-boot default. It never mounts a filesystem. Change the maximum to one on paper. The second choice now falls back to `os-004`. That's the path taken when an administrator approves **Try on next boot…** through Epoch. In [`lilac-os/lisp/epoch-approval.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-approval.lisp) the `:os-activate` operation supplies `:max-trial-boots 1`. After booting a trial, **Keep this OS…** requests confirmation of that running root.
 
-Look for `Failed persisting OS generation state` in [`lilac-init/lisp/initrd.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/initrd.lisp). Early boot can log that warning and still mount the selected root. If the counter didn't reach disk, the next boot can repeat the candidate. Check both the running and selected OS before relying on an automatic fallback.
+Look for `Failed persisting OS generation state` in [`lilac-init/lisp/initrd.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/initrd.lisp). Early boot can log that warning and still mount the selected root. If the counter didn't reach disk, the next boot can repeat the candidate. Check both the running and selected OS before relying on an automatic fallback.
 
-The [service retry count](#chapter-pid1-budget) in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/supervisor.lisp) and the desktop's readiness timer play no part in it.
+The [service retry count](#chapter-pid1-budget) in [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/supervisor.lisp) and the desktop's readiness timer play no part in it.
 
 There is still a connection between the two selections. A different root can change native libraries such as glibc or wlroots. At login, `%world-login-selection` rechecks desktop integrity and binary compatibility. If the selected desktop fails, it can look for a usable known good, previous good and, for a personal choice, the system known good. If none passes it reports a failure. The incompatible generation can remain available for inspection.
 
@@ -862,11 +1109,109 @@ That's why a useful recovery report ends with two observations. Which OS actuall
 
 ---
 
+<a id="chapter-install-hooks"></a>
+
+## 12 · What can I recover after a kernel upgrade?
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+`lilac-pre-upgrade-snapshot` saves a Btrfs root before a package transaction. `lilac-sync-kernel` updates the EFI system partition after kernel changes. Start with `lilac-install --print-default-spec` for an installation plan. A saved root and a bootable kernel are separate recovery choices.
+
+<a id="chapter-install-hooks-plan"></a>
+
+### Inspect the plan
+
+On hardware with the pacman hooks, start with read-only checks.
+
+```sh
+lilac-ctl os list
+lilac-pre-upgrade-snapshot --dry-run
+lilac-sync-kernel --dry-run
+```
+
+Check for a skip message. A successful exit can mean no action was needed. If the new kernel fails before [the root handoff](#chapter-boot-helpers), compare the previous boot entry with the available kernel and modules. If the machine reaches a login but a service broke, inspect [Following a log record](#chapter-logs) and the OS ledger. Keep a working boot option until both paths have been tested.
+
+<a id="chapter-install-hooks-install"></a>
+
+#### When starting from an empty disk
+
+`lilac-install --print-default-spec` prints input for review. `--disk DEV`, `--hostname NAME` and `--profile minimal|desktop|hardware` customize it. Save a copy and use `lilac-install --plan FILE` to check the proposed partitions, mount points and target against the actual machine. Stop there for this exercise.
+
+`--apply FILE` requires `--yes-wipe-target`. It can erase the disk. `--mount-root DIR` changes the staging mount point. It does not redirect writes away from the selected device. A snapshot on the disk being wiped cannot serve as its backup. Review [`lilac-os/lisp/install-spec.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/install-spec.lisp) and [`lilac-os/lisp/install.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/install.lisp) before provisioning.
+
+<a id="chapter-install-hooks-swap"></a>
+
+#### Where did swap go after reboot?
+
+Suppose you staged a host trial, added a local swap service and then rebooted. The next root already existed when you edited `/etc/lilac/services.d/`. That edit stayed on the outgoing root. Check **Running OS** and **Next boot** in [Generix Epoch](DESKTOP.md#chapter-epoch). Read `/proc/swaps` to see what the kernel is using now.
+
+On a host with the `lilac-local-swap` service, a local administrator can inspect both the running state and the shared boot choice.
+
+```sh
+doas lilac-ctl swap status
+```
+
+The controls apply to one existing file, `/var/lib/lilac/local-swap/swapfile`. The administrator must first prepare that file for swap. Its directory must be a dedicated root-owned Btrfs subvolume with mode 0700 on the separate LILAC volume. The file must be root-owned with mode 0600 and a single link. Check the storage policy before opting in. On an unencrypted volume, paged memory can reach disk in plain text.
+
+- [`lilac-ctl swap enable`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L1345) activates the area and records the boot choice after success. If a local service already activated the same file, check that both fields are true before retiring that service on this root.
+- [`lilac-ctl swap disable`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L1345) clears the boot choice. Live swap stays available until shutdown. After a convenient reboot, check for other activation mechanisms. Older roots can still have their own services.
+- [`lilac-ctl swap activate`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L1345) applies the saved choice once. A stopped service can indicate a successful exit. Use [`lilac-ctl swap status`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp#L1345) to check both fields again.
+
+All four operations require local administrator access. They leave the size, contents of the swap header, zswap configuration and other swap areas under separate control. Older images without this service cannot use the shared setting.
+
+### Under the hood
+
+<a id="chapter-install-hooks-swap-choice"></a>
+
+#### Predict the next boot
+
+In [`lilac-os/lisp/local-swap.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/local-swap.lisp), compare the `:enable` and `:activate` branches of `%local-swap-apply`. Only the first can create `boot-enabled`. The marker lives beside the swap file. Predict the result of disabling swap after a host trial is staged. The current kernel can still report **active**, while the new root sees **disabled** when its service runs.
+
+Compare [`lilac-os/image/hardware/mkosi.extra/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/lilac/services.lisp) and [`lilac-os/image/reform/etc/lilac/services.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/reform/etc/lilac/services.lisp). The hardware boot mounts the volume before starting services. The Reform waits for `:mount-local`. Neither login nor host confirmation depends on successful swap activation.
+
+<a id="chapter-install-hooks-before"></a>
+
+#### Predict a skipped snapshot
+
+Read [`lilac-os/scripts/lilac-pre-upgrade-snapshot`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/lilac-pre-upgrade-snapshot). With `--root-fstype ext4 --dry-run` expect a skip even if hostd is present. On Btrfs it also checks the host socket and executable. `--hostd-sock PATH` changes the presence check. The later invocation uses `--ctl PATH` to select the client and does not forward that socket override.
+
+`/etc/lilac/pre-snapshot.conf` accepts `KEEP`, `STRICT` and `SKIP`. The default retention is eight. `--keep 0` disables pruning. `--id SLUG` overrides the UTC-based name. `--read-targets` takes package names on stdin for the description. `--strict` makes a creation failure fatal to the helper. A prune failure still leaves the new snapshot. Check the actual transaction result separately.
+
+<a id="chapter-install-hooks-after"></a>
+
+#### Predict the selected kernel
+
+In [`lilac-os/scripts/lilac-sync-kernel`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/lilac-sync-kernel), compare two module directories with different modification times on their `vmlinuz` files. Automatic selection follows the file timestamp. `--kver VERSION` selects explicitly. `--modules-root`, `--boot-dir` and `--efi-dir` default to `/usr/lib/modules`, `/boot` and `/efi`. Without `loader/entries/lilac.conf` under the EFI directory the script skips sync.
+
+### System design
+
+The hardware payload in [`lilac-os/lisp/host-bundle.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/host-bundle.lisp) includes the two pacman hooks on x86. The kernel helper maintains `lilac-previous.conf` and writes a boot entry that combines microcode where available, the common LILAC initrd and a kernel-specific modules archive. Hostd owns the OS snapshot ledger. Restoring a root does not rewrite the EFI partition. Verify that the selected kernel can mount that root before retiring either fallback. A desktop [World trial](#chapter-generations) changes a third selection.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-builder"></a>
 
-## 09 · Which Handbook did we ship?
+## 13 · Which Handbook did we ship?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
+
+`lilac-build` assembles desktop generations and release artifacts. Use `lilac-build desktop --plan --id gen-012` to inspect the inputs before a build.
+
+If the ARM64 builder or its virtual disk is missing, start with [rebuilding the Reform development environment](#chapter-arm64-recovery).
 
 A colleague can read your new chapter in a checkout. On the machine you delivered, **Handbook** opens an older edition. Both desktops report the expected Generix revision. Before rebuilding anything, ask which file each reader opened.
+
+<a id="chapter-builder-modes"></a>
+
+### Select a builder mode
+
+`lilac-build` makes a desktop generation, a host payload or a live application package. Start with `--help` or `--version`. For `desktop`, `--generix-dir`, `--lilac-os-dir`, `--side2-bin` and `--sameboy-lib` choose inputs. `--rebuild-shims` requests a native rebuild. Check `--generations-root` against `/var/lib/lilac/generations`. Prefer a plan alone while checking paths. Separate `--output` from `--install`, `--activate` and `--push`. Follow [Packages and releases](#chapter-packages) for the other modes.
+
+A local trial and a registry default are independent. `--activate` requires installation. `--no-trial` skips probation and `--set-known-good` changes the fallback. For publication `--no-latest` leaves the current channel default in place. A published host can recommend a desktop with `--slot host --desktop-id ID --desktop-sha256 SHA`.
+
+Compare the detected ABI with `--abi-glibc VER` and `--abi-wlroots VER` before using either override. Omitting requirements with `--no-abi-requires` removes information the recipient needs to judge compatibility. For an archive check `--arch`, `--id` and `--description`. Check `--channel`, `--registries-config` and the location of `--signing-key` separately. Keep the key itself outside logs and bundles.
 
 <a id="chapter-builder-edition"></a>
 
@@ -914,17 +1259,19 @@ The plan stayed identical in all three cases. The captures held three different 
 
 #### When does a filename become a build input?
 
-Start with [`lilac-build desktop`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp#L239) in [`lilac-os/lisp/build-cli.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp). Follow `parse-build-cli-args` to the desktop branch. With `--plan` it prints the plan and exits. The normal planner can inspect local directories, Git state and installed generation IDs. Specifying an ID supplies a name for the calculation. It reserves nothing.
+Start with [`lilac-build desktop`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/build-cli.lisp#L515) in [`lilac-os/lisp/build-cli.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/build-cli.lisp). Follow `parse-build-cli-args` to the desktop branch. With `--plan` it prints the plan and exits. The normal planner can inspect local directories, Git state and installed generation IDs. Specifying an ID supplies a name for the calculation. It reserves nothing.
 
-In [`lilac-os/lisp/build.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build.lisp), compare `plan-desktop-build` with `%build-assemble-desktop-tree`. The planner checks for files including `generix.asd` and the core build script. It lists the native libraries it finds. The assembler later asks whether a directory named `handbook` exists **in the chosen Generix tree**. If present, it copies the whole directory. That's how `spare.txt` got in.
+In [`lilac-os/lisp/build.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/build.lisp), compare `plan-desktop-build` with `%build-assemble-desktop-tree`. The planner checks for files including `generix.asd` and the core build script. It lists the native libraries it finds. The assembler later asks whether a directory named `handbook` exists **in the chosen Generix tree**. If present, it copies the whole directory. That's how `spare.txt` got in.
 
-Where did that directory come from? The `stage-handbook` target in the [Generix Makefile](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/Makefile) takes the JSON and PNG figures from the Handbook checkout's `examples/` tree. Editing a chapter or building a preview under `build/` leaves those inputs alone. The target writes into `handbook/edition/` and can leave older files in place.
+Where did that directory come from? The `stage-handbook` target in the [Generix Makefile](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/Makefile) takes the JSON and PNG figures from the Handbook checkout's `examples/` tree. Editing a chapter or building a preview under `build/` leaves those inputs alone. The target writes into `handbook/edition/` and can leave older files in place.
 
 Generix ignores `handbook/edition/` in Git. Two trees at the same revision with clean Git status can ship different editions. For a release, start with a clean staging tree, check the intended edition and figures, and review **everything** under `handbook/` before assembly. A spare screenshot can travel even when no page mentions it.
 
 From the Handbook checkout, `make check-staged` compares the tree against `examples/handbook.json` and the images that edition names. Set `GENERIX_DIR` to your Generix checkout. The check reports the spare file and leaves it alone. Resolve any differences before you assemble the desktop.
 
-The [LILAC OS Makefile](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/Makefile) calls the builder for `gen-001` in `build-generix-core`. Its `stage-generation` step copies the assembled tree into the image. When you open Handbook, the lookup rule in [`generix/apps/handbook/edition.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/handbook/edition.lisp) explains why the packaged reader can miss the edition sitting beside your original checkout.
+For the OS integration suite, keep a lilac-init checkout beside lilac-os or pass its path with `LILAC_INIT`. The updated test target builds a missing supervisor there and starts a private instance. The machine's own supervisor stays in place.
+
+The [LILAC OS Makefile](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/Makefile) calls the builder for `gen-001` in `build-generix-core`. Its `stage-generation` step copies the assembled tree into the image. When you open Handbook, the lookup rule in [`generix/apps/handbook/edition.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/handbook/edition.lisp) explains why the packaged reader can miss the edition sitting beside your original checkout.
 
 <a id="chapter-builder-inputs"></a>
 
@@ -947,7 +1294,7 @@ empty  active gen-012  known good gen-012  trial -
 existing  active gen-011  known good gen-011  trial -
 ```
 
-Find `%world-published-state` in [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp). With no prior slot record, the first install establishes both the active and known-good choices. With a record already naming 011, the same request leaves that choice alone. Adding `--activate` to this second install would normally put 012 on trial and retain 011 as the fallback. **Known good** on that first line came from initialization. Nobody observed a successful login.
+Find `%world-published-state` in [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-storage.lisp). With no prior slot record, the first install establishes both the active and known-good choices. With a record already naming 011, the same request leaves that choice alone. Adding `--activate` to this second install would normally put 012 on trial and retain 011 as the fallback. **Known good** on that first line came from initialization. Nobody observed a successful login.
 
 Now follow `%world-install-locked` one step up. For a personal install with an owner UID, the host keeps the existing selection. Even a first [Pull for me](#chapter-herbarium-install) needs a separate trial to select the desktop. To predict a particular account's launch, check its [next login](#chapter-generations-status) as well as the system default.
 
@@ -955,7 +1302,7 @@ Now follow `%world-install-locked` one step up. For a personal install with an o
 
 #### Which operation should you repeat?
 
-[`lilac-build publish`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/build-cli.lisp#L237) takes an existing archive. It has no `--plan` mode. Publishing can change a registry's channel default. It won't pick up a newer file in your checkout. Follow `publish-generation-to-registry` in [`lilac-os/lisp/registry.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/registry.lisp) to see where the archive digest enters the request. For Herbarium, follow [the signing decision](#chapter-herbarium-publish) to the server.
+[`lilac-build publish`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/build-cli.lisp#L509) takes an existing archive. It has no `--plan` mode. Publishing can change a registry's channel default. It won't pick up a newer file in your checkout. Follow `publish-generation-to-registry` in [`lilac-os/lisp/registry.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/registry.lisp) to see where the archive digest enters the request. For Herbarium, follow [the signing decision](#chapter-herbarium-publish) to the server.
 
 The desktop builder can also take `--push`. In `build-and-push-desktop-generation` any requested local install happens **before** publication. If publication fails, check the installed ID and selection before retrying. If the wrong book was already in the archive, go back to staging. A successful retry of publication alone could deliver exactly the same wrong book.
 
@@ -963,11 +1310,211 @@ The desktop builder can also take `--push`. In `build-and-push-desktop-generatio
 
 ---
 
+<a id="chapter-arm64-recovery"></a>
+
+## 14 · Rebuild the ARM64 desktop after losing a build machine
+
+> **Needs review.** Last checked against 2026-12-21 generix@b631772 lilac-os@b229eb9 lilac-init@2ff1560. This preview uses different or uncommitted sources.
+
+You have the source checkouts and a working Reform. The old workstation took the compiler wrappers, container and virtual disk with it. **Leave the working computer alone.** You can rebuild and test the desktop before you have a bootable guest.
+
+<a id="chapter-arm64-recovery-start"></a>
+
+### Decide what you need back
+
+- **A particular released desktop.** Start with the [signed catalog](#chapter-herbarium-trust). Find the desktop slot, `aarch64`, generation ID and SHA-256. Recover that archive by digest. A rebuild from the same commit can produce different bytes.
+- **A development build.** Recover the [Debian files](#chapter-arm64-recovery-root), [test nested commands](#chapter-arm64-recovery-probe), then [build the libraries and Lisp image](#chapter-arm64-recovery-build). Stop after the worker test if you only need to verify a change.
+- **An installation trial.** Add a [virtual disk, kernel and initrd](#chapter-arm64-recovery-guest). Boot a disposable copy before testing a new bundle. Keep the base and its first-login state intact.
+
+Recover any surviving `release.json`, `release-spec.sexp`, manifests and `SHA256SUMS` first. Copy them to a private directory. Read the source pins, architecture and input paths. An old absolute path tells you what to replace. It cannot identify the file that used to be there.
+
+<a id="chapter-arm64-recovery-launcher"></a>
+
+#### If the recovery launcher survived
+
+Some build machines have a local `lilac-arm64-build` helper. Check `command -v lilac-arm64-build` and its `--help`. It is optional and separate from [`lilac-release init`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/lilac-release#L1186). Skip to the next section on a new machine.
+
+```sh
+lilac-arm64-build probe
+lilac-arm64-build build
+lilac-arm64-build desktop --test-side2
+lilac-arm64-build worker "$verified_bundle"
+```
+
+The probe is local. Check which builder the helper selects before sending it sources. The other commands build the host tools, compile a development desktop with offline tests, or exercise an existing verified archive. Keep the printed results directory with the source revisions and logs. A development desktop has no release ID.
+
+<a id="chapter-arm64-recovery-root"></a>
+
+### Recover the Debian files
+
+An ARM64 **sysroot** is a tree of target headers, libraries and tools. A cross-compiler on another architecture reads its headers and links its libraries. QEMU user mode can run the ARM programs in that same tree. The Debian builder contains a compiler. The Reform disk contains a bootable installation. Keep them separate.
+
+Start on disk in a new directory with a trusted Debian archive keyring. The recovery used Debian sid for `arm64`. Save the signed `InRelease`, matching `main/binary-arm64/Packages.xz` and package versions. Verify the signature, the index hash in that release and each package hash in that index. A dated archive helps when sid advances. Include essential packages and the dependencies of these build inputs.
+
+```text
+bash perl git sbcl make tar zstd libzstd1 ca-certificates findutils
+xz-utils file python3 pkgconf gcc g++ libc6-dev libssl-dev
+libarchive-dev libpam0g-dev libdrm-dev libpng-dev libfreetype-dev
+libxkbcommon-dev libwayland-dev libwlroots-0.20-dev libpixman-1-dev
+libegl-dev libgles-dev libtree-sitter-dev libinput-dev
+wayland-protocols libwayland-bin
+```
+
+On a Debian build host you can also use `mmdebstrap` with `--architectures=arm64 --variant=extract`. This variant starts empty. Pass the list above **and** the suite's `Essential: yes` packages through `--include`. Choose a dated Debian mirror and keep its metadata. If that produces the root directly, skip the unpacking loop.
+
+For a directory of verified packages dedicated to this root, use a fresh destination. Keep the `all` packages alongside the `arm64` ones. Preserve the merged `usr` links and executable modes.
+
+```sh
+set -eu
+mkdir "$ARM_SYSROOT"
+for deb in "$packages"/*.deb
+do
+    dpkg-deb -x "$deb" "$ARM_SYSROOT"
+done
+test -x "$ARM_SYSROOT/bin/sh"
+readelf -h "$ARM_SYSROOT/usr/bin/sbcl" | grep AArch64
+```
+
+Extraction skips package configuration. Check `gcc`, `g++` and `pkg-config` directly. In the recovered tree `gcc` worked and `cc` was missing. Export `CC=gcc` and `CXX=g++` for builds inside it. Check the permissions on the job's writable temporary and home directories before investigating compiler errors.
+
+If the standard container image is gone, use a fresh local tag. From the directory above, supply a root containing only the Debian files. With GNU tar and rootless Podman, inspect the imported architecture before starting it.
+
+```sh
+image=localhost/lilac-arm64-builder:recovered
+tar --numeric-owner --owner=0 --group=0 -C "$ARM_SYSROOT" -cf arm-root.tar .
+podman import --arch arm64 arm-root.tar "$image"
+podman image inspect --format '{{.Architecture}}' "$image"
+```
+
+Record the image ID. Pass that choice through `--arm-builder-image` when preparing a [new release workspace](#chapter-packages-workspace). A tag can move.
+
+### Under the hood
+
+<a id="chapter-arm64-recovery-probe"></a>
+
+#### Can the shell start a second ARM program?
+
+Predict the result of running the ARM executable `make` from an ARM shell after launching only the shell with an explicit QEMU command. The shell can start, then the kernel can reject the child with `Exec format error`. The compiler and the saved Lisp image both need this second step.
+
+On an x86-64 Linux machine, obtain the static `qemu-aarch64-static` executable and its matching `qemu-aarch64-static.conf` rule from verified distribution packages. On Arch the pair came from `qemu-user-static` and `qemu-user-static-binfmt`. Use the actual binary, even if a wrapper with the same name is on your path. The Handbook checkout includes a small experiment. Run it as an ordinary user with Bash, util-linux and Bubblewrap.
+
+```sh
+examples/arm64-probe.sh "$ARM_SYSROOT" "$static_qemu" "$binfmt_conf"
+```
+
+The first line should read `Nested shell reports aarch64`. Expect SBCL, Make, Git and Python versions, two `aarch64-linux-gnu` compiler targets and the wlroots version. The recovered builder reported SBCL 2.6.4.debian and wlroots 0.20.2.
+
+The experiment creates private user, mount, PID and network namespaces. It mounts `binfmt_misc` there and registers the package's `qemu-aarch64` rule. The `F` flag keeps the interpreter available across the change of root. The `P` flag preserves the original argument zero. The example expects that specific `FP` rule. It gives the guest a read-only root and temporary scratch. Exit drops the registration. If namespaces or a private mount are denied, move the job to a compatible host.
+
+<a id="chapter-arm64-recovery-build"></a>
+
+#### Which compiler built this file?
+
+Follow `build_arm64` in [`lilac-os/scripts/lilac-release`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/lilac-release). It copies clean source trees, drops existing build outputs and builds the native libraries before invoking the ARM Lisp builder. Mixing a previous desktop's x86-64 libraries into this directory can leave you with a working worker and a compositor that fails to start.
+
+- For the **cross-build**, point `--arm-cc` and `--arm-cxx` to executable wrappers for `aarch64-linux-gnu-gcc` and `aarch64-linux-gnu-g++`. Pass `--sysroot` to both. Search the target's `usr/include/aarch64-linux-gnu` and `usr/lib/aarch64-linux-gnu` ahead of the compiler's defaults. Use the latter for link-time dependency lookup with `-Wl,-rpath-link`. Constrain `PKG_CONFIG_SYSROOT_DIR` and `PKG_CONFIG_LIBDIR` to the target as in the script. Clear `PKG_CONFIG_PATH`.
+- For an **emulated development build**, keep the verified root read-only. Bind a clean source copy and disk-backed scratch writable in the private namespace. Set `HOME`, `TMPDIR` and `XDG_CACHE_HOME` inside scratch. Allow at most two CPUs, 4 GiB of RAM and zero swap for the whole job. Verify the effective limits before compiling. The probe alone sets no build limits.
+- Supply the matching cl-side2 and glisp trees. Use the chosen SameBoy headers, ARM `build/lib/libsameboy.so` and boot ROMs together. The cross-wrapper must replace the absolute SameBoy search path with the literal `$ORIGIN/../lib`. Set `--side2d-arm64` to the target daemon. Check `side2d --self-check --state-dir DIR` under the target runtime with an empty private directory. Compare architecture, commit and glibc requirement with your pins.
+
+A signed ARM desktop can supply `bin/side2d`, `lib/libsameboy.so` and `build/bootroms/` if their revisions match. Restore the latter two under `SameBoy/build/lib/` and `SameBoy/build/bin/BootROMs/` with matching source headers. For a fresh Side2 build, follow [`side2d/tools/build.sh`](https://github.com/cl-LILAC/side2d/blob/1b46311412999837127c73d17dd01bbef526d578/tools/build.sh) for the pinned Ghostty and tree-sitter inputs. Build the daemon for ARM64. An x86-64 self-check tells you nothing about the ARM binary.
+
+Inside a guarded ARM environment, start with fresh sibling checkouts. Export `SAMEBOY_DIR` as an absolute path. Save this wrapper as `arm-cc` in the parent of the checkouts and make it executable. It changes only the SameBoy linker argument. A cross-wrapper needs the target compiler and sysroot flags above in place of the final `gcc`.
+
+```sh
+#!/usr/bin/env bash
+set -eu
+args=()
+for arg in "$@"; do
+    if [[ $arg == "-Wl,-rpath,$SAMEBOY_DIR/build/lib" ]]; then
+        arg='-Wl,-rpath,$ORIGIN/../lib'
+    fi
+    args+=("$arg")
+done
+exec gcc "${args[@]}"
+```
+
+Run the two Make steps in that same environment.
+
+```sh
+export CC=gcc CXX=g++ SBCL_HEAP_MB=1024
+make -C lilac-os -j1 build-bins build-splash
+lilac-os/build/lilac-build --help
+export CL_SIDE2_DIR="$PWD/cl-side2" GLISP_DIR="$PWD/glisp"
+make -C generix -j2 CC="$PWD/arm-cc" SAMEBOY_DIR="$SAMEBOY_DIR" SIDE2_REQUIRE_NATIVE=1 \
+    wlroots shader font pty term ts side2 gamepad gbc microbench relay
+readelf -h generix/build/*.so | grep Machine
+readelf -d generix/build/libgenerix_gbc.so | grep -F '$ORIGIN/../lib'
+```
+
+Look for eight host executables and eleven AArch64 libraries. The [Generix Makefile](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/Makefile) can skip optional targets. Count the outputs even when Make succeeds.
+
+**Check against the target runtime.** A newer sysroot can hide a missing library or a newer symbol requirement. On the recovery bench Debian supplied glibc 2.44 while the Reform used 2.43. With a copy of the target loader and libraries in `runtime`, check each executable and shared object. Use an absolute path for `elf`. Resolve every missing library against the target before shipping.
+
+```sh
+"$static_qemu" "$runtime/ld-linux-aarch64.so.1" --library-path "$runtime" --list "$elf"
+```
+
+Follow [`lilac-os/scripts/build-generix-core.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/build-generix-core.lisp) to see why the Lisp image expects the related sources beside it at launch. Run the packaged worker check after [assembling the tree](#chapter-builder-inputs). A healthy worker sends `(:READY)` and answers while a mock host service stalls. For the offline [Side2 tests](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/tests/test-side2.lisp), keep the checkout's `README.md`. The scrollback link test opens it at line 4, column 2.
+
+### System design
+
+<a id="chapter-arm64-recovery-limits"></a>
+
+#### Who can fix Podman?
+
+Try a bounded container with no network. This tests the standard release path independently of the private probe.
+
+```sh
+podman run --rm --network=none --arch arm64 --cpus=1 \
+    --memory=256m --memory-swap=256m "$image" \
+    /bin/bash -ec '/usr/bin/env /bin/sh -ec "uname -m"'
+```
+
+- **Permission denied creating a cgroup.** Inspect `/proc/self/cgroup` and the parent under `/sys/fs/cgroup`. A session under a root-owned service may have no right to create a sibling. The proposed OS repair is an empty per-user parent with the CPU, memory and PID controllers enabled. Delegate the directory and delegation controls to that user. Keep the resource ceiling under administrator control. Start the login in one child and create container groups below the same parent. See [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp) and the existing `--cgroup` option in [`lilac-init/c/lilac_spawn.c`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/c/lilac_spawn.c). Retest after a fresh login.
+- **Exec format error with working limits.** Standard containers need an ARM interpreter visible to their kernel. An administrator can register a trusted, root-owned static QEMU binary at boot. Keep user-writable copies confined to the private namespace. Avoid disabling resource limits to get past either failure.
+
+<a id="chapter-arm64-recovery-guest"></a>
+
+#### Rebuild the rehearsal guest
+
+For the Classic MNT Reform 2 with the i.MX8MQ module, start with the matching MNT Debian system image. The recovery used the `reform-system-image` project's job 26117 and `reform-system-imx8mq.img.gz`. If that job expires, locate another build for the same module. Verify the download against trusted producer metadata. Check the decompressed ranges against the matching block map. A block map from the same download alone cannot establish who produced it.
+
+Use [`lilac-os/scripts/build-reform2-image.sh`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/build-reform2-image.sh) as the layout and initramfs reference. A stock Debian login alone cannot exercise the LILAC trial.
+
+1. Stage stock LILAC host tools and service files, a known signed ARM desktop and its selection state. Preserve numeric owners and executable modes. Remove machine IDs, host keys and personal configuration. Use a fresh VM-only identity and a locked first-boot account matching the rehearsal script.
+2. Use an ext2 boot partition and a Btrfs second partition with `@root`, `@home`, `@var-log` and `@lilac-generations`. The QEMU command expects `/dev/vda2`, `subvol=@root` and `/usr/local/bin/cl-init`. Check the mount table and run `btrfs check --readonly` on the unmounted root filesystem.
+3. Keep the external kernel, matching modules and initrd together. The working pair used `7.3.8-mnt-reform-arm64` with `virtio_blk` and Btrfs support. A QEMU `virt` guest boots with these external files. **Never flash this rehearsal disk to a board.**
+4. Hash the raw base. Boot only a fresh qcow2 overlay. Check the first password screen, then run the complete trial against a verified archive. A boot screen alone leaves installation and graphical login untested. The script replaces `vm/arm64-rehearsal`. Save any previous evidence first.
+
+The standard release commands need Python with Zstandard support in `tarfile` for the audit. The [designated release builder](#chapter-herbarium-coordination) uses a claimed ID and an isolated, initialized workspace. With a working bounded container and a dedicated VM identity, run from the lilac-os checkout.
+
+```sh
+scripts/lilac-release build "$ws" --arch aarch64
+scripts/lilac-release audit "$ws" --arch aarch64
+scripts/lilac-release verify-workers "$ws" --arch aarch64
+scripts/lilac-release rehearse-arm64 "$ws" --base-img "$base" \
+    --kernel "$kernel" --initrd "$initrd" --guest-mem 2048 --tb-size 128 --mem-max 4G
+```
+
+Use the rehearsal host for the disposable SSH private key. The script looks under the invoking home at `.ssh/id_ed25519`. Only the corresponding public key belongs in the guest. After stopping QEMU, discard the overlay and confirm the raw base still matches its digest.
+
+<a id="chapter-arm64-recovery-save"></a>
+
+#### What should survive the next disk loss?
+
+Keep two copies of the source pins, package list with hashes, compiler wrappers, emulator rule, build scripts and release manifests on independent storage. Record the board module, kernel version, image source and hash, loader requirements and expected test results. Keep private VM bases and keys in separate protected storage. Try the nested-shell probe from the second copy. That small test catches a missing interpreter before the next release.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-herbarium"></a>
 
-## 10 · What did Herbarium actually verify?
+## 15 · What did Herbarium actually verify?
 
-Two people compare **Herbarium** in [Generix Epoch](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp#L127). Both see **Signed index** for the same channel. One sees `gen-011` marked **Default**. The other sees `gen-012`. Could they both be reading genuine records?
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f herbarium@cfe2526. This preview uses different or uncommitted sources.
+
+Two people compare **Herbarium** in [Generix Epoch](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/epoch.lisp#L150). Both see **Signed index** for the same channel. One sees `gen-011` marked **Default**. The other sees `gen-012`. Could they both be reading genuine records?
 
 Yes. Imagine one copy of the catalog was saved yesterday. A valid signature on yesterday's catalog survives today's release. We'll trace how far that older copy could take you, and which choices still belong to you.
 
@@ -1020,7 +1567,7 @@ later         21         gen-012    gen-011 A, gen-012 B
 
 Asking for the default entry gives different answers. Asking for `gen-011` by ID returns A in either copy. Now suppose the second catalog omits 011. The correct outcome for that explicit request is a missing generation. Silently substituting 012 would change your choice.
 
-The [offline script](#chapter-lilac-ctl-offline) passes both invented catalogs to `validate-registry-index` and selects entries with `registry-index-find-entry`. Both catalog versions pass. A duplicate ID within one channel fails. This tests the data rules without keys or signatures. In [`lilac-os/lisp/registry.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/registry.lisp), the update time must be a nonnegative integer. The pull planner has no check that it exceeds the last one you saw.
+The [offline script](#chapter-lilac-ctl-offline) passes both invented catalogs to `validate-registry-index` and selects entries with `registry-index-find-entry`. Both catalog versions pass. A duplicate ID within one channel fails. This tests the data rules without keys or signatures. In [`lilac-os/lisp/registry.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/registry.lisp), the update time must be a nonnegative integer. The pull planner has no check that it exceeds the last one you saw.
 
 ### Under the hood
 
@@ -1028,44 +1575,59 @@ The [offline script](#chapter-lilac-ctl-offline) passes both invented catalogs t
 
 #### Where the signature comes from
 
-Which end would you look at first? [`herbariumd serve`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/cli.lisp#L39) starts the registry. [`herbariumd mcp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/cli.lisp#L125) starts a separate tool interface, with a choice of server configuration or URL. Find both in [`herbarium/lisp/cli.lisp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/cli.lisp) by following `parse-cli-args`. A desktop publishing a generation uses a different program, [`lilac-ctl world publish`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-commands.lisp#L16). Follow the archive from there to find out what the registry actually signs.
+Which end would you look at first? [`herbariumd serve`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/cli.lisp#L39) starts the registry. [`herbariumd mcp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/cli.lisp#L125) starts a separate tool interface, with a choice of server configuration or URL. Find both in [`herbarium/lisp/cli.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/cli.lisp) by following `parse-cli-args`. A desktop publishing a generation uses a different program, [`lilac-ctl world publish`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-commands.lisp#L18). Follow the archive from there to find out what the registry actually signs.
 
-On the server, uploading an archive and naming it in a channel are separate operations. In [`herbarium/lisp/http.lisp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/http.lisp) and [`herbarium/lisp/auth.lisp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/auth.lisp), a server can permit public reads. Publishing needs publishing authority for the target channel. Promoting an entry to another channel checks promotion authority on the destination. Neither operation changes a user's login.
+If a second registry tries to listen on the same address and port, binding fails. The updated `start-herbarium-server` releases the new socket immediately and leaves the original listener running. In a disposable test process, repeated failed starts should leave the number of open descriptors unchanged.
 
-In [`herbarium/lisp/store.lisp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/store.lisp), the filesystem store checks the uploaded digest and stores the bytes under `blobs/<sha256>.tar.zst`. Publishing requires the blob to exist. It supplies the size, updates the channel and, when configured with a signing key, signs the rendered `index.sexp`. The detached signature lives in `index.sexp.sig`. The signed index binds the name to the digest. It's the index that gets signed.
+On the server, uploading an archive and naming it in a channel are separate operations. In [`herbarium/lisp/http.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/http.lisp) and [`herbarium/lisp/auth.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/auth.lisp), a server can permit public reads. Publishing needs publishing authority for the target channel. Promoting an entry to another channel checks promotion authority on the destination. Neither operation changes a user's login.
 
-There's a narrower guarantee in `index-upsert-entry` in [`herbarium/lisp/sexp.lisp`](https://github.com/cl-LILAC/herbarium/blob/cfe252660a02ac046a4a5e58867d3ba434ddc528/lisp/sexp.lisp). If an existing or incoming entry has saved World ancestry, the server rejects reassigning that channel ID to different bytes or ancestry. Older entries can lack ancestry. Keep the digest when comparing reports.
+In [`herbarium/lisp/store.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/store.lisp), the filesystem store checks the uploaded digest and stores the bytes under `blobs/<sha256>.tar.zst`. Publishing requires the blob to exist. It supplies the size, updates the channel and, when configured with a signing key, signs the rendered `index.sexp`. The detached signature lives in `index.sexp.sig`. The signed index binds the name to the digest. It's the index that gets signed.
+
+There's a narrower guarantee in `index-upsert-entry` in [`herbarium/lisp/sexp.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/sexp.lisp). If an existing or incoming entry has saved World ancestry, the server rejects reassigning that channel ID to different bytes or ancestry. Older entries can lack ancestry. Keep the digest when comparing reports.
+
+The health request also visits the blob directory. Follow `GET /v1/health` in [`herbarium/lisp/http.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/http.lisp) to `store-stats` in [`herbarium/lisp/store.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/store.lisp). One metadata lookup per entry supplies both the file type and the byte count. An empty regular file adds one blob and zero bytes. A large directory can make this request slower even when no one is uploading.
+
+<a id="chapter-herbarium-coordination"></a>
+
+#### Release coordination and publish leases
+
+Parallel builders can race on channel publishes or pick conflicting generation IDs. In [`herbarium/lisp/train.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/train.lisp), Herbarium stores coordination state atomically in `coordination.sexp` under the same store lock that serializes index commits.
+
+- **Channel publish leases.** Callers acquire a time-limited lease on a resource such as `pkg/epoch` through `/v1/leases/acquire` (or `herbarium_lease_acquire` in [`herbarium/lisp/mcp.lisp`](https://github.com/cl-LILAC/herbarium/blob/84f2a11a0d24d23e603c7f03dbdd06584ca49042/lisp/mcp.lisp)). Supplying `:claim-id` checks both `index.sexp` and `packages-index.sexp` up front and rejects already-published IDs with `409 Conflict`. While a lease is active, publishing to that channel requires the matching `:lease-id`; passing `:release-lease t` clears it after the index commits.
+- **Tier 1 release train accumulator.** Instead of each merged commit spawning a separate desktop build, callers stage merged commits into an open batch via `/v1/train/stage` (`herbarium_train_stage`). One release builder calls `/v1/train/claim` (`herbarium_train_claim`) to mint the next monotonic ID (`gen-NNN` or `host-NNN`), freeze the staged changes into a `:building` release with a fencing lease, and open a fresh batch for newer merges. If a `:building` lease expires without renewal, its changes roll back to the front of the open batch. Once marked ready via `/v1/train/ready`, the release moves to `:awaiting-approval` and its registered artifact blobs are protected from `/v1/gc` until `/v1/train/complete` or `/v1/train/cancel`.
+
+Legacy clients that publish without `:lease-id` keep working whenever no lease or active train release holds the target channel or slot.
 
 <a id="chapter-herbarium-trust"></a>
 
 #### Whose key?
 
-The public hardware image includes a configuration example at [`lilac-os/image/hardware/mkosi.extra/etc/lilac/registries.sexp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/hardware/mkosi.extra/etc/lilac/registries.sexp). It describes that image's registry. It gives no evidence about the keys or reachability of a particular installation. Our `sample` registry exists only in the exercise.
+The public hardware image includes a configuration example at [`lilac-os/image/hardware/mkosi.extra/etc/lilac/registries.sexp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/lilac/registries.sexp). It describes that image's registry. It gives no evidence about the keys or reachability of a particular installation. Our `sample` registry exists only in the exercise.
 
 Imagine a user registry called `sample` that points to your testing server. A system registry has the same name and points to production. Which public key is going to verify the next download?
 
-In [`generix/apps/epoch/herbarium.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/herbarium.lisp), a nonempty `LILAC_REGISTRIES_CONFIG` names the configuration file. A missing explicit file stops the lookup. Otherwise Epoch takes the first file it finds in the following order.
+In [`generix/apps/epoch/herbarium.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/herbarium.lisp), a nonempty `LILAC_REGISTRIES_CONFIG` names the configuration file. A missing explicit file stops the lookup. Otherwise Epoch takes the first file it finds in the following order.
 
 1. `$XDG_CONFIG_HOME/lilac/registries.sexp` if that directory is configured.
 2. `~/.config/lilac/registries.sexp`.
 3. `/etc/lilac/registries.sexp`.
 
-Epoch keeps the resolved path with each eligible registry and passes it to its command-line tools as `--registries-config`. It uses one file. A second definition with the same name inside that file is an error. Without the CLI, [`herb-standalone`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/herbarium.lisp#L80) checks the index with the pinned public keys under the OpenSSH signing namespace `lilac-generation-registry`.
+Epoch keeps the resolved path with each eligible registry and passes it to its command-line tools as `--registries-config`. It uses one file. A second definition with the same name inside that file is an error. Without the CLI, [`herb-standalone`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/herbarium.lisp#L80) checks the index with the pinned public keys under the OpenSSH signing namespace `lilac-generation-registry`.
 
 Now move `sample` from first to second in that file. If your cursor is still in **Channel**, typing `R` can edit the name. Leave the field or use the footer button. **Refresh** in the footer, or **R** outside a text field on Herbarium, reloads the configuration and looks up `sample` again by its exact name. It takes the new entry, including any changes to the URL and keys. If you removed it, disabled it or took away its keys, Epoch clears the releases and stops. Refresh again after repairing the file or use **Find registries** to choose anew. It won't fetch whichever registry happens to be first.
 
-The **Refresh** beside the name uses the choices already in memory. The CLI can still reread the file at the saved path. After an edit, use the footer before relying on the list. Compare `refresh-view` in [`generix/apps/epoch/epoch.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/epoch.lisp) with `fetch-index` in the operations file. A path fixes which file to use. The contents can still change.
+The **Refresh** beside the name uses the choices already in memory. The CLI can still reread the file at the saved path. After an edit, use the footer before relying on the list. Compare `refresh-view` in [`generix/apps/epoch/epoch.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/epoch.lisp) with `fetch-index` in the operations file. A path fixes which file to use. The contents can still change.
 
 <a id="chapter-herbarium-pull"></a>
 
 #### Follow a confirmed install
 
-In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp) the Inspector builds its controls from the selected release. In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp), [`pull-release`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp#L321) checks the channel field against the fetched channel before review and again before starting the job. Editing the field doesn't change the signed list underneath. Refresh the channel and reselect the entry if those names disagree.
+In [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp) the Inspector builds its controls from the selected release. In [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp), [`pull-release`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp#L357) checks the channel field against the fetched channel before review and again before starting the job. Editing the field doesn't change the signed list underneath. Refresh the channel and reselect the entry if those names disagree.
 
-Trace [`herb-pull`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/herbarium.lisp#L133) with the sample row carrying digest A. The Handbook's `tests/system-book.lisp` runs this callback with invented replies in place of both command runners.
+Trace [`herb-pull`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/herbarium.lisp#L137) with the sample row carrying digest A. The Handbook's `tests/system-book.lisp` runs this callback with invented replies in place of both command runners.
 
 1. **Plan.** The request goes to `gen pull` with `--plan` and an explicit ID. The plan branch stops before downloading. Generix checks the signature result, compatibility, slot, registry, channel, ID and digest. A plan for 011 with digest B stops here.
-2. **Install.** A separate `world pull` passes the selected ID and `--sha256` A. In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-client.lisp), `pull-desktop-world` plans again and checks that expected digest before downloading. The client checks archive size and digest and supplies a receipt with the signed index. Even if latest has moved to 012, this request still names 011.
+2. **Install.** A separate `world pull` passes the selected ID and `--sha256` A. In [`lilac-os/lisp/world-client.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-client.lisp), `pull-desktop-world` plans again and checks that expected digest before downloading. The client checks archive size and digest and supplies a receipt with the signed index. Even if latest has moved to 012, this request still names 011.
 3. **Verify files.** Only an installed reply with the expected ID and digest leads to `world verify gen-011`. That check compares the installed tree with its recorded tree digest. Epoch requires the same ID and `:intact`. A modified or untracked tree fails. There is no fourth request for a trial.
 
 The test substitutes B in the installation reply and counts two calls instead of three. It then simulates two bad file checks after successful installation. If either stage fails, refresh **Local**, check the ID and use **Verify files** before considering another download. An error after installation can leave the ID occupied.
@@ -1076,9 +1638,9 @@ The test substitutes B in the installation reply and counts two calls instead of
 
 #### What crosses the privilege boundary?
 
-In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd.lisp), the host daemon applies local policy and uses the caller's identity for a personal installation. The hardware example in [`lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/image/hardware/mkosi.extra/etc/lilac/policy.sexp) permits personal World operations for the seat group while restricting OS rollback. A registry token grants no such permission.
+In [`lilac-os/lisp/hostd.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd.lisp), the host daemon applies local policy and uses the caller's identity for a personal installation. The hardware example in [`lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/image/hardware/mkosi.extra/etc/lilac/policy.sexp) permits personal World operations for the seat group while restricting OS rollback. A registry token grants no such permission.
 
-The daemon checks a private copy. In [`lilac-os/lisp/world-provenance.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-provenance.lisp), `%verify-world-receipt` uses the system's enabled keys for that registry name when available. Otherwise it can verify against the key supplied with the receipt. These paths record different origins, `:verified` and `:user-verified`. It checks the signed channel, slot, ID, size and archive digest again. In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/world-storage.lisp), installation refuses an existing target and records a separate digest for the extracted tree. A personal installation leaves the selection alone.
+The daemon checks a private copy. In [`lilac-os/lisp/world-provenance.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-provenance.lisp), `%verify-world-receipt` uses the system's enabled keys for that registry name when available. Otherwise it can verify against the key supplied with the receipt. These paths record different origins, `:verified` and `:user-verified`. It checks the signed channel, slot, ID, size and archive digest again. In [`lilac-os/lisp/world-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/world-storage.lisp), installation refuses an existing target and records a separate digest for the extracted tree. A personal installation leaves the selection alone.
 
 In **Local**, compare **Origin** with **Files**. A desktop can have a system-trusted signature and modified files. Conversely an intact tree can have a user-trusted origin. One check traces authority over the archive. The other compares current contents with a local record. Review the [recovery target](#chapter-recovery-outcome) and the [running and next-login fields](#chapter-generations-status) before judging what a later trial would replace.
 
@@ -1094,9 +1656,99 @@ Someone able to produce trusted signatures, or authorized to publish through the
 
 ---
 
+<a id="chapter-packages"></a>
+
+## 16 · Which update needs a new login?
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+`lilac-ctl pkg` manages application versions for one account. A compatible hot package can change a running app. A new desktop core takes effect at login. A host release needs a boot trial before a paired desktop can start.
+
+`lilac-release` coordinates host and desktop releases for maintainers. For an individual app, follow `lilac-build pkg` from the package source to a locally verified bundle.
+
+<a id="chapter-packages-read"></a>
+
+### Read the three selections
+
+```sh
+lilac-ctl pkg status
+lilac-ctl pkg list
+lilac-ctl world status
+lilac-ctl os list
+```
+
+Suppose the same desktop generation shows two different versions of Calendar for two users. Compare the package selections before rebuilding the desktop. In [Epoch](DESKTOP.md#chapter-epoch) inspect Packages, then compare the application version with the selected version. A package can require reopening windows or waiting until the next login.
+
+For a configured [registry](#chapter-herbarium), `pkg remote-list` and `world remote-list` accept `--registry NAME`, `--registries-config FILE` and `--channel CHANNEL`. World also accepts `--arch`. Compare the identity and digest with the release you intended. Avoid the signature bypass flags `--no-verify` for package listings and `--unsigned` for World listings.
+
+<a id="chapter-packages-rollback"></a>
+
+#### Keep an exit path
+
+- [`lilac-ctl pkg pull`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/pkg-commands.lisp#L73) takes an ID and optional `--version`, channel and registry options. `pkg install` takes a local bundle. Keep activation separate by leaving out `--activate`. Inspect `pkg verify ID [VERSION]` first.
+- `pkg activate ID VERSION` changes selection. `--known-good` records a recovery choice. Keep the previous version until you have tested the change. `pkg rollback ID [VERSION]` can select an older version. Use `base` to return to the built-in app. Recheck the running app after the required reload or login.
+- `mark-unhealthy ID VERSION` records a bad version. `fork ID [VERSION]` creates an editable copy. `remove ID VERSION` discards an installed version. Check the selection and recovery target before removal. Avoid `--force` during diagnosis.
+
+### Under the hood
+
+<a id="chapter-packages-pull"></a>
+
+#### Follow one pull
+
+Predict which option requests a version and which starts using it. In a cl-lblm image evaluate the parser alone.
+
+```lisp
+(cl-lblm:parse-ctl-args '("pkg" "pull" "calendar" "--version" "1.2.3"))
+```
+
+Look for `:version` without `:activate`. Follow `%pkg-client-rpc` in [`lilac-os/lisp/pkg-commands.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/pkg-commands.lisp). Normally the operation goes to hostd. With `--packages-root DIR` a development client operates on that store directly. Use a disposable tree for tests. In [`lilac-os/lisp/packages.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/packages.lisp), the generation root contains `pkg/~users/UID/state.sexp`. The tilde is literal. Selection on disk and code resident in the Lisp image are different observations.
+
+<a id="chapter-packages-build"></a>
+
+#### Choose the build artifact
+
+Start with [lilac-build desktop](#chapter-builder) for core or native changes. For an app, `lilac-build pkg` takes `--source DIR --id ID --version VER`. Check the clean revision and release tag. Use `--entry-asd`, `--system`, `--arch`, `--generix-api`, `--reload-mode hot|reopen-windows|next-login` and `--check-fn PACKAGE:SYMBOL` to describe what must load. A worker can compile and exercise the package before the running desktop adopts it. Inspect the result under `--output PATH`. Adding `--push` changes the registry.
+
+For a package, repeat `--system` or pass a comma-separated `--systems` list. Compare the loaded systems with `--entry-asd`, repeated `--shim` inputs and the declared `--generix-api`. Record `--repo-name`, `--tag` and `--description`. `--allow-dirty` and `--allow-untagged` make it harder to reconstruct a package from its version. Keep those artifacts out of release channels.
+
+`lilac-build host host-ID OUTPUT.tar.zst` packs the built hardware files (`--format 1` flat layout by default for existing receivers, or `--format 2` validated relative-path layout with optional matched `--glish-bin`/`--glish-shim` and `--cl-init-bin`/`--lilac-spawn-bin` pairs plus signed `--adopt RELPATH=SHA256` previous-release digests). `host-baseline ROOT [--format 1|2]` records the original files in a staged image and rejects partial optional pairs. The payload lists in [`lilac-os/lisp/host-bundle.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/host-bundle.lisp) differ by architecture. Migrating from v1 to v2 takes two signed host boots: boot a v1 bridge release whose dual-format `lilac-hostd` accepts both formats first, then approve a v2 release. During migration, [`lilac-os/lisp/host-release.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/host-release.lisp) stops for review if unmanaged local files already occupy newly managed destinations unless their owner, mode and digest match signed `:adopt` entries, refuses to retire managed PID 1 binaries, and retires other previously managed files only when they still match recorded stock. The desktop recommendation in a host publication binds both `--desktop-id` and `--desktop-sha256`. Matching numeric suffixes alone prove nothing.
+
+### System design
+
+<a id="chapter-packages-release"></a>
+
+#### Build and rehearse a pair
+
+The source tree's `scripts/lilac-release` orchestrates the builds. Inspect `init DIR --id gen-NNN --host-id host-NNN --dry-run` with the intended source revisions. Use `--no-host` for a desktop alone. Check the source pins, `--arches` and repeated `--preserve-default ARCH:SLOT:ID`. The workspace holds `release.json`, `release-spec.sexp` and per-architecture bundles, manifests and checksums in `out/`.
+
+If you lost the compiler, image or guest, follow [ARM64 recovery](#chapter-arm64-recovery) before reserving a release ID.
+
+<a id="chapter-packages-workspace"></a>
+
+#### Inspect a release workspace
+
+- Pair `--generix-repo` with `--generix-rev`, `--lilac-os-repo` with `--lilac-os-rev`, `--cl-side2-repo` with `--cl-side2-rev`, `--handbook-repo` with `--handbook-rev` and (with `--host-format 2`) `--glish-repo` with `--glish-rev`. Record `--description` and `--host-description` separately. Inspect an existing workspace before using `--force`.
+- Check the platform-specific inputs `--side2d-x86`, `--side2d-arm64`, `--sameboy-x86` and `--sameboy-arm64`. The ARM build also selects `--arm-sysroot`, `--arm-cc`, `--arm-cxx`, `--arm-builder-image`, `--arm-glibc` and `--arm-wlroots`.
+- For `build`, `audit` and `verify-workers` the singular `--arch` selects one target or `all`. A rehearsal needs `--base-img`, `--kernel` and `--initrd`. Compare `--guest-mem` and `--tb-size` with `--mem-max`. Keep the memory guard enabled. `--no-guard` removes that protection.
+- Check `--registry`, `--registries-config`, `--proof-dir`, `--lilac-build` and (for fenced Herbarium release-train publishes) `--lease-file` or `--desktop-lease-id`/`--host-lease-id` before the registry phases. Single-slot `desktop`, `publish` and `pkg` pushes accept `--lease-id` (or `LILAC_REGISTRY_LEASE_ID`). `--sexp` selects machine-readable output. `--dry-run` previews the operation. `verify` rechecks published entries and downloaded proofs.
+
+Follow `build`, `audit`, `verify-workers` and `rehearse-arm64` in [`lilac-os/scripts/lilac-release`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/scripts/lilac-release). The lower-level `lilac-build release` consumes `--spec FILE` in [`lilac-os/lisp/release.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/release.lisp). A fixture uses a disposable registry. Preflight checks a real registry without publishing. Publication changes shared state and needs explicit approval. The orchestrator requires `--confirm-publish`. Verify the resulting index, defaults and downloads using the proof directory. Keep signing material outside the workspace.
+
+<a id="chapter-packages-pair"></a>
+
+#### Diagnose a partial success
+
+Compare `world fetch-host ID --registry NAME --sha256 DIGEST` with `world pull --id ID --sha256 DIGEST --trial`. The latter requests a desktop trial after download. On a paired host update, follow [console approval](#chapter-login-helpers) and reboot. In [`lilac-os/lisp/host-release.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/host-release.lisp) the offline health check confirms the host first. Personal selection may have changed in the meantime. The daemon rechecks policy, active choice and desktop pin before scheduling the desktop trial. A skipped desktop leaves a confirmed host. Inspect both ledgers before retrying. A successful pairing still needs another login for the new desktop.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-transfer"></a>
 
-## 11 · How much of this machine should travel?
+## 17 · How much of this machine should travel?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
 
 A second machine needs your fix to a window command. Does it also need your password database? In **Transfer** in [Generix Epoch](DESKTOP.md#chapter-epoch), that question matters even with **Leave /home on each machine** selected. The password database lives on the root filesystem.
 
@@ -1134,11 +1786,13 @@ The Handbook’s `tests/transfer.lisp` drives the actual controls against this i
 
 Publication runs under your account with its configured publisher credentials. A **Development checkout** goes further than sending retained bytes. **Build and publish** runs the build from the named local sources under your identity. Trust those sources and check the new ID. An absolute pathname in a review leaves room for changes to the files before the build.
 
-Private export needs an installed host with compatible support, a configured exchange, paired peers and separate Btrfs subvolumes for root, `/home` and `/var/lib/lilac` on the same filesystem. An older host may still show desktops while lacking approval or replication support. For the administrator’s prerequisites see [`lilac-os/docs/epoch.md`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/docs/epoch.md).
+Private export needs an installed host with compatible support, a configured exchange, paired peers and separate Btrfs subvolumes for root, `/home` and `/var/lib/lilac` on the same filesystem. An older host may still show desktops while lacking approval or replication support. For the administrator’s prerequisites see [`lilac-os/docs/epoch.md`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/docs/epoch.md).
 
 **Review private export…** describes the proposal. **Request OS approval** would hand it to the host. For an intended operation the second review belongs on the LILAC OS text console on VT 12, reached with `Ctrl+Alt+F12`. Compare the request code and account. For export also compare the desktop digest, root source, peer and home scope. If anything differs, cancel with `Esc`. The approval console should say **LILAC OS / SINGLE ACTION APPROVAL / VT 12**. It asks for the displayed account’s login password. If VT 12 is already in use or shows an ordinary login prompt, stop. Never enter this password in Epoch. If you suspect a fake screen or compromised input path, stop and use a trusted administrative session.
 
 **Cancel request** applies while approval is pending. The request expires after 90 seconds. Once **Running on host** appears, closing the window cannot undo the work. If the connection breaks, check **Activity** and refresh inventory before considering another request. A missing reply leaves the outcome uncertain.
+
+Read the administrator’s dispatch in [`lilac-os/lisp/replica.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/replica.lisp) before setting up a peer. The four requests require root and the expected mount boundaries. `lilac-ctl replica list` reports machine and trusted peers. `init NAME` creates a public card. Verify its digest independently before `trust CARD SHA256`, which authorizes a privileged sender and recipient. `exchange UID` establishes a transfer directory for that account. None of those steps selects a desktop to send.
 
 ### Under the hood
 
@@ -1146,17 +1800,17 @@ Private export needs an installed host with compatible support, a configured exc
 
 #### What can change between reviews?
 
-Start with `send-plan` and `system-plan` in [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/operations.lisp). Both build a preview containing display lines and a function to call later. `accept-plan` requires the same plan object to be current. The fixture replaces a preview with an identical-looking one and invokes the old handler with a harmless action. It gets “This plan changed” and neither action runs. This protects against a stale button. It says nothing about files changing on disk.
+Start with `send-plan` and `system-plan` in [`generix/apps/epoch/operations.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/operations.lisp). Both build a preview containing display lines and a function to call later. `accept-plan` requires the same plan object to be current. The fixture replaces a preview with an identical-looking one and invokes the old handler with a harmless action. It gets “This plan changed” and neither action runs. This protects against a stale button. It says nothing about files changing on disk.
 
 Now keep the preview open and change the destination. Selecting another registry cancels the review. Editing the channel can leave the review on screen. The handler compares the registry object and the current channel with the ones it showed you and stops with **Publication destination changed**. Review the new pair before proceeding. In contrast, the pull command you copy for a second machine deliberately omits your configuration path. Its registry name will be resolved against the recipient’s own keys.
 
-Publication asks Herbarium to preserve the current channel default. A new channel starts with its first release. After upload, `verify-publication` in [`generix/apps/epoch/herbarium.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/herbarium.lisp) checks the signed index for the expected digest. A failed receipt check can happen **after** publication. Inspect the signed entry before trying again. See [Herbarium](#chapter-herbarium) for the recipient’s checks.
+Publication asks Herbarium to preserve the current channel default. A new channel starts with its first release. After upload, `verify-publication` in [`generix/apps/epoch/herbarium.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/herbarium.lisp) checks the signed index for the expected digest. A failed receipt check can happen **after** publication. Inspect the signed entry before trying again. See [Herbarium](#chapter-herbarium) for the recipient’s checks.
 
-For private export, follow the arguments assembled by `replica-info` in [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/epoch/views.lisp). The client sends the desktop ID, digest, peer, source, home flag and restore identity, together with session and expected state. [`generix/lisp/hostd-client.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/hostd-client.lisp) can retry a status query using the request ID. It does not silently repeat the submission.
+For private export, follow the arguments assembled by `replica-info` in [`generix/apps/epoch/views.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/epoch/views.lisp). The client sends the desktop ID, digest, peer, source, home flag and restore identity, together with session and expected state. [`generix/lisp/hostd-client.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/hostd-client.lisp) can retry a status query using the request ID. It does not silently repeat the submission.
 
-On the host, `%epoch-actor` in [`lilac-os/lisp/epoch-approval.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/epoch-approval.lisp) checks the calling process and UID against the active managed compositor session and checks policy. Stock policy lets wheel users request system operations. The daemon validates the operation’s fields and builds its own description. The separate helper in [`lilac-os/c/lilac_approve.c`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/c/lilac_approve.c) handles the console interaction and uses PAM authentication. The desktop receives no reusable privilege.
+On the host, `%epoch-actor` in [`lilac-os/lisp/epoch-approval.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-approval.lisp) checks the calling process and UID against the active managed compositor session and checks policy. Stock policy lets wheel users request system operations. The daemon validates the operation’s fields and builds its own description. The separate helper in [`lilac-os/c/lilac_approve.c`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/c/lilac_approve.c) handles the console interaction and uses PAM authentication. The desktop receives no reusable privilege.
 
-Suppose the next login changes from `gen-011` to `local-012` during review. Digest A still matches. Should export proceed? Look up `:login` in `%epoch-state` in [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/epoch-inventory.lisp). It is part of the expected state alongside running and trial selections. The host rechecks identity, authority, state and plan before applying the decision. The changed login invalidates this request. Refresh and review again. Ordinary writes into a running root can still occur until the actual snapshot.
+Suppose the next login changes from `gen-011` to `local-012` during review. Digest A still matches. Should export proceed? Look up `:login` in `%epoch-state` in [`lilac-os/lisp/epoch-inventory.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/epoch-inventory.lisp). It is part of the expected state alongside running and trial selections. The host rechecks identity, authority, state and plan before applying the decision. The changed login invalidates this request. Refresh and review again. Ordinary writes into a running root can still occur until the actual snapshot.
 
 ### System design
 
@@ -1166,7 +1820,7 @@ Suppose the next login changes from `gen-011` to `local-012` during review. Dige
 
 **Export** creates one encrypted `.epoch` file in the sender’s exchange outbox. The host checks the installed desktop and archive. The root stream includes files such as logs stored inside that root. Separate log volumes, nested subvolumes, EFI and running processes stay behind. Someone must arrange delivery of the completed file to the recipient’s inbox. Epoch has no automatic network delivery step.
 
-**Receive** is another privileged decision. At this point the reviewer chooses an inbox file and expected sender. Read the short field list for `:replica-import` in [`lilac-os/lisp/replica.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/replica.lisp). The filename cannot establish what is inside. Each administrator has independently pinned the other’s public card, which identifies an age encryption recipient and an Ed25519 signer. [`lilac-os/lisp/replica-envelope.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/replica-envelope.lisp) verifies the signed manifest, intended recipient and the ordered parts with their lengths and hashes before filesystem import. Trust the sender as someone who could supply an entire privileged OS. A valid signature can authenticate a dangerous root.
+**Receive** is another privileged decision. At this point the reviewer chooses an inbox file and expected sender. Read the short field list for `:replica-import` in [`lilac-os/lisp/replica.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/replica.lisp). The filename cannot establish what is inside. Each administrator has independently pinned the other’s public card, which identifies an age encryption recipient and an Ed25519 signer. [`lilac-os/lisp/replica-envelope.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/replica-envelope.lisp) verifies the signed manifest, intended recipient and the ordered parts with their lengths and hashes before filesystem import. Trust the sender as someone who could supply an entire privileged OS. A valid signature can authenticate a dangerous root.
 
 **Prepare** starts from a **Sealed replica** in host-owned storage. Now the reviewer can compare the authenticated desktop digest, root origin, capture times and home inclusion and choose a **New OS ID**. Preparation checks architecture, kernel release, desktop compatibility, modules and boot services. It derives a clone with local account databases, machine identity, mounts and network settings. The explicit list in `*replica-local-paths*` leaves other incoming files in place. An included home stays sealed separately. Preparation never applies it over local homes.
 
@@ -1176,7 +1830,7 @@ Suppose the next login changes from `gen-011` to `local-012` during review. Dige
 
 Give birch a desktop already called `gen-011` with different bytes. Suppose the incoming copy from alder authenticates as A and all boot checks pass. Will birch have a new OS pair after preparation fails?
 
-Read the final calls of `%replica-prepare` in [`lilac-os/lisp/replica-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/replica-storage.lisp). The provider creates the OS pair **before** `%replica-install-desktop` checks whether the existing desktop can be reused. A digest conflict stops the operation. The existing desktop survives and an inactive OS pair may now occupy the requested ID. Changing only the OS ID and retrying would leave the desktop conflict intact.
+Read the final calls of `%replica-prepare` in [`lilac-os/lisp/replica-storage.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/replica-storage.lisp). The provider creates the OS pair **before** `%replica-install-desktop` checks whether the existing desktop can be reused. A digest conflict stops the operation. The existing desktop survives and an inactive OS pair may now occupy the requested ID. Changing only the OS ID and retrying would leave the desktop conflict intact.
 
 Inspect the sealed receipt, local desktop identity and inactive pair before any retry. Check the four selections in [Reading a generation](#chapter-generations). Even successful preparation leaves boot and login choices alone. A later recovery would test the OS first, establish a working login, then consider a separate desktop trial. Keep the known-good choices available as described in [Recovery decisions](#chapter-recovery).
 
@@ -1186,7 +1840,9 @@ Inspect the sealed receipt, local desktop identity and inactive pair before any 
 
 <a id="chapter-service-manifests"></a>
 
-## 12 · Edit a service without starting it
+## 18 · Edit a service without starting it
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f lilac-init@a2d78a9. This preview uses different or uncommitted sources.
 
 Imagine a report viewer that comes up empty at login. Closing and reopening it a few seconds later works. Its index service has a PID the whole time. Does the service manager know when the index is ready to answer?
 
@@ -1208,7 +1864,7 @@ RestartSec=2s
 
 `ExecStart` becomes a list of two strings, one for the executable and one for its argument. The restart policy survives. The two seconds become the **base** of a backoff schedule, so consecutive retries can take longer. See [the retry calculation](#chapter-pid1-budget).
 
-Now look at `Type=notify`. The original service expects to announce when it's ready. In [`lilac-os/lisp/unit-import.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/unit-import.lisp), `translate-systemd-unit` warns about `sd_notify` and emits `:readiness :immediate`. A successful launch can release a waiting dependent too early. The translator starts its output with autostart disabled by default. That's easy to lose when copying selected fields into a new definition.
+Now look at `Type=notify`. The original service expects to announce when it's ready. In [`lilac-os/lisp/unit-import.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/unit-import.lisp), `translate-systemd-unit` warns about `sd_notify` and emits `:readiness :immediate`. A successful launch can release a waiting dependent too early. The translator starts its output with autostart disabled by default. That's easy to lose when copying selected fields into a new definition.
 
 Suppose this particular indexer also creates a socket only after building its index and reliably removes it when it stops. We can ask the supervisor to wait for that path. We've allowed eight seconds for this example.
 
@@ -1261,7 +1917,7 @@ In the other case the script creates an ordinary text file before the check at s
 
 #### The service key guide
 
-These are the fields returned by `%validate-manifest-entry` in [`lilac-init/lisp/manifest.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/manifest.lisp). The offline script compares this list with the validator's output. Use the names exactly. The validator picks out the fields it knows. A misspelling like `:auto-start nil` passes through validation and leaves the real `:autostart` at its default of **true**.
+These are the fields returned by `%validate-manifest-entry` in [`lilac-init/lisp/manifest.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/manifest.lisp). The offline script compares this list with the validator's output. Use the names exactly. The validator picks out the fields it knows. A misspelling like `:auto-start nil` passes through validation and leaves the real `:autostart` at its default of **true**.
 
 **Identity and startup**
 
@@ -1298,9 +1954,9 @@ These are the fields returned by `%validate-manifest-entry` in [`lilac-init/lisp
 
 #### Read, register, start
 
-The CLI exposes the translator through `import-unit`. In [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/ctl.lisp), watch for separate options for autostart, writing a file and requesting a reload. Even a preview can read files named in an input unit's `EnvironmentFile` directive. Our trusted example omits that directive and turns off executable lookup.
+The CLI exposes the translator through `import-unit`. In [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp), watch for separate options for autostart, writing a file and requesting a reload. Even a preview can read files named in an input unit's `EnvironmentFile` directive. Our trusted example omits that directive and turns off executable lookup.
 
-The reader disables read-time evaluation. `%parse-manifest-stream` returns descriptions without changing the service registry. `load-service-manifest-stream` goes further and registers service objects. In [`lilac-init/lisp/service.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/service.lisp), the registry is keyed by service name. Two declarations with the same name don't merge their fields. In [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/a2d78a9887461ca42d15274c1058ac412aad4fa7/lisp/supervisor.lisp), `start-autostart-services` makes the separate decision to start targets and their dependencies.
+The reader disables read-time evaluation. `%parse-manifest-stream` returns descriptions without changing the service registry. `load-service-manifest-stream` goes further and registers service objects. In [`lilac-init/lisp/service.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/service.lisp), the registry is keyed by service name. Two declarations with the same name don't merge their fields. In [`lilac-init/lisp/supervisor.lisp`](https://github.com/cl-LILAC/lilac-init/blob/57eb3134ae6b6d90228fb07f7ab345b97445c41c/lisp/supervisor.lisp), `start-autostart-services` makes the separate decision to start targets and their dependencies.
 
 ### System design
 
@@ -1308,7 +1964,7 @@ The reader disables read-time evaluation. `%parse-manifest-stream` returns descr
 
 #### What would it take to undo the change?
 
-The system supervisor normally reads `/etc/lilac/services.lisp` and sorted `.lisp` files under `/etc/lilac/services.d/`. In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/hostd-session.lisp), the per-user supervisor receives paths under `~/.config/lilac/`. Establish [which supervisor owns the name](#chapter-lilac-ctl-scope) before comparing any files.
+The system supervisor normally reads `/etc/lilac/services.lisp` and sorted `.lisp` files under `/etc/lilac/services.d/`. In [`lilac-os/lisp/hostd-session.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/hostd-session.lisp), the per-user supervisor receives paths under `~/.config/lilac/`. Establish [which supervisor owns the name](#chapter-lilac-ctl-scope) before comparing any files.
 
 On reload, the last valid declaration for a name wins among the files read. A malformed file can be logged and skipped while others take effect. Existing services are replaced only when stopped without a live process. Deleting a file doesn't unregister a service in that running supervisor. A successful reload summary can therefore coexist with old behavior.
 
@@ -1320,7 +1976,9 @@ Keep the original complete definition outside the scanned directory. To reason a
 
 <a id="chapter-guests"></a>
 
-## 13 · What can a guest application reach?
+## 19 · What can a guest application reach?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc lilac-os@80b7f3f. This preview uses different or uncommitted sources.
 
 Our [report indexer](#chapter-service-manifests) has produced a text file. We'd like to open it in an ordinary Linux viewer. The viewer needs a window and read access to the reports. Why would it need to rewrite them or use the network?
 
@@ -1377,7 +2035,7 @@ The last `--` separates Bubblewrap options from the program and its arguments. C
 
 #### The guest key guide
 
-The script checks this list against `*guest-spec-allowed-keys*` in [`lilac-os/lisp/guests.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/guests.lisp). Guest files accept a narrower vocabulary than Common Lisp. The reader rejects several reader macros and checks for pure data. The property list checker in [`lilac-os/lisp/os-protocol.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/os-protocol.lisp) requires unique keyword keys.
+The script checks this list against `*guest-spec-allowed-keys*` in [`lilac-os/lisp/guests.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/guests.lisp). Guest files accept a narrower vocabulary than Common Lisp. The reader rejects several reader macros and checks for pure data. The property list checker in [`lilac-os/lisp/os-protocol.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/os-protocol.lisp) requires unique keyword keys.
 
 **Identity**
 
@@ -1418,7 +2076,7 @@ Change `:network-p` to `:network` on paper. Unlike the service validator, the gu
 
 #### Who actually runs it?
 
-In [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/80b7f3fa86465e16c85b668fec19d2724a3e3be8/lisp/ctl.lisp), `guest list` and `guest plan` can read the system and user guest directories, `/etc/lilac/guests.d/` and `~/.config/lilac/guests.d/`. Supplying `--dir` before the name selects a separate directory. The loader considers sorted `.lisp` and `.sexp` files. An ordinary plan can reflect your real environment. The exercise supplies synthetic values directly to the native planner and skips executable checks.
+In [`lilac-os/lisp/ctl.lisp`](https://github.com/cl-LILAC/lilac-os/blob/7390162b6c19390c09fb6e7844996d7ab3eba582/lisp/ctl.lisp), `guest list` and `guest plan` can read the system and user guest directories, `/etc/lilac/guests.d/` and `~/.config/lilac/guests.d/`. Supplying `--dir` before the name selects a separate directory. The loader considers sorted `.lisp` and `.sexp` files. An ordinary plan can reflect your real environment. The exercise supplies synthetic values directly to the native planner and skips executable checks.
 
 The `guest run` branch goes further. It checks the launcher, starts a child and waits. Missing Bubblewrap doesn't trigger a silent switch to passthrough. Control group attachment is best effort after spawning and needs a supplied group root. The CLI call here supplies no such root. A limits field in the descriptor alone gives you no measured resource ceiling.
 

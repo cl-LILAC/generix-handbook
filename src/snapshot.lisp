@@ -4,9 +4,9 @@
 ;; Lisp client. Read the other trees as Git objects at the reviewed commits.
 (defparameter *companion-revisions*
   '(:lilac-os "7390162b6c19390c09fb6e7844996d7ab3eba582"
-    :lilac-init "2ff15607e6647c217de87c0da21d171569d42032"
-    :herbarium "6615f20dd5c6efcb443cac0abcdebd39b6d7efea"
-    :side2d "ef4f9eebb841caff4d0eb551e9bbdcb753bed447"
+    :lilac-init "57eb3134ae6b6d90228fb07f7ab345b97445c41c"
+    :herbarium "84f2a11a0d24d23e603c7f03dbdd06584ca49042"
+    :side2d "1b46311412999837127c73d17dd01bbef526d578"
     :cadrlet "22073fe50e9409014a29c7610d59c70df35d249e"
     :glish "6dad837cdf32c4cdf31387de5654387da28d6661"
     :glisp "7b5f93b457805b95ce3dbccdd3447648e8faca47"

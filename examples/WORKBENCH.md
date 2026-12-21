@@ -2,20 +2,20 @@
 
 # Working in the live desktop
 
-Generix Handbook · Draft · Generix `83b63cc`
+Generix Handbook · Draft · Generix `65a631e`
 
 <details>
 <summary>Source revisions for this edition</summary>
 
-- [generix](https://github.com/cl-LILAC/generix/tree/83b63cc28ed3df465b24fe0563d4416ba9cd1557) `83b63cc28ed3df465b24fe0563d4416ba9cd1557`
-- [cl-side2](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc) `227b01d2eb0d9e160258a7b9af8ab4271e7644dc`
-- [lilac-os](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8) `80b7f3fa86465e16c85b668fec19d2724a3e3be8`
-- [lilac-init](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7) `a2d78a9887461ca42d15274c1058ac412aad4fa7`
-- [herbarium](https://github.com/cl-LILAC/herbarium/tree/cfe252660a02ac046a4a5e58867d3ba434ddc528) `cfe252660a02ac046a4a5e58867d3ba434ddc528`
-- [side2d](https://github.com/cl-LILAC/side2d/tree/4ffd5c9421a1cb672daa85edb82420dd05dcbd68) `4ffd5c9421a1cb672daa85edb82420dd05dcbd68`
-- [cadrlet](https://github.com/cl-LILAC/cadrlet/tree/d8acd8967f9d8f109877c924e6abb4a5213da50e) `d8acd8967f9d8f109877c924e6abb4a5213da50e`
-- [glish](https://github.com/cl-LILAC/glish/tree/099750024ea4c99141be79d551ba6fdd9a472d27) `099750024ea4c99141be79d551ba6fdd9a472d27`
-- [glisp](https://github.com/cl-LILAC/glisp/tree/4613e5899ab5fb0803ad2179d03ad843c779e0be) `4613e5899ab5fb0803ad2179d03ad843c779e0be`
+- [generix](https://github.com/cl-LILAC/generix/tree/65a631e6348991049fc8a6a909e4ceeebf900dc7) `65a631e6348991049fc8a6a909e4ceeebf900dc7`
+- [cl-side2](https://github.com/cl-LILAC/cl-side2/tree/abb70c71cdd464ce481247da5cc24e2fc16526ca) `abb70c71cdd464ce481247da5cc24e2fc16526ca`
+- [lilac-os](https://github.com/cl-LILAC/lilac-os/tree/7390162b6c19390c09fb6e7844996d7ab3eba582) `7390162b6c19390c09fb6e7844996d7ab3eba582`
+- [lilac-init](https://github.com/cl-LILAC/lilac-init/tree/57eb3134ae6b6d90228fb07f7ab345b97445c41c) `57eb3134ae6b6d90228fb07f7ab345b97445c41c`
+- [herbarium](https://github.com/cl-LILAC/herbarium/tree/84f2a11a0d24d23e603c7f03dbdd06584ca49042) `84f2a11a0d24d23e603c7f03dbdd06584ca49042`
+- [side2d](https://github.com/cl-LILAC/side2d/tree/1b46311412999837127c73d17dd01bbef526d578) `1b46311412999837127c73d17dd01bbef526d578`
+- [cadrlet](https://github.com/cl-LILAC/cadrlet/tree/22073fe50e9409014a29c7610d59c70df35d249e) `22073fe50e9409014a29c7610d59c70df35d249e`
+- [glish](https://github.com/cl-LILAC/glish/tree/6dad837cdf32c4cdf31387de5654387da28d6661) `6dad837cdf32c4cdf31387de5654387da28d6661`
+- [glisp](https://github.com/cl-LILAC/glisp/tree/7b5f93b457805b95ce3dbccdd3447648e8faca47) `7b5f93b457805b95ce3dbccdd3447648e8faca47`
 - [generix-font](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6) `21017a38765e1bda5b551de32589a9eb17b606c6`
 
 </details>
@@ -31,12 +31,14 @@ Look up a command, open its definition and follow the next keystroke to the righ
 3. [Which expression did I run?](#chapter-editor) — Edit a scratch buffer, evaluate a form and follow a Lisp call into the running system.
 4. [A prompt with two interpreters](#chapter-repl) — See which lines reach Lisp or a shell and carry a live object back to the Editor.
 5. [What will Save do to this note?](#chapter-notes) — Trace a local page and a Switchyard draft from the same editor to different stores.
-6. [Which Lamp did the agent change?](#chapter-notes-mcp) — Pick a local page by path, check a replacement and catch a stale writer.
+6. [Which Lamp did the agent read?](#chapter-notes-mcp) — Distinguish an open buffer from saved text and a remote note before proposing an edit.
 7. [Find your place in a project](#chapter-workbench-tools) — Find the right copy of a file, pin a command and predict what will survive a restart.
-8. [What crossed the pipe?](#chapter-glish) — Count arguments, then insert cat into a Lisp pipeline to see where numbers become text.
-9. [What survives a glish subshell?](#chapter-shell-state) — Change a directory, an export and a Lisp value. Find out what reaches the next tab.
-10. [Which tab can resume my job?](#chapter-jobs) — Stop a reader mid-conversation. Find the shell that can give it the keyboard again.
-11. [Predict two pixels before pressing Compile](#chapter-shaders) — Read a fragment shader, test it on two pixels and see what Apply Backdrop shares.
+8. [Inspect a repository without losing your branch](#chapter-git) — Follow the active checkout, pin a repository or browse disk, and stage hunks safely.
+9. [Find the manual for a running program](#chapter-manual-search) — Start with a utility name and find its flags, owner and recovery procedure.
+10. [What crossed the pipe?](#chapter-glish) — Count arguments, then insert cat into a Lisp pipeline to see where numbers become text.
+11. [What survives a glish subshell?](#chapter-shell-state) — Change a directory, an export and a Lisp value. Find out what reaches the next tab.
+12. [Which tab can resume my job?](#chapter-jobs) — Stop a reader mid-conversation. Find the shell that can give it the keyboard again.
+13. [Predict two pixels before pressing Compile](#chapter-shaders) — Read a fragment shader, test it on two pixels and see what Apply Backdrop shares.
 
 ---
 
@@ -44,7 +46,9 @@ Look up a command, open its definition and follow the next keystroke to the righ
 
 ## 01 · Put a command beside its source
 
-Ask the [Generix Super-Workbench](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L3231) how it opens its own documentation. We'll leave the running command's description on one side and the Lisp that registered it on the other. You'll be able to leave the desk, return and continue reading at the same place.
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc. This preview uses different or uncommitted sources.
+
+Ask the [Generix Super-Workbench](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3395) how it opens its own documentation. We'll leave the running command's description on one side and the Lisp that registered it on the other. You'll be able to leave the desk, return and continue reading at the same place.
 
 <a id="chapter-workbench-examiner"></a>
 
@@ -60,11 +64,11 @@ Ask the [Generix Super-Workbench](https://github.com/cl-LILAC/generix/blob/83b63
 
 **On a connected desktop**, opening Workbench can connect to the local SIDE2 service and load saved hosts. Its [rail badge](SESSIONS.md#chapter-side2-views) can be active before you've visited that pane. The [practice desktop](DESKTOP.md#chapter-inside-generix-practice) turns off automatic SIDE2 connections and starts without saved hosts. Leave the connection controls alone for this exercise.
 
-Press [`Super+e`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1156). The strip on the left, the **rail**, chooses a mode for the large central area. Some modes, such as [Shaders](#chapter-shaders), have editors of their own. The **drawer** on the right can follow what you're examining across changes of mode. If two modes are already visible, click inside the one to keep and press `Ctrl+Alt+W` to work in a single pane.
+Press [`UNBOUND`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1291). The strip on the left, the **rail**, chooses a mode for the large central area. Some modes, such as [Git Workbench](#chapter-git) and [Shaders](#chapter-shaders), have editors or workflows of their own; the legacy [REPL](#chapter-repl) button is hidden from the rail by default (`:workbench-show-repl-in-rail` is `nil`) and reappears temporarily whenever you enter it with `Ctrl+2`. The **drawer** on the right can follow what you're examining across changes of mode. If two modes are already visible, click inside the one to keep and press `Ctrl+Alt+W` to work in a single pane.
 
-1. Press [`Super+d`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2013). This goes directly to the **Examiner** inside [`Docs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2906). Select **Commands** and replace any text in **Filter** with `open-workbench-docs`. Leave out package prefixes. The search checks for a substring anywhere in the displayed columns and ignores case.
-2. Left-click the command row. Read the description in Inspector. You've selected a [`desktop-command`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L600) descriptor, a Lisp object with a name, documentation and information about its implementation. Middle-click has a side effect here. It splices a reference into your Editor buffer.
-3. Click **HANDBOOK** beside **OPEN SOURCE**. You should see the published command in this Workbench. **Read in context** leads back to the passage about opening Docs. Use the [Handbook in a separate window](DESKTOP.md#chapter-first-steps-handbook) if you want to keep both pages visible. Press [`Super+d`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2013) and select the row again.
+1. Press [`Super+d`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2138). This goes directly to the **Examiner** inside [`Docs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3060). Select **Commands** and replace any text in **Filter** with `open-workbench-docs`. Leave out package prefixes. The search checks for a substring anywhere in the displayed columns and ignores case.
+2. Left-click the command row. Read the description in Inspector. You've selected a [`desktop-command`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L740) descriptor, a Lisp object with a name, documentation and information about its implementation. Middle-click has a side effect here. It splices a reference into your Editor buffer.
+3. Click **HANDBOOK** beside **OPEN SOURCE**. You should see the published command in this Workbench. **Read in context** leads back to the passage about opening Docs. Use the [Handbook in a separate window](DESKTOP.md#chapter-first-steps-handbook) if you want to keep both pages visible. Press [`Super+d`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2138) and select the row again.
 4. Click **OPEN SOURCE**. In a source checkout look for `(define-command open-workbench-docs` in `workbench.lisp`. Find the call to `display-docs`. Its second argument explains why the shortcut can take you straight back to **Commands** on a subsequent visit.
 
 If the button stays grey, check that you selected an entry with a recorded definition. An installed generation can offer the button even when the source tree is unavailable. Check the status message. If the file opened but the declaration wasn't found, search the buffer for the command name. You can do the next exercise with `Ctrl+1` to enter Editor from Docs even without source.
@@ -91,9 +95,9 @@ Quick Split picks the previous distinct mode. With no suitable history it can op
 
 ### Leave a place to return to
 
-With Workbench focused, press [`` Super+` ``](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2538) (Super plus the grave-accent key) twice, pausing between presses. The first **stows** it. The second brings back the same work. If another window had focus the first press would have brought Workbench forward instead.
+With Workbench focused, press [`` Super+` ``](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2667) (Super plus the grave-accent key) twice, pausing between presses. The first **stows** it. The second brings back the same work. If another window had focus the first press would have brought Workbench forward instead.
 
-**POP OUT** invokes [`pop-out-super-workbench`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2531). The window floats across Activity switches and the drawer closes to give you room. **DOCK** invokes [`dock-super-workbench`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2534), tiles the window in the current Activity and opens the drawer.
+**POP OUT** invokes [`pop-out-super-workbench`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2656). The window floats across Activity switches and the drawer closes to give you room. **DOCK** invokes [`dock-super-workbench`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2659), tiles the window in the current Activity and opens the drawer.
 
 Closing the window normally tears down live resources. Save work you need before doing that. Stowing keeps it in memory and gives you no protection against losing the session. Try [stowing a stopped calculation](BUILD.md#chapter-lifetimes-rows) and see if you can still answer its question.
 
@@ -105,9 +109,9 @@ Closing the window normally tears down live resources. Save work you need before
 
 `Ctrl+4` selects a mode. That mode has another selector inside it. **Examiner** shows live registries, **Guided Tour** opens lessons with their own buffers and evaluators, **Quick guides** shows built-in help and **Handbook** can mount a separate reader. Without a registered reader the Handbook link falls back to Quick guides. Pick **Examiner** to return to the registry buttons.
 
-Look up [`open-workbench-docs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2013) in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp). A caller can pass an existing Workbench directly. Otherwise `surface-workbench` brings the session's Workbench here. The command asks for the last registry section. `display-docs` preserves the filter unless explicitly asked to clear it. An empty Workers list might mean your command name is still in Filter.
+Look up [`open-workbench-docs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2138) in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp). A caller can pass an existing Workbench directly. Otherwise `surface-workbench` brings the session's Workbench here. The command asks for the last registry section. `display-docs` preserves the filter unless explicitly asked to clear it. An empty Workers list might mean your command name is still in Filter.
 
-`refresh-docs` joins two sorts of evidence under **Keymaps**. Registry rows come from `docs-rows` in [`generix/apps/workbench/workbench-tour.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp). The local Workbench shortcut table lives separately in `*shortcut-rows*`. Check a surprising shortcut against the handler. A help row alone can't tell you whether a focused control receives a keystroke.
+`refresh-docs` joins two sorts of evidence under **Keymaps**. Registry rows come from `docs-rows` in [`generix/apps/workbench/workbench-tour.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp). The local Workbench shortcut table lives separately in `*shortcut-rows*`. Check a surprising shortcut against the handler. A help row alone can't tell you whether a focused control receives a keystroke.
 
 Try narrowing the filter until your selected row disappears. Both buttons above the results should turn grey. The Examiner holds onto the descriptor until the selection goes away. Source navigation asks the running definition where it came from. The Handbook asks the edition for a declaration with that kind and name. For commands and protocols it checks the Lisp package too. A newly loaded definition might have source but no passage in the published book.
 
@@ -115,17 +119,17 @@ Try narrowing the filter until your selected row disappears. Both buttons above 
 
 #### Find the registration behind a control
 
-Go back to the Examiner and pick **Apps**. Filter for `lisp-workbench`. The row gives the default Activity from a [`desktop-application`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L588). Move the window to another Activity and the registration still says the same thing. A change of location belongs to the window.
+Go back to the Examiner and pick **Apps**. Filter for `lisp-workbench`. The row gives the default Activity from a [`desktop-application`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L728). Move the window to another Activity and the registration still says the same thing. A change of location belongs to the window.
 
-Try **Settings** with `editor-font-size`. This [`desktop-setting`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L594) row includes a value and who last set it. Switch to **Protocols** and replace the filter with `window-protocol`. The number beside this [`desktop-protocol`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L597) counts the generic operations in [`window-protocol`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/windows.lisp#L7). Open a second window and predict what will happen to that count.
+Try **Settings** with `editor-font-size`. This [`desktop-setting`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L734) row includes a value and who last set it. Switch to **Protocols** and replace the filter with `window-protocol`. The number beside this [`desktop-protocol`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L737) counts the generic operations in [`window-protocol`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/windows.lisp#L7). Open a second window and predict what will happen to that count.
 
-Clear the filter and choose **Workers** before and after a sandbox evaluation in [scratch](#chapter-editor-point). If a [`worker-handle`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L603) appears, look for its PID and job count. Compare them after a second evaluation. A rising count on the same PID helps explain why a definition can still be there on the next run. The row can disappear when the worker exits.
+Clear the filter and choose **Workers** before and after a sandbox evaluation in [scratch](#chapter-editor-point). If a [`worker-handle`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L743) appears, look for its PID and job count. Compare them after a second evaluation. A rising count on the same PID helps explain why a definition can still be there on the next run. The row can disappear when the worker exits.
 
 <a id="chapter-workbench-owner"></a>
 
 #### Following the pane
 
-Find [`workbench-split-open`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L849) and `%mount-secondary-split-pane`. The Workbench keeps a deck of mode widgets. To split, it leaves a placeholder in the deck and reparents the chosen widget under a second frame. Closing restores the widget. This is how the filter, cursor and selection can travel together. A second Editor would require another view and a decision about which view receives operations on the current document.
+Find [`workbench-split-open`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L957) and `%mount-secondary-split-pane`. The Workbench keeps a deck of mode widgets. To split, it leaves a placeholder in the deck and reparents the chosen widget under a second frame. Closing restores the widget. This is how the filter, cursor and selection can travel together. A second Editor would require another view and a decision about which view receives operations on the current document.
 
 There are three separate answers to "where am I?" The deck index selects the primary mode and its header actions. `workbench-focused-split` records which side to keep. The UI root's focused node receives ordinary typing. The Workbench's `app-handle-key` around method gets a chance before that last step. For example, `Alt+P` can toggle the Notes sidebar even while you work in the opposite pane, because it checks **both** visible modes.
 
@@ -135,17 +139,17 @@ There are three separate answers to "where am I?" The deck index selects the pri
 
 Follow [the practice connection check](SESSIONS.md#chapter-agent-tools-practice) first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing.
 
-With a trusted client connected to that practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call [`wb_status`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L791) with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
+With a trusted client connected to that practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call [`wb_status`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L568) with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
 
-To promote Docs, give [`wb_select_mode`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L813) these arguments. The [notes exchange](#chapter-notes-mcp-choose) shows where the arguments fit into a complete request.
+To promote Docs, give [`wb_ui`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L647) these arguments. The [notes exchange](#chapter-notes-mcp-choose) shows where the arguments fit into a complete request.
 
 ```json
 {"mode":"docs"}
 ```
 
-Expect `previous_mode` to be `code` and `mode` to be `docs`. Look for the swapped panes. Select `code` again to reverse the swap. Choose from the published modes deliberately. Entering Notes can resume sync and entering a shell can start a process.
+Compare the previous status with the returned `mode`, now `docs`. Look for the swapped panes. Select `code` again to reverse the swap. Choose from the published modes deliberately. Entering Notes can resume sync and entering a shell can start a process.
 
-For a narrower experiment outside Zen, read [`wb_layout`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1313) with empty arguments. Record `rail_mode`, send `{"rail_mode":"slim"}` if the rail was full, then restore `full`. Leave the other fields out. The tool changes the surrounding controls. It has no operation to put a second mode beside the first. In [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp), compare the call to `select-mode` with the separate setters for the rail and drawer.
+For a narrower experiment outside Zen, read [`wb_ui`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L647) with empty arguments. Record `rail_mode`, send `{"rail_mode":"slim"}` if the rail was full, then restore `full`. Leave the other fields out. The tool changes the surrounding controls. It has no operation to put a second mode beside the first. In [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp), compare the call to `select-mode` with the separate setters for the rail and drawer.
 
 ### System design
 
@@ -153,9 +157,9 @@ For a narrower experiment outside Zen, read [`wb_layout`](https://github.com/cl-
 
 #### What survives a missing window?
 
-Follow [`open-workbench`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1156) in [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp). The session remembers a native window wrapper. A live wrapper can be revealed. In [`generix/lisp/windows.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/windows.lisp), check `native-window-live-p` before treating a remembered window as a usable surface. The compositor can reuse the old slot.
+Follow [`open-workbench`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1291) in [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp). The session remembers a native window wrapper. A live wrapper can be revealed. In [`generix/lisp/windows.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/windows.lisp), check `native-window-live-p` before treating a remembered window as a usable surface. The compositor can reuse the old slot.
 
-[`toggle-super-workbench`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2538) exploits that separation. It destroys the native window under a dynamic `*stowing*` flag, gives the old wrapper a detached entry and marks the app stowed. The `lisp-workbench` constructor can recover that app and retire the old wrapper. The next window gets the same editor, mode tree and running jobs.
+[`toggle-super-workbench`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2667) exploits that separation. It destroys the native window under a dynamic `*stowing*` flag, gives the old wrapper a detached entry and marks the app stowed. The `lisp-workbench` constructor can recover that app and retire the old wrapper. The next window gets the same editor, mode tree and running jobs.
 
 If you add a tool with a background worker, put cleanup beside `close-shell` in the normal close path and decide whether work should continue while stowed. Destroying a surface happens on both paths. Saving a file, stopping a job and dropping a view each have a different lifetime. [Next, make a buffer you can safely change.](#chapter-editor)
 
@@ -167,15 +171,17 @@ If you add a tool with a background worker, put cleanup beside `close-shell` in 
 
 ## 02 · Teach Lisp a function, then take it away
 
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc. This preview uses different or uncommitted sources.
+
 A lesson can remember a function after you've erased every line of its definition. It can also forget the function while every line is still on screen. Let's make both happen.
 
 <a id="chapter-tour-start"></a>
 
 ### Start with a prediction
 
-Open Docs with [`Super+d`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2013). Inside the [practice window](DESKTOP.md#chapter-inside-generix-outer), use **λ → Meta-Run...** and `>open-workbench-docs`. Click **Guided Tour** in the Docs header. The table says where each lesson normally runs. Begin with **Sandbox**. Review the code first. The worker runs with your file access and can retain definitions between attempts. Leave **Live** until you've read what the example does. Live forms run in the desktop itself and you can edit all the examples.
+Open Docs with [`Super+d`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2138). Inside the [practice window](DESKTOP.md#chapter-inside-generix-outer), use **λ → Meta-Run...** and `>open-workbench-docs`. Click **Guided Tour** in the Docs header. The table says where each lesson normally runs. Begin with **Sandbox**. Review the code first. The worker runs with your file access and can retain definitions between attempts. Leave **Live** until you've read what the example does. Live forms run in the desktop itself and you can edit all the examples.
 
-Choose [`Your first form`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L16). The lesson opens in Editor. Look for **Tour 1/8** above the code. Use **RUN SANDBOX** on that strip. The whole lesson runs, wherever the cursor is.
+Choose [`Your first form`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L16). The lesson opens in Editor. Look for **Tour 1/8** above the code. Use **RUN SANDBOX** on that strip. The whole lesson runs, wherever the cursor is.
 
 In `(+ 20 22)` the first item names a function. Lisp evaluates the arguments, then calls the function with those values. Expect a result below the line, **42**. Click in the text. If the mode says **NORMAL**, press `i` for Insert. Change `22` to `23` and run again. The result should be **43**. Click **REVERT**. Read the text again. On this card it goes back to `(+ 20 22)`.
 
@@ -185,7 +191,7 @@ Press `Ctrl+4` to go back to Docs. If you see the table, choose the next row dir
 
 ### Separate text from a definition
 
-Choose [`Teach Lisp a function`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L19). Read it as two instructions.
+Choose [`Teach Lisp a function`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L19). Read it as two instructions.
 
 ```lisp
 (defun square (n) (* n n))
@@ -208,7 +214,7 @@ The quote gives `fboundp` a name to look up. The two outer calls turn any non-ni
 
 ### Supply a missing argument
 
-Choose [`Resume a stopped calculation`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L31). Look for the outer multiplication by 2. The inner expression deliberately signals an error. The `restart-case` around it offers a way to supply the missing factor.
+Choose [`Resume a stopped calculation`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L31). Look for the outer multiplication by 2. The inner expression deliberately signals an error. The `restart-case` around it offers a way to supply the missing factor.
 
 Click **RUN SANDBOX**. In the Debugger drawer type `21` into **USE-VALUE argument** first. Then click **USE-VALUE / Supply the missing factor**. Execution resumes inside that multiplication and the result is **42**. Repeat with `-3` for **-6**.
 
@@ -220,9 +226,9 @@ Enter one literal. If you type `(+ 20 1)`, the argument is a list. Trying to mul
 
 The next two stock forms read the live registries. Check the text if you've visited these cards before. **REVERT** on either restores the supplied text. Any side effects introduced by your own edits are yours to undo.
 
-Choose [`Inspect a live command`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L23) and click **RUN LIVE**. The quoted name designates [`open-editor`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1203). The form asks for its description. Right-click the result to open Inspector. Click **NAME**, use **Back**, then inspect **FUNCTION**. You can find the implementation without opening another editor. Middle-clicking a live result inserts a handle into your code, so stick to right-click for inspection.
+Choose [`Inspect a live command`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L23) and click **RUN LIVE**. The quoted name designates [`open-editor`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1376). The form asks for its description. Right-click the result to open Inspector. Click **NAME**, use **Back**, then inspect **FUNCTION**. You can find the implementation without opening another editor. Middle-clicking a live result inserts a handle into your code, so stick to right-click for inspection.
 
-Now choose [`Follow a live keybinding`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L38). Before **RUN LIVE**, look for `let`. It gives the name `binding` to the first value from a key lookup. The command lookup uses that name inside the body.
+Now choose [`Follow a live keybinding`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L38). Before **RUN LIVE**, look for `let`. It gives the name `binding` to the first value from a key lookup. The command lookup uses that name inside the body.
 
 ```lisp
 (let ((binding (generix.protocol:lookup-key :global-wm #x40 #x65)))
@@ -237,13 +243,13 @@ Here `#x` introduces hexadecimal. The modifier mask `40` means Super and the key
 
 You can rehearse all three by reading the forms and predicting the next value without pressing Run. For a hands-on trial use a disposable session with private configuration. A nested window can still share your settings files. Try one card at a time, wait for completion and **REVERT** before going on.
 
-**A setting.** [`Change the window gap`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L26) queues a function using `lambda`. Inside it, `setf` writes 20 to [`window-gap`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/protocol.lisp#L610). Record the old value first. Both **RUN LIVE** and **REVERT** can trigger settings autosave. Revert writes back the value captured before the first live submission, even if you adjusted the gap elsewhere in between. Closing Workbench leaves a completed gap change in place.
+**A setting.** [`Change the window gap`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L26) queues a function using `lambda`. Inside it, `setf` writes 20 to [`window-gap`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/protocol.lisp#L750). Record the old value first. Both **RUN LIVE** and **REVERT** can trigger settings autosave. Revert writes back the value captured before the first live submission, even if you adjusted the gap elsewhere in between. Closing Workbench leaves a completed gap change in place.
 
-**A preview.** [`Try two desktop themes`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L35) switches [`active-theme`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/theme.lisp#L1373) to Genera BeOS, or to Amiga Workbench if Genera BeOS is already active. Run twice to see both. Revert restores the original theme and [`backdrop-pattern`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/theme.lisp#L1400) only if the last preview theme is still active and the Tour is still its recorded author. A separate backdrop edit alone can be overwritten. The preview suppresses its own autosave. Another settings export during the preview can capture it.
+**A preview.** [`Try two desktop themes`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L35) switches [`active-theme`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/theme.lisp#L1419) to Genera BeOS, or to Amiga Workbench if Genera BeOS is already active. Run twice to see both. Revert restores the original theme and [`backdrop-pattern`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/theme.lisp#L1447) only if the last preview theme is still active and the Tour is still its recorded author. A separate backdrop edit alone can be overwritten. The preview suppresses its own autosave. Another settings export during the preview can capture it.
 
-**A rule.** [`Route a window to an Activity`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L42) creates a tiled Activity and registers a real rule for app IDs containing `tour.notebook`. It tests the match with a string. No demo window opens. Inspect **CAR** for the Activity and **CDR**, then **CAR**, for the list of matching rules. Running again reuses the Activity. Leave it empty and inactive and revert immediately. Activity creation and deletion can save configuration.
+**A rule.** [`Route a window to an Activity`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L42) creates a tiled Activity and registers a real rule for app IDs containing `tour.notebook`. It tests the match with a string. No demo window opens. Inspect **CAR** for the Activity and **CDR**, then **CAR**, for the list of matching rules. Running again reuses the Activity. Leave it empty and inactive and revert immediately. Activity creation and deletion can save configuration.
 
-Revert removes an unchanged example rule. It keeps an Activity that's active, renamed, occupied, still referenced by a rule or changed to another layout. An ordinary Workbench close also attempts to release theme and Activity previews. [Stowing](#chapter-workbench-stow) keeps the Workbench alive. The rule matching and Activity save calls are in [session.lisp](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp).
+Revert removes an unchanged example rule. It keeps an Activity that's active, renamed, occupied, still referenced by a rule or changed to another layout. An ordinary Workbench close also attempts to release theme and Activity previews. [Stowing](#chapter-workbench-stow) keeps the Workbench alive. The rule matching and Activity save calls are in [session.lisp](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp).
 
 ### Under the hood
 
@@ -251,17 +257,17 @@ Revert removes an unchanged example rule. It keeps an Activity that's active, re
 
 #### Follow the two Run paths
 
-In [workbench.lisp](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp), [`select-card`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2164) pairs a card with a lesson. Each lesson has its own editor buffer and evaluator. Switching cards changes the selected target. Returning via **Buffers** can leave a target selected from another card. Check the header before using a shortcut.
+In [workbench.lisp](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp), [`select-card`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2289) pairs a card with a lesson. Each lesson has its own editor buffer and evaluator. Switching cards changes the selected target. Returning via **Buffers** can leave a target selected from another card. Check the header before using a shortcut.
 
-The lesson buttons call [`run-lesson`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L168) with an explicit target. The Editor's **EVAL FORM** and **EVAL BUFFER** use the current target and find the lesson by its buffer. Both paths meet in [`submit-lesson-source`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L153). Only the arithmetic lesson offers both targets. If the status says **Use RUN SANDBOX for this lesson**, nothing started. Use that button for the entire lesson or switch the header to **SANDBOX** for one form. Moving text to [a scratch buffer](#chapter-editor) leaves the lesson's restrictions and Revert behavior behind.
+The lesson buttons call [`run-lesson`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L168) with an explicit target. The Editor's **EVAL FORM** and **EVAL BUFFER** use the current target and find the lesson by its buffer. Both paths meet in [`submit-lesson-source`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L153). Only the arithmetic lesson offers both targets. If the status says **Use RUN SANDBOX for this lesson**, nothing started. Use that button for the entire lesson or switch the header to **SANDBOX** for one form. Moving text to [a scratch buffer](#chapter-editor) leaves the lesson's restrictions and Revert behavior behind.
 
-In [the evaluator](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-eval.lisp), the sandbox uses a separate worker process. LIVE uses a thread in the running image. A debugger stop identifies the job, the stop within it and a restart index. [`resume-job`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-eval.lisp#L196) checks those identifiers. The decision returns to the waiting evaluation, where [the worker code](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/worker.lisp) can invoke the actual restart on its original stack. A click left over from a previous stop cannot resume a later one.
+In [the evaluator](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-eval.lisp), the sandbox uses a separate worker process. LIVE uses a thread in the running image. A debugger stop identifies the job, the stop within it and a restart index. [`resume-job`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-eval.lisp#L196) checks those identifiers. The decision returns to the waiting evaluation, where [the worker code](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/worker.lisp) can invoke the actual restart on its original stack. A click left over from a previous stop cannot resume a later one.
 
 <a id="chapter-tour-results"></a>
 
 #### Where did the answer go?
 
-[`workbench-sync`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L3136) observes the active job on the desktop thread. A stopped job opens Debugger. A successful one reaches [`remember-result`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2233). Check **Output** in the drawer if you typed before the answer arrived. Output can show the value even when the submitted buffer revision is too old for an inline result.
+[`workbench-sync`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3300) observes the active job on the desktop thread. A stopped job opens Debugger. A successful one reaches [`remember-result`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2358). Check **Output** in the drawer if you typed before the answer arrived. Output can show the value even when the submitted buffer revision is too old for an inline result.
 
 Try the original sum once on each target. Inspect both results. The sandbox sends printed text and Workbench wraps it in a worker result object. LIVE keeps the number itself. The identical-looking answers lead to different objects, which is why the command lesson uses LIVE.
 
@@ -271,11 +277,11 @@ Try the original sum once on each target. Inspect both results. The sandbox send
 
 #### When has the change happened?
 
-The window-gap form returns a receipt from [`queue-desktop-command`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-eval.lisp#L248). The evaluator can finish successfully with the function still queued. Workbench drains queued commands on the desktop thread and does a final drain when collecting completion. The setting setter can then notify the layout handler and the save hook. The chip alone cannot tell you whether a file was written. For the save path, follow `*setting-change-hook*` in [settings.lisp](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/settings.lisp). The exporter writes the values of all registered settings. That explains how an unrelated save could capture a theme preview.
+The window-gap form returns a receipt from [`queue-desktop-command`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-eval.lisp#L248). The evaluator can finish successfully with the function still queued. Workbench drains queued commands on the desktop thread and does a final drain when collecting completion. The setting setter can then notify the layout handler and the save hook. The chip alone cannot tell you whether a file was written. For the save path, follow `*setting-change-hook*` in [settings.lisp](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/settings.lisp). The exporter writes the values of all registered settings. That explains how an unrelated save could capture a theme preview.
 
-The theme and Activity examples need the actual objects to inspect. Find `on-lesson-desktop` in [workbench-tour.lisp](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp). It queues a function and makes the evaluator thread wait. The desktop thread runs the change, records the result or fault and signals the waiter. This is why copying the theme form to a REPL loses something important. The helper needs the lesson that owns the preview.
+The theme and Activity examples need the actual objects to inspect. Find `on-lesson-desktop` in [workbench-tour.lisp](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp). It queues a function and makes the evaluator thread wait. The desktop thread runs the change, records the result or fault and signals the waiter. This is why copying the theme form to a REPL loses something important. The helper needs the lesson that owns the preview.
 
-To design another lesson, start with the question the square example answered. What must disappear when I press Revert, and what must stay? Read [`revert-lesson`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-tour.lisp#L173) beside `close-lesson`. A text replacement, a fresh process and a conditional change to shared desktop state each need different evidence. For a shared change, decide how you'll recognize someone else's later edit before offering to restore the old value.
+To design another lesson, start with the question the square example answered. What must disappear when I press Revert, and what must stay? Read [`revert-lesson`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-tour.lisp#L173) beside `close-lesson`. A text replacement, a fresh process and a conditional change to shared desktop state each need different evidence. For a shared change, decide how you'll recognize someone else's later edit before offering to restore the old value.
 
 [Back to contents](#contents)
 
@@ -285,6 +291,8 @@ To design another lesson, start with the question the square example answered. W
 
 ## 03 · Which expression did I run?
 
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc. This preview uses different or uncommitted sources.
+
 Put the cursor on `+` in `(* 2 (+ 3 4))`. Will Eval give you 7 or 14? There's a second question hiding here. Does that answer depend on what you've highlighted?
 
 <a id="chapter-editor-point"></a>
@@ -293,7 +301,7 @@ Put the cursor on `+` in `(* 2 (+ 3 4))`. Will Eval give you 7 or 14? There's a 
 
 Use forms you trust. **SANDBOX** runs in another SBCL process with your file access. It can remember earlier definitions. [Compare process IDs](DESKTOP.md#chapter-live-lisp-processes) if you're unsure which Lisp ran the last form.
 
-1. Press `Ctrl+1` in Workbench for [`Editor`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2900). Press `Ctrl+Shift+P`. Leave the `>` prefix in place, type `New Scratch Buffer` and press Enter on that command. Check for a fresh empty Editor and the **SANDBOX** target. Click **LIVE** to switch it back to **SANDBOX** if needed.
+1. Press `Ctrl+1` in Workbench for [`Editor`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3054). Press `Ctrl+Shift+P`. Leave the `>` prefix in place, type `New Scratch Buffer` and press Enter on that command. Check for a fresh empty Editor and the **SANDBOX** target. Click **LIVE** to switch it back to **SANDBOX** if needed.
 2. Click in the text area. Look for **INSERT**. If it says **NORMAL**, press `i`. Enter these two lines.
 
 ```lisp
@@ -327,6 +335,16 @@ Repeat the experiment from a file you opened in [Open File](#chapter-workbench-t
 
 One more test on a disposable B. Change a word there in another program and try `Ctrl+S` in Workbench after making a different edit. Even a change the same length as the old word can trigger **File changed on disk**. Use `:w` with a third, unused absolute path to preserve your buffer before comparing. `Ctrl+Shift+S` deliberately replaces an externally changed local file. See [Notes](#chapter-notes-conflict) for the different rule on remote data.
 
+<a id="chapter-editor-pickers"></a>
+
+### Switch buffers or open a workspace file
+
+Press [`Super+Ctrl+b`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp#L35) or run [`switch-workbench-buffer`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp#L35) in Meta-Run. Type part of the name or path. An asterisk marks unsaved changes. If two buffers have the same name, use a few letters of the directory to narrow the list. Press Tab or an arrow key to select a row and Enter to focus Editor. Escape cancels. This also works when Workbench is stowed.
+
+Press [`Super+Ctrl+p`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp#L126) or run [`find-workbench-file`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp#L126) to search the current workspace. You can type while it scans. The list includes up to 1,500 regular files and skips links, version control directories, common build artifacts and simple directory or wildcard rules from local `.gitignore` files. Choose a UTF-8 text file up to 2 MiB. If it's already open, you return to the existing buffer with your edits intact.
+
+If the directory is wrong, open a file in the desired directory in Workbench and choose **Set Workspace Root** in its command menu. Repeat with a file from the old directory to switch back.
+
 <a id="chapter-editor-jump"></a>
 
 ### Follow a call and come back
@@ -337,13 +355,19 @@ A name written into a buffer doesn't by itself make a definition available to th
 
 ### Under the hood
 
+<a id="chapter-editor-lookup"></a>
+
+#### Try a lookup
+
+Make an unsaved edit and switch away. Predict whether searching for the same file by path will replace the buffer. In the Listener, evaluate `(generix.workbench:workbench-workspace-root)` to check the search scope. Reopen the path with [`Super+Ctrl+p`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp#L126) and look for your edit. In [`generix/apps/workbench/workbench-meta-run.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-meta-run.lisp), follow the pathname check before and after the worker reads the file.
+
 <a id="chapter-editor-submission"></a>
 
 #### What the evaluator receives
 
-Start at [`workbench-evaluate`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2184) in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp). The Workbench gets the buffer from its retained Editor view. It rescans up to the first 30 lines for a simple `(in-package ` prefix after leading spaces or tabs. This is a text heuristic with a `CL-USER` fallback. Put the declaration on its own line near the top or qualify symbols explicitly.
+Start at [`workbench-evaluate`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2309) in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp). The Workbench gets the buffer from its retained Editor view. It rescans up to the first 30 lines for a simple `(in-package ` prefix after leading spaces or tabs. This is a text heuristic with a `CL-USER` fallback. Put the declaration on its own line near the top or qualify symbols explicitly.
 
-[`buffer-form-at-point`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp#L1981) in [`generix/lisp/editor.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp) returns source text and the first and last lines. It uses the Lisp reader with reading suppressed and reader evaluation disabled to find boundaries. A large buffer allows a local scan with a full scan on ambiguity. Whitespace can resolve to a nearby form. Click inside the intended expression.
+[`buffer-form-at-point`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp#L1998) in [`generix/lisp/editor.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp) returns source text and the first and last lines. It uses the Lisp reader with reading suppressed and reader evaluation disabled to find boundaries. A large buffer allows a local scan with a full scan on ambiguity. Whitespace can resolve to a nearby form. Click inside the intended expression.
 
 The Workbench submits that text with the current revision. A Guided Tour buffer has its own lesson evaluator. The Workbench still checks one active job slot before submission. If you get **Evaluation in progress**, check the Debugger drawer for a stopped job before submitting again.
 
@@ -353,15 +377,17 @@ Try changing a line while a slow evaluation is under way. `remember-result` logs
 
 #### Two editors and one long line
 
-Try `>open-editor` in Meta-Run. The [`open-editor`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1203) command finds a standalone [Lisp Editor](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp#L3647). Look at its list of buffers. The scratch buffer you made in Workbench belongs to the other window. If you open the same file in both places, check which copy is newer before saving.
+Try `>open-editor` in Meta-Run. The [`open-editor`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1376) command finds a standalone [Lisp Editor](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp#L3650). Look at its list of buffers. The scratch buffer you made in Workbench belongs to the other window. If you open the same file in both places, check which copy is newer before saving.
 
-Find `editor-core` in [`generix/lisp/editor.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp). Both the standalone app and the Workbench's `ui-code-view` inherit cursor movement and display preferences from this class. To see one shared decision, look for **Soft Line Wrap** in **Editor & Notes** under [`Settings`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-settings.lisp#L890) (`Ctrl+7`). Read [`editor-line-wrap`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp#L916) before and after toggling it. A long line breaks across rows without acquiring any newlines. Restore the original value. This is a desktop setting and can be saved as soon as you change it.
+Find `editor-core` in [`generix/lisp/editor.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp). Both the standalone app and the Workbench's `ui-code-view` inherit cursor movement and display preferences from this class. To see one shared decision, look for **Soft Line Wrap** in **Editor & Notes** under [`Settings`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-settings.lisp#L919) (`Ctrl+7`). Read [`editor-line-wrap`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp#L916) before and after toggling it. A long line breaks across rows without acquiring any newlines. Restore the original value. This is a desktop setting and can be saved as soon as you change it.
 
-Font size follows a different rule. In [`generix/apps/workbench/workbench-settings.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-settings.lisp), compare the `:code` and `:notes` branches of `workbench-set-font-size`. Setting Editor size there updates both its view and [`editor-font-size`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/editor.lisp#L926). Adjusting Notes changes its view. Each view can keep a local override, including one restored with Workbench state. `editor-effective-font-size` consults that override before it falls back to the desktop value. To diagnose two sizes, compare the views before changing the default again.
+Font size follows a different rule. In [`generix/apps/workbench/workbench-settings.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-settings.lisp), compare the `:code` and `:notes` branches of `workbench-set-font-size`. Setting Editor size there updates both its view and [`editor-font-size`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/editor.lisp#L926). Adjusting Notes changes its view. Each view can keep a local override, including one restored with Workbench state. `editor-effective-font-size` consults that override before it falls back to the desktop value. To diagnose two sizes, compare the views before changing the default again.
 
 Follow [the practice connection check](SESSIONS.md#chapter-agent-tools-practice) first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing.
 
-To diagnose a size difference from an attached client, call [`wb_set_fonts`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1292) with `{}` and compare `code` and `notes`. With permission to change a practice profile, send only `{"notes":16}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
+To diagnose a size difference from an attached client, call [`wb_ui`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L647) with `{}` and compare `fonts.code` and `fonts.notes`. With permission to change a practice profile, send only `{"fonts":{"notes":16}}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
+
+Try `(list ")")` in the standalone editor. Put point on the opening parenthesis, then on the closing one inside the string. Only the final parenthesis closes the list. When the editor redraws, `find-matching-paren` in [`generix/lisp/lisp-structural.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/lisp-structural.lisp) can skip parsing at an ordinary letter or the end of a line. At a parenthesis it needs the surrounding Lisp syntax to decide what counts.
 
 <a id="chapter-editor-margin"></a>
 
@@ -375,25 +401,29 @@ Make another scratch buffer and type this line. Leave the evaluation target alon
 
 Place the cursor inside `mapcar` and open **Margin** with `Ctrl+Alt+M` or **Toggle Semantic Marginalia** in the Workbench palette. Look for **SYMBOL UNDER CURSOR**, **FUNCTION** and **COMMON-LISP**. Move the cursor to the first column. **BUFFER & FILE** counts the line from 1 and the column from 0. Move back into the name. If the card seems stuck, move the mouse out of the drawer.
 
-Try **Inspect Symbol**. Expect the symbol in the Workbench Inspector. This is the same destination as [`open-workbench-inspector`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2584) with a supplied object. The nearby **Eval Buffer** chip runs the entire buffer. Even with **SANDBOX** selected, the margin takes its symbol information from the desktop image. A function defined only inside a worker can run successfully there and remain unresolved here.
+Try **Inspect Symbol**. Expect the symbol in the Workbench Inspector. This is the same destination as [`open-workbench-inspector`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2718) with a supplied object. The nearby **Eval Buffer** chip runs the entire buffer. Even with **SANDBOX** selected, the margin takes its symbol information from the desktop image. A function defined only inside a worker can run successfully there and remain unresolved here.
 
-Reopen Margin and try a different inspection path. Arm one-shot inspection with [`Super+?`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1053). Press Escape to practise cancelling it. Arm it again, release the modifiers and left-click the `mapcar` chip. Look for the separate Inspector opened by [`open-inspector`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1354). If you encounter [`toggle-probe-mode`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1059) in older instructions, it calls the same one-shot toggle. Calling both in succession disarms it. Follow `inspect-at-point` in [`generix/lisp/session-input.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session-input.lisp) to see how the desktop intercepts the press and asks the widget for its object.
+Reopen Margin and try a different inspection path. Arm one-shot inspection with [`Super+?`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1183). Press Escape to practise cancelling it. Arm it again, release the modifiers and left-click the `mapcar` chip. Look for the separate Inspector opened by [`open-inspector`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1527). If you encounter [`toggle-probe-mode`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1189) in older instructions, it calls the same one-shot toggle. Calling both in succession disarms it. Follow `inspect-at-point` in [`generix/lisp/session-input.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session-input.lisp) to see how the desktop intercepts the press and asks the widget for its object.
 
-Follow [`toggle-semantic-marginalia`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-marginalia.lisp#L784) into [`generix/apps/workbench/workbench-marginalia.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-marginalia.lisp). In Editor, `%marginalia-signature-values` tracks the buffer, revision, cursor, modified flag and evaluation target. `refresh-marginalia-pane` can skip an unchanged card or defer a rebuild while you're pointing into it. Otherwise a button could disappear between press and release. With Margin selected, the toggle closes the drawer.
+Follow [`toggle-semantic-marginalia`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-marginalia.lisp#L784) into [`generix/apps/workbench/workbench-marginalia.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-marginalia.lisp). In Editor, `%marginalia-signature-values` tracks the buffer, revision, cursor, modified flag and evaluation target. `refresh-marginalia-pane` can skip an unchanged card or defer a rebuild while you're pointing into it. Otherwise a button could disappear between press and release. With Margin selected, the toggle closes the drawer.
 
 <a id="chapter-editor-keys"></a>
 
 #### Where a key went
 
-If the desktop passed the key to Workbench, trace the enclosing app before looking up the editor binding. Try `Ctrl+Shift+B` twice with Editor focused. The rail hides and returns. You'll also find that chord attached to the system browser in `ide-handle-code-key` in [`generix/apps/workbench/workbench-ide.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-ide.lisp). The Workbench around method consumes it first. Likewise `Ctrl+Alt+B` toggles the slim rail before the IDE can move backward over an expression.
+If the desktop passed the key to Workbench, trace the enclosing app before looking up the editor binding. Try `Ctrl+Shift+B` twice with Editor focused. The rail hides and returns. You'll also find that chord attached to the system browser in `ide-handle-code-key` in [`generix/apps/workbench/workbench-ide.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-ide.lisp). The Workbench around method consumes it first. Likewise `Ctrl+Alt+B` toggles the slim rail before the IDE can move backward over an expression.
 
 The view itself handles an active prompt, definition jumps and the IDE hook before many ordinary keys. It leaves Tab for focus traversal. Use `Alt+I` for Lisp indentation. Keys that reach `editor-handle-key` still have to pass selection, clipboard and prefix handling. The shared editor has `Ctrl+C` prefix maps. The host decides whether it uses them through `editor-chords-p`.
 
 ### System design
 
+#### Who owns the search?
+
+The chooser in [`generix/lisp/palette.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/palette.lisp) ranks the supplied rows. It treats punctuation literally and has no shell fallback in these two modes. Workbench owns the documents. It bounds the directory walk and file reads on a worker and installs results on the session thread. Cancelling the picker prevents a late scan from replacing a newer menu.
+
 #### Three ways to find code
 
-The Examiner follows a **declaration**. For Lisp, `ide-jump-to-definition` asks the image about a **symbol**, tries a definition with a pathname and has a fallback through the editor's source lookup. Other languages need a ready language server for this route. Quick Jump's `@` in [`generix/apps/workbench/workbench-jump.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-jump.lisp) searches **buffer text**. A renamed function can therefore appear under its new name in one place and its old name in another.
+The Examiner follows a **declaration**. For Lisp, `ide-jump-to-definition` asks the image about a **symbol**, tries a definition with a pathname and has a fallback through the editor's source lookup. Other languages need a ready language server for this route. Quick Jump's `@` in [`generix/apps/workbench/workbench-jump.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-jump.lisp) searches **buffer text**. A renamed function can therefore appear under its new name in one place and its old name in another.
 
 Follow a single edit through this division of labour. A buffer owns lines, point, undo and revision. The view owns Insert or Normal and any pending chord. The host decides where to save and what to run. To add a motion that should work in both Editor and Notes, check the shared keymaps and both hosts for earlier handlers. To change how a note is saved, start at [the Notes save method](#chapter-notes). Changing a keymap there would miss menu actions that call the same save method.
 
@@ -405,7 +435,11 @@ Follow a single edit through this division of labour. A buffer owns lines, point
 
 ## 04 · A prompt with two interpreters
 
-In Workbench press `Ctrl+2` to select [`REPL`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2902). The desktop command [`open-workbench-shell`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2580) takes you to this same prompt. Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
+> **Needs review.** Last checked against 2026-12-21 generix@7455f14. This preview uses different or uncommitted sources.
+
+In Workbench press `Ctrl+2` to select [`REPL`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3056). The desktop command [`open-workbench-shell`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2714) takes you to this same prompt. By default [`workbench-show-repl-in-rail`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/settings.lisp#L25) is `nil`, so the legacy **REPL** button stays hidden from the mode rail until you need it; entering [`REPL`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3056) via `Ctrl+2`, [`open-workbench-shell`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2714), or `wb_ui` temporarily reveals its rail button while active (including inside a split pane) and hides it again when you leave. To keep the rail button always visible, toggle **Show REPL in rail** under Workbench Settings (`Ctrl+,`), adjust [`workbench-show-repl-in-rail`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/settings.lisp#L25) in Settings Studio, or run **Toggle REPL in Mode Rail** from `Ctrl+Shift+P` (saved in `workbench-state.sexp` under `:show-repl-in-rail`). For everyday terminal work that also reaches the live compositor, see [`generix-eval` and `generix-repl` inside glish](#chapter-glish-live-bridge).
+
+Enter each of these lines separately in the REPL input, waiting for the answer before the next line.
 
 ```text
 (+ 20 22)
@@ -434,7 +468,7 @@ That number has a short lifetime. If you want a reproducible example, keep the o
 
 ### Choose a prompt
 
-For a one-off desktop question, try `(package-name *package*)` both here and in the [Presentation Listener](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/apps.lisp#L244) opened by [`Super+l`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1345). Expect `"GENERIX.SESSION"` in both, despite the Listener's `CL-USER>` label. Click the Listener field to type and press Escape to release its keyboard grab. It reads one Lisp form and has its own splice syntax, `(%obj …)`.
+For a one-off desktop question, try `(package-name *package*)` both here and in the [Presentation Listener](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/apps.lisp#L250) opened by [`Super+l`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1518). Expect `"GENERIX.SESSION"` in both, despite the Listener's `CL-USER>` label. Click the Listener field to type and press Escape to release its keyboard grab. It reads one Lisp form and has its own splice syntax, `(%obj …)`.
 
 In the Workbench REPL, start a Lisp call with an opening parenthesis. Leading quote, backquote, double quote, colon and `#` also choose Lisp. The whole name of a bound variable visible in `GENERIX.SESSION`, or a number like `-42`, can take that route too. Bare `list` can go to the shell even though `list` names a Lisp function. Avoid pasting an unfamiliar line to find out which.
 
@@ -448,19 +482,19 @@ Up and Down recall earlier input. `Ctrl+L` clears the transcript. For a running 
 
 #### Read the switch before the evaluator
 
-Find `enter-shell` in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp). It builds a Lisp shell app once, moves its widget subtree into Workbench and changes the input widget's class. Enter now calls `submit-shell`. This is why reading only the standalone shell's help can give you the wrong model.
+Find `enter-shell` in [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp). It builds a Lisp shell app once, moves its widget subtree into Workbench and changes the input widget's class. Enter now calls `submit-shell`. This is why reading only the standalone shell's help can give you the wrong model.
 
 `shell-lisp-input-p` classifies a trimmed, nonempty line without trying the Lisp reader. For numerical input it tests characters. Even `1-2` qualifies. For bare names it calls `find-symbol` and `boundp`. Binding a variable can therefore change how tomorrow's identical input is dispatched. A Lisp error stays on the Lisp path.
 
-The Lisp branch calls `submit-evaluation` with `:live` and the session package. It competes for the same active evaluation slot as Editor. The shell branch calls `shell-run-command` in [`generix/lisp/shell.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/shell.lisp). It handles `cd` and `clear` itself, can hand recognised full-screen programs off to another terminal and spawns ordinary commands on a pseudoterminal. That child has a separate active job slot. The header button checks this slot. The input's Return handler goes directly to `submit-shell`.
+The Lisp branch calls `submit-evaluation` with `:live` and the session package. It competes for the same active evaluation slot as Editor. External callers using [`wb_eval_lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L692) in [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp) can pass an optional `"package"` parameter (defaulting to `"GENERIX.SESSION"` for `"live"` and `"CL-USER"` for `"sandbox"`), which is the same endpoint used by [`generix-eval` and `generix-repl`](#chapter-glish-live-bridge). The shell branch calls `shell-run-command` in [`generix/lisp/shell.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/shell.lisp). It handles `cd` and `clear` itself, can hand recognised full-screen programs off to another terminal and spawns ordinary commands on a pseudoterminal. That child has a separate active job slot. The header button checks this slot. The input's Return handler goes directly to `submit-shell`.
 
-Try this small routing test in the Listener. Submit `(+ 1 2) (+ 4 5)` as a single line. Expect 3. In [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp), [`eval-listener`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1094) forwards to `session-eval-listener-input`. It clears the input, calls `read-from-string` once and evaluates the first form. It ignores the returned position where a reader could continue. To run both expressions deliberately and see both answers, enter `(list (+ 1 2) (+ 4 5))`. Keep Listener experiments short and trusted. This is the desktop process.
+Try this small routing test in the Listener. Submit `(+ 1 2) (+ 4 5)` as a single line. Expect 3. In [`generix/lisp/session.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp), [`eval-listener`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1224) forwards to `session-eval-listener-input`. It clears the input, calls `read-from-string` once and evaluates the first form. It ignores the returned position where a reader could continue. To run both expressions deliberately and see both answers, enter `(list (+ 1 2) (+ 4 5))`. Keep Listener experiments short and trusted. This is the desktop process.
 
 <a id="chapter-repl-retention"></a>
 
 #### Why a reference expires
 
-Follow `shell-result` to `wire-shell-rows` and `splice-doc-object`. Symbols can be inserted as quoted names. Other objects get negative IDs in a shared live table. Each Workbench keeps the latest 64 such references across these splices, including Docs. [`result-object`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L1221) checks the second return value of `gethash` so it can distinguish a retained `nil` from a missing entry.
+Follow `shell-result` to `wire-shell-rows` and `splice-doc-object`. Symbols can be inserted as quoted names. Other objects get negative IDs in a shared live table. Each Workbench keeps the latest 64 such references across these splices, including Docs. [`result-object`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L1332) checks the second return value of `gethash` so it can distinguish a retained `nil` from a missing entry.
 
 Middle-clicking an inline **LIVE** result in Editor uses the evaluation's positive job ID instead. Its retention depends on a separate list of 32 Editor result chips, including sandbox results. A sandbox chip inserts a string containing the printed result. Ordinary close drops both sets of live references. Clearing a transcript and disposing of the Workbench have different effects.
 
@@ -468,7 +502,7 @@ Middle-clicking an inline **LIVE** result in Editor uses the evaluation's positi
 
 #### Decide what crosses the boundary
 
-Three screens can present clickable results. The Listener stores exact splices on its own app in [`generix/lisp/apps.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/apps.lisp). The Workbench evaluator in [`generix/apps/workbench/workbench-eval.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-eval.lisp) can deliver a live value to the REPL or Editor. A process writing text to a pseudoterminal gives the shell a chance to recognise a pathname or source location and construct a new presentation from it.
+Three screens can present clickable results. The Listener stores exact splices on its own app in [`generix/lisp/apps.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/apps.lisp). The Workbench evaluator in [`generix/apps/workbench/workbench-eval.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-eval.lisp) can deliver a live value to the REPL or Editor. A process writing text to a pseudoterminal gives the shell a chance to recognise a pathname or source location and construct a new presentation from it.
 
 If you're designing a tool that reports a source error, try both paths. Print a file and line for a shell user. Return an object containing the source location and condition for a live Lisp user. Test whether the file opens after a restart and whether the condition can still be inspected. That separates the durable address of a piece of source from a temporary handle to an event in this image.
 
@@ -480,6 +514,8 @@ If you're designing a tool that reports a source error, try both paths. Print a 
 
 ## 05 · What will Save do to this note?
 
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc. This preview uses different or uncommitted sources.
+
 You have two copies of a checklist with the same title. Look above the text. A name ending in `.md` identifies a local SilverBullet page. **Switchyard note** identifies a remote note. This distinction matters before the first keystroke. Remote edits can be sent automatically. Local page writes need an explicit save and may then be synchronised by another program.
 
 Opening Notes can resume queued writes from a previous session. Use a clean practice profile if you have outstanding work. In this edition ordinary save, automatic retry and **SYNC NOW** leave conflicts for you to resolve one at a time. If your build says **SYNC NOW keeps your copy**, that earlier version can overwrite other edits. Preserve both copies before using it.
@@ -488,7 +524,7 @@ Opening Notes can resume queued writes from a previous session. Use a clean prac
 
 ### Find a page without publishing anything
 
-Press `Ctrl+3` to select [`Notes`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2904). From elsewhere on the desktop, [`open-workbench-notes`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L2582) brings Workbench forward and selects the same mode. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
+Press `Ctrl+3` to select [`Notes`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L3058). From elsewhere on the desktop, [`open-workbench-notes`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L2716) brings Workbench forward and selects the same mode. If the sidebar is hidden use **PAGES** or `Alt+P`. The local inventory can arrive while the header still says **Reading Switchyard**. Click a section or folder to fold or expand it. Type part of a title or identifier in **Find**. The list goes flat and matches letters in order, ignoring case and gaps. It doesn't search the body.
 
 In the [practice desktop](DESKTOP.md#chapter-inside-generix-practice), look under **SilverBullet** for **Practice index**. Check for `Index.md` above the page. In this profile the remote list stays empty and publication is disabled. On the link try `Ctrl+click` or place the cursor inside and press `Alt+.`. For this link Workbench looks for a local page whose ID is `Lab/Run`, corresponding to `Lab/Run.md`.
 
@@ -531,13 +567,13 @@ An interrupted creation has no known server ID. Check whether the draft already 
 
 #### One widget and two kinds of ownership
 
-Follow [`page`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L67) to the three lines that define a notebook entry. Look for `id` and `revision` in the last line. Where are the functions that read them? Common Lisp's `defstruct` makes those functions for you. By default, the name of each reader joins the structure name to the slot name with a hyphen. Try predicting the name of the reader for `title`, then check the next form. That's why the next two reader links take you back to the same structure.
+Follow [page](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-notes.lisp#L67) to the three lines that define a notebook entry. Look for `id` and `revision` in the last line. Where are the functions that read them? Common Lisp's `defstruct` makes those functions for you. By default, the name of each reader joins the structure name to the slot name with a hyphen. Try predicting the name of the reader for `title`, then check the next form. That's why the next two reader links take you back to the same structure.
 
-In [`generix/apps/workbench/workbench-notes.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp), `scan-pages` walks the notebook under `*notes-dir*`. It skips symlinks, names beginning with a dot or underscore and files without the lowercase `md` extension. The first `# ` heading in the first hundred lines supplies the title, falling back to the filename stem. The local [`page-id`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L67) is the relative name without the extension.
+In [`generix/apps/workbench/workbench-notes.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-notes.lisp), `scan-pages` walks the notebook under `*notes-dir*`. It skips symlinks, names beginning with a dot or underscore and files without the lowercase `md` extension. The first `# ` heading in the first hundred lines supplies the title, falling back to the filename stem. The local [`page-id`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-notes.lisp#L67) is the relative name without the extension.
 
 `visit-note` can reuse the same file buffer as Editor. `edit-note` associates that exact buffer with a page in the notebook's table. The `save-document` around method uses the association to select a store. For a local page, `atomic-note-save` checks the path and compares a saved version with the file before renaming a temporary replacement. That version includes the original text. Even a same-size rewrite in the same timestamp tick can be detected.
 
-For a remote note the editor revision counts local changes. [`page-revision`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L67) comes from the provider. The entry also holds the remote revision on which the edit is based. Seeing a newer revision in the list doesn't make it safe to publish over it.
+For a remote note the editor revision counts local changes. [`page-revision`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-notes.lisp#L67) comes from the provider. The entry also holds the remote revision on which the edit is based. Seeing a newer revision in the list doesn't make it safe to publish over it.
 
 <a id="chapter-notes-clock"></a>
 
@@ -565,128 +601,51 @@ A useful test records **every** call to the provider. Save and bulk sync must pr
 
 <a id="chapter-notes-mcp"></a>
 
-## 06 · Which Lamp did the agent change?
+## 06 · Which Lamp did the agent read?
 
-The lamp on the bench has survived a second test. You want an agent to change `Count 1` to `Count 2` in the log. An old lamp has its own log in the archive. Both pages start with `# Lamp`. How much authority would you give the agent on the strength of that heading?
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
 
-Work through the exchange below as a transcript. The Handbook test replays it in a disposable notebook. In a real session even the first response can disclose private page names and paths to the client. A write can change a file with no Workbench window open. Keep the example out of your everyday notebook.
+Two documents called Lamp are open. One is a file in your practice profile and the other belongs to a remote notebook. Your agent needs the count on line two. A shared title is a poor way to identify that line.
 
 <a id="chapter-notes-mcp-choose"></a>
 
-### Set a stopping point
+### Choose a document
 
-Give the agent the first part of the job in words.
-
-> List notes matching Lamp. Show me only local IDs and titles. Wait for me to choose a page before reading any body. Don't write anything.
-
-An MCP client can ask [`wb_list_notes`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L998) with this single JSON-RPC line. The outer `id` pairs a reply with a request. Later you'll see a second `id` inside `arguments` that names a page.
+Use [the isolated practice connection](SESSIONS.md#chapter-agent-tools-practice) or follow along on paper. The current Workbench exposes [`wb_buffers`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L704). The old notebook list, read and write tools are gone. List open documents with one JSON-RPC line.
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"wb_list_notes","arguments":{"query":"lamp"}}}
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"wb_buffers","arguments":{"action":"list"}}}
 ```
 
-Look in `result.structuredContent`. Check `notes_dir` against the intended notebook on the server. In the exercise `count` is 2 and the two rows in `notes` differ in exactly the columns you need.
-
-```text
-kind   title   id             path relative to the notebook
-local  Lamp    Archive/Run    Archive/Run.md
-local  Lamp    Bench/Run      Bench/Run.md
-```
-
-Each actual `path` includes the root. A live Workbench may also supply cached Switchyard pages and other sources. Keep the **kind** with the ID. A remote row can have the same ID as a local file. Both the read and write tools here target local pages exclusively. For a remote change use [Notes and its review controls](#chapter-notes-conflict).
-
-Try to predict the result of this impatient request to [`wb_read_note`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1042).
-
-```json
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"wb_read_note","arguments":{"id":"Lamp"}}}
-```
-
-The reply has `error.code` equal to `-32602`. Its message calls the name ambiguous and points back to `wb_list_notes`. Older versions returned the first match, which here would have been the retired lamp. In either version, choose the path before asking for text.
+The outer ID pairs a reply with this request. Check the full path, modified flag and `remote_note` in each row. Stop on ambiguity. A missing row says nothing about unopened files. For a unique local path, request `action=read` with that path as `name` and both `start_line` and `end_line` set to 2. Leave the buffer alone.
 
 <a id="chapter-notes-mcp-replace"></a>
 
-### Verify the whole replacement
+### Compare the saved copy
 
-Authorize a read of the bench log. The returned `kind`, `id` and `path` should agree with your choice. Stop on any discrepancy, including a change in case. For instance, reading `bench/run` can find `Bench/Run` while writing `bench/run` can create a second file on a case-sensitive filesystem.
-
-```json
-{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"wb_read_note","arguments":{"id":"Bench/Run"}}}
-```
-
-Here is the complete `content`, including a newline after the last line.
-
-```text
-# Lamp
-Count 1
-Keep λ
-```
-
-If you have edits open, settle them with the person or program holding the buffer first. Read again after saving. Keep the original text and ask for a preview with that one digit changed. Only after reviewing it, authorize one call to [`wb_write_note`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1092) with the literal relative filename or its ID. It replaces the **entire** page. Sending only the changed line discards both the heading and the reminder.
-
-```json
-{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"wb_write_note","arguments":{"id":"Bench/Run","content":"# Lamp\nCount 2\nKeep λ\n"}}}
-```
-
-Check for a top-level `error` first, then for `result.isError` set to true. Either calls for investigation. On success, check `structuredContent.ok`, the returned ID and the full path. The receipt says `bytes` is 23. There are 22 characters including newlines and the lambda takes two bytes in UTF-8. Even a perfectly matching byte count proves little here. The old page was also 23 bytes. Read the exact path again with a fresh request number and compare the entire body.
-
-<a id="chapter-notes-mcp-repair"></a>
-
-### When the title starts working again
-
-Suppose someone tries to fix the ambiguous read by writing the ID `Lamp` with the heading `# Hold`. In the exercise this creates a third file, `Lamp.md`. A subsequent read of `Lamp` succeeds and returns the heading **Hold**. The literal path now wins. Listing `lamp` finds all three because the filter checks IDs as well as titles.
-
-Stop further writes. List again, keep the paths, then read the affected local pages individually with permission. Compare them with your saved originals. If the extra page is new, preserve anything useful and move it out of the notebook with your file manager after checking for open edits. If it already existed, you may need an earlier copy from backup or version history. These three tools offer no undo. A timeout also warrants a read before any retry. The disk change can precede a lost reply.
+In a disposable local document change the count without saving. Read the same line again. The agent sees the edit. A separate reader of the file still sees the old count. Undo the change in the editor and recheck both copies. Review remote edits in [Notes](#chapter-notes).
 
 ### Under the hood
 
 <a id="chapter-notes-mcp-dispatch"></a>
 
-#### Follow the writer
+#### Follow the reader
 
-From a configured Handbook checkout, replay the experiment with the Workbench tests.
-
-```sh
-make workbench-test
-```
-
-The test in `tests/notes-mcp.lisp` sends those four literal lines through [`handle-workbench-mcp-json-line`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1504) in a private process. It binds the notebook directory to a fresh temporary directory, with no server, session or live application. [`wb_status`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L791) reports `no_workbench` there. All three local note operations still work. Look for `Notes MCP checked duplicate titles, mixed sources, literal writes and stale saves.`
-
-Start in [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp). Look for the entry pairing the string `wb_write_note` with [`%tool-wb-write-note`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1092). This handler receives a parsed arguments object. It has enough information to construct the destination from `*notes-dir*` and `id` alone. The application only comes in for a best-effort refresh of the local page list after writing. An open editor can still show an older buffer.
-
-Follow the other two entries to see where spelling matters.
-
-- [`%tool-wb-list-notes`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L998) starts with [`scan-pages`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L126). [`markdown-title`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L121) takes the first line beginning with `# ` within the first hundred lines, falling back to the filename stem. The filter looks for a contiguous substring ignoring case. Searching for `Count` returns zero in the exercise. Compare the gap-tolerant [sidebar Find](#chapter-notes-pages).
-- In a live Notes model the list can add cached rows and call registered sources. It removes duplicates by kind and ID, using the title when the ID is absent. The test installs one synthetic cached row alongside its local namesake. Both survive. Reading that ID still returns local text.
-- [`%tool-wb-read-note`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1042) tries the literal relative path first. Fallback requires a unique case-insensitive ID match or, failing a match there, a unique case-insensitive title. The writer skips fallback entirely. Both accept an optional final `.md`.
-
-Try a second puzzle with two real filenames, `Run.2.md` and `Run.2.md.md`. Which IDs should the list return? The Notes sidebar can use the stems `Run.2` and `Run.2.md` internally. Passing those strings to the MCP writer would send both writes to the first file. So the MCP list returns `Run.2` and `Run.2.md.md`. Copy the ID exactly, including any repeated suffix. Preserve leading spaces too. A file called ` Plan.md` can live next to `Plan.md`.
-
-There is another subtlety in that first period. In Lisp, printing a pathname with no type can escape a period in its name with a backslash. Workbench rejects backslashes in local IDs. To keep the ID usable, the scanner takes the relative pathname beneath the notebook root and converts its stem with `sb-ext:native-namestring`. The reverse trip uses `sb-ext:parse-native-namestring` so a bracket in a filename stays literal even while checking each directory for symbolic links.
-
-Try following `Bench [1]/Run?.*.md` from a list to an open buffer in [`generix/tests/test-workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-workbench-mcp.lisp). The same `path` goes into [`wb_open_file`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L849) and comes back as an ordinary filename. The asterisk is a character on disk. Older Workbench replies used Lisp escapes. When both spellings could name different files the opener refuses to guess. Once it's open, the [retained copy](#chapter-workbench-tools-open-call) might have edits you haven't seen on disk.
+Predict the answer if the client omits the name while Notes is visible. Trace [`handle-workbench-mcp-json-line`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L1051) into [`%tool-wb-buffers`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L704) in [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp). The default lookup starts at the active Editor buffer. A pane label does not identify a document. Check the actual returned path.
 
 <a id="chapter-notes-mcp-stale"></a>
 
 #### Give two writers the same starting text
 
-Compare two saves in the test. Record the first text and file status using [`file-version`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L1677). The version includes the complete original text alongside device, inode, modification time and size. Use the MCP call to change the digit. Then try to save the stale text with the editor's original version via [`atomic-note-save`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L1123). It signals **Page changed on disk**. The bench log still says 2.
-
-Now let a second MCP request submit the old body. It succeeds. The log says 1 again. The fixture restores 2 and verifies that the archive never changed. The crucial difference is when each writer first took its version. The editor kept the one from opening the file. The MCP writer took a fresh one when the replacement request arrived. By then the value 2 was already on disk.
+The edit operation accepts a complete replacement or an inclusive range. It has no argument for an expected revision. If another writer edits line two between your read and your replacement, your line numbers can still be valid. Ask for a comparison and review the proposed change before authorizing any write.
 
 ### System design
 
 <a id="chapter-notes-mcp-promise"></a>
 
-#### What should a successful write promise?
+#### What does a read permit?
 
-In [`generix/apps/workbench/workbench-notes.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp), [`write-note-atomically`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-notes.lisp#L663) writes a temporary file beside the destination and syncs its contents. How does it give the complete file its final name?
-
-- **New page.** Both [Calendar](DESKTOP.md#chapter-calendar-note) and a new MCP write use a hard link. Suppose another program creates the named document immediately after the writer's last check. The link fails. The other file survives. The directory must support hard links.
-- **Existing page.** The writer renames the temporary file over the destination. Beforehand it has to preserve the original owner, group and ordinary permission bits. Why that order? Suppose a research group shares a note with mode `0640`. A temporary file can belong to the writer's default group. Copying the bits alone could let the wrong people read the note. If the writer can't retain ownership it stops. This replacement doesn't copy all extended attributes or custom access lists.
-
-For an **existing** file there's still a gap between the last check and rename. Even within the server, [`%wb-call-in-context`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L270) serializes an individual dispatch. It releases the lock while the agent shows you a preview. Other programs can write independently throughout. Re-reading shrinks the risk and helps diagnose errors. It gives no reservation.
-
-If your design requires a reviewed update, carry the version from the read into the write as an explicit precondition. For creation, let the caller require that the path **still** be absent. Today, a file that appeared before the request arrived would enter the replacement path. Decide which writers participate in enforcing those conditions before promising protection against simultaneous edits. Until then, the practical way to protect a busy notebook is to ask for the proposed change and apply it in the buffer that already owns your unsaved work.
+The desktop owns the retained text and the mapping from buffers to remote pages. Both edit and save pass through the remote-note guard. Even a local-looking name can belong to a remote object. The test in `tests/notes-mcp.lisp` registers one in memory, reads it, tries both operations and checks the unchanged text. Compare [`generix/tests/test-workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/tests/test-workbench-mcp.lisp) for the local save path. For documentation alone use [the offline reader](#chapter-manual-search) to keep the whole editor out of reach.
 
 [Back to contents](#contents)
 
@@ -695,6 +654,8 @@ If your design requires a reviewed update, carry the version from the read into 
 <a id="chapter-workbench-tools"></a>
 
 ## 07 · Find your place in a project
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc. This preview uses different or uncommitted sources.
 
 Search Quick Jump for a file you opened earlier. The same name can appear several times. Which row takes you back to your edits? Start with a file that's safe to read and a known absolute path.
 
@@ -726,19 +687,19 @@ Suppose you'd like a route back to the command that opens the Examiner. An agent
 
 Use a disposable profile with the full rail visible for this experiment. Follow [the practice connection check](SESSIONS.md#chapter-agent-tools-practice) first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing. The pin store belongs to the desktop and an edit affects every Workbench using it, including stowed ones. A list can reveal file paths and program arguments to the client. You can also follow along on paper. These are the argument objects inside [a Workbench tool call](#chapter-notes-mcp-choose).
 
-1. Call [`wb_list_pins`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1138) with `{}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
-2. Give [`wb_pin_item`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1145) this request.
+1. Call [`wb_ui`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L647) with `{"pin_action":"list"}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
+2. Give [`wb_ui`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L647) this request.
 
 ```json
-{"action":"pin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS","label":"Docs lookup"}
+{"pin_action":"pin","pin_kind":"reference","pin_target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS","pin_label":"Docs lookup"}
 ```
 
-3. Check the returned `pin` and list again. In a clean profile expect one pin, labelled **Docs lookup**. Click it. The Inspector should describe the command. The word that mattered was `reference`. A `command` pin with the identical target would invoke it. The label is free text.
+3. Check the returned `pins.pin` and list again. In a clean profile expect one pin, labelled **Docs lookup**. Click it. The Inspector should describe the command. The word that mattered was `reference`. A `command` pin with the identical target would invoke it. The label is free text.
 4. Repeat the pin request with a different label. Predict whether you'll see two buttons or one. You get one with the **original** label. Repeating the request finds the existing pair and returns it.
-5. To undo your addition, send this to the same tool. Check `removed`, then compare the list with the one you started with. Repeating the removal can give you `ok` true with `removed` false.
+5. To undo your addition, send this to the same tool. Check `pins.removed`, then compare the list with the one you started with. Repeating the removal can give you `ok` true with `removed` false.
 
 ```json
-{"action":"unpin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS"}
+{"pin_action":"unpin","pin_kind":"reference","pin_target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS"}
 ```
 
 ### Under the hood
@@ -747,7 +708,7 @@ Use a disposable profile with the full rail visible for this experiment. Follow 
 
 #### Three roots and one file identity
 
-[`workbench-workspace-root`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-jump.lisp#L44) in [`generix/apps/workbench/workbench-jump.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-jump.lisp) determines where Quick Jump looks. Its fallback starts with the process working directory. The [REPL shell](#chapter-repl) tracks its own directory for child processes. Opening a file takes yet another route. `open-document` passes its argument to `truename`, so a relative path depends on Lisp's pathname defaults. Use an absolute path to remove the ambiguity.
+[`workbench-workspace-root`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-jump.lisp#L44) in [`generix/apps/workbench/workbench-jump.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-jump.lisp) determines where Quick Jump looks. Its fallback starts with the process working directory. The [REPL shell](#chapter-repl) tracks its own directory for child processes. Opening a file takes yet another route. `open-document` passes its argument to `truename`, so a relative path depends on Lisp's pathname defaults. Use an absolute path to remove the ambiguity.
 
 For an index miss try **Refresh File Index** in the command palette. The scan is cached by root, breadth first, capped at 1,500 files by default and skips directories including `.git`, `build` and `node_modules`. Quick Jump ranks and limits its display separately. A newly created file can fail at either stage. Opening by absolute path bypasses both.
 
@@ -758,13 +719,13 @@ To inspect that distinction in the live Workbench REPL without changing the root
 (truename ".")
 ```
 
-The first asks where file discovery starts. The second asks Lisp to resolve a relative directory. Equal answers today don't imply a shared setting. [`set-workbench-workspace-root`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-jump.lisp#L52) changes a special variable and invalidates the index. It leaves pathname defaults and running shell jobs alone.
+The first asks where file discovery starts. The second asks Lisp to resolve a relative directory. Equal answers today don't imply a shared setting. [`set-workbench-workspace-root`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-jump.lisp#L52) changes a special variable and invalidates the index. It leaves pathname defaults and running shell jobs alone.
 
 <a id="chapter-workbench-tools-retention"></a>
 
 #### Follow a document through the cache
 
-In [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp), `read-document` looks for a matching pathname in `documents` before reading bytes. `display-buffer` registers that buffer at the front of the list and routes it to the appropriate view. `select-buffer` also selects the corresponding mode. If [Notes](#chapter-notes) has associated a page with the buffer, it can reappear in Notes even when opened via a file pin.
+In [`generix/apps/workbench/workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp), `read-document` looks for a matching pathname in `documents` before reading bytes. `display-buffer` registers that buffer at the front of the list and routes it to the appropriate view. `select-buffer` also selects the corresponding mode. If [Notes](#chapter-notes) has associated a page with the buffer, it can reappear in Notes even when opened via a file pin.
 
 The limit of 32 counts **evictable** buffers. Modified buffers, the Editor's current document, lessons, active submissions and file pins have protection. Notes extends the rule for its current view, open remote entries and matching pins. A long Buffers list alone doesn't demonstrate that eviction failed. The recent list has a separate default limit of 24 paths. A recent path can remain after the buffer itself has gone.
 
@@ -772,17 +733,17 @@ The limit of 32 counts **evictable** buffers. Modified buffers, the Editor's cur
 
 #### Which cursor moved?
 
-Recheck the [practice socket](SESSIONS.md#chapter-agent-tools-practice) if you joined here or restarted the desktop. Try [`wb_open_file`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L849) on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
+Recheck the [practice socket](SESSIONS.md#chapter-agent-tools-practice) if you joined here or restarted the desktop. Try [`wb_buffers`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L704) with `action` set to `open` on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
 
 Now predict what happens with a retained local note. Say the file has one line on disk and three lines in Notes. Ask for line 9. In this edition you should get `mode` equal to `notes`, `lines` equal to 3 and `line` equal to 3. Editor keeps its own cursor. The suffix `.md` alone can't predict this outcome. Workbench looks up the file, then asks whether Notes owns the buffer it found.
 
-That distinction matters for the next call. In [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp), `%wb-find-buffer` defaults to the Editor buffer even when you're looking at Notes. Supply the returned full path as `name` to [`wb_read_buffer`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L864) and compare its text before proposing edits. A [local note read](#chapter-notes-mcp-replace) would give you the saved line.
+That distinction matters for the next call. In [`generix/apps/workbench/workbench-mcp.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp), `%wb-find-buffer` defaults to the Editor buffer even when you're looking at Notes. Supply the returned full path as `name` to [`wb_buffers`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L704) with `action` set to `read` and compare its text before proposing edits. Compare that with the [saved copy](#chapter-notes-mcp-replace) on disk.
 
 <a id="chapter-workbench-tools-log-call"></a>
 
 #### Check a report without switching modes
 
-An agent says it found no warnings from an application. Ask for the arguments and receipt before drawing a conclusion. The command [`open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-logs.lisp#L522) opens the Logs workspace. The tool [`wb_query_logs`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-mcp.lisp#L1236) can contact the configured log daemon directly, even without a Workbench window. Opening a simulated Service Manager leaves that connection alone. Review this example offline unless you have permission to share host logs with the client.
+An agent says it found no warnings from an application. Ask for the arguments and receipt before drawing a conclusion. The command [`open-workbench-logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-logs.lisp#L854) opens the Logs workspace. The tool [`wb_query_logs`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L799) can contact the configured log daemon directly, even without a Workbench window. Opening a simulated Service Manager leaves that connection alone. Review this example offline unless you have permission to share host logs with the client.
 
 ```json
 {"source":"app","min_level":"warn","contains":"index","limit":5}
@@ -790,7 +751,7 @@ An agent says it found no warnings from an application. Ask for the arguments an
 
 Read `online` first. A connection failure can produce a normal tool result with `online` false, zero `count`, empty `entries` and a diagnostic in `error`. With `online` true, zero means no rows survived this query. The source restricts the search to app records, the minimum admits warnings and errors, and `contains` looks in the message. A subsystem called `index` alone won't match.
 
-In [`generix/apps/workbench/workbench-logs.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-logs.lisp), `%parse-subsystem-filter` checks for an existing keyword. If it finds one, Workbench can send it to the daemon. Otherwise the MCP handler filters the returned rows locally by name. With a limit of five, a matching sixth record could be missed. That's a reason to keep the filters and limit with any negative result. Check messages and structured `data` for private details before forwarding an extract.
+In [`generix/apps/workbench/workbench-logs.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-logs.lisp), `%parse-subsystem-filter` checks for an existing keyword. If it finds one, Workbench can send it to the daemon. Otherwise the MCP handler filters the returned rows locally by name. With a limit of five, a matching sixth record could be missed. That's a reason to keep the filters and limit with any negative result. Check messages and structured `data` for private details before forwarding an extract.
 
 ### System design
 
@@ -798,7 +759,7 @@ In [`generix/apps/workbench/workbench-logs.lisp`](https://github.com/cl-LILAC/ge
 
 #### Choose what to remember
 
-Trace `%current-context-pin-spec` and `activate-workbench-pin` in [`generix/apps/workbench/workbench-pins.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-pins.lisp). A file becomes a path, a local note can become a file pin and a remote entry can become an ID or title. Opening a note pin searches available pages by ID or title. Give the inventory time to arrive, and check for duplicate titles if the wrong page opens. A reference pin stores a package and name. Compare that with [a splice](#chapter-repl-retention) that can still refer to the previous descriptor after a redefinition.
+Trace `%current-context-pin-spec` and `activate-workbench-pin` in [`generix/apps/workbench/workbench-pins.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-pins.lisp). A file becomes a path, a local note can become a file pin and a remote entry can become an ID or title. Opening a note pin searches available pages by ID or title. Give the inventory time to arrive, and check for duplicate titles if the wrong page opens. A reference pin stores a package and name. Compare that with [a splice](#chapter-repl-retention) that can still refer to the previous descriptor after a redefinition.
 
 Pins and Workbench state live separately in `generix/workbench-pins.sexp` and `generix/workbench-state.sexp` under `XDG_CONFIG_HOME`, defaulting to `~/.config`. Listing pins again checks the in-memory copy. `%save-pins-to-disk` suppresses write errors, so a pin that vanishes after restart warrants checking the file and directory permissions. Treat pin files as trusted configuration. A program target can be an argument vector or a string passed to `/bin/sh -c`.
 
@@ -810,9 +771,158 @@ When adding a new mode, decide which action you mean by "return". A rail pin nee
 
 ---
 
+<a id="chapter-git"></a>
+
+## 08 · Inspect a repository without losing your branch
+
+> **Needs review.** Last checked against 2026-12-21 generix@7455f14. This preview uses different or uncommitted sources.
+
+You switch from an active shell to an edited file and want to stage one hunk without leaving the desktop or accidentally committing in the wrong worktree. The [Git Workbench](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L50) runs both inside Super-Workbench as [`Git`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L170) and as a standalone window, backed by the same interactive widget.
+
+<a id="chapter-git-open"></a>
+
+### Open it in place or in its own window
+
+- Inside Super-Workbench, press `Ctrl+Alt+G` or run [`open-workbench-git`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L166) to enter [`Git`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L170). The rail sits right below Editor and displays a compact status badge (such as dirty or conflict counts) once a repository is loaded.
+- From anywhere on the desktop, press [`UNBOUND`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L69) (`Super+G`) or click **DETACH** in the Workbench Git header to open or focus the standalone [Git Workbench](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L50) window via [`open-git-workbench-cmd`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L69). Passing a [`git-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L32), [`git-worktree`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L60), pathname, or path string targets that checkout directly.
+
+If neither your active context nor your recent history resolves to a Git repository, the view does not guess a random directory. It displays an explicit empty state: `No Git repository selected. Press R or click REPO to open or browse a repo.`
+
+<a id="chapter-git-follow"></a>
+
+### Auto-follow versus pinning a repository
+
+Look at the header beside **REPO:**. The latch reads either **AUTO** or **PINNED**.
+
+- In **AUTO** mode, entering [`Git`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L170) resolves the active context repository in strict priority order:
+  1. Active [SIDE2](SESSIONS.md#chapter-side2) terminal or pane working directory (`[side2]`)
+  2. Active [glish](#chapter-glish) terminal tab working directory (`[glish]`)
+  3. Active [Editor](#chapter-editor) buffer pathname (`[editor]`)
+  4. Shared [Workbench workspace root](#chapter-workbench-tools-paths) (`[workspace]`)
+  5. Most recent valid checkout from persisted MRU (`[recent]`)
+  6. First valid checkout from the cached `~/Repos` scan (`[repos]`)
+- Selecting a repository from the switcher, opening an explicit path, or switching worktrees from the Worktree transient switches the latch to **PINNED** so changing tabs elsewhere will not pull the diff out from under you.
+- Click **PINNED** (or **Auto-follow** inside the switcher) to return to **AUTO**. That unpins the view and immediately resolves the active context checkout again.
+
+<a id="chapter-git-switcher"></a>
+
+### Switch, type a path, or browse disk
+
+Press `R` or click **REPO:** to open the inline Repo Switcher. Focus lands in the **Path:** field with the current path selected.
+
+1. **Pick a discovered repo.** The list deduplicates checkouts across `[side2]`, `[glish]`, `[editor]`, `[workspace]`, `[bus]` (Agent Bus watched repositories), `[recent]`, and `[repos]`. Move with arrows and press Enter, or click a row, to pin and load that checkout.
+2. **Type a path directly.** Enter any directory or file inside a Git checkout. Leading `~` and `~/` expand against your home directory (`expand-user-path`). Missing paths or directories outside a Git worktree stay open with inline error feedback instead of silently failing.
+3. **Browse folders inline.** Click **BROWSE** to open the directory navigator below the path bar. Subdirectories containing `.git` carry a `[git]` badge. Press Enter or click a folder to descend, select `..` or press `Backspace` to move up, and click **SELECT HERE** to validate and pin the current directory.
+
+Press `Escape` to close the switcher without changing repositories.
+
+<a id="chapter-git-stage"></a>
+
+### Stage, diff, commit, and undo safely
+
+The left navigator holds five panels selected by `1`–`5`: Worktrees (`1`), Files (`2`), Branches (`3`), Log (`4`), and Stashes (`5`). The right stage renders syntax-highlighted diffs for the selected [`git-file-status`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L138), [`git-commit`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L112), or [`git-stash`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L156) (including bounded previews for untracked files).
+
+- Press `Space` in Files to stage or unstage the selected file, `a` to stage all, or `x` to confirm discarding unstaged edits or deleting an untracked file.
+- Press `l` to focus the diff stage (`h` returns to the navigator), `D` to toggle **Unified** vs **Split** side-by-side diffs, and `s` / `u` / `x` inside the diff to stage, unstage, or discard a single [`git-hunk`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L232) or visual selection.
+- Press `c` for a one-line quick commit banner, or `C` to open the inline multi-line Evil commit editor (`Ctrl+S` or `:w` commits, `Esc` cancels, **Amend** toggles amending `HEAD`).
+- Docked Magit-style transient menus open with `r` (Rebase), `P` (Push), `F` (Fetch & Pull), `b` (Branch), `X` (Reset), `Z` (Stash), and `w` (Worktree). Destructive verbs (`--force-with-lease`, `-D`, `reset --hard`) require typed confirmation in the inline banner.
+- Press `z` for **Reflog Undo**, which previews the previous `HEAD` from the view's undo stack (or Git reflog) and asks to confirm `git reset --mixed`.
+- Middle-click any [`git-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L32), [`git-worktree`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L60), [`git-file-status`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L138), [`git-branch`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L86), [`git-commit`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L112), [`git-stash`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L156), [`git-file-diff`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L262), or [`git-hunk`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-model.lisp#L232) to splice the live object into the Workbench REPL.
+
+When an [Agent Bus](SESSIONS.md#chapter-agent-bus) worker is actively `:working` in the displayed worktree, the header displays `AGENT: <name> · READ-ONLY` and guards mutations behind an explicit **Unlock** (`OVERRIDE`) confirmation so you do not race an agent's edits.
+
+### Under the hood
+
+<a id="chapter-git-discovery"></a>
+
+#### Context discovery, MRU, and scan bounds
+
+Follow [`resolve-active-context-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-actions.lisp#L402) and [`discover-known-repo-entries`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-actions.lisp#L427) in [`generix/apps/git-workbench/git-actions.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-actions.lisp). Each candidate path passes through `expand-user-path` and `git-repo-root-for-path` in [`generix/apps/git-workbench/git-plumbing.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-plumbing.lisp) so subdirectories and worktree files normalize to their enclosing worktree root.
+
+Persisted recent checkouts live in `~/.local/share/generix/git-repos.sexp` (capped at 24 entries, written atomically with `mkstemp` + `fsync` + `rename`, and read back with `*read-eval* nil` and `#` reader macros disabled). The fallback disk scan (`scan-repos-directories`) walks `~/Repos` (or `*git-repos-scan-roots*`) up to depth 2, skips hidden directories and stops descending once `.git` is found, capping at 64 results and 512 visited directories. Opening the switcher via [`git-view-open-repo-switcher`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L1204) invalidates the scan cache so newly cloned repositories appear immediately.
+
+<a id="chapter-git-internals"></a>
+
+#### Pinning, path validation, and async polling
+
+Inspect `git-view-pinned-p`, [`git-view-set-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L683), [`git-view-unpin`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L708), [`git-view-open-path`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L1245), and [`git-view-browse-dir`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L1275) in [`generix/apps/git-workbench/git-view.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp). Calling [`git-view-set-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L683) with `:pin-p t` pins the view, clears any prior agent read-only override, records the root in MRU, and triggers an asynchronous snapshot. When `%enter-git-workbench-mode` runs in [`generix/apps/git-workbench/git-workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp), it consults [`resolve-active-context-repo`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-actions.lisp#L402) only while `git-view-pinned-p` is `nil`; otherwise it refreshes the pinned checkout in place.
+
+Heavy Git commands run off the compositor thread and post replies to an async channel drained by [`git-view-poll`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L742). Sequence counters (`refresh-seq` and `diff-seq`) discard stale replies when you switch files or repositories quickly. When no async jobs are in flight, [`git-view-poll`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L742) drains an empty channel and `%git-workbench-badge-cb` returns the cached badge string with 0 bytes allocated.
+
+### System design
+
+<a id="chapter-git-hosts"></a>
+
+#### One widget, two hosts, passive bus coupling
+
+[`generix/apps/git-workbench/git-workbench.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp) mounts the same `ui-git-workbench` widget in two places: inside a lazy `git-workbench-host` container in Super-Workbench (`:git` mode waits until first entry or layout before constructing the widget) and inside `git-workbench-app` for standalone windows opened by [`open-git-workbench`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-workbench.lisp#L55). Detaching passes the current `repo-root` to the standalone window without tearing down the embedded view.
+
+Agent ownership (`worktree-active-agent`), merge-train status (`worktree-train-status`), and cross-worktree file overlaps (`worktree-file-overlaps`) query `generix.agent-bus` passively through public symbols when loaded. [`git-view-read-only-agent-p`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/git-workbench/git-view.lisp#L290) and the reflog undo stack are per-view safety guards in Lisp, not filesystem or Git index locks: an external shell or another window can still change the same worktree, so press `g` to refresh before staging after out-of-band commands.
+
+### See also
+
+[The Workbench](#chapter-workbench) · [Buffers and pins](#chapter-workbench-tools) · [Agent Bus](SESSIONS.md#chapter-agent-bus) · [SIDE2](SESSIONS.md#chapter-side2) · [glish](#chapter-glish)
+
+[Back to contents](#contents)
+
+---
+
+<a id="chapter-manual-search"></a>
+
+## 09 · Find the manual for a running program
+
+> **Needs review.** Last checked against no recorded version. This preview uses different or uncommitted sources.
+
+Open [`open-handbook`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/handbook/handbook.lisp#L798) or the reader in [Workbench](#chapter-workbench). Search for `lilac-logd` and follow the first chapter to [Following a log record](SYSTEM.md#chapter-logs). Use Back to restore your search. The same edition can answer questions away from the desktop.
+
+```sh
+bin/lilac-handbook which lilac-logd
+bin/lilac-handbook search 'lilac-ctl pkg pull'
+bin/lilac-handbook show lilac-logd --reader designer
+```
+
+<a id="chapter-manual-search-packages"></a>
+
+#### Update the readers
+
+In Epoch, open **Packages** and refresh the list. The `handbook` package supplies the reader shared by the Handbook window and the Workbench panel. The `workbench` package adds exact names to the `wb_handbook` tool. Install both at version 0.1.0 or later to use the same lookup in all three places. See [Packages and releases](SYSTEM.md#chapter-packages) for activation and rollback.
+
+The book is a separate file. If a search still finds only passing mentions of `lilac-logd`, check which edition the reader opened. Older editions lack the manual names. Open an edition with aliases and use **Reload**. Search again, then try `wb_handbook` with `action` set to `read` and `chapter_id` set to `lilac-logd`. Both should open the logs chapter.
+
+### Under the hood
+
+Try a command name in place of a daemon. Predict whether the exact name or an incidental mention comes first. The source reader consults page aliases and the checked command index. Refresh the snapshot with `make snapshot` to include uncited stock commands and protocols. Compare `lookup` for mentions with `which` for direct references. Use `show` with an ID and `--reader user`, `hacker` or `designer` to choose the depth.
+
+<a id="chapter-manual-search-offline"></a>
+
+#### Try a reader without a desktop
+
+From a trusted checkout, build the preview and the companion with `make preview mcp`. Set an MCP client's command to `bin/lilac-handbook` and arguments to `mcp --edition build/handbook.json`. Use absolute paths if the client starts in another directory. With the binary and the edition, launch `lilac-handbook-mcp --edition handbook.json` instead. Exit by closing the client's input stream.
+
+After initialization, predict which query can return incidental mentions. Try the following tool arguments in order.
+
+- `handbook_search` with `{"query":"lilac-logd","limit":1}` puts the [daemon manual](SYSTEM.md#chapter-logs) first. Increase the limit up to five to include other matches.
+- `handbook_lookup` with `{"query":"lilac-logd"}` considers exact names only. Look for the chapter ID, verification state and the passage offset.
+- `handbook_excerpt` with `{"id":"logs","offset":0,"max_chars":240}` starts at the beginning. Continue at the returned `next_offset` until it disappears. Keep the same edition and depth. Offsets count Unicode characters in the flattened text.
+
+### System design
+
+[`wb_handbook`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L855) accepts `info`, `search`, `reference` and `read`. Workbench reads the installed edition and can substitute live shortcuts. An offline process has the published bindings. Compare the edition revision with the program on your machine before relying on a flag. Follow [the connection check](SESSIONS.md#chapter-agent-tools) to diagnose the desktop endpoint.
+
+
+The standalone reader loads one JSON file at startup. Requests cannot change the file, open a socket or evaluate examples. Each tool takes `depth` set to `user`, `hacker` or `designer`. The latter two include earlier layers. The default is user text and 320 characters per hit, with a maximum of 1200. A missing name yields an empty hit list. An unknown chapter or an invalid offset is an argument error.
+
+A voice client such as Familiar can ask for one short user passage and indicate when verification is pending. The reader reports the edition’s Generix revision. That identifies the code used for the book. A different host might be running another generation. See [Desktop builder](SYSTEM.md#chapter-builder) before treating the answer as evidence about that host.
+
+[Back to contents](#contents)
+
+---
+
 <a id="chapter-glish"></a>
 
-## 08 · What crossed the pipe?
+## 10 · What crossed the pipe?
+
+> **Needs review.** Last checked against 2026-12-21 generix@7455f14 glish@6dad837. This preview uses different or uncommitted sources.
 
 Someone gave you a list of devices. One is called **Desk lamp**. You need to pass each name to a program as one argument. You could quote each name by hand. What if the list came from a Lisp function?
 
@@ -820,13 +930,13 @@ Someone gave you a list of devices. One is called **Desk lamp**. You need to pas
 
 ### Establish which prompt has the keyboard
 
-Open Workbench with [`Super+e`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1156) and press `Ctrl+5`. Choose **+ GLISH** for a new tab. The [`glish`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-terminal.lisp#L440) workspace also accepts programs from pins. An existing tab might be busy running one.
+Open Workbench with [`UNBOUND`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1291) and press `Ctrl+5`. Choose **+ GLISH** for a new tab. The [`glish`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp#L455) workspace also accepts programs from pins. An existing tab might be busy running one.
 
-The command [`open-workbench-terminal`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-terminal.lisp#L435) is an alias for the glish workspace. A client selecting `terminal` through [the mode tool](#chapter-workbench-mode) gets `lisp-shell` back. Selecting `shell` there goes to the [REPL](#chapter-repl). Check the actual prompt before sending a line, especially on a restored tab.
+The command [`open-workbench-terminal`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp#L450) is an alias for the glish workspace. A client selecting `terminal` through [the mode tool](#chapter-workbench-mode) gets `lisp-shell` back. Selecting `shell` there goes to the [REPL](#chapter-repl). Check the actual prompt before sending a line, especially on a restored tab.
 
-Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/terminal.lisp) checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. The practice launcher clears the inherited environment, including `GENERIX_GLISH_BIN`. In Workbench press `Ctrl+,`, choose **glish & Logs** and put the absolute executable path in **glish Executable**. Click **APPLY**. Open a fresh **+ GLISH** tab after fixing discovery.
+Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. On LILAC OS, signed `:format 2` [host releases](SYSTEM.md#chapter-packages-build) install `/usr/local/bin/glish` and `/usr/local/lib/libglish_spawn.so` together as a matched pair. [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/terminal.lisp) checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. The practice launcher clears the inherited environment, including `GENERIX_GLISH_BIN`. In Workbench press `Ctrl+,`, choose **glish & Logs** and put the absolute executable path in **glish Executable**. Click **APPLY**. Open a fresh **+ GLISH** tab after fixing discovery.
 
-At the normal glish prompt, try `type pwd` and `which pwd`. [`type`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L594) can report a builtin while [`which`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L612) finds a file. The first looks inside the shell as well. Try [giving a function the same name as a builtin](SESSIONS.md#chapter-command-lines-shell) to see a case where the answer is misleading.
+At the normal glish prompt, try `type pwd` and `which pwd`. [`type`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L625) can report a builtin while [`which`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L644) finds a file. The first looks inside the shell as well. Try [giving a function the same name as a builtin](SESSIONS.md#chapter-command-lines-shell) to see a case where the answer is misleading.
 
 Now enter the following lines one by one.
 
@@ -835,7 +945,7 @@ Now enter the following lines one by one.
 ,(+ 20 22)
 ```
 
-Expect `GLISH-USER` and `42`. Compare the package with the [Workbench REPL](#chapter-repl-route). You have another Lisp process here. A definition in one won't automatically be available in the other. In glish the comma introduces Lisp. A bare parenthesised shell command can start a subshell. If you switched into the `λ>` Lisp input mode with `Alt+M`, press it again to return to shell syntax. The toggle is in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/line-editor.lisp).
+Expect `GLISH-USER` and `42`. Compare the package with the [Workbench REPL](#chapter-repl-route). You have another Lisp process here. A definition in one won't automatically be available in the other. In glish the comma introduces Lisp. A bare parenthesised shell command can start a subshell. If you switched into the `λ>` Lisp input mode with `Alt+M`, press it again to return to shell syntax. The toggle is in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/line-editor.lisp).
 
 <a id="chapter-glish-arguments"></a>
 
@@ -855,6 +965,31 @@ The format prints one bracketed line per argument. Read the output before going 
 ```
 
 The first command gave `printf` one argument, a printed version of the entire list. Adding `@` in the second command **spliced** the list. Two entries became two arguments. The space inside `Desk lamp` survived. The program never had to guess whether it had two names or three. The leading `/usr/bin/` deliberately chooses an external program for this test.
+
+<a id="chapter-glish-completion"></a>
+
+### Tab completion and typing feedback
+
+At a glish prompt, pressing `Tab` (or `Shift-Tab`) inspects commands, `defcmd` flags and choices, variables, filesystem paths, and loaded Lisp symbols or packages. When there is **one** matching candidate, glish inserts it immediately without opening a confirmation menu: directories end with `/`, package prefixes end with `:`, Lisp symbols keep the cursor flush for arguments or `)`, and commands, flags, regular files at end-of-line, and unquoted `$VAR`s append a trailing space. Pressing `Tab` a second time on an already-exact Lisp symbol opens its live signature and docstring panel on demand (`Esc` or `Ctrl-G` dismisses without editing). When **multiple** candidates match, `Tab` opens the browsable live-doc panel (`Tab`/`Shift-Tab` or arrows move, `Enter` inserts, `Esc` cancels). Set `glish.editor:*auto-complete-single-match-p*` to `nil` in `~/.config/glish/init.lisp` to keep a confirmation menu for single matches; both paths live in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/line-editor.lisp).
+
+Inside Workbench's native terminal view ([`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/terminal.lisp)), [`terminal-typing-juice`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/settings.lisp#L23) controls optional keypress particle sparks, Tab/lambda shimmers, and `OSC 133;D` command-exit edge pulses (`:off`, `:subtle` default, or `:arcade` with caret comet echo). Toggle it live from `Ctrl+,` → **glish & Logs** → **Typing Juice**; the fixed-size particle pool allocates 0 bytes when idle and decays cleanly back to zero background repaints once bursts finish.
+
+<a id="chapter-glish-live-bridge"></a>
+
+### Talk to the live desktop
+
+A comma form like `,(+ 20 22)` runs inside the child `glish` process (`GLISH-USER`). When you want to query or adjust the running Generix compositor without leaving your terminal, `glish` provides two built-in IPC commands in [`glish/lisp/generix.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/generix.lisp):
+
+- [`generix-eval`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/generix.lisp#L711) sends one form to the compositor and prints the result (exit `0` on success, `1` on evaluation or socket error). Pass `--live` (default, package `GENERIX.SESSION`) or `--sandbox` (isolated worker, package `CL-USER`), `--pkg` / `-p PKG`, `--socket` / `-s PATH`, and `--timeout` / `-t MS`. Supply the form as arguments, pass `-` to read from standard input, or pipe text into it.
+- [`generix-repl`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/generix.lisp#L757) starts an interactive sub-REPL (`generix[GENERIX.SESSION]> `) with multi-line balanced Lisp forms (`... ` continuation prompt). Meta-commands switch context without restarting: `:pkg [PKG]`, `:live`, `:sandbox`, `:socket [PATH]`, `:help` (`:h`, `:?`), and `:quit` (`:q` or `Ctrl-D`) to return to `glish`. Unknown keywords such as `:foo` are evaluated as ordinary Lisp forms.
+
+```glish
+generix-eval "(package-name *package*)"
+generix-eval --sandbox --pkg CL-USER "(+ 20 22)"
+generix-repl --pkg GENERIX.SESSION
+```
+
+Both commands speak newline-delimited JSON-RPC 2.0 `tools/call` for [`wb_eval_lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-mcp.lisp#L692) over the desktop's local Unix socket (`--socket`, `glish.generix:*generix-mcp-socket-path*`, `$GENERIX_MCP_SOCKET`, `$XDG_RUNTIME_DIR/generix/generix-mcp.sock`, then `/tmp/generix-mcp.sock`). On the [practice desktop](DESKTOP.md#chapter-inside-generix-practice), point `--socket` or `GENERIX_MCP_SOCKET` at `P/run/generix/generix-mcp.sock` so you do not evaluate in your outer desktop by mistake. Because the client is pure SBCL with no sockets opened at load time, it stays image-dump safe.
 
 ### Under the hood
 
@@ -880,7 +1015,7 @@ Two lines containing `T`. You can get your total back by making the conversion e
 ,(list 20 22) | /usr/bin/cat | ,(reduce #'+ (mapcar #'parse-integer (lines)))
 ```
 
-In [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/eval.lisp), start with `expand-word` for the bracket experiment and `stage-supports-lisp-object-p` for the pipe. Adjacent Lisp stages can hand each other an object through `*pipe-input*`. An external process receives bytes on a file descriptor. `write-for-pipe` walks this list and prints each number on its own line. `lines` in [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp) reads strings on the other side. The identity program copied every byte. Putting it there changed which interface the endpoints used.
+In [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/eval.lisp), start with `expand-word` for the bracket experiment and `stage-supports-lisp-object-p` for the pipe. Adjacent Lisp stages can hand each other an object through `*pipe-input*`. An external process receives bytes on a file descriptor. `write-for-pipe` walks this list and prints each number on its own line. `lines` in [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp) reads strings on the other side. The identity program copied every byte. Putting it there changed which interface the endpoints used.
 
 #### Keep the names until the last moment
 
@@ -898,9 +1033,17 @@ Here the middle stage can take `cdr` because it receives pairs. If an external t
 
 Leave a fresh glish prompt idle in normal shell mode. Return to [Editor](#chapter-editor-point), put the cursor inside `(+ 20 22)` on a line by itself and press `Ctrl+Shift+G`. Expect the workspace to change, the comma to appear before the expression and glish to print `42`. The Editor's evaluation target played no part.
 
-Trace [`send-to-lisp-shell`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench.lisp#L123) in [`generix/apps/workbench/workbench-terminal.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-terminal.lisp). It takes your selection, a form at point or the current line, trims it, adds a comma to a leading opening parenthesis and writes text plus Return to a terminal. The command [`open-workbench-lisp-shell`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-terminal.lisp#L431) merely opens the workspace. The child in [`glish/lisp/main.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/main.lisp) owns the language.
+Trace [`send-to-lisp-shell`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench.lisp#L126) in [`generix/apps/workbench/workbench-terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp). It takes your selection, a form at point or the current line, trims it, adds a comma to a leading opening parenthesis and writes text plus Return to a terminal. The command [`open-workbench-lisp-shell`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp#L446) merely opens the workspace. The child in [`glish/lisp/main.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/main.lisp) owns the language.
 
 The bridge checks that the active tab started the configured glish executable. A successful write means the pseudo-terminal accepted the bytes. A program running **inside** that shell can still be reading its input. Check the prompt yourself. If you need an execution result with an identity and a lifecycle, study [the session protocol](SESSIONS.md#chapter-cl-side2) before building an integration around terminal output.
+
+<a id="chapter-glish-viewport"></a>
+
+#### Sizing the viewport before the shell starts
+
+When Workbench opens a new glish tab in [`generix/apps/workbench/workbench-terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp), it attaches and lays out the terminal widget **before** spawning the child PTY so `glish` inherits the real column and row geometry instead of starting at a default 80×24 and immediately receiving a resize burst. Inside [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/terminal.lisp), `%term-interior-physical-bounds`, `%sync-term-metrics`, and `%resize-to-geometry` derive columns and rows from physical pixel cell sizes at the output's HiDPI scale factor so fractional scaling does not clip the right or bottom edge, while [`generix/c/term_emu.c`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/c/term_emu.c) preserves cursor visibility cleanly during vertical shrink.
+
+Each new shell starts its own Lisp process. The `build-image` target in [`glish/Makefile`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/Makefile) saves the core uncompressed. This takes more disk space, but a new shell can map the core directly and several shells can share clean pages. To compare their memory use on Linux, add up the `Pss` entries in each process's `/proc/PID/smaps_rollup`. Adding resident sizes counts shared pages more than once.
 
 ### See also
 
@@ -912,7 +1055,9 @@ The bridge checks that the active tab started the configured glish executable. A
 
 <a id="chapter-shell-state"></a>
 
-## 09 · What survives a glish subshell?
+## 11 · What survives a glish subshell?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc glish@0997500. This preview uses different or uncommitted sources.
 
 You want to try a different color for the desk lamp. An external program reads the color from its environment. A Lisp preview remembers the last shade you chose. Can you put both changes in a subshell and walk away?
 
@@ -932,7 +1077,7 @@ Use a fresh disposable [glish tab](#chapter-glish-prompt) in Workbench. Stay at 
 
 Expect `absent` and `empty`. Use a clean tab with the stock setup if either name is already in use. The first probe asks an external program to look up one environment variable. If the lookup fails, `||` runs the fallback that prints `absent`. The second asks Lisp for a property of the symbol `HB-LAMP`. The comma introduces a Lisp expression. The quote passes the symbol itself to `get`.
 
-Use [`cd`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L160) to move to a known directory. Then use [`export`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L186) to give child programs a default color.
+Use [`cd`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L176) to move to a known directory. Then use [`export`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L203) to give child programs a default color.
 
 ```glish
 cd /usr
@@ -966,7 +1111,7 @@ Expect three lines. The directory is `/`, the child sees `blue` and Lisp reports
 
 #### Did the process move back too?
 
-Could glish put the old directory back on the prompt while leaving child programs in `/`? Ask [`pwd`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L155) for the shell's record. Then ask an external program to check the directory it inherited.
+Could glish put the old directory back on the prompt while leaving child programs in `/`? Ask [`pwd`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L170) for the shell's record. Then ask an external program to check the directory it inherited.
 
 ```glish
 pwd
@@ -976,11 +1121,11 @@ pwd
 /usr/bin/pwd
 ```
 
-Both print `/usr`. Look up `subshell-node-p` in `eval-ast` in [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/eval.lisp). It calls `clone-shell-state` and saves the process's working directory. Why do both?
+Both print `/usr`. Look up `subshell-node-p` in `eval-ast` in [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/eval.lisp). It calls `clone-shell-state` and saves the process's working directory. Why do both?
 
-The clone in [`glish/lisp/env.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/env.lisp) has its own variable and export tables. Inside the group, `exported-env-list` builds the environment for `printenv` from that copy. After the group, the next child gets the original tables' amber value.
+The clone in [`glish/lisp/env.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/env.lisp) has its own variable and export tables. Inside the group, `exported-env-list` builds the environment for `printenv` from that copy. After the group, the next child gets the original tables' amber value.
 
-Changing directories reaches further. In [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp), `cd` changes the process directory before updating the shell record. Dropping the clone alone would leave the external `pwd` in `/`. The cleanup clause of `unwind-protect` tries to restore the saved directory even on an early exit. If restoration fails, the evaluator ignores the error. If the two directory checks disagree, change to a known accessible absolute path and check both again before writing relative files.
+Changing directories reaches further. In [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp), `cd` changes the process directory before updating the shell record. Dropping the clone alone would leave the external `pwd` in `/`. The cleanup clause of `unwind-protect` tries to restore the saved directory even on an early exit. If restoration fails, the evaluator ignores the error. If the two directory checks disagree, change to a known accessible absolute path and check both again before writing relative files.
 
 Follow `eval-lisp-source` back in the evaluator. It reads the expression in `GLISH-USER` and calls `eval` in the same Lisp image. Each use of `'hb-lamp` names the same symbol. Its property list lives on that symbol. Cloning the shell tables leaves that identity intact.
 
@@ -992,7 +1137,7 @@ Follow `eval-lisp-source` back in the evaluator. It reads the expression in `GLI
 
 Wait for the prompt in the first tab. Click **+ GLISH**. In the second tab try `pwd` and the [two initial probes](#chapter-shell-state-trial). With stock prompt reporting and a successful launch, expect `/usr`, `absent` and `empty`. Switch back to the first tab and repeat. You should find `/usr`, `amber` and `blue`.
 
-The desktop starts both shells independently. The first shell can suggest where to start the second. At the prompt, [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/line-editor.lisp) sends a terminal escape sequence called **OSC 7** carrying the directory. The emulator in [`generix/c/term_emu.c`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/c/term_emu.c) remembers the path. In [`generix/apps/workbench/workbench-terminal.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-terminal.lisp), `add-terminal-tab` looks for that report when no explicit directory was given. An empty report sends it back to the desktop process's directory. A failed directory change at launch can also leave the child there.
+The desktop starts both shells independently. The first shell can suggest where to start the second. At the prompt, [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/line-editor.lisp) sends a terminal escape sequence called **OSC 7** carrying the directory. The emulator in [`generix/c/term_emu.c`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/c/term_emu.c) remembers the path. In [`generix/apps/workbench/workbench-terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-terminal.lisp), `add-terminal-tab` looks for that report when no explicit directory was given. An empty report sends it back to the desktop process's directory. A failed directory change at launch can also leave the child there.
 
 Before writing a relative filename, check `/usr/bin/pwd` in the new tab. The emulator starts with a copy of the launch path which can go stale. There's also a disagreement about escaping. At this revision glish sends the path verbatim. The emulator decodes percent escapes. A directory named `demo%20run` could suggest a different directory named `demo run`. If the path is wrong, change to the intended absolute path and verify it again.
 
@@ -1004,7 +1149,7 @@ Try this distinction with a running program in [two tabs with one stopped job](#
 
 #### Put the first tab back
 
-In the original tab, remove the property, remove the shell variable with [`unset`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L201) and return to the previous directory. Use `cd -` only if you made no other directory changes after the trial.
+In the original tab, remove the property, remove the shell variable with [`unset`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L219) and return to the previous directory. Use `cd -` only if you made no other directory changes after the trial.
 
 ```glish
 ,(progn (remprop 'hb-lamp :shade) (get 'hb-lamp :shade "empty"))
@@ -1026,7 +1171,9 @@ Look for `empty` and the starting path. Repeat the first probe for `absent`. Thi
 
 <a id="chapter-jobs"></a>
 
-## 10 · Which tab can resume my job?
+## 12 · Which tab can resume my job?
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc glish@0997500. This preview uses different or uncommitted sources.
 
 You press `Ctrl+Z` in a terminal. The shell prints `Stopped` and offers another prompt. Is it safe to start the program again? The first copy could still have your half-written message in memory.
 
@@ -1036,7 +1183,7 @@ You press `Ctrl+Z` in a terminal. The shell prints `Stopped` and offers another 
 
 ### Get a line back
 
-Try this in a fresh disposable [glish tab](#chapter-glish-prompt) in Workbench. Press `Ctrl+5` and choose **+ GLISH**. Call this tab A. Use the stock Linux setup with `/usr/bin/cat`. Click in the terminal and enter one line at a time. Start with [`jobs`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L740).
+Try this in a fresh disposable [glish tab](#chapter-glish-prompt) in Workbench. Press `Ctrl+5` and choose **+ GLISH**. Call this tab A. Use the stock Linux setup with `/usr/bin/cat`. Click in the terminal and enter one line at a time. Start with [`jobs`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L778).
 
 ```glish
 jobs -l
@@ -1058,7 +1205,7 @@ If you catch it `Running`, ask again. Look for a line like this one. Your second
 [1] 4812 Stopped   /usr/bin/cat -n
 ```
 
-Job 1 tried to read from the terminal in the background. Linux stopped it. Give it the foreground with [`fg`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L763).
+Job 1 tried to read from the terminal in the background. Linux stopped it. Give it the foreground with [`fg`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L802).
 
 ```glish
 fg %1
@@ -1074,7 +1221,7 @@ Press `Ctrl+Z`. Expect `[1]+ Stopped` and the prompt again. Check `jobs -l`. Bot
 
 Choose **+ GLISH** again. In this fresh tab B, check `jobs -l`. Only if the table is empty, try `fg %1`. Expect `no such job`. Even a [matching directory](#chapter-shell-state-tab) gives B no handle on A's reader.
 
-Return to A, verify the stopped row and try [`bg`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L766).
+Return to A, verify the stopped row and try [`bg`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L806).
 
 ```glish
 bg %1
@@ -1112,7 +1259,7 @@ Enter this at A's ordinary glish prompt, including the comma.
 ,(mapcar #'glish.jobs:job-id (glish.jobs:list-jobs))
 ```
 
-Expect `2`. The expression returns a list of job IDs. The shell prints one element per line. The line editor in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/line-editor.lisp) takes the length of that same list and passes it to the jobs segment in [`glish/lisp/prompt.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/prompt.lisp). That's how the prompt got `1`.
+Expect `2`. The expression returns a list of job IDs. The shell prints one element per line. The line editor in [`glish/lisp/line-editor.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/line-editor.lisp) takes the length of that same list and passes it to the jobs segment in [`glish/lisp/prompt.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/prompt.lisp). That's how the prompt got `1`.
 
 Finish the reader in A.
 
@@ -1126,7 +1273,7 @@ Type `echo green` and press Enter. Expect line 1. Press `Ctrl+D` once on the emp
 
 #### Where did the exit status go?
 
-Use A with the empty table. Enter the first command as a single line so glish gets no intervening prompt. It launches a child that immediately exits with status 7 and uses [`wait`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp#L769) to collect the result.
+Use A with the empty table. Enter the first command as a single line so glish gets no intervening prompt. It launches a child that immediately exits with status 7 and uses [`wait`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp#L810) to collect the result.
 
 ```glish
 /bin/sh -c 'exit 7' & wait %1
@@ -1146,7 +1293,7 @@ wait %1
 echo $?
 ```
 
-Expect `127`. Job 1 was available for reuse when the table emptied. The first wait consumed the new entry. The second found no such job. There's another way to lose the entry. Before each prompt, [`glish/lisp/main.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/main.lisp) calls `notify-completed-jobs`. A fast background command can earn a `Done (7)` notice and disappear before you type a separate wait.
+Expect `127`. Job 1 was available for reuse when the table emptied. The first wait consumed the new entry. The second found no such job. There's another way to lose the entry. Before each prompt, [`glish/lisp/main.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/main.lisp) calls `notify-completed-jobs`. A fast background command can earn a `Done (7)` notice and disappear before you type a separate wait.
 
 Avoid `wait %1` on a stopped reader. An explicit wait can block waiting for exit without ever continuing the job. Use `fg` to give a reader input again. After the two status checks you can close A.
 
@@ -1156,11 +1303,11 @@ Avoid `wait %1` on a stopped reader. An explicit wait can block waiting for exit
 
 #### Who actually gets the keystrokes?
 
-In [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/terminal.lisp), follow `terminal-encode-key`. With ordinary terminal settings, `Ctrl+Z` becomes byte 26. Linux interprets it as a request to suspend the terminal's **foreground process group**, the set of processes currently sharing control of that terminal. The other stop in the exercise comes from a background group trying to read. The two signals are `SIGTSTP` and `SIGTTIN`. The external child starts with normal handling for both in [`glish/c/glish_spawn.c`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/c/glish_spawn.c).
+In [`generix/lisp/terminal.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/terminal.lisp), follow `terminal-encode-key`. With ordinary terminal settings, `Ctrl+Z` becomes byte 26. Linux interprets it as a request to suspend the terminal's **foreground process group**, the set of processes currently sharing control of that terminal. The other stop in the exercise comes from a background group trying to read. The two signals are `SIGTSTP` and `SIGTTIN`. The external child starts with normal handling for both in [`glish/c/glish_spawn.c`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/c/glish_spawn.c).
 
-A **job** is glish's record connecting a short ID and command to a process group, member processes and their state. The second number in the long listing is the group ID. A pipeline of external programs can share one group and one row. The asynchronous branch of `eval-ast` in [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/eval.lisp) also supports work on a Lisp thread. The thread itself gets no such row. An empty table answers a narrower question than “Is anything running?”
+A **job** is glish's record connecting a short ID and command to a process group, member processes and their state. The second number in the long listing is the group ID. A pipeline of external programs can share one group and one row. The asynchronous branch of `eval-ast` in [`glish/lisp/eval.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/eval.lisp) also supports work on a Lisp thread. The thread itself gets no such row. An empty table answers a narrower question than “Is anything running?”
 
-Follow `fg` and `bg` from [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/builtins.lisp) to [`glish/lisp/jobs.lisp`](https://github.com/cl-LILAC/glish/blob/099750024ea4c99141be79d551ba6fdd9a472d27/lisp/jobs.lisp). Both ask the group to continue. Only `continue-job-foreground` first hands it the terminal. The foreground wait gives control back to glish on a stop or exit. A stopped foreground command gets a job entry if it needs one. That's why the same recovery works when you started a program without `&`.
+Follow `fg` and `bg` from [`glish/lisp/builtins.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/builtins.lisp) to [`glish/lisp/jobs.lisp`](https://github.com/cl-LILAC/glish/blob/6dad837cdf32c4cdf31387de5654387da28d6661/lisp/jobs.lisp). Both ask the group to continue. Only `continue-job-foreground` first hands it the terminal. The foreground wait gives control back to glish on a stop or exit. A stopped foreground command gets a job entry if it needs one. That's why the same recovery works when you started a program without `&`.
 
 If you're looking at a [SIDE2 pane](SESSIONS.md#chapter-terminals-close), the server can keep a terminal alive across changes to the layout. To resume a glish job there you need the original shell still running in that terminal and a chance to type at its prompt. Opening another shell on the same host repeats the tab B experiment. A [SIDE2 wait](SESSIONS.md#chapter-terminal-read-receipt) can succeed on an agent report while the shell still has a stopped child. For a decision about that child, look for the job row or its completion status.
 
@@ -1170,7 +1317,9 @@ If you're looking at a [SIDE2 pane](SESSIONS.md#chapter-terminals-close), the se
 
 <a id="chapter-shaders"></a>
 
-## 11 · Predict two pixels before pressing Compile
+## 13 · Predict two pixels before pressing Compile
+
+> **Needs review.** Last checked against 2026-12-18 generix@83b63cc glisp@4613e58. This preview uses different or uncommitted sources.
 
 A fragment shader answers a small question many times. At this position on the surface, at this instant, what colour should the compositor draw? The answer has four channels. Red, green, blue and opacity each range from zero to one.
 
@@ -1178,7 +1327,7 @@ A fragment shader answers a small question many times. At this position on the s
 
 ### Stop the clock
 
-Enter [`Shaders`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-shaders.lisp#L859) with `Ctrl+8` in Workbench or invoke [`open-shader-playground`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-shaders.lisp#L854). If you've edited the source already, save a copy before changing presets. Selecting a preset replaces the editor text.
+Enter [`Shaders`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-shaders.lisp#L974) with `Ctrl+8` in Workbench or invoke [`open-shader-playground`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-shaders.lisp#L969). If you've edited the source already, save a copy before changing presets. Selecting a preset replaces the editor text.
 
 1. Choose **Plasma**. Pause the animation if the button says **PAUSE**. Press **+0.25s** twice. Watch the time and a recognisable band of colour in the preview.
 2. Click **GLSL**. Find `void main()` and the line containing `uv`. Switch back to Lisp. These are two descriptions of the same picture. You edit the Lisp side.
@@ -1200,7 +1349,7 @@ Read the following as the body of a shader. `uv` is a pair of coordinates relati
 
 Imagine a surface two pixels wide and one high. The first pixel covers the left half. Its centre lies at one quarter. The other centre lies at three quarters. Work out the red and blue channels at each point before testing them.
 
-Open the Listener with [`Super+l`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session.lisp#L1345) and evaluate this single form. It gives the compiler a temporary, empty registry. No preset or preference is changed.
+Open the Listener with [`Super+l`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session.lisp#L1518) and evaluate this single form. It gives the compiler a temporary, empty registry. No preset or preference is changed.
 
 ```lisp
 (let ((gx.shader:*shaders* (make-hash-table :test #'eq))) (let ((p (gx.shader:compile-shader-from-string "(vec4 (.x uv) 0.25 (- 1.0 (.x uv)) 1.0)" :name :strip))) (loop for x in '(0.25 0.75) collect (multiple-value-list (gx.shader:shader-eval-cpu p x 0.5 2 1)))))
@@ -1212,7 +1361,7 @@ Expect these two lists, in order.
 ((0.25 0.25 0.75 1.0) (0.75 0.25 0.25 1.0))
 ```
 
-The left pixel is blue with a little red and green. The right has swapped the red and blue. [`compile-shader-from-string`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/shader.lisp#L2401) produced both a Lisp function and GLSL source. [`shader-eval-cpu`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/shader.lisp#L2549) called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
+The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` in [`glisp/lisp/compiler.lisp`](https://github.com/cl-LILAC/glisp/blob/7b5f93b457805b95ce3dbccdd3447648e8faca47/lisp/compiler.lisp) produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
 
 <a id="chapter-shaders-fault"></a>
 
@@ -1228,13 +1377,13 @@ Write down the result. `NIL` means classic. If it's `:PLASMA-PRISM`, skip the sh
 
 In **Plasma**, copy the current source somewhere else and note the revision beside the preview time. Now replace the entire editor text with the short shader body above. Press `Ctrl+Enter`. Look for a blue-to-red gradient. Replace the red channel's `(.x uv)` with `missing` and compile again. The error should appear, but you should still see the previous gradient. Restore the original source you copied and compile it. Clicking the preset again loads the registered version, which may now be your gradient.
 
-Trace [`shader-playground-compile`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-shaders.lisp#L554) in [`generix/apps/workbench/workbench-shaders.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/apps/workbench/workbench-shaders.lisp). The editor passes the **selected name** into the compiler. Even writing a different name in a `define-shader` form won't protect the selected preset. Read two places together. The badge says what failed. The line with the revision and time tells you which renderer supplied the picture.
+Trace [`shader-playground-compile`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-shaders.lisp#L617) in [`generix/apps/workbench/workbench-shaders.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/apps/workbench/workbench-shaders.lisp). The editor passes the **selected name** into the compiler. Even writing a different name in a `define-shader` form won't protect the selected preset. Read two places together. The badge says what failed. The line with the revision and time tells you which renderer supplied the picture.
 
 - **FAULT · LAST GOOD** means the Lisp compiler rejected your edit. The registered program and its revision survived. You should still see the gradient after typing `missing`.
 - **GLES3 FAULT** can occur after the new program has registered. A different revision and **CPU** mean the new Lisp code produced the picture. **PENDING** means the preview hasn't caught up yet.
 - **OK · CPU** can be a normal result on a system without a GPU backend.
 
-Why check the revision? The old preview could keep drawing a cached GPU program after a driver rejected its replacement. Its label showed the new revision. In [`generix/tests/test-shader-desktop.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-shader-desktop.lisp) the test registers a red program and simulates that rejection twice, once with a previous GPU handle and once without it. It checks the pixels as well as the label.
+Why check the revision? The old preview could keep drawing a cached GPU program after a driver rejected its replacement. Its label showed the new revision. In [`generix/tests/test-shader-desktop.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/tests/test-shader-desktop.lisp) the test registers a red program and simulates that rejection twice, once with a previous GPU handle and once without it. It checks the pixels as well as the label.
 
 ### System design
 
@@ -1242,17 +1391,19 @@ Why check the revision? The old preview could keep drawing a cached GPU program 
 
 #### What Apply Backdrop actually shares
 
-The Playground calls [`set-backdrop-shader`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session-chrome.lisp#L827) with the registered name. The command writes [`backdrop-shader`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/settings.lisp#L17). In [`generix/lisp/session-chrome.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session-chrome.lisp), `%sync-backdrop` looks that name up again and builds the desktop draw using the active theme. The slider list and preview clock stay in Workbench. If the desktop already uses that name, recompiling it can change the live background without another click on Apply.
+The Playground calls [`set-backdrop-shader`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session-chrome.lisp#L1137) with the registered name. The command writes [`backdrop-shader`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/settings.lisp#L17). In [`generix/lisp/session-chrome.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session-chrome.lisp), `%sync-backdrop` looks that name up again and builds the desktop draw using the active theme. The slider list and preview clock stay in Workbench. If the desktop already uses that name, recompiling it can change the live background without another click on Apply.
 
-The unbound [`cycle-backdrop-shader`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/session-chrome.lisp#L851) command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To put a preset back, select its original program and apply it again. A custom name might have no button. If your original program is still registered, call `(generix.session:set-backdrop-shader :my-name)` in the Listener, replacing `:my-name` with the keyword you wrote down. Check the setting again. Changing the background can save your preference immediately.
+The unbound [`cycle-backdrop-shader`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/session-chrome.lisp#L1161) command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To put a preset back, select its original program and apply it again. A custom name might have no button. If your original program is still registered, call `(generix.session:set-backdrop-shader :my-name)` in the Listener, replacing `:my-name` with the keyword you wrote down. Check the setting again. Changing the background can save your preference immediately.
 
-To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from [`generix/lisp/shader-library.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/shader-library.lisp).
+To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from [`glisp/lisp/library.lisp`](https://github.com/cl-LILAC/glisp/blob/7b5f93b457805b95ce3dbccdd3447648e8faca47/lisp/library.lisp).
 
 #### Where would you add a new operator?
 
-Generix builds the compiler in [`generix/lisp/shader.lisp`](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/shader.lisp). The standalone glisp project builds [`glisp/lisp/compiler.lisp`](https://github.com/cl-LILAC/glisp/blob/4613e5899ab5fb0803ad2179d03ad843c779e0be/lisp/compiler.lisp) and can render offscreen through [`glisp/lisp/egl.lisp`](https://github.com/cl-LILAC/glisp/blob/4613e5899ab5fb0803ad2179d03ad843c779e0be/lisp/egl.lisp). They have separate packages and program registries. Editing glisp alone won't change the Workbench compiler.
+Generix imports the compiler from [`glisp/lisp/compiler.lisp`](https://github.com/cl-LILAC/glisp/blob/7b5f93b457805b95ce3dbccdd3447648e8faca47/lisp/compiler.lisp). The bridge in [`generix/lisp/shader.lisp`](https://github.com/cl-LILAC/generix/blob/65a631e6348991049fc8a6a909e4ceeebf900dc7/lisp/shader.lisp) re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Try the same comparison with `gx.shader:*shaders*` and `glisp:*shaders*`. Binding either name isolates the same registry. Add the operator in glisp so both callers can use it. Rebuild the dependent system before trying the change in a running desktop.
 
-Before extending the language, give both compilers the same two-pixel input. Compare the channels from the CPU path with a real GLES draw. Then try a missing symbol and check that the old program still evaluates. That experiment distinguishes a change in the language from a changed colour conversion or a broken fallback. It also gives you a test to keep if the compilers eventually share one implementation.
+Before extending the language, give the CPU evaluator and a GLES draw through [`glisp/lisp/egl.lisp`](https://github.com/cl-LILAC/glisp/blob/7b5f93b457805b95ce3dbccdd3447648e8faca47/lisp/egl.lisp) the same two-pixel input. Compare the channels. Then try a missing symbol and check that the old program still evaluates. This separates language changes from colour conversion and fallback errors.
+
+When reading back a standalone offscreen target, pass the exact width and height used at creation to `egl-readback-target-octets`. In the updated wrapper a 16 by 16 target requested as 16 by 17 returns `NIL`. The Lisp caller owns the output vector, while the native renderer knows how many rows it will write. The wrapper checks both dimensions under the context lock before allocating the vector.
 
 ### See also
 
