@@ -15,6 +15,7 @@ covers:
   - sym:send-to-lisp-shell
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/lisp/terminal.lisp
+  - setting:terminal-typing-juice
   - file:glish/lisp/main.lisp
   - file:glish/lisp/line-editor.lisp
   - file:glish/lisp/eval.lisp
@@ -62,6 +63,12 @@ The format prints one bracketed line per argument. Read the output before going 
 ```
 
 The first command gave `printf` one argument, a printed version of the entire list. Adding `@` in the second command **spliced** the list. Two entries became two arguments. The space inside `Desk lamp` survived. The program never had to guess whether it had two names or three. The leading `/usr/bin/` deliberately chooses an external program for this test.
+
+## Tab completion and typing feedback {#completion}
+
+At a glish prompt, pressing `Tab` (or `Shift-Tab`) inspects commands, `defcmd` flags and choices, variables, filesystem paths, and loaded Lisp symbols or packages. When there is **one** matching candidate, glish inserts it immediately without opening a confirmation menu: directories end with `/`, package prefixes end with `:`, Lisp symbols keep the cursor flush for arguments or `)`, and commands, flags, regular files at end-of-line, and unquoted `$VAR`s append a trailing space. Pressing `Tab` a second time on an already-exact Lisp symbol opens its live signature and docstring panel on demand (`Esc` or `Ctrl-G` dismisses without editing). When **multiple** candidates match, `Tab` opens the browsable live-doc panel (`Tab`/`Shift-Tab` or arrows move, `Enter` inserts, `Esc` cancels). Set `glish.editor:*auto-complete-single-match-p*` to `nil` in `~/.config/glish/init.lisp` to keep a confirmation menu for single matches; both paths live in {file:glish/lisp/line-editor.lisp}.
+
+Inside Workbench's native terminal view ({file:generix/lisp/terminal.lisp}), {setting:terminal-typing-juice} controls optional keypress particle sparks, Tab/lambda shimmers, and `OSC 133;D` command-exit edge pulses (`:off`, `:subtle` default, or `:arcade` with caret comet echo). Toggle it live from `Ctrl+,` → **glish & Logs** → **Typing Juice**; the fixed-size particle pool allocates 0 bytes when idle and decays cleanly back to zero background repaints once bursts finish.
 
 ## Under the hood
 
