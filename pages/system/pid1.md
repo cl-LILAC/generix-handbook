@@ -8,6 +8,12 @@ reader: both
 status: draft
 part: system
 order: 50
+aliases:
+  - cl-init
+  - lilac-init
+  - cl-init protocol
+  - control.sock
+  - cl-init v0
 covers:
   - file:lilac-init/lisp/main.lisp
   - file:lilac-init/lisp/service.lisp
@@ -30,6 +36,12 @@ lilac-logd    failed
 ```
 
 The log daemon has the most alarming status. The better lead for the missing greeter is **seatd**. We can explain why using the desktop virtual machine's shipped service declarations. Other images can have different sets of services.
+
+## Which cl-init is this? {#program}
+
+`cl-init` is the executable built by lilac-init. PID 1 takes the boot path and can enter initrd mode. Another invocation can check definitions with `--dry-run`, start a supervisor with `--serve` or send `--ctl SOCKET EXPR`. Use `cl-init --ctl /run/cl-init/control.sock ping` for the system instance. The user instance normally listens at `$XDG_RUNTIME_DIR/cl-init.sock`.
+
+Compare `--manifest FILE` and `--manifest-dir DIR` with `/etc/lilac/services.lisp` and the configured service directory. `--socket PATH`, `--control-dev DEV`, `--console` and `--generations-root DIR` select local resources. In the v0 protocol a shortcut such as `list` sends a request with an ID, operation and arguments. Check the matching reply before assuming a process started. Follow [[boot-helpers]] for the difference between launching and reporting ready.
 
 ## Draw the path to login {#graph}
 

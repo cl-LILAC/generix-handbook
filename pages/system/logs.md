@@ -8,6 +8,12 @@ reader: both
 status: draft
 part: system
 order: 30
+aliases:
+  - lilac-logd
+  - logd
+  - logd.sock
+  - lilac-logd protocol
+  - logd v0
 covers:
   - presentation:service-log-line
   - mode:logs
@@ -36,16 +42,23 @@ In our sample case there's a good reason to expect it to be missing. Service Man
 
 **Which history?** If you followed **Generix Epoch…** from {app:service-manager}, **Details** opens Epoch's **Activity** page. It lists operations from this desktop session. Use it to see whether an installation finished. To look for the service's warning, go back to the service row or use Workbench Logs. An empty Activity page tells you nothing about the supervisor.
 
+## Ask lilac-logd directly {#daemon}
+
+`lilac-logd` collects structured records for the desktop and command line. Try `lilac-logd --ctl /run/lilac/logd.sock stats` on a configured host. Compare `ping` for liveness and `query` for records. The control interface also accepts a data expression and a destructive `shutdown` operation. In the v0 line protocol check the reply ID and success field before interpreting a short page.
+
+For the supervised `--serve` path check `--socket`, `--store-dir` (normally `/var/log/lilac`) and `--init-socket` (normally `/run/cl-init/control.sock`). `--no-init` and `--no-kmsg` remove separate inputs. A responding daemon with no kernel records can be correctly configured that way. Compare `lilac-ctl logs --source kernel --limit 10` with the service arguments. The [[host-tools|host daemon]] submits its own records.
+
 ## Find the fault {#filters}
 
 On a configured desktop, {cmd:open-workbench-logs} opens the {mode:logs} mode of Workbench. Its table shows the newest records first. Here are two rows with times omitted.
 
 ```text
-#42  ERROR  service-event/syncthing  service-fault
-#41  WARN   cl-init/service          Scheduling restart 3/3 for :SYNCTHING
+#   Level  Source         Subsystem  Message
+42  ERROR  service-event  syncthing  service-fault
+41  WARN   cl-init        service    Scheduling restart 3/3 for :SYNCTHING
 ```
 
-Read from the bottom up. One row reports an intention to try again. The next records a fault. The **Origin** column joins two fields. The part before the slash identifies the source of the record. The part after it identifies the subsystem.
+Read from the bottom up. One row reports an intention to try again. The next records a fault. Compare **Source** with **Subsystem**. The former tells you how the record arrived. The latter names the component. **Data** starts hidden. Show it to inspect a short rendering of the structured fields, then hide it again for more message space.
 
 Imagine starting with **CLEAR FILTERS** before each of the following inquiries. Predict the rows you'd see after **APPLY**.
 

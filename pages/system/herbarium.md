@@ -8,6 +8,9 @@ reader: both
 status: draft
 part: system
 order: 70
+aliases:
+  - herbariumd
+  - lilac-generation-registry
 covers:
   - file:herbarium/lisp/cli.lisp
   - sym:herb-pull

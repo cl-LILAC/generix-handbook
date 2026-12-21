@@ -45,7 +45,9 @@ Keep this investigation on paper. We'll use the [[login#predict|two logins for a
 Here's the report from {cli:lilac-ctl world status} in our example.
 
 ```text
-Running gen-010  Next login gen-011  Known good gen-011  Trial -  Failures 0
+Running:     gen-010  [clean]
+Next login:  gen-011
+Known good:  gen-011   Trial: -   Failures: 0
 ```
 
 At B, {app:epoch} shows **RUNNING DESKTOP** `gen-011` and **Host reports gen-010** underneath. The [[login#report|Listener in front of you]] reports `gen-011` too. The host found A first when it looked through this account's live sessions. A refresh needn't change either answer.
@@ -60,21 +62,21 @@ This last check gives you something useful to ask for before anyone starts a bui
 
 ## Inspect the result {#parent}
 
-Select `gen-012` under **Installed desktops** and look for **Parent** in the Inspector. Here's the same investigation using {cli:lilac-ctl world list}. Which column would make you stop?
+Select `gen-012` under **Installed desktops** and look for **Parent** in the Inspector. Here's the same investigation using {cli:lilac-ctl world list}. Which login does the star mark?
 
 ```text
-ID       SCOPE   STATE       ORIGIN    PARENT   OS AT SAVE  DESCRIPTION
-gen-009  system  available   verified  -        -           Old release
-gen-010  system  available   verified  -        -           First login
-gen-011  system  known-good  verified  -        -           Current default
-gen-012  user    available   local     gen-010  os-004      Saved from gen-010
+MARK  ID       SCOPE   STATE                  OVERLAY  ORIGIN    OS AT SAVE  DESCRIPTION
+      gen-009  system  available              clean    verified  -           Old release
+*     gen-010  system  running                clean    verified  -           First login
+>     gen-011  system  next-login,known-good  clean    verified  -           Current default
+      gen-012  user    available              clean    local     os-004      Saved from gen-010
 ```
 
-**Parent is gen-010.** The builder used A's base. Given our one edited file, this child missed the fix. Keep the working copy of `gen-009` and leave the login choice alone. Switching to the child to test the key would put the wrong build on trial.
+The star marks the running desktop in the host report. The arrow marks the next login. The description suggests A’s base. Check the recorded parent before relying on it. Given our one edited file, this child missed the fix. Keep the working copy of `gen-009` and leave the login choice alone. Switching to the child to test the key would put the wrong build on trial.
 
 For a longer report, {cli:lilac-ctl world epoch} takes a desktop ID immediately after `epoch`. With `gen-012` the first line reads `Desktop gen-012  Origin local  Parent gen-010`. Giving the ID matters. Without it, this inquiry could describe the parent itself.
 
-Now cover **PARENT** and **DESCRIPTION**. Could you reconstruct the two logins from **STATE**? Even the desktop identified as running in the status report says `available`.
+Now cover **DESCRIPTION**. Could you reconstruct both logins from **STATE**? The host lists one running desktop for the account. It can’t tell you which terminal issued the save.
 
 ## Under the hood
 
@@ -127,7 +129,7 @@ The test uses invented records and the real report printer. It also tries giving
 
 Follow `%session-user-world` in {file:lilac-os/lisp/hostd-session.lisp}. A locked desktop can qualify. Hash table traversal decides which match comes first. The order in which you logged in gives no guarantee.
 
-Compare `row-state` in {file:generix/apps/epoch/model.lisp} with `%ctl-print-world` in {file:lilac-os/lisp/world-commands.lisp}. Epoch's installed rows show **Host report** for 010 and **This session** for 011. The CLI leaves out the running flag and prints known good ahead of active. The test moves the running flag from 010 to 011 in a copy of the rows. The entire printed list stays identical.
+Compare `row-state` in {file:generix/apps/epoch/model.lisp} with `%ctl-print-world` in {file:lilac-os/lisp/world-commands.lisp}. Epoch's installed rows show **Host report** for 010 and **This session** for 011. The CLI combines states. The test moves the running flag from 010 to 011 in a copy of the rows. The running label moves with it. The known good label stays on 011. When that row is also running, the list suppresses the next login label. Check status to confirm the choice.
 
 In {file:generix/apps/epoch/views.lisp} the top tile and the working copy Inspector now agree about which desktop is in front of you. Follow {sym:generix.epoch:running|running} and {sym:fork-info}. Both consult the packaged image. The second uses that ID to decide whether to offer **Reload**.
 

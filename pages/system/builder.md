@@ -8,6 +8,8 @@ reader: both
 status: draft
 part: system
 order: 65
+aliases:
+  - lilac-build
 covers:
   - cli:lilac-build desktop
   - cli:lilac-build publish
@@ -23,7 +25,17 @@ verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f"
 
 # Which Handbook did we ship?
 
+`lilac-build` assembles desktop generations and release artifacts. Use `lilac-build desktop --plan --id gen-012` to inspect the inputs before a build.
+
 A colleague can read your new chapter in a checkout. On the machine you delivered, **Handbook** opens an older edition. Both desktops report the expected Generix revision. Before rebuilding anything, ask which file each reader opened.
+
+## Select a builder mode {#modes}
+
+`lilac-build` makes a desktop generation, a host payload or a live application package. Start with `--help` or `--version`. For `desktop`, `--generix-dir`, `--lilac-os-dir`, `--side2-bin` and `--sameboy-lib` choose inputs. `--rebuild-shims` requests a native rebuild. Check `--generations-root` against `/var/lib/lilac/generations`. Prefer a plan alone while checking paths. Separate `--output` from `--install`, `--activate` and `--push`. Follow [[packages]] for the other modes.
+
+A local trial and a registry default are independent. `--activate` requires installation. `--no-trial` skips probation and `--set-known-good` changes the fallback. For publication `--no-latest` leaves the current channel default in place. A published host can recommend a desktop with `--slot host --desktop-id ID --desktop-sha256 SHA`.
+
+Compare the detected ABI with `--abi-glibc VER` and `--abi-wlroots VER` before using either override. Omitting requirements with `--no-abi-requires` removes information the recipient needs to judge compatibility. For an archive check `--arch`, `--id` and `--description`. Check `--channel`, `--registries-config` and the location of `--signing-key` separately. Keep the key itself outside logs and bundles.
 
 ## Find the book {#edition}
 

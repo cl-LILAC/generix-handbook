@@ -192,3 +192,13 @@
   (resolve-pending-fault sup 1 :mark-failed)
   (assert (and (eq :failed (service-state svc)) (null (list-pending-faults sup)))))
 (format t "~&[PASS] Offline CLI, policy, generation and OS identity, log paging and supervisor failures.~%")
+
+(in-package #:cl-lblm)
+;; Parse the new manual's examples. Never run the host or package client.
+(let ((pull (parse-ctl-args '("pkg" "pull" "calendar" "--version" "1.2.3")))
+      (trial (parse-ctl-args '("world" "pull" "--id" "gen-012" "--trial"))))
+  (assert (and (eq :pull (getf pull :subcommand))
+               (equal "1.2.3" (getf pull :version)) (null (getf pull :activate))))
+  (assert (and (eq :world (getf trial :command)) (getf trial :trial)))
+  (dolist (args '(("power" "inhibitors") ("--user" "power" "inhibitors")))
+    (assert (eq :power (getf (parse-ctl-args args) :command)))))

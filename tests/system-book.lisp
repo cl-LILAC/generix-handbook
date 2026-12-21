@@ -72,10 +72,13 @@
                   '(:seq 42 :timestamp 4006125868 :source :service-event
                     :level :error :subsystem :syncthing :message "service-fault"
                     :data (:name :syncthing :exit-code 2))))
-         (cells (generix.workbench::%log-row-cells record)))
+         (state (generix.workbench::make-logs-state))
+         (columns (generix.workbench::%visible-log-columns state))
+         (cells (generix.workbench::%log-row-cells record columns)))
     (assert (eq record (first cells)))
-    (assert (uiop:string-prefix-p "#42 " (second cells)))
-    (assert (equal '("ERROR" "service-event/syncthing" "service-fault") (cddr cells)))
+    (assert (equal '(:seq :time :level :source :subsystem :message) (mapcar #'car columns)))
+    (assert (equal "42" (second cells)))
+    (assert (equal '("ERROR" "service-event" "syncthing" "service-fault") (cdddr cells)))
     (assert (= 2 (getf (generix.workbench::logd-record-data record) :exit-code))))
   ;; Exercise the model without constructing a window or registering a poller.
   (let* ((app (allocate-instance (find-class 'generix.epoch:epoch-app)))
