@@ -14,30 +14,23 @@ covers:
   - protocol:hn-backend-protocol
   - app:folio
   - cmd:open-smallweb
-  - app:hacker-news
   - cmd:open-hacker-news
   - sym:hn-fetch-feed
   - sym:hn-apply-filters
   - sym:hn-fetch-comments
-  - sym:hn-app-clip-notes
-  - sym:hn-format-story-markdown
   - presentation:hn-story
   - presentation:hn-comment
-  - sym:hn-app-select-story
   - sym:hn-mark-story-read
-  - sym:hn-app-open-article
   - file:generix/apps/smallweb/folio.lisp
   - file:generix/apps/smallweb/reader.lisp
-  - file:generix/apps/folio-hn/reader.lisp
-  - file:generix/apps/folio-hn/provider.lisp
-  - file:generix/apps/folio-hn/store.lisp
+  - file:generix/apps/smallweb/hn/reader.lisp
+  - file:generix/apps/smallweb/hn/provider.lisp
+  - file:generix/apps/smallweb/hn/store.lisp
   - file:generix/tests/test-folio-hn.lisp
-  - file:generix/apps/hacker-news/widgets.lisp
-  - file:generix/apps/hacker-news/backends.lisp
-  - file:generix/apps/hacker-news/state.lisp
-  - file:generix/apps/hacker-news/hacker-news.lisp
+  - file:generix/apps/smallweb/hn/widgets.lisp
+  - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-20 generix@25a0f1e"
+verified: "2026-12-20 generix@e7fede4"
 ---
 
 # Find one story worth revisiting
@@ -68,11 +61,9 @@ Try `i` in the list to inspect a {presentation:hn-story}. In the discussion, sel
 
 On first use, Folio reads the standalone reader's `~/.local/share/generix/hn-state.sexp`. It writes its own versioned `generix/smallweb/hacker-news.json` under the data directory, normally `~/.local/share/`. The feed library is separate. If import fails, preserve the files, restore a valid legacy copy from backup and retry. Once the new file exists it takes precedence. Restore that file from backup if it becomes unreadable.
 
-For temporary access to the original {app:hacker-news} reader, evaluate this form in the Listener. Its changes stay in the old store. Run the normal command again to return to Folio. Later edits in the standalone window do not sync back.
+Folio is now the only Hacker News reader. The old file stays intact, so opening the source cannot overwrite the original saves. Only Folio’s JSON file includes replies you saved after moving. Back up that file before attempting recovery.
 
-```lisp
-(let ((generix.hacker-news:*standalone-hacker-news-p* t)) (generix.hacker-news:open-hacker-news))
-```
+Existing Listener forms such as `(generix.hacker-news:open-hacker-news :feed :best)` still open Folio. The old package name is an alias for `generix.folio-hn`. There is no separate window or mode switch.
 
 ## Under the hood
 
@@ -81,7 +72,7 @@ For temporary access to the original {app:hacker-news} reader, evaluate this for
 Open the Listener with {key:open-listener}. Paste this single line and click **Eval**. Which titles survive? The two bindings last only for the experiment.
 
 ```lisp
-(let ((generix.hacker-news:*hn-mute-domains* '("quiet")) (generix.hacker-news:*hn-boost-predicates* (list (cons "LONG" (lambda (s) (> (generix.hacker-news:story-descendants s) 5)))))) (flet ((story (title n) (generix.hacker-news:make-hn-story :title title :domain title :descendants n))) (mapcar #'generix.hacker-news:story-title (generix.hacker-news:hn-apply-filters (list (story "first" 6) (story "quiet" 40) (story "last" 20)) :boosted-only-p t))))
+(let ((generix.folio-hn:*hn-mute-domains* '("quiet")) (generix.folio-hn:*hn-boost-predicates* (list (cons "LONG" (lambda (s) (> (generix.folio-hn:story-descendants s) 5)))))) (flet ((story (title n) (generix.folio-hn:make-hn-story :title title :domain title :descendants n))) (mapcar #'generix.folio-hn:story-title (generix.folio-hn:hn-apply-filters (list (story "first" 6) (story "quiet" 40) (story "last" 20)) :boosted-only-p t))))
 ```
 
 Read the `=>` line for `("first" "last")`. Raise the threshold to 10 and only `"last"` remains. {sym:hn-apply-filters} drops muted stories before testing boosts. A mute pattern matches a substring of the domain or the full URL, ignoring case. Keep these predicates cheap. They run when the desktop rebuilds the list, and an error inside a predicate can look like a missed match.
@@ -91,20 +82,20 @@ Read the `=>` line for `("first" "last")`. Raise the threshold to 10 and only `"
 A story already contains its author's name. To see what a profile adds, ask the local sample provider for one. This form constructs its own mock and sends no request.
 
 ```lisp
-(generix.hacker-news:hn-fetch-user (make-instance 'generix.hacker-news:mock-hn-backend) "lisper")
+(generix.folio-hn:hn-fetch-user (make-instance 'generix.folio-hn:mock-hn-backend) "lisper")
 ```
 
 Look for `lisper (14820 karma)`. The answer is a {presentation:hn-user}. Inspect it for the creation time and About text. If you were adding profiles to a story list, calling {sym:hn-fetch-user} for every visible byline could turn one page of stories into a page of extra requests. Fetch the selected profile once and check the author again before displaying a late reply.
 
 ### What does +3 count?
 
-Suppose you loaded a discussion at 12 comments. {sym:hn-mark-story-read} recorded 12 even if you read only the first reply. A fresh feed record with 15 descendants can now show +3. The calculation in {file:generix/apps/hacker-news/state.lisp} subtracts the previous count and clamps the result at zero. Deletions can mask additions. Highlighting another row leaves the count alone.
+Suppose you loaded a discussion at 12 comments. {sym:hn-mark-story-read} recorded 12 even if you read only the first reply. A fresh feed record with 15 descendants can now show +3. The calculation in {file:generix/apps/smallweb/hn/store.lisp} subtracts the previous count and clamps the result at zero. Deletions can mask additions. Highlighting another row leaves the count alone.
 
 ## System design
 
 ### Two sources of order, two kinds of delay {#order}
 
-Find the five fetch and search operations in {protocol:hn-backend-protocol}. Boosting and muting are absent. For the provider's part in the order, look at {sym:hn-fetch-feed} in {file:generix/apps/hacker-news/backends.lisp}. The normal **Best** path asks Algolia for stories above 150 points. Its fallback uses the Firebase best-stories list. **Top** uses a front-page tag or the Firebase top-stories list. Both normally request up to 30. A change in order after retry can start at the provider. To reproduce ranking complaints, record the source, received IDs and surviving IDs separately.
+Find the five fetch and search operations in {protocol:hn-backend-protocol}. Boosting and muting are absent. For the provider's part in the order, look at {sym:hn-fetch-feed} in {file:generix/apps/smallweb/hn/backends.lisp}. The normal **Best** path asks Algolia for stories above 150 points. Its fallback uses the Firebase best-stories list. **Top** uses a front-page tag or the Firebase top-stories list. Both normally request up to 30. A change in order after retry can start at the provider. To reproduce ranking complaints, record the source, received IDs and surviving IDs separately.
 
 {sym:hn-fetch-comments} tries an Algolia tree and can fall back to individual Firebase items. The defaults cap the result at 120 comments and depth 8 with roots at zero. A fallback that can't get any usable replies because a request failed reports an error. A successful request can still produce an empty list, for instance when only deleted leaves remain. If one child arrives and another request fails, the first is usable. Check what you have before clipping a reply.
 
@@ -112,9 +103,9 @@ Find the five fetch and search operations in {protocol:hn-backend-protocol}. Boo
 
 Imagine clicking story 5, then story 8, then story 5 again before the first request returns. Pick which replies belong on screen before reading the checks.
 
-1. The original reader uses {sym:hn-app-select-story} and request counters in {file:generix/apps/hacker-news/hacker-news.lisp}. Its {sym:hn-app-open-article} and {sym:hn-app-clip-notes} actions belong to that reader. Its {sym:hn-format-story-markdown} can include several replies.
-2. Folio keeps a separate identity for list and detail requests in {file:generix/apps/folio-hn/provider.lisp}. Only the third operation matches the current detail, even though the first has the same story ID. The same check applies to failures. The queue in {file:generix/apps/smallweb/folio.lisp} keeps one pending request per kind, with the visible detail first.
-3. In {file:generix/apps/folio-hn/reader.lisp}, a saved reply starts at the selection. The store walks the parent IDs to the root and validates the chain before publishing the new file. In {file:generix/apps/folio-hn/store.lisp}, each stored ID carries its provider and instance. Folio's clip preview checks the selection against the submission and includes only the selected reply.
+1. The reader in {file:generix/apps/smallweb/hn/reader.lisp} keeps a highlighted row separate from the open discussion. Pressing Return starts a new request when you change stories. Selecting the same story again while its discussion is loading shares the pending request.
+2. Folio keeps a separate identity for list and detail requests in {file:generix/apps/smallweb/hn/provider.lisp}. Only the third operation matches the current detail, even though the first has the same story ID. The same check applies to failures. The queue in {file:generix/apps/smallweb/folio.lisp} keeps one pending request per kind, with the visible detail first.
+3. A saved reply starts at the selection. The store walks the parent IDs to the root and validates the chain before publishing the new file. In {file:generix/apps/smallweb/hn/store.lisp}, each stored ID carries its provider and instance. Folio's clip preview checks the selection against the submission and includes only the selected reply.
 
 Try the local fixture in {file:generix/tests/test-folio-hn.lisp}. Predict which comments survive if you save a nested reply and reopen it offline. The check compares both IDs and the number of provider calls.
 
