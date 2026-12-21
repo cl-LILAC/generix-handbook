@@ -211,6 +211,27 @@
     (assert (hn:comment-collapsed-p (hn::selected old-view)))
     (assert (and (not (f::active app)) (= 2 (length (f::calls http)))))))
 
+(defun lemmy (session app settle)
+  ;; Use the same public-only v3 wire fixtures as the native reader tests.
+  (let* ((base "https://north.example.org/api/v3/")
+         (dir (asdf:system-relative-pathname "generix" "tests/fixtures/folio-lemmy/v3/"))
+         (http (make-instance 'f:mock-smallweb-backend :responses
+                 (loop for (path file) in
+                   '(("site" "site") ("community?name=mesh%40radio.example.org" "community")
+                     ("post/list?community_id=19&type_=All&sort=Hot&limit=25&page=1" "listing")
+                     ("post?id=42" "post") ("comment/list?post_id=42&sort=Hot&limit=50&page=1" "comments"))
+                   collect (cons (f::cat base path)
+                                 (f::utf8 (uiop:read-file-string (merge-pathnames (f::cat file ".json") dir))))))))
+    (hn::open-lemmy app (make-instance 'hn::lemmy-backend :transport http) :community
+                    :host "north.example.org" :query "!mesh@radio.example.org")
+    (funcall settle)
+    (hn::open-post app (first (hn::view-posts (f::source app))))
+    (funcall settle)
+    (assert (equal "lemmy/north.example.org/comment/11" (hn::view-selected (f::source app))))
+    (assert (ui-enabled-p (f::widget app :lemmy-inbox)))
+    (assert (and (not (hn::communities app)) (= 6 (length (f::calls http)))))
+    (picture session "lemmy")))
+
 (defun news (session)
   ;; Hold the worker while navigating 5 -> 8 -> 5. The older request has
   ;; the same story ID as the current one, but a different identity.
@@ -260,7 +281,8 @@
                (assert (equal '(21 22) (mapcar #'hn:comment-id (hn::view-comments view))))
                (assert (= 21 (hn:comment-id (hn::selected view))))
                (picture session "replies")
-               (matched-news session app view #'settle)))
+               (matched-news session app view #'settle)
+               (lemmy session app #'settle)))
         (sb-thread:signal-semaphore (news-gate backend) 2)
         (close-shot session win)))))
 
