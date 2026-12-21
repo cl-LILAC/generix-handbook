@@ -42,7 +42,7 @@ On a spare terminal run `lilac-splash --demo --ascii`. Press `Ctrl+C` to leave. 
 
 For `lilac-ctl greeter` compare `--once`, `--wait` and `--loop`. The loop also requests a wait. `--seat` and `--vt` identify the launch site. Arguments after `--` supply the desktop command. A session login can take the same seat, VT and command overrides. Use a protected input stream for `--password-stdin` on login or unlock.
 
-If the session is up but a remote login can’t find its socket, check `XDG_RUNTIME_DIR`. On the hardware image, {file:lilac-os/image/hardware/mkosi.extra/etc/profile.d/lilac-runtime-dir.sh} supplies `/run/user/UID` to a login shell only when the directory already exists and the variable is empty. The script neither creates the directory nor starts a session.
+If the session is up but a remote login can’t find its socket, check `XDG_RUNTIME_DIR`. On the hardware image, {file:lilac-os/image/hardware/mkosi.extra/etc/profile.d/lilac-runtime-dir.sh} supplies the runtime directory named for the numeric UID under `/run/user` to a login shell only when the directory already exists and the variable is empty. The script neither creates the directory nor starts a session.
 
 ## Under the hood
 

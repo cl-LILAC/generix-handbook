@@ -67,7 +67,7 @@
 (defun full-edition-p (pages)
   (every (lambda (volume) (volume-pages volume pages)) *volumes*))
 
-(defun preview-data (pages index snapshot)
+(defun preview-data (pages index snapshot &key edition-manuals)
   (check-figures pages)
   (when (or (find "windows" pages :key #'page-id :test #'equal)
             (find "dividing" pages :key #'page-id :test #'equal))
@@ -76,7 +76,9 @@
     (when (intersection '("editor" "nyxt" "attention" "services") ids :test #'equal)
       (load (at-root "src/lessons.lisp"))))
   (let* ((catalog (reference-catalog pages index snapshot :cited-only (not (full-edition-p pages))))
-         (manuals (manual-index pages catalog)))
+         ;; A standalone copy cut from a full edition keeps the same aliases.
+         ;; Overlapping citations must not silently reroute global names.
+         (manuals (or edition-manuals (manual-index pages catalog))))
     (list :schema "generix-handbook-preview/2" :repos (getf snapshot :sources)
         :routes (reading-routes pages)
         :recordings (when (find-package :generix-handbook.lessons)
@@ -145,5 +147,6 @@
               ;; Preserve the public, standalone Studio download.
               (when (equal "chroma" (getf volume :id))
                 (write-reader "build/chroma.html" chapters
-                              (preview-data chapters index snapshot)))))
+                              (preview-data chapters index snapshot
+                                            :edition-manuals (manual-index pages (getf data :catalog)))))))
     (format t "~a~%" (at-root (if html "build/index.html" "build/handbook.json")))))
