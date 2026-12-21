@@ -154,7 +154,7 @@ When adapting the script, keep both error checks. An unknown tool can produce a 
 
 ### A description has a sender and a recipient
 
-Trace **AGENT** to {sym:present-gbc-state-to-agent} in {file:generix/apps/gbc-studio/agentic.lisp}. It passes the Studio object to {sym:present-to-agent} when the agent integration is loaded. The serializer combines window details with a snapshot of the machine. A failed delivery can produce a failed dispatch record without signaling an error to the button. Check the receiving agent or the dispatch history before assuming it saw the game. When the integration is absent the function can return a packet to its Lisp caller without sending anything.
+Trace **AGENT** to {sym:present-gbc-state-to-agent} in {file:generix/apps/gbc-studio/agentic.lisp}. It passes the Studio object to {sym:generix.agentic:present-to-agent|present-to-agent} when the agent integration is loaded. The serializer combines window details with a snapshot of the machine. A failed delivery can produce a failed dispatch record without signaling an error to the button. Check the receiving agent or the dispatch history before assuming it saw the game. When the integration is absent the function can return a packet to its Lisp caller without sending anything.
 
 ### Choose who advances time {#transport}
 

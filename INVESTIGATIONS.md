@@ -8,6 +8,10 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
+## Which binding function did the example call?
+
+The [keyboard shortcuts chapter](pages/desktop/bindings.md) uses both `gx:bind-key` and `generix.protocol:bind-key`. Only the first accepts a chord string. The Handbook previously indexed packages starting with `GENERIX.`, which skipped the public scripting package `GENERIX-USER`. The extractor now includes its exported definitions. The chapter qualifies both functions so a reader following either example reaches the matching argument list. [The extraction tests](tests/extract.lisp) check that the remap function and the keyboard macro definition lead back to their declarations.
+
 ## Which manual did the search find?
 
 In the source preview, search for `lilac-logd`. An account of a missing greeter mentions a failed log daemon. Its author has a reason to send you to seatd first. That is poor advice for someone looking up the log daemon’s socket. [The daemon manual](pages/system/logs.md) needs to come first, with the greeter as a related result. The preview builds that decision into the edition, including the chapter name and typed declarations. [The offline test](tests/handbook_mcp.py) puts an incidental mention before the manual on purpose.

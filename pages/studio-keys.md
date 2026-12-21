@@ -12,7 +12,7 @@ covers:
   - cmd:open-settings
   - cmd:open-listener
   - sym:lookup-key
-  - sym:bind-key
+  - sym:generix.protocol:bind-key
   - sym:unbind-key
   - sym:export-user-config
   - file:generix/lisp/settings.lisp
@@ -57,7 +57,7 @@ The Listener forms change the running desktop. **Export config** in Settings wri
 
 ## Under the hood
 
-The Listener reads in the `generix.session` package. In {file:generix/lisp/protocol.lisp}, {sym:lookup-key} returns the command, its argument and a third value indicating whether a binding exists. `nth-value 2` takes the third. A wildcard binding for the key also counts. {sym:bind-key} would replace an existing entry unconditionally. That’s why we check first.
+The Listener reads in the `generix.session` package. In {file:generix/lisp/protocol.lisp}, {sym:lookup-key} returns the command, its argument and a third value indicating whether a binding exists. `nth-value 2` takes the third. A wildcard binding for the key also counts. {sym:generix.protocol:bind-key|bind-key} would replace an existing entry unconditionally. That’s why we check first.
 
 `#x44` combines Super (`#x40`) and Ctrl (`#x04`). The key symbols for lowercase and uppercase G are `#x67` and `#x47`. The desktop tries uppercase first when it receives uppercase, then falls back to lowercase. One lowercase binding covers both on an otherwise free key.
 

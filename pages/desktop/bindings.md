@@ -2,7 +2,7 @@
 id: bindings
 title: "Move a shortcut without losing another one"
 label: "Keyboard shortcuts"
-precis: "Move a spare launcher key, undo it, and trace a keystroke to the code that handles it."
+precis: "Page with the arrow keys, remap a shortcut, and play a sequence in a terminal."
 type: task
 reader: both
 status: draft
@@ -13,19 +13,37 @@ covers:
   - cmd:open-meta-run
   - sym:lookup-key
   - sym:invoke-command
-  - sym:bind-key
+  - sym:generix.protocol:bind-key
   - sym:unbind-key
+  - sym:generix-user:bind-key
+  - sym:generix-user:remap-key
+  - sym:generix-user:define-keyboard-macro
+  - cmd:send-mapped-key
+  - key:send-mapped-key pageup
+  - key:send-mapped-key pagedown
+  - key:send-mapped-key home
+  - key:send-mapped-key end
+  - sym:backend-tap-navigation-key
+  - file:generix/lisp/key-actions.lisp
+  - file:generix/c/hal_input.c
+  - file:generix/c/hal_xwayland.c
   - file:generix/lisp/session-input.lisp
   - file:generix/lisp/settings.lisp
 requires: []
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-20 generix@b631772"
 ---
 
 # Move a shortcut without losing another one
 
+## Page through a conversation on a compact keyboard {#paging}
+
+Focus the terminal running your conversation. Try {key:send-mapped-key pageup} to send Page Up and {key:send-mapped-key pagedown} to send Page Down. Hold the arrow to keep paging. Release it to stop. {key:send-mapped-key home} sends Home and {key:send-mapped-key end} sends End. With Super alone the arrows still [[windows|snap windows]].
+
+The foreground program decides what those keys do. If you want the [[terminals|terminal’s own history]], use Shift with a physical Page Up or bind a separate shortcut to `Shift+PageUp` in a native terminal. To change or remove a shortcut, search for `send-mapped-key` in **Keybindings**. Look at the destination beside each command. **Rebind** changes the trigger and **Unbind** frees it.
+
 ## Find the right row {#find}
 
-Open **Settings & Keybinds** with {key:open-settings}. In a practice run choose [[inside-generix#outer|the inner λ menu]] and **Applications → Settings Studio**. Choose **Keybindings** and **GLOBAL-WM**. Type `open-meta-run` into **Filter**. If you only remember a key, try typing its displayed name instead. The filter searches combinations, command names and help text.
+Open **Settings & Keybinds** with {key:open-settings}. In a practice run choose [[inside-generix#outer|the inner λ menu]] and **Applications → Settings Studio**. Choose **Keybindings** and **GLOBAL-WM**. Type `open-meta-run` into **Filter**. If you only remember a key, try typing its displayed name instead. The filter searches combinations, command names, remap destinations and help text.
 
 Several keys open Meta-Run. On the stock desktop you can keep {key:open-meta-run} handy while moving the spare `Super+p`. Look closely at the row for `Super+r`. Its command is also {cmd:open-meta-run}, but it carries the argument `"!"`. That opens the launcher on Apps. Moving that row would take the argument with it.
 
@@ -79,9 +97,50 @@ If you unbound the stock spare by mistake, there is no row left to select. This 
 (if (some (lambda (k) (nth-value 2 (lookup-key :global-wm #x40 k))) '(#x70 #x50)) :busy (progn (bind-key :global-wm #x40 #x70 'generix.palette:open-meta-run nil) :restored))
 ```
 
-If you get `:BUSY`, inspect the map again. After `:RESTORED`, verify the key and click **Export config** to persist the repair. Calling {sym:bind-key} or {sym:unbind-key} directly changes memory. The Settings buttons also request a save. Even a direct edit can reach disk on the next unrelated export.
+If you get `:BUSY`, inspect the map again. After `:RESTORED`, verify the key and click **Export config** to persist the repair. Calling {sym:generix.protocol:bind-key|bind-key} or {sym:unbind-key} directly changes memory. The Settings buttons also request a save. Even a direct edit can reach disk on the next unrelated export.
+
+### Give a key a second job {#remap}
+
+In the Listener, inspect the stock Page Up shortcut. Super and Alt add up to `#x48`, and Up is `#xff52`.
+
+```lisp
+(multiple-value-list (lookup-key :global-wm #x48 #xff52))
+```
+
+Expect `(SEND-MAPPED-KEY "PageUp" T)`. Try changing the destination to scroll terminal history instead. {sym:generix-user:remap-key|gx:remap-key} replaces an existing binding. Start only if you got the stock answer.
+
+```lisp
+(gx:remap-key "Super+Alt+Up" "Shift+PageUp")
+```
+
+Switch to a native terminal with some history and try the same keys. Restore the original destination in the Listener.
+
+```lisp
+(gx:remap-key "Super+Alt+Up" "PageUp")
+```
+
+### Send a sequence to a terminal {#macro}
+
+Suppose a program uses `Ctrl+t` to open its transcript. You want to open it and read two pages back. First check that both `#x69` and `#x49` are free with modifiers `#x48`, as in [[bindings#lookup]]. In your handwritten `config.lisp`, use {sym:generix-user:define-keyboard-macro|gx:define-keyboard-macro} to name the sequence and {sym:generix-user:bind-key|gx:bind-key} to assign it.
+
+```lisp
+(gx:define-keyboard-macro transcript-back
+  :when :side2-terminal
+  :keys ("Ctrl+t" "PageUp" "PageUp"))
+(gx:bind-key "Super+Alt+i" 'transcript-back)
+```
+
+After [[settings|loading the configuration]], try `Super+Alt+i` with the transcript closed. This checks for a focused SIDE2 terminal. It cannot tell which program is running or whether the transcript is already open. Every key goes out immediately. Use `:terminal` for either a native terminal widget or SIDE2, or `:native` for any focused native window. The default is `:native`. A macro takes 1 to 64 chord strings.
+
+To undo, remove both forms from your startup file and **Unbind** the row for `transcript-back` in Settings before your next login. Check that the change was saved. The generated file can remember a shortcut but only your startup file defines the macro.
 
 ## System design
+
+### Where does the replacement go? {#delivery}
+
+The {cmd:send-mapped-key} command and keyboard macros in {file:generix/lisp/key-actions.lisp} deliver directly to the focused native window. A replacement never starts another global shortcut. A remap keeps the physical keycode for release and uses the destination’s symbol and modifiers for repeat. A macro sends individual taps. It stops if a press goes unhandled or the focused window, widget or SIDE2 terminal changes. The lock screen and Settings capture take priority.
+
+For external windows, {file:generix/c/hal_input.c} already withholds Super combinations. A Super shortcut can send an unmodified Page Up, Page Down, Home or End through {sym:backend-tap-navigation-key}. The Wayland thread in {file:generix/c/hal_xwayland.c} checks the surface and keyboard grab again, sends a press and release together, and restores the modifiers. Other translations and sequences are limited to native windows. An external client can still receive the original key if you pick a trigger without Super.
 
 ### Who gets the key? {#route}
 

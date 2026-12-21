@@ -214,12 +214,16 @@ reference in the file is insufficient. Leave custom prefixes unlocated."
 
 (defun registry-symbols (root)
   (let ((records nil))
-    (dolist (package (list-all-packages))
-      (when (uiop:string-prefix-p "GENERIX." (package-name package))
-        (do-symbols (symbol package)
-          (when (eq package (symbol-package symbol))
-            (let ((record (definition-record root symbol)))
-              (when record (push record records)))))))
+    (flet ((collect-owned (symbol package)
+             (when (eq package (symbol-package symbol))
+               (let ((record (definition-record root symbol)))
+                 (when record (push record records))))))
+      (dolist (package (list-all-packages))
+        (cond ((uiop:string-prefix-p "GENERIX." (package-name package))
+               (do-symbols (symbol package) (collect-owned symbol package)))
+              ;; GX is outside GENERIX.*. Index only its public scripting API.
+              ((eq package (find-package :generix-user))
+               (do-external-symbols (symbol package) (collect-owned symbol package))))))
     ;; DEFINE-PROTOCOL registers a descriptor, but only defines its operations.
     (dolist (protocol (generix.protocol:list-protocols))
       (let ((name (generix.protocol:protocol-name protocol))

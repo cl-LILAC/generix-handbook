@@ -15,6 +15,10 @@
     (assert (equal (cons launcher nil)
                    (gethash '(#x40 . #x70) (generix.protocol:keymap-default-bindings original))))
     (assert (null (gethash '(#x48 . #x70) (generix.protocol:keymap-default-bindings original))))
+    (loop for key in '(#xff51 #xff52 #xff53 #xff54)
+          for target in '("Home" "PageUp" "End" "PageDown")
+          do (assert (equal (gethash (cons #x48 key) (generix.protocol:keymap-default-bindings original))
+                            (cons 'generix.session::send-mapped-key target))))
     (assert (eq :sans (generix.protocol:setting-default-value font)))
     (assert (equal '(member :sans :mono) (generix.protocol:setting-value-type font)))
     ;; Compute the two pathnames without probing or opening either user file.
@@ -57,6 +61,13 @@
           (fresh)
           (assert (every (lambda (key) (equal '(nil nil nil) (binding #x48 key)))
                          '(#x70 #x50)))
+          (gx:remap-key "Super+Alt+Up" "Shift+PageUp")
+          (assert (equal '(generix.session::send-mapped-key "Shift+PageUp" t) (binding #x48 #xff52)))
+          (gx:remap-key "Super+Alt+Up" "PageUp")
+          (assert (equal '(generix.session::send-mapped-key "PageUp" t) (binding #x48 #xff52)))
+          (assert (generix.protocol:unbind-key :global-wm #x48 #xff52))
+          (assert (macroexpand-1 '(gx:define-keyboard-macro transcript-back
+                                   :when :side2-terminal :keys ("Ctrl+t" "PageUp" "PageUp"))))
           ;; Match the published recovery form and run only this known string.
           (let ((*package* (find-package :generix.session))
                 (*read-eval* nil)
