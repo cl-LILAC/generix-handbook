@@ -81,8 +81,13 @@
         (check-line "sym" "move-bar-widget" "(define-order-command move-bar-widget ")
         (check-line "sym" "plan-reload" "(defun plan-reload ")
         (check-line "cmd" "open-calendar" "(define-command open-calendar ")
-        (let ((global (one "sym" "*global-keymap*")))
-          (assert (< (getf global :source-line) (getf global :source-end))))
+        ;; The keymap initializer is a single form on one line. Exercise both
+        ;; kinds of spans with declarations whose source we actually check.
+        (check-line "sym" "*global-keymap*" "(defparameter *global-keymap* ")
+        (let ((global (one "sym" "*global-keymap*"))
+              (reload (one "sym" "plan-reload")))
+          (assert (= (getf global :source-line) (getf global :source-end)))
+          (assert (< (getf reload :source-line) (getf reload :source-end))))
         (assert (equal "open-meta-run \"!\"" (getf (one "key" "open-meta-run !") :call))))
       (when (or (not volume) (equal volume "chroma"))
         (assert (equal "CHROMA Studio" (getf (one "app" "gbc-studio") :label)))
