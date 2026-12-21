@@ -31,7 +31,7 @@ The console is another client of the running daemon. You can get there even if G
 
 ## Find the number before attaching {#address}
 
-Use the same account, a private screen and the unified `side2d` executable. Replace `PATH` below with the known binary control socket for that daemon. With the stock setup look for `side2/side2d.sock` under `XDG_RUNTIME_DIR`. An explicit `SIDE2_SOCKET` can point elsewhere. The desktop's `ws.sock` speaks a different protocol.
+Use the same account, a private screen and the unified `side2d` executable. Replace `PATH` below with the known binary control socket for that daemon. With the stock setup look for `side2/side2d.sock` under `XDG_RUNTIME_DIR`. When both `SIDE2_SOCKET` and `XDG_RUNTIME_DIR` are unset, `default_socket` checks a private, user-owned `/run/user/<uid>/side2/side2d.sock` before falling back to `/tmp/side2/side2d.sock`. An explicit `SIDE2_SOCKET` can point elsewhere. The desktop's `ws.sock` speaks a different protocol.
 
 First take an inventory. These examples use invented numbers. You can [[rescue#practice|rehearse the route privately]] without a running desktop.
 

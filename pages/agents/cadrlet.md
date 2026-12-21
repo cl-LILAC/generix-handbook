@@ -28,7 +28,7 @@ Cadrlet is a terminal interface with its own Lisp image. You can use it as a sec
 
 From a built Cadrlet checkout, `./build/cadrlet --demo` supplies sample SIDE2 hosts and agents. This replaces the SIDE2 connection for the exercise. Other integrations can still have real configuration. Stay in Desk and Log.
 
-1. Press `F1` for **DESK**. Tab switches between the tree and a flat list. In the tree, move with Up and Down and use Space to fold or unfold groups. Follow `workstation-01` to the `lilac-os` space and the Claude session numbered 101.
+1. Press `F1` (or `Alt+1`) for **DESK**. On a bare Linux console (`TERM=linux`), `decode-csi-sequence` decodes `ESC [ [ A` through `ESC [ [ E` as `F1` through `F5`, and `Alt+1`–`7` / `Alt+0` mirror the room shortcuts. Tab switches between the tree and a flat list. In the tree, move with Up and Down and use Space to fold or unfold groups. Follow `workstation-01` to the `lilac-os` space and the Claude session numbered 101.
 2. Highlight the session row and press `F3` for **LOG**. Look for a user request, a tool result and a reply. Use `n` and `p` to move between turns. Return with `F1`.
 3. If a session disappears in the tree, check `f` for the recent filter and `e` for exited sessions. Press each twice to see what it changes and restore the setting. A missing row needn't mean a process ended.
 
