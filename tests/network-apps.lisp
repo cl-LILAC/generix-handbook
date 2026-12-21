@@ -7,6 +7,8 @@
     (assert (search (format nil "~%```lisp~%~A~%```~%" line) body))))
 
 (defun check-network-stories ()
+  (check-network-listing "signal" "(generix.signal:signal-package-self-check)")
+  (assert (getf (generix.signal:signal-package-self-check) :ok))
   (check-network-listing "hacker-news"
     "(generix.hacker-news:hn-fetch-user (make-instance 'generix.hacker-news:mock-hn-backend) \"lisper\")")
   (let ((user (generix.hacker-news:hn-fetch-user
