@@ -13,7 +13,7 @@ covers:
   - file:generix/apps/workbench/workbench.lisp
   - file:generix/apps/workbench/workbench-notes.lisp
   - file:generix/lisp/editor.lisp
-  - sym:page
+  - sym:generix.workbench:page
   - sym:page-id
   - sym:page-revision
   - cmd:open-workbench-notes
@@ -65,7 +65,7 @@ An interrupted creation has no known server ID. Check whether the draft already 
 
 ### One widget and two kinds of ownership {#local}
 
-Follow {sym:page} to the three lines that define a notebook entry. Look for `id` and `revision` in the last line. Where are the functions that read them? Common Lisp's `defstruct` makes those functions for you. By default, the name of each reader joins the structure name to the slot name with a hyphen. Try predicting the name of the reader for `title`, then check the next form. That's why the next two reader links take you back to the same structure.
+Follow {sym:generix.workbench:page|page} to the three lines that define a notebook entry. Look for `id` and `revision` in the last line. Where are the functions that read them? Common Lisp's `defstruct` makes those functions for you. By default, the name of each reader joins the structure name to the slot name with a hyphen. Try predicting the name of the reader for `title`, then check the next form. That's why the next two reader links take you back to the same structure.
 
 In {file:generix/apps/workbench/workbench-notes.lisp}, `scan-pages` walks the notebook under `*notes-dir*`. It skips symlinks, names beginning with a dot or underscore and files without the lowercase `md` extension. The first `# ` heading in the first hundred lines supplies the title, falling back to the filename stem. The local {sym:page-id} is the relative name without the extension.
 
