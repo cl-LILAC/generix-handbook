@@ -30,7 +30,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-20 generix@e7fede4"
+verified: "2026-12-21 generix@9291381"
 ---
 
 # Find one story worth revisiting
@@ -44,7 +44,7 @@ Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fet
 1. Choose **Hacker News** or run {cmd:open-hacker-news}. Both use the same Folio window. Opening a public list while online contacts the provider. Browsing adds nothing to **Unread**. Refresh is manual.
 2. Try **Top**, **New**, **Best**, **Ask**, **Show** or **Jobs**. Press `/`, enter `Lisp compiler` and press Return. The query goes to Algolia, so leave private names out. Choose another feed to leave search.
 3. Toggle **Boosted** to see only local matches. Toggle it off to recover the other results. Use `j` and `k` to highlight a title. Watch the discussion stay put. Press Return or click the title to request its replies.
-4. In **Discussion**, use `z` to fold a branch, `Z` to fold or expand all, and `n` and `p` to jump between top-level replies. **Profile** fetches the selected commenter's details. **Submitter** looks up the author of the story. Press Escape to close the profile.
+4. In **Discussion**, replies fill the reader pane. On a wide screen, use **List** and **Sources** to hide either pane. Replies rewrap as you hide or restore each pane. Use `z` to fold a branch, `Z` to fold or expand all, and `n` and `p` to jump between top-level replies. **Profile** fetches the selected commenter's details. **Submitter** looks up the author of the story. Press Escape to close the profile.
 5. Press `h` for the list or `l` for the reader. On a narrow screen **Back** brings the list and its selection back into view. Press `r` to retry the focused pane after a failure.
 
 **Story** shows the submitted text when available. A link to a publisher can arrive without article text. Try `f` for numbered links here. The same key in the list toggles **Boosted**. **Source** separates the HN discussion address from the article address. Lowercase `o` requests the article in the default browser and uppercase `O` requests the discussion. For the browser bridges, choose **Firefox / Nyxt / copy**. If neither bridge is connected, Folio tries the clipboard.
