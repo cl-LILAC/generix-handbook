@@ -12,6 +12,9 @@ covers:
   - presentation:desktop-activity
   - presentation:desktop-window
   - cmd:move-window-to-activity
+  - cmd:send-window-to-display
+  - key:send-window-to-display 2
+  - file:generix/lisp/session.lisp
   - cmd:rename-current-activity
   - cmd:switch-activity
   - cmd:move-focused-to-activity
@@ -70,6 +73,10 @@ Use {key:switch-layout-mode :bsp} to select BSP directly if you lose track of th
 
 **Floating** has two scopes. Use {key:toggle-floating} to take one window out of the split and put it above the tiles. Its row gains **FLOAT**. Repeat to tile it again. The window rejoins the current tree and its old slot may have disappeared. The layout cycle {key:switch-layout-mode :cycle} goes from BSP through TABBED to FLOAT and back to BSP. Entering FLOAT floats the Activity's tiles. Leaving it returns ordinary floating windows to tiling, including ones you floated individually. Use the tabbed toggle for a temporary larger view.
 
+## Send a window to another display {#displays}
+
+Focus a window and press {key:send-window-to-display 2} to send it to display 2. The digit selects a connected display from 1 through 9. For the full list, open Meta-Run, type `>send window to display` and choose the row with the right number and geometry. Escape cancels. The window stays in its Activity and keyboard focus follows it. To move it back, choose the original display.
+
 ## Find a missing window {#find}
 
 - **Same Activity** — Try {key:focus-next-window}. It visits the Activity's windows in table order, including windows on other outputs. A floating window can still cover the tile you selected. Selecting a floating window through its Listener row also raises it.
@@ -101,6 +108,10 @@ The word *active* has two uses here. {sym:engine-list-all-active-surfaces} retur
 An item in the surface list presents as a {presentation:desktop-window}. An Activity descriptor presents as a {presentation:desktop-activity}. The command {cmd:move-window-to-activity} takes one of each. Follow `window-menu-input` in {file:generix/lisp/session-input.lisp}. The title bar menu remembers the window you clicked and lets you pick a destination by name. The numbered shortcut takes the window that has focus and uses a position to find the destination.
 
 Why can the shortcut move an entire practice desktop? In {file:generix/c/hal_input.c} the outer Generix checks for Super before forwarding a key press to a Wayland client. To that compositor, the nested desktop is one client window. Only the inner menu knows which Inspector you clicked.
+
+### Check display order
+
+In the Listener, evaluate `(mapcar (function output-entry-id) (engine-list-outputs (session-engine *active-session*)))`. The first ID is display 1 for {cmd:send-window-to-display}. Recheck after disconnecting a monitor. The number is the position in the current list.
 
 ### Predict the third tile {#third}
 
@@ -143,6 +154,8 @@ This explains a useful debugging order. First check the focused ID. Then check f
 Imagine an agent that offers to move C after you approve a suggestion. You close C, then open D. The allocator can put D in the exact Lisp structure that represented C. Even testing that the saved structure is active can now give the wrong answer.
 
 Save C's **ID** when proposing the action. At execution time look it up again among live entries, check the expected Activity and abandon the move if the target has gone away or changed context. {sym:cycle-switcher} and {sym:finish-switcher} illustrate the ID and lookup part. A native owner can additionally check {sym:native-window-live-p}, which checks the peer relationship.
+
+The numbered commands in {file:generix/lisp/session.lisp} save both the window ID and the selected output ID. A stale row cannot move the next window into a disconnected display's place. The engine updates the layout on both displays and the session restores focus.
 
 The split tree uses the same distinction. Its leaves store IDs, and reconfiguration prunes departed residents. The frame renderer can consume the resulting geometry without walking a tree for every frame. Across a restart even the ID is the wrong lifetime. {file:generix/lisp/session-workspace.lisp} records descriptions for selected native applications, including file paths and floating geometry where applicable. Restoring a description reopens a tool. Save edited contents separately.
 

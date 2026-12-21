@@ -59,6 +59,9 @@
   "Exercise the Handbook's panel examples in memory."
   (check-desk-panel-order)
   (check-desk-panel-breaker)
+  (let ((meter (generix.front-panel:find-panel-instrument :temp-display)))
+    (assert (typep meter 'generix.front-panel:panel-instrument))
+    (assert (eq :both (generix.bar-widgets:bar-widget-zones meter))))
   (let ((generix.protocol::*settings* (make-hash-table :test #'eq))
         (generix.protocol:*setting-change-hook* nil)
         (generix.theme:*active-theme* (generix.theme:find-theme :motif-crimson))
