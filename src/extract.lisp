@@ -50,7 +50,9 @@
   ;; Keep both ends of leading trivia. SBCL can point to the end of the
   ;; previous form, several comment lines before the opening parenthesis.
   (let ((names (make-hash-table :test #'equal)) (pending nil)
-        (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0))
+        (depth 0) (pos 0) (previous nil) (protocol nil) (line 1) (counted 0)
+        (has-registrar (search "REGISTER-WORKBENCH-MCP-TOOL" text :test #'char-equal))
+        (indirect-tool nil))
     (loop
       (multiple-value-bind (kind start end) (generix.lisp-intel::next-token text pos)
         (unless kind (return))
@@ -63,9 +65,26 @@
           (setf end (+ start 3)))
         (case kind
           ((:open :vector)
-           (when (zerop depth) (setf protocol nil))
+           (when (zerop depth) (setf protocol nil indirect-tool nil))
            (when (eq kind :open)
              (multiple-value-bind (op after) (declaration-word text end)
+               ;; Optional apps can look up the Workbench registrar at load time.
+               ;; Match a local binding and its FUNCALL in the same top-level
+               ;; form. No package lookup or execution of the inspected code.
+               (when (and has-registrar op (plusp depth) (not indirect-tool))
+                 (multiple-value-bind (binding lookup-start lookup-end)
+                     (generix.lisp-intel::next-token text after)
+                   (declare (ignore lookup-start))
+                   (when (eq binding :open)
+                     (multiple-value-bind (lookup name-pos) (declaration-word text lookup-end)
+                       (when (and (equal lookup "FIND-SYMBOL")
+                                  (equal (declaration-word text name-pos :tool t)
+                                         "REGISTER-WORKBENCH-MCP-TOOL"))
+                         (setf indirect-tool op))))))
+               (when (and indirect-tool (equal op "FUNCALL"))
+                 (multiple-value-bind (target next) (declaration-word text after)
+                   (when (equal target indirect-tool)
+                     (setf op "REGISTER-WORKBENCH-MCP-TOOL" after next))))
                (when (and op (or (and (zerop depth) (not (eq previous :prefix))
                                       (uiop:string-prefix-p "DEF" op))
                                  (and protocol (= depth 1) (equal op "GENERIC"))
@@ -84,7 +103,7 @@
                                                          "REGISTER-WORKBENCH-MCP-TOOL")
                                                     :test #'equal))
                    (when name
-                     ;; A Sheet extension places the quoted public name on
+                     ;; Extensions may place the quoted public name on
                      ;; the line following the registration call.
                      (let ((position (if (equal op "REGISTER-WORKBENCH-MCP-TOOL") name-end start)))
                        (incf line (count #\Newline text :start counted :end position))
