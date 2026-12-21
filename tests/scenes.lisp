@@ -188,10 +188,34 @@
   (sb-thread:signal-semaphore (news-started backend))
   (assert (sb-thread:wait-on-semaphore (news-gate backend) :timeout 10)))
 
+(defun matched-news (session app old-view settle)
+  (let* ((feed "https://example.org/feed")
+         (rss "<rss><channel><title>Compiler Notes</title><item><title>A notebook compiler</title><link>https://example.org/compiler</link><description>Checking each step against the interpreter.</description></item></channel></rss>")
+         (docs (f:sw-decode (make-instance 'f::feed) (f::make-request :url feed) (f::make-result :data rss)))
+         (post "{\"short_id\":\"demo01\",\"title\":\"How to check a small compiler\",\"url\":\"https://EXAMPLE.ORG:443/compiler\",\"score\":12,\"comment_count\":1,\"submitter_user\":\"elm\",\"tags\":[\"lisp\",\"compilers\"]")
+         (thread (f::cat post ",\"comments\":[{\"short_id\":\"leaf01\",\"commenting_user\":\"cedar\",\"comment_plain\":\"Do you run the interpreter on every test case?\"}]}"))
+         (http (make-instance 'f:mock-smallweb-backend
+                 :responses (list (cons "https://lobste.rs/hottest.json" (f::utf8 (f::cat "[" post "}]")))
+                                  (cons "https://lobste.rs/s/demo01.json" (f::utf8 thread))))))
+    (f::remember (f::library-of app) feed (f::make-result :data docs))
+    (hn::fold-comments app)
+    (hn::open-feed app :hottest :backend (make-instance 'hn::lobsters-backend :transport http))
+    (funcall settle)
+    (hn::open-post app (first (hn::view-posts (f::source app))))
+    (funcall settle)
+    (assert (and (f::widget app :match-feed) (f::widget app :match-hn)
+                 (equal "c/leaf01" (hn::view-selected (f::source app)))))
+    (picture session "matched-news")
+    (generix.ui::activate (f::widget app :match-hn))
+    (assert (eq old-view (f::source app)))
+    (assert (hn:comment-collapsed-p (hn::selected old-view)))
+    (assert (and (not (f::active app)) (= 2 (length (f::calls http)))))))
+
 (defun news (session)
   ;; Hold the worker while navigating 5 -> 8 -> 5. The older request has
   ;; the same story ID as the current one, but a different identity.
-  (let* ((now (hn::hn-now-unix))
+  (let* ((f::*storage-root* (merge-pathnames "news/" (user-homedir-pathname)))
+         (now (hn::hn-now-unix))
          (threads (make-hash-table))
          (stories
            (loop for id in '(5 8)
@@ -199,6 +223,7 @@
                  for who in '("maple" "ash")
                  for score in '(42 18)
                  collect (hn:make-hn-story :id id :title title :by who :domain "example.org"
+                                           :url (when (= id 5) "https://example.org/compiler")
                                            :score score :time (- now (* id 600))
                                            :descendants (if (= id 5) 2 0))))
          (backend (make-instance 'delayed-news :stories stories :comments threads)))
@@ -234,7 +259,8 @@
                (settle)
                (assert (equal '(21 22) (mapcar #'hn:comment-id (hn::view-comments view))))
                (assert (= 21 (hn:comment-id (hn::selected view))))
-               (picture session "replies")))
+               (picture session "replies")
+               (matched-news session app view #'settle)))
         (sb-thread:signal-semaphore (news-gate backend) 2)
         (close-shot session win)))))
 

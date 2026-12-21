@@ -1,14 +1,19 @@
 ---
 id: hacker-news
 title: "Find one story worth revisiting"
-label: "Hacker News in Folio"
-precis: "Follow a story through search, local filters, a saved snapshot and a changing thread."
+label: "Folio · HN and Lobsters"
+precis: "Read a feed article alongside two discussions, then save one reply with its context."
 type: task
 reader: both
 status: draft
 part: apps
 order: 60
 covers:
+  - file:generix/apps/smallweb/hn/lobsters.lisp
+  - file:generix/apps/smallweb/hn/matches.lisp
+  - file:generix/tests/folio-lobsters.lisp
+  - presentation:lobster-story
+  - presentation:lobster-comment
   - presentation:hn-user
   - sym:hn-fetch-user
   - protocol:hn-backend-protocol
@@ -30,7 +35,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-21 generix@9291381"
+verified: "2026-12-21 generix@5858e2e"
 ---
 
 # Find one story worth revisiting
@@ -47,7 +52,17 @@ Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fet
 4. In **Discussion**, replies fill the reader pane. On a wide screen, use **List** and **Sources** to hide either pane. Replies rewrap as you hide or restore each pane. Use `z` to fold a branch, `Z` to fold or expand all, and `n` and `p` to jump between top-level replies. **Profile** fetches the selected commenter's details. **Submitter** looks up the author of the story. Press Escape to close the profile.
 5. Press `h` for the list or `l` for the reader. On a narrow screen **Back** brings the list and its selection back into view. Press `r` to retry the focused pane after a failure.
 
-**Story** shows the submitted text when available. A link to a publisher can arrive without article text. Try `f` for numbered links here. The same key in the list toggles **Boosted**. **Source** separates the HN discussion address from the article address. Lowercase `o` requests the article in the default browser and uppercase `O` requests the discussion. For the browser bridges, choose **Firefox / Nyxt / copy**. If neither bridge is connected, Folio tries the clipboard.
+**Story** uses the matching feed text when available, then falls back to the submission. A link to a publisher can arrive without article text. Try `f` for numbered links here. The same key in the list toggles **Boosted**. **Source** separates the HN discussion address from the article address. Lowercase `o` requests the article in the default browser and uppercase `O` requests the discussion. For the browser bridges, choose **Firefox / Nyxt / copy**. If neither bridge is connected, Folio tries the clipboard.
+
+## Follow the same article on Lobsters {#matches}
+
+1. Choose **Sources → Lobsters**. Try **Hottest**, **Newest** or **Active**. Press `/`, type `lisp` and press Return to read that tag. **Next** and **Prev** keep the tag. If the service asks you to slow down, wait before retrying with `r`.
+2. Open a submission. Its tags appear above the title. Fold one branch with `z`. The **Feed**, **HN** and **Lobsters** buttons appear when Folio has seen the same article in more than one place. Each discussion button shows the reply count. If several submissions on one network match, choose one from the list.
+3. Choose **Feed** for the entry from your library. Reading a discussion leaves that entry's unread flag alone. Opening **Feed** marks it read. The **Story** tab also lets you read the matching text while keeping the submission selected.
+4. Choose **HN**, then **Lobsters**. Each discussion remembers its selection, folds and scroll position. The first time you open a discussion, Folio requests replies only from the network you chose.
+5. To check a surprising match, choose **Source** and compare the two addresses. **Separate this submission** removes it from the group. Return to the same submission and choose **Source → Restore article matches** to undo that choice.
+
+Matching happens in this window using public article links from lists you have browsed and entries in your local library. A matching title alone means nothing. Different paths, query order or fragments keep articles apart. Folio never asks another network to search for a match.
 
 ## Decide what to keep {#save}
 
@@ -56,6 +71,8 @@ Press `b` to save a submission. Choose **Save reply** on one comment, then click
 Choose **Unsave reply** to remove that reply. Pressing `b` again on the saved story removes its snapshot and leaves your reading history intact. Click **Offline** to go online again.
 
 Try `i` in the list to inspect a {presentation:hn-story}. In the discussion, select a reply and try `i` again for a {presentation:hn-comment}. Pressing `a` offers the selected object to [[agents-at-your-desk|Agent Desk]]. Use `c` to preview a Markdown clipping. Check the author, story and reply permalink. Escape cancels. **Write to Notes** creates a new file in `Clippings/HN/`. Notes can sync to another machine. Unsaving in Folio leaves the clipping intact.
+
+In **Saved**, each network has its own **Stories** and **Replies**. Lobsters keeps its snapshots and read flags in `generix/smallweb/lobsters.json` under your data directory. Your choices about separating submissions live in `separate.json` alongside it. A saved reply can include a placeholder for a missing parent.
 
 ### Recover older saves {#migration}
 
@@ -108,6 +125,12 @@ Imagine clicking story 5, then story 8, then story 5 again before the first requ
 3. A saved reply starts at the selection. The store walks the parent IDs to the root and validates the chain before publishing the new file. In {file:generix/apps/smallweb/hn/store.lisp}, each stored ID carries its provider and instance. Folio's clip preview checks the selection against the submission and includes only the selected reply.
 
 Try the local fixture in {file:generix/tests/test-folio-hn.lisp}. Predict which comments survive if you save a nested reply and reopen it offline. The check compares both IDs and the number of provider calls.
+
+### Why a reply can have a missing parent
+
+The list in {file:generix/apps/smallweb/hn/lobsters.lisp} supplies a {presentation:lobster-story}. A discussion returns a flat array of replies. Folio follows parent IDs to place each {presentation:lobster-comment} under its parent. An unavailable parent gets a placeholder. A cycle fails the request. Folio displays up to 120 rows, with top-level replies at depth zero and the last visible level at eight.
+
+Try the fixture in {file:generix/tests/folio-lobsters.lisp}. Two submissions share a title, but only one has the feed entry's link. In {file:generix/apps/smallweb/hn/matches.lisp}, the match ignores scheme and hostname case and removes the default port. The network and native ID still identify each submission. Saving a reply on one network leaves the other untouched.
 
 ## See also
 

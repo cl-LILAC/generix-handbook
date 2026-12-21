@@ -144,6 +144,8 @@
     ("services" "ack"
      ("pending" "Before Mark Failed" "The simulated supervisor has one decision pending. Note the 1 FAIL in the top strip.")
      ("acknowledged" "After Mark Failed" "The pending list is empty. The top strip still says 1 FAIL."))
+    ("hacker-news" "matches"
+     ("matched-news" "One article, two discussions" "The feed and both submissions point to the same compiler article. Switch to HN to return to willow’s folded reply."))
     ("hacker-news" "identity"
      ("waiting" "Waiting for replies" "Folio has returned to the compiler story. Its earlier request cannot fill this discussion.")
      ("replies" "The current discussion" "The reply from maple is nested under willow’s question. The OP badge marks the submitter."))
