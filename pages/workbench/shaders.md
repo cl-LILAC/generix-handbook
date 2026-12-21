@@ -104,6 +104,8 @@ Generix builds the compiler in {file:generix/lisp/shader.lisp}. The standalone g
 
 Before extending the language, give both compilers the same two-pixel input. Compare the channels from the CPU path with a real GLES draw. Then try a missing symbol and check that the old program still evaluates. That experiment distinguishes a change in the language from a changed colour conversion or a broken fallback. It also gives you a test to keep if the compilers eventually share one implementation.
 
+When reading back a standalone offscreen target, pass the exact width and height used at creation to `egl-readback-target-octets`. In the updated wrapper a 16 by 16 target requested as 16 by 17 returns `NIL`. The Lisp caller owns the output vector, while the native renderer knows how many rows it will write. The wrapper checks both dimensions under the context lock before allocating the vector.
+
 ## See also
 
 [[editor]] · [[settings]] · [[ui-toolkit]] · [[architecture]]

@@ -15,6 +15,7 @@ covers:
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/c/side2_grid_cabi.cpp
   - file:cl-side2/src/mock-transport.lisp
+  - file:cl-side2/src/transport.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
@@ -66,6 +67,8 @@ Read the lists in endpoint order. Use `endpoint-name` in place of `endpoint-coun
 4. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-handle-event` responds to welcome by projecting that model into Generix objects. It marks the endpoint connected and synced, starts follow-up reads and restores subscriptions. **CONNECTED** can therefore precede an agent list or terminal frame.
 
 The header's `rev` deserves a second look. `%cl-ensure-daemon` assigns version 8 for v2. The workspace revision comes separately from `fleet-workspace-rev`. If the header stays at 8 while you add tabs, the display is behaving as implemented.
+
+What if the socket accepts only the first byte of a message? In {file:cl-side2/src/transport.lisp}, `%tr-flush-tx` advances the offset in the first queued buffer. A later message joins at the tail, so it cannot overtake that suffix. The updated queue keeps a pointer to its last entry to avoid walking the backlog on each send. Draining the queue or resetting the connection drops that pointer. Neither event proves that the program handled your keystroke.
 
 ### From a tab to a grid {#grid}
 

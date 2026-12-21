@@ -89,6 +89,8 @@ The [[lilac-ctl#offline|offline script]] passes both invented catalogs to `valid
 
 Which end would you look at first? {cli:herbariumd serve} starts the registry. {cli:herbariumd mcp} starts a separate tool interface, with a choice of server configuration or URL. Find both in {file:herbarium/lisp/cli.lisp} by following `parse-cli-args`. A desktop publishing a generation uses a different program, {cli:lilac-ctl world publish}. Follow the archive from there to find out what the registry actually signs.
 
+If a second registry tries to listen on the same address and port, binding fails. The updated `start-herbarium-server` releases the new socket immediately and leaves the original listener running. In a disposable test process, repeated failed starts should leave the number of open descriptors unchanged.
+
 On the server, uploading an archive and naming it in a channel are separate operations. In {file:herbarium/lisp/http.lisp} and {file:herbarium/lisp/auth.lisp}, a server can permit public reads. Publishing needs publishing authority for the target channel. Promoting an entry to another channel checks promotion authority on the destination. Neither operation changes a user's login.
 
 In {file:herbarium/lisp/store.lisp}, the filesystem store checks the uploaded digest and stores the bytes under `blobs/<sha256>.tar.zst`. Publishing requires the blob to exist. It supplies the size, updates the channel and, when configured with a signing key, signs the rendered `index.sexp`. The detached signature lives in `index.sexp.sig`. The signed index binds the name to the digest. It's the index that gets signed.
