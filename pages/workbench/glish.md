@@ -22,7 +22,7 @@ covers:
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/builtins.lisp
   - cmd:open-workbench-terminal
-verified: "2026-12-18 generix@83b63cc glish@0997500"
+verified: "2026-12-21 generix@8c628f2 glish@29dd568"
 ---
 
 # What crossed the pipe?
@@ -35,7 +35,7 @@ Open Workbench with {key:open-workbench} and press `Ctrl+5`. Choose **+ GLISH** 
 
 The command {cmd:open-workbench-terminal} is an alias for the glish workspace. A client selecting `terminal` through [[workbench#mode|the mode tool]] gets `lisp-shell` back. Selecting `shell` there goes to the [[repl|REPL]]. Check the actual prompt before sending a line, especially on a restored tab.
 
-Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. {file:generix/lisp/terminal.lisp} checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. The practice launcher clears the inherited environment, including `GENERIX_GLISH_BIN`. In Workbench press `Ctrl+,`, choose **glish & Logs** and put the absolute executable path in **glish Executable**. Click **APPLY**. Open a fresh **+ GLISH** tab after fixing discovery.
+Check the top of the new terminal. If you see **glish not found** or **sh (no glish)**, you're in the system shell. Stop here until glish is available. On LILAC OS, signed `:format 2` [[packages#build|host releases]] install `/usr/local/bin/glish` and `/usr/local/lib/libglish_spawn.so` together as a matched pair. {file:generix/lisp/terminal.lisp} checks the configured executable, `GENERIX_GLISH_BIN`, the search path, local builds and installation directories. The practice launcher clears the inherited environment, including `GENERIX_GLISH_BIN`. In Workbench press `Ctrl+,`, choose **glish & Logs** and put the absolute executable path in **glish Executable**. Click **APPLY**. Open a fresh **+ GLISH** tab after fixing discovery.
 
 At the normal glish prompt, try `type pwd` and `which pwd`. {glish:type} can report a builtin while {glish:which} finds a file. The first looks inside the shell as well. Try [[command-lines#shell|giving a function the same name as a builtin]] to see a case where the answer is misleading.
 
