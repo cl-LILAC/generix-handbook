@@ -20,10 +20,15 @@ covers:
   - sym:check-selection
   - sym:poll-epoch
   - sym:report-trial-ready
+  - sym:generix.epoch:epoch-package-version
+  - sym:generix.epoch:epoch-package-self-check
   - file:generix/apps/epoch/epoch.lisp
   - file:generix/apps/epoch/views.lisp
+  - file:generix/apps/epoch/widgets.lisp
+  - file:generix/apps/epoch/graphics.lisp
   - file:generix/apps/epoch/model.lisp
   - file:generix/apps/epoch/operations.lisp
+  - file:generix/apps/epoch/generix-pkg-epoch.asd
   - file:generix/lisp/world-session.lisp
   - file:lilac-os/lisp/hostd-session.lisp
 requires: []
@@ -38,14 +43,14 @@ You have two installed desktops. The newer one has your fixes, the older one is 
 
 Press {key:open-meta-run}, type `>open-epoch` and choose {cmd:open-epoch}. Wait for **Reading** to finish in {app:epoch}. On the **Epoch map**, read the four tiles across the top before looking at the arrows. Try this example on paper.
 
-- **Running desktop** says `gen-007`. That's the installed build this session started from. Live edits can already have changed its behavior.
-- **Next login** says `local-008`. This account has selected a different desktop.
-- **Running OS** says `os-001`. That's the system root underneath this session.
-- **Next boot** says `os-002`. That choice affects the machine at reboot.
+- **Running desktop** (`PER-USER`) says `gen-007`. That's the installed build this session started from. Live edits or active Tier 2 package overlays can already have changed its behavior (flagged with an overlay or taint pill on the tile).
+- **Next login** (`RE-LOGIN` or `TRIAL`) says `local-008`. This account has selected a different desktop.
+- **Running OS** (`SYSTEM`) says `os-001`. That's the system root underneath this session.
+- **Next boot** (`REBOOT` or `TRIAL`) says `os-002`. That choice affects the machine at reboot.
 
-Expect `local-008` on `os-001` after a successful fresh login without a reboot. You can check both halves on the map. Clicking either desktop tile brings that build into view. Clicking either OS tile opens **OS & Btrfs**. Looking at a different build changes the Inspector while the four answers stay put.
+Expect `local-008` on `os-001` after a successful fresh login without a reboot. You can check both halves on the map: lane **01 Desktop lineage** (`Per-user · switches at next login`, with a `+N live pkg` shortcut whenever Tier 2 live packages are active) and lane **02 Operating system** (`Machine-wide · switches on reboot`), joined by the clickable OS link bridge between them. Clicking either desktop tile brings that build into view. Clicking either OS tile opens **OS & Btrfs**. Looking at a different build changes the Inspector while the four answers stay put.
 
-Press **2** for **Local**. Select a row under **Installed desktops** and choose **View on map**. Press **?** for help and **Escape** to close it. Use **1** for the map and **R** there for a fresh local inventory. Text fields take typing first. If there's no personal desktop provider, follow the paper example. A checkout can have working development tools and no managed login choice.
+Press **2** for **Local**, **4** for **Packages**, or **5** for **OS & Btrfs**. Select a row under **Installed desktops** and choose **View on map**. Press **?** for help and **Escape** to close it. Use **1** for the map and **R** there for a fresh local inventory. Text fields take typing first. If there's no personal desktop provider, follow the paper example. A checkout can have working development tools and no managed login choice.
 
 ## Draw the change before making it {#fork}
 
@@ -96,6 +101,8 @@ Epoch knows which object you're inspecting. Its {sym:status-row} shows the runni
 
 Which desktop can you confirm? The host supplies one readiness flag for the login in its report. {sym:confirmable-trial-p} checks that the reported desktop matches the trial before trusting that flag. The review checks again before sending the command. [[next-login#button|The two-login case]] shows how one clean status report can still describe the wrong working copy for a save.
 
-Press **6** for **Activity**. Each of the last 100 events has a time, title and outcome. **Latest update** shows the window's current message even when an older event is selected. Copy useful error detail while it's visible. The history lives in this Lisp session. The installed desktop list and login selection live on the host.
+Press **7** for **Activity**. Each of the last 100 events has a time, title and outcome. **Latest update** shows the window's current message even when an older event is selected. Copy useful error detail while it's visible. The history lives in this Lisp session. The installed desktop list and login selection live on the host.
+
+Epoch's icons and badges are rendered directly at native physical pixel resolution in {file:generix/apps/epoch/graphics.lisp|graphics.lisp} (using analytic anti-aliasing over a 48×48 vector artboard with a bounded off-heap sprite cache so steady-state frames allocate 0 bytes across HiDPI scales and all bundled themes). Epoch itself ships as a Tier 2 live-updatable package via {file:generix/apps/epoch/generix-pkg-epoch.asd|generix-pkg-epoch.asd}; {sym:generix.epoch:epoch-package-self-check} runs inside an isolated worker before hot-load, and reloading refreshes open Epoch windows in place.
 
 After a trial’s first committed standalone frame, {sym:report-trial-ready} sends the trial ID and session ID directly from the compositor. In {file:lilac-os/lisp/hostd-session.lisp|hostd-session.lisp}, the host checks the user, process, live session, deadline and trial token before starting the grace interval. Opening Epoch plays no part in starting that timer.
