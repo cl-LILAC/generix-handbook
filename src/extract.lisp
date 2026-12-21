@@ -39,7 +39,7 @@
           ((and tool (eq kind :literal) (> (- end start) 2)
                 (char= (char text start) #\") (char= (char text (1- end)) #\")
                 (loop for i from (1+ start) below (1- end)
-                      always (find (char text i) "abcdefghijklmnopqrstuvwxyz_0123456789-")))
+                      always (find (char text i) "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789-")))
            (values (string-upcase (subseq text (1+ start) (1- end))) end))
           ((eq kind :symbol)
            (let ((colon (position #\: text :start start :end end :from-end t)))
