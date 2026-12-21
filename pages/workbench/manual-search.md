@@ -31,6 +31,12 @@ bin/lilac-handbook search 'lilac-ctl pkg pull'
 bin/lilac-handbook show lilac-logd --reader designer
 ```
 
+### Update the readers {#packages}
+
+In Epoch, open **Packages** and refresh the list. The `handbook` package supplies the reader shared by the Handbook window and the Workbench panel. The `workbench` package adds exact names to the `wb_handbook` tool. Install both at version 0.1.0 or later to use the same lookup in all three places. See [[packages]] for activation and rollback.
+
+The book is a separate file. If a search still finds only passing mentions of `lilac-logd`, check which edition the reader opened. Older editions lack the manual names. Open an edition with aliases and use **Reload**. Search again, then try `wb_handbook` with `action` set to `read` and `chapter_id` set to `lilac-logd`. Both should open the logs chapter.
+
 ## Under the hood
 
 Try a command name in place of a daemon. Predict whether the exact name or an incidental mention comes first. The source reader consults page aliases and the checked command index. Refresh the snapshot with `make snapshot` to include uncited stock commands and protocols. Compare `lookup` for mentions with `which` for direct references. Use `show` with an ID and `--reader user`, `hacker` or `designer` to choose the depth.
