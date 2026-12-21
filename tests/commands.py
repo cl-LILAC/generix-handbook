@@ -22,4 +22,18 @@ for source, addition, expected in [
             assert expected in str(err), str(err)
         else:
             raise AssertionError('Undetected change to ' + source)
-print('PASS new install and control, world and package dispatch drift')
+def changed_swap(repo, path):
+    lines = read(repo, path)
+    if repo == 'lilac-os' and path == 'lisp/ctl.lisp':
+        return [line.replace(':disable :activate)', ':disable :activate :extra)') for line in lines]
+    return lines
+
+
+with patch.object(commands, 'blob', changed_swap):
+    try:
+        list(commands.host_commands())
+    except ValueError as err:
+        assert 'Swap dispatch' in str(err), str(err)
+    else:
+        raise AssertionError('Undetected swap command')
+print('PASS new install and control, swap, world and package dispatch drift')

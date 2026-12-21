@@ -36,7 +36,12 @@
                 (assert (generix.handbook::catalog-lookup book \"cli:side2d ctl fleet\"))
                 (assert (generix.handbook::catalog-lookup book \"glish:type\"))
                 (assert (= 7 (length (generix.handbook::edition-volumes book))))
-                (assert (= 9 (length (generix.handbook::edition-routes book))))
+                ;; The published edition and the next preview can have different guides.
+                ;; Compare every route with the byte-verified packaged JSON.
+                (let* ((data (generix.json:parse-json (uiop:read-file-string path :external-format :utf-8)))
+                       (routes (generix.handbook::edition-routes book)))
+                  (assert (plusp (length routes)))
+                  (assert (equalp routes (generix.json:json-field data \"routes\"))))
                 (assert (loop for page across pages always
                         (loop for group across (generix.json:json-field page \"figures\") always
                            (loop for fig across (generix.json:json-field group \"images\") always

@@ -57,6 +57,7 @@ A missing service can be harder to diagnose than a failed one. Imagine that a re
 - **Desktop.** `world save --base BASE --id ID --description TEXT` names two generations. Only the base identifies the starting point. For publication, `world publish ID --channel CH` accepts `--registry NAME`, `--registries-config FILE` and `--signing-key FILE`. `--no-latest` leaves the channel default alone. It still publishes.
 - **System slots.** In the older `gen` interface compare `remote-list` with `pull SLOT --plan` for the selected slot, registry, architecture and channel. `--allow-abi-mismatch` and `--unsigned` can hide reasons to refuse an install. Prefer compatible signed inputs. Activation options include `--grace` and `--max-failures`. `--no-trial` skips probation. For registry `gc`, review `--keep` and `--grace` in the dry run before considering `--apply`.
 - **OS.** `os create ID` accepts `--source`, `--description` and `--pinned`. `os activate ID` changes the next boot. Check `--max-boots` and avoid `--no-trial` while investigating. Check the running system before `confirm`. Inspect the fallback before `rollback`, `delete` or `prune --keep N`.
+- **Local swap.** [[install-hooks#swap|Compare live swap with the next boot]] using `swap status`. This family runs locally with administrator access. It rejects `--user` and socket overrides. The one-shot boot service uses `swap activate` to honor an earlier opt-in.
 
 ## Find the right supervisor {#scope}
 

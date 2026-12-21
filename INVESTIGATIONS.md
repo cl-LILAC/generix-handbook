@@ -8,6 +8,10 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
+## How can a swap file survive a host update while swap goes offline?
+
+An OS clone captures local service definitions when the update is staged. A later edit can enable swap on the outgoing root while the new root still lacks the service. The [boot chapter](pages/system/install-hooks.md#swap) follows the shared choice on the generation volume. The disposable host test enables a small swap area after staging, checks activation on the trial and checks that disabling future activation leaves the live area available. A separate branch of the test boots the fallback with the file still present.
+
 ## Why could the shell run but the ARM build still fail?
 
 The [ARM64 recovery chapter](pages/system/arm64-recovery.md) follows a development build of Generix `b631772` with lilac-os `b229eb9`. A capped container could fail before starting its shell because the session had no delegated cgroup. Running a single program through QEMU also left a separate question open. Could that program launch the next one? The [nested command probe](examples/arm64-probe.sh) exercises a private [binfmt_misc](https://docs.kernel.org/admin-guide/binfmt-misc.html) registration. It cannot grant [cgroup delegation](https://docs.kernel.org/admin-guide/cgroup-v2.html#delegation).

@@ -179,6 +179,7 @@ CTL = {
     'pkg': ('packages', 'Manage application packages independently of the base desktop.'),
     'gen': ('generations', 'Legacy slot administration. Prefer world for desktops.'),
     'os': ('install-hooks', 'list|create|activate|confirm|rollback|delete|prune'),
+    'swap': ('install-hooks', 'Manage one pre-provisioned swap file across OS roots.'),
     'mounts': ('host-tools', 'List mounts.'),
     'net': ('host-tools', 'status|links|routes|dns|up|down|dhcp|set-dns'),
     'providers': ('host-tools', 'List available host providers.'),
@@ -265,6 +266,19 @@ def host_commands():
         guide, detail = CTL[family]
         yield ('cli', f'lilac-ctl {family} {verb}', path, n, detail,
                'Put global flags before the command. Check the manual before changing state.', guide)
+    swap = {
+        'status': 'Compare active swap with the shared boot choice.',
+        'enable': 'Activate existing swap and remember that choice for future boots.',
+        'disable': 'Disable future activation. Leave live swap alone.',
+        'activate': 'Activate only if the administrator enabled this swap area.',
+    }
+    start = lines.index('(defun %ctl-parse-swap (rest base argv)')
+    stop = lines.index('(defun parse-ctl-args (argv)')
+    n, = [i for i in range(start, stop) if '(find (first args)' in lines[i]]
+    verbs = re.findall(r':([a-z-]+)', lines[n].split(':test')[0])
+    require(verbs, swap, 'Swap dispatch')
+    for verb in verbs:
+        yield 'cli', 'lilac-ctl swap ' + verb, path, n+1, swap[verb], 'Local administrator only.', 'install-hooks'
     n, = [i for i, line in enumerate(lines, 1) if '(equal "replica" (first effective-args))' in line]
     yield 'cli', 'lilac-ctl replica', path, n, 'Administer private replicas.', 'init|trust|exchange|list', 'transfer'
 
@@ -355,16 +369,23 @@ def world():
     publish, desktop = '\n'.join(lines).split('(defun parse-build-cli-args')
     pkg, rest = publish.split('(defun %build-parse-release-args')
     release, publish = rest.split('(defun %build-parse-publish-args')
+    publish, host = publish.split('(defun %build-parse-host-args')
+    host, baseline = host.split('(defun %build-parse-host-baseline-args')
+    for source, flags, verb in [
+            (host, '--glish-bin --glish-shim --cl-init-bin --lilac-spawn-bin --adopt', 'host'),
+            (baseline, '', 'host-baseline')]:
+        require(re.findall(r'\(string= tok "([^"]+)"', source),
+                ('-h --help --format ' + flags).split(), 'Builder options for ' + verb)
     require(re.findall(r'\(string= tok "([^"]+)"', pkg),
             ('-h --help --sexp --allow-untagged --allow-dirty --no-latest --source --id --version '
              '--arch --entry-asd --system --systems --reload-mode --check-fn --shim --description '
              '--generix-api --tag --repo-name -o --output --push --registry --channel --signing-key '
-             '--registries-config').split(), 'Builder package options')
+             '--lease-id --registries-config').split(), 'Builder package options')
     require(re.findall(r'\(string= tok "([^"]+)"', release),
-            '-h --help --spec --registry --registries-config --proof-dir --signing-key --sexp'.split(),
+            '-h --help --spec --registry --registries-config --proof-dir --signing-key --desktop-lease-id --host-lease-id --sexp'.split(),
             'Builder release options')
     common = ('-h --help --sexp --no-latest --no-abi-requires --push --id --channel '
-              '--signing-key --registries-config --description --abi-glibc --abi-wlroots')
+              '--signing-key --lease-id --registries-config --description --abi-glibc --abi-wlroots')
     for source, extra, verb in [
             (publish, '--registry --slot --arch --desktop-id --desktop-sha256', 'publish'),
             (desktop, '--plan --install --activate --trial --no-trial --set-known-good --rebuild-shims '
@@ -374,8 +395,9 @@ def world():
                 'Builder options for ' + verb)
     for n, verb in verbs:
         extra = {
-            'host': ('Pack built host userspace.', 'host-ID OUTPUT.tar.zst'),
-            'host-baseline': ('Record stock files in a staging root.', 'ROOT'),
+            'host': ('Pack built host userspace.', 'host-ID OUTPUT.tar.zst [--format 1|2] [--glish-bin FILE --glish-shim FILE] '
+                     '[--cl-init-bin FILE --lilac-spawn-bin FILE] [--adopt RELPATH=SHA256 ...]'),
+            'host-baseline': ('Record stock files in a staging root.', 'ROOT [--format 1|2]'),
             'pkg': ('Build a live application package.', '--source DIR --id ID --version VER [--output PATH]'),
             'release': ('Coordinate releases across architectures.', 'fixture|preflight|publish|verify --spec FILE'),
         }

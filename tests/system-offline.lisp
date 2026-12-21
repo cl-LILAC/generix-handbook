@@ -27,6 +27,18 @@
                             :command))))
 (format t "~&[PASS] Lid policy and undo parsed without sending a power event.~%")
 
+;; Inspect both shipped service commands without activating any swap.
+(dolist (profile '(("hardware/mkosi.extra" nil) ("reform" (:mount-local))))
+  (let* ((path (format nil "image/~A/etc/lilac/services.lisp" (first profile)))
+         (services (cl-init::%parse-manifest-file (merge-pathnames path cl-user::*system-book-os*)))
+         (swap (find :lilac-local-swap services :key (lambda (row) (getf row :name)))))
+    (assert (and (getf swap :autostart) (eq (getf swap :restart-policy) :never)))
+    (assert (equal (getf swap :dependencies) (second profile)))
+    (assert (equal (getf swap :command) '("/usr/local/bin/lilac-ctl" "swap" "activate")))
+    (assert (eq :activate (getf (parse-ctl-args (rest (getf swap :command))) :subcommand)))))
+(assert (eq :error (getf (parse-ctl-args '("--user" "swap" "enable")) :command)))
+(format t "~&[PASS] Both hardware manifests apply the existing swap choice once.~%")
+
 ;; The two names in a save request need not name the same generation.
 (let* ((options (parse-ctl-args '("world" "save" "--base" "gen-010" "--id" "gen-011")))
        (status '(:running "gen-009")))
