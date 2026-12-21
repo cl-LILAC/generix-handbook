@@ -72,18 +72,23 @@
                                  ;; Some optional commands are installed by
                                  ;; EVAL from a template when their app loads.
                                  (and (plusp depth) (equal op "DEFINE-COMMAND"))
-                                 (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL") :test #'equal)
+                                 (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL" "REGISTER-WORKBENCH-MCP-TOOL") :test #'equal)
                                  ;; Modes and tour lessons are registered by calls
                                  ;; inside an installer, sometimes in another app.
                                  (equal op "DEFINE-WORKBENCH-MODE")
                                  (equal op "CARD")))
                  (setf protocol (or protocol (equal op "DEFINE-PROTOCOL")))
-                 (let ((name (declaration-word text after :wrapped (equal op "DEFSTRUCT")
-                                              :tool (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL")
-                                                            :test #'equal))))
+                 (multiple-value-bind (name name-end)
+                     (declaration-word text after :wrapped (equal op "DEFSTRUCT")
+                                      :tool (member op '("REGISTER-BUS-TOOL" "MERGE-TOOL"
+                                                         "REGISTER-WORKBENCH-MCP-TOOL")
+                                                    :test #'equal))
                    (when name
-                     (incf line (count #\Newline text :start counted :end start))
-                     (setf counted start)
+                     ;; A Sheet extension places the quoted public name on
+                     ;; the line following the registration call.
+                     (let ((position (if (equal op "REGISTER-WORKBENCH-MCP-TOOL") name-end start)))
+                       (incf line (count #\Newline text :start counted :end position))
+                       (setf counted position))
                      (push (cons depth line) pending)
                      (when (equal op "DEFSTRUCT")
                        (push (list name pos start line) (gethash :structures names)))
@@ -137,8 +142,9 @@ reference in the file is insufficient. Leave custom prefixes unlocated."
                     (:variable '("DEFVAR" "DEFPARAMETER"))
                     (:constant '("DEFCONSTANT"))
                     (:command '("DEFINE-COMMAND" "DEFINE-ORDER-COMMAND"))
-                    (:tool '("REGISTER-BUS-TOOL" "MERGE-TOOL"))
-                    (:presentation '("DEFINE-PRESENTATION-TYPE" "DEFINE-BUS-RECORD"))
+                    (:tool '("REGISTER-BUS-TOOL" "MERGE-TOOL" "REGISTER-WORKBENCH-MCP-TOOL"))
+                    (:presentation '("DEFINE-PRESENTATION-TYPE" "DEFINE-BUS-RECORD"
+                                     "DEFINE-RESOURCE" "DEFINE-HANDLE"))
                     (:mode '("DEFINE-WORKBENCH-MODE"))
                     (:tour '("CARD"))
                     (:application '("DEFINE-APPLICATION"))
