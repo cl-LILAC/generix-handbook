@@ -93,6 +93,8 @@ SHELL = {
     'wait': 'Wait for jobs known to this shell.',
     'kill': 'Signal a process or job. The default signal is SIGTERM.',
     'history': 'Read the active history store. The default limit is 50.',
+    'generix-eval': 'Evaluate a Common Lisp form in the live Generix desktop or sandbox over generix-mcp.sock.',
+    'generix-repl': 'Start an interactive Lisp sub-REPL connected to Generix over generix-mcp.sock.',
 }
 REGISTRY = {
     'serve': 'Start a registry server.', 'init': 'Initialize a registry and its signing material.',
@@ -420,9 +422,14 @@ def shortcuts():
 def shell():
     path = 'lisp/builtins.lisp'
     rows = list(matches(blob('glish', path), r'^\(define-builtin "([^"]+)" '))
-    require([verb for _, verb in rows], SHELL, 'glish builtins')
+    generix_path = 'lisp/generix.lisp'
+    generix_rows = list(matches(blob('glish', generix_path),
+                                r'^\(glish\.builtins:define-builtin "([^"]+)"'))
+    require([verb for _, verb in rows] + [verb for _, verb in generix_rows], SHELL, 'glish builtins')
     for n, verb in rows:
         yield 'glish', verb, path, n, SHELL[verb], 'glish builtin', 'glish'
+    for n, verb in generix_rows:
+        yield 'glish', verb, generix_path, n, SHELL[verb], 'glish/generix builtin', 'glish'
     path = 'lisp/side2.lisp'
     lines = blob('glish', path)
     entries = list(matches(lines, r'^\(defcmd ([a-z0-9-]+) '))

@@ -21,11 +21,16 @@ covers:
   - file:generix/apps/side2/side2-workbench.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-dialogs.lisp
+  - file:generix/apps/side2/side2-cleanup.lisp
+  - file:generix/apps/side2/side2-detach.lisp
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-chat-ui.lisp
+  - file:generix/lisp/session.lisp
   - file:cl-side2/src/client.lisp
+  - file:cl-side2/src/model.lisp
+  - file:side2d/daemon/terminal_timestamps.hpp
   - presentation:side2-space
   - presentation:side2-tab
   - presentation:side2-pane
@@ -42,7 +47,14 @@ covers:
   - cmd:select-side2-tab
   - cmd:focus-side2-pane
   - cmd:rename-side2-space
-verified: "2026-12-18 generix@83b63cc cl-side2@227b01d"
+  - cmd:open-side2-cleanup
+  - cmd:detach-side2-host
+  - cmd:detach-side2-space
+  - cmd:detach-side2-tab
+  - cmd:detach-side2-agent
+  - cmd:side2-toggle-sidebar-only
+  - sym:side2-app-may-claim-terminal-p
+verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ef4f9ee"
 ---
 
 # Which machine owns this shell?
@@ -66,13 +78,43 @@ The **DETACH** button in the Workbench header opens or focuses the standalone Mi
 
 ## Preview a change without making one {#add}
 
-Click **+ NEW** on a connected host. Read the target above the fields. Switch between **SPACE**, **TAB** and **SHELL / AGENT**. Under the last choice compare **CURRENT TAB** with **NEW TAB**. Check the host, space and destination tab each time. Leave the starter at **shell**, then choose **CANCEL**. This is a useful rehearsal before a command might start on another machine.
+Click **MANAGE** (`Ctrl+Shift+M`) on a connected host to open the unified **Create / Rename / Delete** modal. **+ NEW** (`Ctrl+N`) opens the same modal directly on **CREATE**, and **DELETE** (`Ctrl+Shift+D`) opens it directly on **DELETE**.
 
-For the [[terminals#marker|process experiment]], use a disposable host where you can launch a shell. Choose **SPACE**, enter a distinctive name like `lamp-test`, check **shell**, give an existing absolute directory on that host or leave **CWD** empty and press **CREATE** once. Expect a new space with a starter tab. Wait for it to appear. If the space appears alone, select it and check for the tab before adding one there.
+Inside the modal, explicit **Host → Space → Tab → Shell** picker cyclers let you verify or change every level of the target without leaving the dialog. Switch between **SPACE**, **TAB**, and **SHELL / AGENT** (under **CREATE**, choose a starter template — `shell`, `claude`, `codex`, or `agy` — and compare **CURRENT TAB** with **NEW TAB**). Watch the **live ASCII tree preview** update before committing: additions appear as `[+ ...]`, renames as `[~ ...]`, and removals as `[- ...]`. Choose **CANCEL** or press `Escape` to back out cleanly. This is a safe rehearsal before a command starts on another machine.
+
+To rename the shell you are currently looking at without opening the full modal, press `F2` even while keyboard focus is inside the terminal grid. The inline quick-rename bar displays a `<host> / <space> / <tab>` breadcrumb above the input so you can verify which shell you are naming. `F2`, `Ctrl+N`, `Ctrl+Shift+M`, `Ctrl+Shift+D`, `Ctrl+Shift+T`, and `Ctrl+Shift+[` / `]` are intercepted by `ui-side2-terminal` before PTY input forwarding so the running program never receives them as escape sequences.
+
+For the [[terminals#marker|process experiment]], use a disposable host where you can launch a shell. Open **CREATE** (`Ctrl+N`), choose **SPACE**, enter a distinctive name like `lamp-test`, keep **shell**, give an existing absolute directory on that host or leave **CWD** empty and press **CREATE** once. Expect a new space with a starter tab. Wait for it to appear. If the space appears alone, select it and check for the tab before adding one there.
 
 - **Workspace changed** means the dialog's saved target is stale. Close the dialog and choose the destination again.
 - **Saved. Refresh pending.** means the service acknowledged a change. Use **RESNAPSHOT** on the full toolbar to ask for current data. Check by host and object before doing anything twice.
 - With a lost connection, **RECONNECT ALL** (the circular arrow in compact mode) affects multiple endpoints. Start with [[fleet|the failing link]] when only one host is missing.
+
+## Sort, filter, and clean up stale threads {#cleanup}
+
+Above the navigation tree, two hierarchy-preserving controls keep busy fleets legible without flattening Hosts, Spaces, or Tabs:
+
+- **SORT:** cycles `Default`, `Active`, `Recent`, and `Stale>48h`, reordering siblings within each container while keeping every shell under its owning host, space, and tab.
+- **SHOW:** cycles `All`, `Active`, and `Stale>48h` to hide non-matching threads (containers stay visible only when they hold at least one matching descendant).
+
+Every terminal row carries a cached ASCII age badge (`now`, `4m`, `3h`, `3d`), dimmed once a thread reaches `>= 48h` without activity.
+
+Click **CLEANUP** (or run {cmd:open-side2-cleanup}) to open the **Safe Stale Thread Cleanup** modal:
+
+1. Adjust the editable hours threshold (default `24h`, with quick presets `12h`, `24h`, `48h`, and `7d`).
+2. Active work is skipped automatically: sessions that are `:working`, `:blocked`, `:done-unread`, or holding an open prompt stay excluded by default unless you explicitly enable including active threads.
+3. Click or press `Space` on any listed candidate to exclude or re-include individual threads. **CANCEL** receives initial focus so an accidental Enter never closes shells.
+4. Confirming executes sequentially: each checked thread receives `TerminalClose`, its pane is removed, and **only** tabs and spaces that become newly empty as a result of that cleanup are pruned.
+
+## Detach a host, space, tab, or agent {#detach}
+
+Besides the full **DETACH** Mission Control window, the Super-Workbench Side2 header and scoped detach picker let you open focused secondary windows tracked alongside the main view:
+
+- {cmd:detach-side2-host} (**DETACH HOST**) scopes a window strictly to one host. Its **SIDEBAR ONLY** / **FULL** button ({cmd:side2-toggle-sidebar-only}) collapses the window into a narrow host/agent rail whose clicks route the chosen shell back to Super-Workbench (or the primary standalone window).
+- {cmd:detach-side2-space} (**DETACH SPACE**) and {cmd:detach-side2-tab} (**DETACH TAB**) pin a window to one Space or one Tab.
+- {cmd:detach-side2-agent} (**DETACH AGENT**) opens a minimal pane-only window for a single terminal or agent, with **BACK TO WB** to jump back to Super-Workbench and **SHOW TREE** to reveal its scoped navigation tree on demand.
+
+Re-invoking detach for an already-detached scope focuses the existing window rather than duplicating it. If the scoped host disconnects or the space/tab/agent disappears, the window displays a status banner (with **RECONNECT** for a dropped host) instead of silently retargeting. When the same shell is visible in two Generix windows at once, only the focused window claims its PTY size.
 
 ## Who is asking? {#approvals}
 
@@ -96,11 +138,19 @@ Here's a trap when writing your own shortcut. Suppose the build is in the second
 
 ### Why Add can succeed halfway {#receipt}
 
-Follow `side2-commit-add-dialog` in {file:generix/apps/side2/side2-dialogs.lisp}. The panel captures the daemon, workspace revision and target objects. Submit checks them again. For **SPACE**, a successful create with a resolved space object leads to selection and a separate tab creation. For a fresh shell tab, `side2-create-tab` delegates to `create-shell-tab` in {file:cl-side2/src/client.lisp}. An existing terminal can instead be placed in a tab by ID.
+Follow `side2-open-tree-ops-dialog`, `side2-tree-ops-preview-lines`, and `side2-tree-ops-commit` (and the compatibility wrapper `side2-commit-add-dialog`) in {file:generix/apps/side2/side2-dialogs.lisp}. The unified modal captures the daemon, workspace revision and target objects across **Host → Space → Tab → Shell**, and re-validates them on submit. For **SPACE**, a successful create with a resolved space object leads to selection and a separate tab creation. For a fresh shell tab, `side2-create-tab` delegates to `create-shell-tab` in {file:cl-side2/src/client.lisp}. An existing terminal can instead be placed in a tab by ID.
+
+Inside {file:generix/apps/side2/side2-ui.lisp}, `ui-side2-terminal`'s `ui-handle-key` method calls `side2-handle-dialog-shortcut` in {file:generix/apps/side2/side2-dialogs.lisp} before forwarding bytes to the PTY. That is why `F2` quick-rename (targeting the viewed shell via `%viewed-terminal-context-for-app` in {file:generix/apps/side2/side2-ui-ext.lisp}, even when picked from Unread) and `Ctrl+N` / `Ctrl+Shift+M` / `Ctrl+Shift+D` work reliably without leaking control sequences into the remote shell.
 
 What if the Space already exists with the wrong spelling? {cmd:rename-side2-space} takes that Space and a name. Starting again with {cmd:create-side2-space} addresses an endpoint and requests a new object. Even a correctly named empty Space is a reason to stop and check the original tab request. {cmd:create-side2-tab} on that Space can start another shell.
 
 A workspace mutation and its readback have separate replies. `%workspace-edit` in {file:generix/apps/side2/side2-actions.lisp} follows a successful call with `workspace.get`. If that fails, a receipt remembers the daemon, returned identity where available and operation. A repeat of that operation with an outstanding receipt takes the readback route first. A missing reply to the **original** mutation is a different case. There may be no receipt. Inspect the workspace before retrying.
+
+### Activity timestamps, cached age badges, and multi-window focus {#activity-and-detach}
+
+Authoritative `created_at_ms` and `last_activity_ms` timestamps arrive from `side2d` ({file:side2d/daemon/terminal_timestamps.hpp}) through `cl-side2` (`cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` in {file:cl-side2/src/model.lisp}) and are projected by `%sync-session-activity-timestamps` in {file:generix/apps/side2/side2-client.lisp}. When connected to an older `side2d` peer that omits those fields, Generix tracks activity locally and persists a monotonic fallback table to `~/.local/share/generix/side2-activity.sexp` (`*side2-activity-path*`, flushed on a bounded interval). Container rollups (`side2-space-last-activity-ms`, `side2-tab-last-activity-ms`, `side2-daemon-last-activity-ms`) power `SORT:` and `SHOW:` in {file:generix/apps/side2/side2-cleanup.lisp}, while `side2-refresh-age-badge-cache` pre-formats ASCII badges once per minute or generation change so `ui-render` allocates 0 bytes on idle frames.
+
+Scoped detached windows live in {file:generix/apps/side2/side2-detach.lisp} and are registered on the active desktop session via `session-side2-detached-windows` in {file:generix/lisp/session.lisp}. `find-detached-side2-window` compares scopes (`:host`, `:space`, `:tab`, `:agent`) so repeat commands focus the live window. To prevent PTY resize thrashing when two windows view the same terminal, {sym:side2-app-may-claim-terminal-p} grants the resize claim only to the focused window (`%demote-other-terminal-claims` and `sync-detach-focus-claim` transfer ownership when focus moves, allocating 0 bytes when focus is unchanged).
 
 ## System design
 

@@ -13,16 +13,21 @@ covers:
   - mode:lisp-shell
   - cmd:open-workbench-lisp-shell
   - sym:send-to-lisp-shell
+  - mcp:wb_eval_lisp
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/lisp/terminal.lisp
+  - file:generix/c/term_emu.c
   - setting:terminal-typing-juice
   - file:glish/lisp/main.lisp
+  - file:glish/lisp/generix.lisp
+  - glish:generix-eval
+  - glish:generix-repl
   - file:glish/Makefile
   - file:glish/lisp/line-editor.lisp
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/builtins.lisp
   - cmd:open-workbench-terminal
-verified: "2026-12-21 generix@8c628f2 glish@29dd568"
+verified: "2026-12-21 generix@7455f14 glish@6dad837"
 ---
 
 # What crossed the pipe?
@@ -71,6 +76,21 @@ At a glish prompt, pressing `Tab` (or `Shift-Tab`) inspects commands, `defcmd` f
 
 Inside Workbench's native terminal view ({file:generix/lisp/terminal.lisp}), {setting:terminal-typing-juice} controls optional keypress particle sparks, Tab/lambda shimmers, and `OSC 133;D` command-exit edge pulses (`:off`, `:subtle` default, or `:arcade` with caret comet echo). Toggle it live from `Ctrl+,` → **glish & Logs** → **Typing Juice**; the fixed-size particle pool allocates 0 bytes when idle and decays cleanly back to zero background repaints once bursts finish.
 
+## Talk to the live desktop {#live-bridge}
+
+A comma form like `,(+ 20 22)` runs inside the child `glish` process (`GLISH-USER`). When you want to query or adjust the running Generix compositor without leaving your terminal, `glish` provides two built-in IPC commands in {file:glish/lisp/generix.lisp}:
+
+- {glish:generix-eval} sends one form to the compositor and prints the result (exit `0` on success, `1` on evaluation or socket error). Pass `--live` (default, package `GENERIX.SESSION`) or `--sandbox` (isolated worker, package `CL-USER`), `--pkg` / `-p PKG`, `--socket` / `-s PATH`, and `--timeout` / `-t MS`. Supply the form as arguments, pass `-` to read from standard input, or pipe text into it.
+- {glish:generix-repl} starts an interactive sub-REPL (`generix[GENERIX.SESSION]> `) with multi-line balanced Lisp forms (`... ` continuation prompt). Meta-commands switch context without restarting: `:pkg [PKG]`, `:live`, `:sandbox`, `:socket [PATH]`, `:help` (`:h`, `:?`), and `:quit` (`:q` or `Ctrl-D`) to return to `glish`. Unknown keywords such as `:foo` are evaluated as ordinary Lisp forms.
+
+```glish
+generix-eval "(package-name *package*)"
+generix-eval --sandbox --pkg CL-USER "(+ 20 22)"
+generix-repl --pkg GENERIX.SESSION
+```
+
+Both commands speak newline-delimited JSON-RPC 2.0 `tools/call` for {mcp:wb_eval_lisp} over the desktop's local Unix socket (`--socket`, `glish.generix:*generix-mcp-socket-path*`, `$GENERIX_MCP_SOCKET`, `$XDG_RUNTIME_DIR/generix/generix-mcp.sock`, then `/tmp/generix-mcp.sock`). On the [[inside-generix#practice|practice desktop]], point `--socket` or `GENERIX_MCP_SOCKET` at `P/run/generix/generix-mcp.sock` so you do not evaluate in your outer desktop by mistake. Because the client is pure SBCL with no sockets opened at load time, it stays image-dump safe.
+
 ## Under the hood
 
 ### Send numbers through a pipe {#numbers}
@@ -112,6 +132,10 @@ Leave a fresh glish prompt idle in normal shell mode. Return to [[editor#point|E
 Trace {sym:send-to-lisp-shell} in {file:generix/apps/workbench/workbench-terminal.lisp}. It takes your selection, a form at point or the current line, trims it, adds a comma to a leading opening parenthesis and writes text plus Return to a terminal. The command {cmd:open-workbench-lisp-shell} merely opens the workspace. The child in {file:glish/lisp/main.lisp} owns the language.
 
 The bridge checks that the active tab started the configured glish executable. A successful write means the pseudo-terminal accepted the bytes. A program running **inside** that shell can still be reading its input. Check the prompt yourself. If you need an execution result with an identity and a lifecycle, study [[cl-side2|the session protocol]] before building an integration around terminal output.
+
+### Sizing the viewport before the shell starts {#viewport}
+
+When Workbench opens a new glish tab in {file:generix/apps/workbench/workbench-terminal.lisp}, it attaches and lays out the terminal widget **before** spawning the child PTY so `glish` inherits the real column and row geometry instead of starting at a default 80×24 and immediately receiving a resize burst. Inside {file:generix/lisp/terminal.lisp}, `%term-interior-physical-bounds`, `%sync-term-metrics`, and `%resize-to-geometry` derive columns and rows from physical pixel cell sizes at the output's HiDPI scale factor so fractional scaling does not clip the right or bottom edge, while {file:generix/c/term_emu.c} preserves cursor visibility cleanly during vertical shrink.
 
 Each new shell starts its own Lisp process. The `build-image` target in {file:glish/Makefile} saves the core uncompressed. This takes more disk space, but a new shell can map the core directly and several shells can share clean pages. To compare their memory use on Linux, add up the `Pss` entries in each process's `/proc/PID/smaps_rollup`. Adding resident sizes counts shared pages more than once.
 

@@ -18,7 +18,7 @@ covers:
   - file:side2d/daemon/ws_v2.cpp
   - file:side2d/daemon/server.cpp
   - file:side2d/daemon/workspace_store.cpp
-verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ef4f9ee"
 ---
 
 # Why did the second title win?
@@ -27,7 +27,12 @@ Two people see a tab called **Index**. You start typing **Plate**. Before you pr
 
 ## Find out what you selected {#rename}
 
-In Mission Control, pick the tab row in the tree and open **RENAME**. Read the label before typing. **RENAME TAB** means the title in the workspace. **RENAME TERMINAL** names a terminal that could also appear in another tab. **RENAME SPACE** names the whole group. You can use **CANCEL** to leave the name alone. Picking a shell can itself change the active selection on the server.
+In Mission Control, you have two ways to rename an object without guessing what it points at:
+
+- Press `F2` for the inline quick-rename bar. It targets the **currently viewed shell** first (even when focus is inside the terminal grid or you jumped there from Unread), falling back to the selected tree row when no live terminal is displayed. Read both the label (**RENAME SHELL:**, **RENAME TAB:**, or **RENAME SPACE:**) and the `<host> / <space> / <tab>` breadcrumb before typing.
+- Open **MANAGE** (`Ctrl+Shift+M`) and choose **RENAME** to pick any **Host → Space → Tab → Shell** explicitly and verify the `[~ ...]` line in the live ASCII tree preview before committing.
+
+A **TAB** rename changes the title in the workspace; a **SHELL** rename names a terminal that could also appear in another tab; a **SPACE** rename names the whole group. You can use **CANCEL** or `Escape` to leave the name alone. Picking a shell can itself change the active selection on the server.
 
 If you see **Workspace changed. Reopen Rename to verify the target.**, your client has already learned of a change. Check the host, space, tab and current title before reopening the bar. A colleague could have rearranged the panes or renamed the space. If the title is already the one you wanted, you're done.
 
@@ -66,7 +71,7 @@ The wire methods are `tab.update` and `tab.rename`. Try finding which one the **
 
 ### The button takes the longer route {#button}
 
-`pick-tree-row` in {file:generix/apps/side2/side2-ui.lisp} records a layout target. **RENAME** and the dialog handler for `F2` in {file:generix/apps/side2/side2-dialogs.lisp} both reach `side2-begin-rename-target` in {file:generix/apps/side2/side2-ui-ext.lisp}. The bar remembers the object and the workspace revision. At Save, `current-rename-target` can refuse an object that disappeared or a revision that changed. That is the first place your draft can stop.
+`pick-tree-row` in {file:generix/apps/side2/side2-ui.lisp} records a layout target. `F2` (intercepted inside `ui-side2-terminal` before PTY forwarding via `side2-handle-dialog-shortcut` in {file:generix/apps/side2/side2-dialogs.lisp}) reaches `side2-begin-rename-target` in {file:generix/apps/side2/side2-ui-ext.lisp}, which resolves the currently viewed shell first (`%viewed-terminal-context-for-app`) and falls back to `layout-target` when no live terminal is viewed; the unified **MANAGE** modal (`Ctrl+Shift+M` → **RENAME**) lets you target any Space, Tab, or Shell explicitly. Both paths remember the object and workspace revision and stop before sending if the target disappeared or the revision changed (`current-rename-target`).
 
 Follow the `side2-tab` branch of `side2-rename-object`. It calls `side2-update-tab-layout` in {file:generix/apps/side2/side2-actions.lisp} with the existing layout and the proposed title. **It sends `tab.update`.** Even if A's change hasn't reached B's screen, the request carries a revision the server can reject. Calling the shorter Lisp function from a new client would change the behavior of this button.
 

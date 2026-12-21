@@ -6,9 +6,9 @@
   '(:lilac-os "b229eb9e7597a7d1c264e7a542158bfa1bffd6c2"
     :lilac-init "2ff15607e6647c217de87c0da21d171569d42032"
     :herbarium "6615f20dd5c6efcb443cac0abcdebd39b6d7efea"
-    :side2d "acfca567cb9d8e18bb1e99a5fcade082bcd827f6"
+    :side2d "ef4f9eebb841caff4d0eb551e9bbdcb753bed447"
     :cadrlet "22073fe50e9409014a29c7610d59c70df35d249e"
-    :glish "686102a245b134e879124b5b1f1dda03402d07c4"
+    :glish "6dad837cdf32c4cdf31387de5654387da28d6661"
     :glisp "7b5f93b457805b95ce3dbccdd3447648e8faca47"
     :generix-font "21017a38765e1bda5b551de32589a9eb17b606c6"))
 

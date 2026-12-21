@@ -17,6 +17,8 @@ covers:
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-dialogs.lisp
+  - file:generix/apps/side2/side2-cleanup.lisp
+  - file:generix/apps/side2/side2-detach.lisp
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
   - file:side2d/daemon/server.cpp
@@ -36,7 +38,9 @@ covers:
   - cmd:close-side2-pane
   - cmd:close-side2-tab
   - cmd:delete-side2-space
-verified: "2026-12-18 generix@83b63cc side2d@4ffd5c9"
+  - cmd:open-side2-cleanup
+  - sym:side2-app-may-claim-terminal-p
+verified: "2026-12-21 generix@7455f14 side2d@ef4f9ee"
 ---
 
 # Did the build survive?
@@ -65,7 +69,7 @@ If you have a second client, leave the first one alone and try the same read fro
 
 ## A screen shared by two keyboards {#size}
 
-Look above the terminal for the grid dimensions and **observer** or **claimed**. The Workbench view can claim automatically. A fresh standalone view normally starts with auto-claim off. **CLAIM SIZE** (**CLAIM** in compact mode) resizes the terminal to suit this view. Turning it off disables automatic claims here and tries to restore the old dimensions. It doesn't give another client exclusive control. An observer can still send input if authorised.
+Look above the terminal for the grid dimensions and **observer** or **claimed**. The Workbench view can claim automatically. A fresh standalone view normally starts with auto-claim off. When you open the same shell in two Generix windows (for instance the embedded Workbench view and a [[side2#detach|scoped detached window]]), focus wins: {sym:side2-app-may-claim-terminal-p} in {file:generix/apps/side2/side2-detach.lisp} lets only the focused window hold the PTY resize claim so the two windows never fight over dimensions. **CLAIM SIZE** (**CLAIM** in compact mode) resizes the terminal to suit this view. Turning it off disables automatic claims here and tries to restore the old dimensions. It doesn't give another client exclusive control. An observer can still send input if authorised.
 
 With this shell to yourself, run `stty size` before and after a claim with a differently shaped window. Compare **rows then columns** from the shell with **columns then rows** in the header. Release the claim when you're done. If the display shifted on a second client too, you've seen the difference between local zoom and changing the dimensions of the host's pseudoterminal (PTY).
 
@@ -80,7 +84,7 @@ To check the right edge in a claimed POSIX shell, run `printf '%*s\n' "$(tput co
 
 The **LAYOUT** action **CLOSE SHELL** removes a pane and closes its tab if it was the last pane. Removing the last reference can leave a living terminal with no place in the tree. Closing a tab or deleting a space can do the same. Avoid using layout changes to stop work.
 
-**DELETE** with **SHELL** selected is a different operation. Confirmation requests terminal closure, then attempts to remove the pane. A program may handle or ignore the signal and the second operation can fail separately. **Close acknowledged** tells you the daemon answered. Check the process on its owning host before concluding it stopped.
+**DELETE** (`Ctrl+Shift+D`, or the **DELETE** tab of the unified **MANAGE** modal) with **SHELL** selected is a different operation. Confirmation shows the `[- ...]` tree preview, requests terminal closure, then attempts to remove the pane. To retire many idle threads at once without touching `:working`, `:blocked`, `:done-unread`, or open-prompt sessions, use [[side2#cleanup|Safe Stale Thread Cleanup]] ({cmd:open-side2-cleanup}), which runs `TerminalClose` and pane removal sequentially and prunes only newly-emptied tabs and spaces. A program may handle or ignore the signal and the second operation can fail separately. **Close acknowledged** tells you the daemon answered. Check the process on its owning host before concluding it stopped.
 
 If you see **Pane removal unconfirmed** or **Close outcome unknown**, dismiss the dialog and use **RESNAPSHOT**. Check the original process and the tab independently. The first message means the close got through and the layout is uncertain. The second means the answer to the close request is missing. Repeating a signal can be harmful. Generix disables confirmation on that terminal object, but a fresh client has no such memory. If only the pane still needs removing, verify its tab and use the layout action deliberately.
 
