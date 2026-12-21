@@ -35,8 +35,11 @@
                      when (and (equal kind (getf row :kind))
                                (equal name (getf row :name)))
                        collect row))
-             (one (kind name)
-               (let ((rows (matches kind name)))
+             (one (kind name &optional owner)
+               (let* ((all (matches kind name))
+                      (rows (if owner
+                                (remove-if-not (lambda (row) (equal owner (getf row :owner))) all)
+                                all)))
                  (assert (= 1 (length rows)) () "Expected one ~A:~A, got ~D"
                          kind name (length rows))
                  (first rows)))
@@ -69,7 +72,7 @@
       (unless (equal volume "chroma")
         (check-line "sym" "page-id" "(defstruct page")
         (check-line "sym" "page-revision" "(defstruct page")
-        (let ((slot (one "sym" "page-id")) (structure (one "sym" "page")))
+        (let ((slot (one "sym" "page-id")) (structure (one "sym" "page" "generix.workbench")))
           (assert (= (getf slot :source-end) (getf structure :source-end)))
           (assert (< (getf slot :source-line) (getf slot :source-end))))
         (let* ((text "(defstruct page id)")
@@ -81,8 +84,13 @@
         (check-line "sym" "move-bar-widget" "(define-order-command move-bar-widget ")
         (check-line "sym" "plan-reload" "(defun plan-reload ")
         (check-line "cmd" "open-calendar" "(define-command open-calendar ")
-        (let ((global (one "sym" "*global-keymap*")))
-          (assert (< (getf global :source-line) (getf global :source-end))))
+        ;; The keymap initializer is a single form on one line. Exercise both
+        ;; kinds of spans with declarations whose source we actually check.
+        (check-line "sym" "*global-keymap*" "(defparameter *global-keymap* ")
+        (let ((global (one "sym" "*global-keymap*"))
+              (reload (one "sym" "plan-reload")))
+          (assert (= (getf global :source-line) (getf global :source-end)))
+          (assert (< (getf reload :source-line) (getf reload :source-end))))
         (assert (equal "open-meta-run \"!\"" (getf (one "key" "open-meta-run !") :call))))
       (when (or (not volume) (equal volume "chroma"))
         (assert (equal "CHROMA Studio" (getf (one "app" "gbc-studio") :label)))

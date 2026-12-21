@@ -62,6 +62,8 @@ For a binary frame, `handle-side2-binary-frame` calls the shared `client-handle-
 
 Log has a third path. Leaving Term requests a detach. For a fresh v2 transcript `send-transcript-find` subscribes to entries, while an older path-based transcript can use find and tail. Leaving Log releases the transcript. To debug a missing reply, first ask whether the data was a terminal frame, transcript entry or prompt.
 
+Try a three-line selection in a disposable notebook. Start on the last line, enter visual mode with `v`, move up twice and press `y`. The middle line appears in full between the two partial lines. In {file:cadrlet/lisp/ui.lisp}, `note-visual-bounds` puts the ends in document order. The updated editor advances through the intervening list once. The painter skips the rows above the viewport, then reads the visible lines in order.
+
 ## System design
 
 ### Reconnecting without typing into someone else's shell
