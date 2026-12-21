@@ -86,10 +86,10 @@ If you lost the compiler, image or guest, follow [[arm64-recovery|ARM64 recovery
 
 ### Inspect a release workspace {#workspace}
 
-- Pair `--generix-repo` with `--generix-rev`, `--lilac-os-repo` with `--lilac-os-rev`, `--cl-side2-repo` with `--cl-side2-rev` and `--handbook-repo` with `--handbook-rev`. Record `--description` and `--host-description` separately. Inspect an existing workspace before using `--force`.
+- Pair `--generix-repo` with `--generix-rev`, `--lilac-os-repo` with `--lilac-os-rev`, `--cl-side2-repo` with `--cl-side2-rev`, `--handbook-repo` with `--handbook-rev` and (with `--host-format 2`) `--glish-repo` with `--glish-rev`. Record `--description` and `--host-description` separately. Inspect an existing workspace before using `--force`.
 - Check the platform-specific inputs `--side2d-x86`, `--side2d-arm64`, `--sameboy-x86` and `--sameboy-arm64`. The ARM build also selects `--arm-sysroot`, `--arm-cc`, `--arm-cxx`, `--arm-builder-image`, `--arm-glibc` and `--arm-wlroots`.
 - For `build`, `audit` and `verify-workers` the singular `--arch` selects one target or `all`. A rehearsal needs `--base-img`, `--kernel` and `--initrd`. Compare `--guest-mem` and `--tb-size` with `--mem-max`. Keep the memory guard enabled. `--no-guard` removes that protection.
-- Check `--registry`, `--registries-config`, `--proof-dir` and `--lilac-build` before the registry phases. `--sexp` selects machine-readable output. `--dry-run` previews the operation. `verify` rechecks published entries and downloaded proofs.
+- Check `--registry`, `--registries-config`, `--proof-dir`, `--lilac-build` and (for fenced Herbarium release-train publishes) `--lease-file` or `--desktop-lease-id`/`--host-lease-id` before the registry phases. Single-slot `desktop`, `publish` and `pkg` pushes accept `--lease-id` (or `LILAC_REGISTRY_LEASE_ID`). `--sexp` selects machine-readable output. `--dry-run` previews the operation. `verify` rechecks published entries and downloaded proofs.
 
 Follow `build`, `audit`, `verify-workers` and `rehearse-arm64` in {file:lilac-os/scripts/lilac-release}. The lower-level `lilac-build release` consumes `--spec FILE` in {file:lilac-os/lisp/release.lisp}. A fixture uses a disposable registry. Preflight checks a real registry without publishing. Publication changes shared state and needs explicit approval. The orchestrator requires `--confirm-publish`. Verify the resulting index, defaults and downloads using the proof directory. Keep signing material outside the workspace.
 
