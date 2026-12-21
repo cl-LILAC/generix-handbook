@@ -26,6 +26,7 @@ covers:
   - file:generix/apps/workbench/workbench-ide.lisp
   - file:generix/apps/workbench/workbench-jump.lisp
   - file:generix/lisp/editor.lisp
+  - file:generix/lisp/lisp-structural.lisp
   - sym:buffer-form-at-point
   - sym:workbench-evaluate
   - cmd:toggle-semantic-marginalia
@@ -118,6 +119,8 @@ Font size follows a different rule. In {file:generix/apps/workbench/workbench-se
 Follow [[agent-tools#practice|the practice connection check]] first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing.
 
 To diagnose a size difference from an attached client, call {mcp:wb_ui} with `{}` and compare `fonts.code` and `fonts.notes`. With permission to change a practice profile, send only `{"fonts":{"notes":16}}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
+
+Try `(list ")")` in the standalone editor. Put point on the opening parenthesis, then on the closing one inside the string. Only the final parenthesis closes the list. When the editor redraws, `find-matching-paren` in {file:generix/lisp/lisp-structural.lisp} can skip parsing at an ordinary letter or the end of a line. At a parenthesis it needs the surrounding Lisp syntax to decide what counts.
 
 ### Read the margin without running the buffer {#margin}
 

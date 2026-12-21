@@ -24,6 +24,7 @@ covers:
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:generix/lisp/front-panel.lisp
   - file:cl-side2/src/client.lisp
   - file:side2d/tools/side2ctl.cpp
   - file:side2d/daemon/terminal.cpp
@@ -113,6 +114,8 @@ Follow {sym:side2-terminal-screen-text} in {file:generix/apps/side2/side2-ui.lis
 
 **CHAT** follows another path. Find `%sync-chat-watch-ext` in {file:generix/apps/side2/side2-ui-ext.lisp}. It can show cached entries before the subscription replies. {sym:side2-terminal-transcript-entries} in {file:generix/apps/side2/side2-cl-backend.lisp} reads the Lisp client's ordered conversation. In {file:cl-side2/src/client.lisp}, `%trim-transcript` limits that cache to 600 entries and also honors the lower bound supplied by the server. A revised tool result can replace an entry with the same UID. Counting conversation entries won't locate a row in scrollback.
 
+Why can a busy terminal leave the panel lights steady? A grid frame tells the terminal which rows to repaint. The agent bank in {file:generix/lisp/front-panel.lisp} follows the SIDE2 model generation. A change to agent counts, an open prompt or a link retry can refresh the bank even when the terminal text stays the same.
+
 ## System design
 
 ### What should an automation wait for? {#receipt}
@@ -120,6 +123,8 @@ Follow {sym:side2-terminal-screen-text} in {file:generix/apps/side2/side2-ui.lis
 The fixture uses {cli:side2d ctl term-new} to start a single program directly. As in [[two-writers#run|the tab experiment]], terminal sessions and workspace panes can exist independently. Here we have a process without adding a tab.
 
 The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/daemon/agent_status.cpp}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
+
+Screen evidence has its own path. For approval prompts, `observe_screen` checks up to 16 recent nonempty lines, newest first. It lowercases each line once to look for phrases such as `approve tool`. The detail keeps the original spelling, so you can compare it with the text on screen.
 
 Back in `side2ctl.cpp`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
 
