@@ -10,15 +10,17 @@
   lint [PATH ...]       Lint local pages or - for stdin, no desktop required
   snapshot              Refresh the registry from Generix and cl-side2
   check [VOLUME]        Check page references in a fresh Generix image
-  show ID [--reader user|hacker|designer]
-  which FILE[:LINE] | SYMBOL | KIND:NAME
+  show ID|UTILITY [--reader user|hacker|designer]
+  which UTILITY | FILE[:LINE] | SYMBOL | KIND:NAME
   drift [REV]           Compare the published edition to a Generix commit without loading it
   drift-os [REV]        Compare against a lilac-os commit
   drift-repo REPO [REV] Compare against a specific project, e.g. side2d
   drift-all             Compare all cited projects to local HEADs
   verify-roots [--published]
                         Check clean source trees for a new or published edition
+  search QUERY          Find a manual, then related passages (alias for lookup)
   lookup QUERY          Find text, page IDs and references
+  mcp [--edition PATH]  Serve offline manuals on stdio (make mcp)
   catalog [KIND [TEXT]] List chapter coverage or search a stock registry
                         app mode cmd setting tour mcp protocol presentation cli glish
   catalog sym TEXT      Search the local Lisp definition index
@@ -132,7 +134,7 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
                                   (assoc (first rest) *catalog-kinds* :test #'equal))
                              (and (= 2 (length rest)) (equal "sym" (first rest))
                                   (plusp (length (second rest))))))
-                    (and (member cmd '("lookup" "which") :test #'equal) (= 1 (length rest)))
+                    (and (member cmd '("lookup" "search" "which") :test #'equal) (= 1 (length rest)))
                     (and (equal cmd "show") rest (parse-depth (cdr rest)))))
            (help) (return-from main 2))
           ((equal cmd "verify-roots")
@@ -159,7 +161,7 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
     (let* ((snapshot
              (handler-case
                  (cond (full (refresh-snapshot :test (equal cmd "integration") :volume (getf volume :id)))
-                       ((not (equal cmd "lookup")) (load-snapshot)))
+                       (t (load-snapshot)))
                (error (c)
                  (format *error-output* "Registry unavailable. ~a~%" c)
                  (return-from main 3))))
@@ -173,8 +175,9 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
              (index (if targets (targeted-lint-index pages snapshot) (make-index all snapshot))))
         (cond
           ((equal cmd "catalog") (catalog-report pages index snapshot rest))
-          ((member cmd '("lookup" "which") :test #'equal)
-           (let* ((query (first rest))
+          ((member cmd '("lookup" "search" "which") :test #'equal)
+           (let* ((query (page-trim (first rest)))
+                  (manual (source-manual pages query index snapshot))
                   (pinned (and (equal cmd "which") (source-query query)
                                (not snapshot) (probe-file (at-root "evidence.sexp"))
                                (getf (read-evidence) :pages)))
@@ -184,12 +187,13 @@ Keep duplicate IDs among the requested inputs visible to PAGE-ISSUES."
                                   (some (lambda (line) (search query line :test #'char-equal))
                                         (getf page :raw-lines)))
                                 pages))))
+             (when manual (setf matches (cons manual (remove manual matches))))
              (when pinned (format *error-output* "Using published source ranges from evidence.sexp.~%"))
              (dolist (page matches)
                (format t "~a  ~a  [~a]~%" (page-id page) (field page "title") (field page "status")))
              (if matches 0 1)))
           ((equal cmd "show")
-           (let ((page (first (gethash (first rest) (index-pages index)))))
+           (let ((page (source-manual pages (first rest) index snapshot)))
              (unless page (format *error-output* "Unknown page ~a~%" (first rest)) (return-from main 1))
              (unless snapshot
                (format *error-output* "No snapshot. Showing original references.~%"))
