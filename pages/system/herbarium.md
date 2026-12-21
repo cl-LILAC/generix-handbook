@@ -20,6 +20,8 @@ covers:
   - file:herbarium/lisp/http.lisp
   - file:herbarium/lisp/auth.lisp
   - file:herbarium/lisp/store.lisp
+  - file:herbarium/lisp/train.lisp
+  - file:herbarium/lisp/mcp.lisp
   - file:herbarium/lisp/sexp.lisp
   - file:lilac-os/image/hardware/mkosi.extra/etc/lilac/registries.sexp
   - file:lilac-os/lisp/registry.lisp
@@ -96,6 +98,15 @@ On the server, uploading an archive and naming it in a channel are separate oper
 In {file:herbarium/lisp/store.lisp}, the filesystem store checks the uploaded digest and stores the bytes under `blobs/<sha256>.tar.zst`. Publishing requires the blob to exist. It supplies the size, updates the channel and, when configured with a signing key, signs the rendered `index.sexp`. The detached signature lives in `index.sexp.sig`. The signed index binds the name to the digest. It's the index that gets signed.
 
 There's a narrower guarantee in `index-upsert-entry` in {file:herbarium/lisp/sexp.lisp}. If an existing or incoming entry has saved World ancestry, the server rejects reassigning that channel ID to different bytes or ancestry. Older entries can lack ancestry. Keep the digest when comparing reports.
+
+### Release coordination and publish leases {#coordination}
+
+Parallel builders can race on channel publishes or pick conflicting generation IDs. In {file:herbarium/lisp/train.lisp}, Herbarium stores coordination state atomically in `coordination.sexp` under the same store lock that serializes index commits.
+
+- **Channel publish leases.** Callers acquire a time-limited lease on a resource such as `pkg/epoch` through `/v1/leases/acquire` (or `herbarium_lease_acquire` in {file:herbarium/lisp/mcp.lisp}). Supplying `:claim-id` checks both `index.sexp` and `packages-index.sexp` up front and rejects already-published IDs with `409 Conflict`. While a lease is active, publishing to that channel requires the matching `:lease-id`; passing `:release-lease t` clears it after the index commits.
+- **Tier 1 release train accumulator.** Instead of each merged commit spawning a separate desktop build, callers stage merged commits into an open batch via `/v1/train/stage` (`herbarium_train_stage`). One release builder calls `/v1/train/claim` (`herbarium_train_claim`) to mint the next monotonic ID (`gen-NNN` or `host-NNN`), freeze the staged changes into a `:building` release with a fencing lease, and open a fresh batch for newer merges. If a `:building` lease expires without renewal, its changes roll back to the front of the open batch. Once marked ready via `/v1/train/ready`, the release moves to `:awaiting-approval` and its registered artifact blobs are protected from `/v1/gc` until `/v1/train/complete` or `/v1/train/cancel`.
+
+Legacy clients that publish without `:lease-id` keep working whenever no lease or active train release holds the target channel or slot.
 
 ### Whose key? {#trust}
 
