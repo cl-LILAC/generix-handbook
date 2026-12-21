@@ -135,6 +135,11 @@
 
 (defun run-network-apps-tests ()
   "Check the reader, browser, chat and image chapters using synthetic data."
+  (check-network-listing "irc"
+    "(let ((line (generix.irc:format-irc-line \"PRIVMSG\" :params '(\"#room\") :trailing \"café\"))) (list (length line) (length (sb-ext:string-to-octets line :external-format :utf-8))))")
+  (let ((line (generix.irc:format-irc-line "PRIVMSG" :params '("#room") :trailing "café")))
+    (assert (= 19 (length line)))
+    (assert (= 20 (length (sb-ext:string-to-octets line :external-format :utf-8)))))
   (check-network-stories)
   (check-network-browser)
   (check-network-conversation)
