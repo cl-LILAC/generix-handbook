@@ -145,12 +145,12 @@ make -C lilac-os -j1 build-bins build-splash
 lilac-os/build/lilac-build --help
 export CL_SIDE2_DIR="$PWD/cl-side2" GLISP_DIR="$PWD/glisp"
 make -C generix -j2 CC="$PWD/arm-cc" SAMEBOY_DIR="$SAMEBOY_DIR" SIDE2_REQUIRE_NATIVE=1 \
-    wlroots shader font pty term ts side2 gamepad gbc microbench
+    wlroots shader font pty term ts side2 gamepad gbc microbench relay
 readelf -h generix/build/*.so | grep Machine
 readelf -d generix/build/libgenerix_gbc.so | grep -F '$ORIGIN/../lib'
 ```
 
-Look for eight host executables and ten AArch64 libraries. The {file:generix/Makefile|Generix Makefile} can skip optional targets. Count the outputs even when Make succeeds.
+Look for eight host executables and eleven AArch64 libraries. The {file:generix/Makefile|Generix Makefile} can skip optional targets. Count the outputs even when Make succeeds.
 
 **Check against the target runtime.** A newer sysroot can hide a missing library or a newer symbol requirement. On the recovery bench Debian supplied glibc 2.44 while the Reform used 2.43. With a copy of the target loader and libraries in `runtime`, check each executable and shared object. Use an absolute path for `elf`. Resolve every missing library against the target before shipping.
 
