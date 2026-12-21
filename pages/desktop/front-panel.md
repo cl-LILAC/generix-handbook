@@ -27,6 +27,7 @@ covers:
   - sym:panel-reveal-height
   - file:generix/lisp/bar-widgets.lisp
   - file:generix/lisp/front-panel.lisp
+  - file:generix/lisp/temperature.lisp
   - file:generix/lisp/session-chrome.lisp
 requires: []
 verified: "2026-12-18 generix@83b63cc"
@@ -58,6 +59,10 @@ The panel changes as soon as you click a control in the Customizer. Interactive 
 
 Use **Show** to hide or restore an item. A restored Apps drawer goes at the end, so use **Left** to put it back where you want it. If the panel gets crowded, labels can be clipped even for rows marked **ON**. The **Top Strip** section arranges a separate bar. To display it, choose `FRONT-PANEL+TOP-STRIP` for {setting:chrome-mode} in Settings.
 
+## Read temperatures {#temperature}
+
+Look for `:temp-display` in the Top Strip. Use **Show** in the Customizer to put it on the Front Panel or hide it again. The readings are degrees Celsius. The display uses the warning color from 75°C and the hot color from 90°C. Those are display thresholds. A narrow bay can show only the first reading. A dash pair means no reading is available yet.
+
 ## Get the panel back {#reveal}
 
 Open {key:open-settings} and choose **Settings**. Find {setting:front-panel-auto-hide} and read the **Enabled** checkbox. When checked, tiles can use the space under the panel. Revealing the panel overlays them. Turn it off to reserve room at the bottom.
@@ -88,6 +93,10 @@ To predict an exact position, trace one **Right** click in {file:generix/lisp/ba
 
 There's a small trap for a Lisp extension here. A {presentation:bar-widget} is a live object. These commands expect a bar and a **widget ID**. Use the identifiers in the second result above when tracing the operation. The visible text can be a clock or the title of a song and change on the next frame.
 
+### Check a sensor
+
+Evaluate `(generix.front-panel:find-panel-instrument :temp-display)`. The same instrument can appear on both bars. Compare its CPU value with the package input in `/sys/class/hwmon` after a few seconds. The driver reports thousandths of a degree. A reading of 76000 displays as 76°C.
+
 ### Read a fault without resetting it {#fault}
 
 ```lisp
@@ -105,6 +114,8 @@ Look for `host-widget` in {file:generix/lisp/bar-widgets.lisp}. It keeps a snaps
 A right click flips the sort key and formats the same snapshot again. The new ranking can appear before the next sample. You might see the same names twice if the same processes lead both lists.
 
 Already have a meter written for {protocol:panel-instrument-protocol}? Its four operations cover name, width, drawing and clicks. Look for the `bar-widget-render` method specialized on `fp:bar-item`. In the Front Panel it uses `paint-instrument-bay`. In the top strip a plain instrument can end up at `instrument-render`. That bridge explains how an older instrument still paints inside the newer bar. Start at the item's class before replacing a paint method.
+
+The bridge also accepts a poll function on a panel instrument. In {file:generix/lisp/temperature.lisp}, discovery looks for Linux hardware monitors and thermal zones in a worker. A mounted meter samples cached inputs at most once every four seconds. Only a changed reading requests a repaint.
 
 For a new meter, follow {sym:bar-widget-protocol}. Collect expensive data away from the paint method. Keep the last useful result on the widget, report changes from the poll method and describe the buttons in the mouse hints. Then {sym:paint-items} can concentrate on fitting those results into the available width. That's where to look when a value exists in the Inspector but the panel has room for only half its label.
 

@@ -10,6 +10,12 @@ part: workbench
 order: 20
 covers:
   - mode:code
+  - cmd:switch-workbench-buffer
+  - key:switch-workbench-buffer
+  - cmd:find-workbench-file
+  - key:find-workbench-file
+  - file:generix/apps/workbench/workbench-meta-run.lisp
+  - file:generix/lisp/palette.lisp
   - mode:settings
   - app:lisp-editor
   - cmd:open-editor
@@ -27,7 +33,7 @@ covers:
   - key:toggle-inspection-mode
   - cmd:open-workbench-inspector
   - cmd:open-inspector
-  - mcp:wb_set_fonts
+  - mcp:wb_ui
   - file:generix/apps/workbench/workbench-marginalia.lisp
   - file:generix/lisp/session-input.lisp
 verified: "2026-12-18 generix@83b63cc"
@@ -71,6 +77,14 @@ Repeat the experiment from a file you opened in [[workbench-tools|Open File]]. C
 
 One more test on a disposable B. Change a word there in another program and try `Ctrl+S` in Workbench after making a different edit. Even a change the same length as the old word can trigger **File changed on disk**. Use `:w` with a third, unused absolute path to preserve your buffer before comparing. `Ctrl+Shift+S` deliberately replaces an externally changed local file. See [[notes#conflict|Notes]] for the different rule on remote data.
 
+## Switch buffers or open a workspace file {#pickers}
+
+Press {key:switch-workbench-buffer} or run {cmd:switch-workbench-buffer} in Meta-Run. Type part of the name or path. An asterisk marks unsaved changes. If two buffers have the same name, use a few letters of the directory to narrow the list. Press Tab or an arrow key to select a row and Enter to focus Editor. Escape cancels. This also works when Workbench is stowed.
+
+Press {key:find-workbench-file} or run {cmd:find-workbench-file} to search the current workspace. You can type while it scans. The list includes up to 1,500 regular files and skips links, version control directories, common build artifacts and simple directory or wildcard rules from local `.gitignore` files. Choose a UTF-8 text file up to 2 MiB. If it's already open, you return to the existing buffer with your edits intact.
+
+If the directory is wrong, open a file in the desired directory in Workbench and choose **Set Workspace Root** in its command menu. Repeat with a file from the old directory to switch back.
+
 ## Follow a call and come back {#jump}
 
 In a source checkout, revisit [[workbench#examiner|the Docs command]] and open its source. Click in the name `display-docs` in the command body. Press `Alt+.` and look for the function definition. `Alt+,` returns to the saved line and column of the caller. Try `Ctrl+Shift+O` in Editor for an outline of definitions in this file.
@@ -78,6 +92,10 @@ In a source checkout, revisit [[workbench#examiner|the Docs command]] and open i
 A name written into a buffer doesn't by itself make a definition available to the running image. If the jump misses, check the symbol, package and whether that version is loaded. For text you haven't loaded, try `Ctrl+P` and type `@` followed by part of the name to search the current buffer. Cancel with Escape.
 
 ## Under the hood
+
+### Try a lookup {#lookup}
+
+Make an unsaved edit and switch away. Predict whether searching for the same file by path will replace the buffer. In the Listener, evaluate `(generix.workbench:workbench-workspace-root)` to check the search scope. Reopen the path with {key:find-workbench-file} and look for your edit. In {file:generix/apps/workbench/workbench-meta-run.lisp}, follow the pathname check before and after the worker reads the file.
 
 ### What the evaluator receives {#submission}
 
@@ -99,7 +117,7 @@ Font size follows a different rule. In {file:generix/apps/workbench/workbench-se
 
 Follow [[agent-tools#practice|the practice connection check]] first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing.
 
-To diagnose a size difference from an attached client, call {mcp:wb_set_fonts} with `{}` and compare `code` and `notes`. With permission to change a practice profile, send only `{"notes":16}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
+To diagnose a size difference from an attached client, call {mcp:wb_ui} with `{}` and compare `fonts.code` and `fonts.notes`. With permission to change a practice profile, send only `{"fonts":{"notes":16}}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
 
 ### Read the margin without running the buffer {#margin}
 
@@ -124,6 +142,10 @@ If the desktop passed the key to Workbench, trace the enclosing app before looki
 The view itself handles an active prompt, definition jumps and the IDE hook before many ordinary keys. It leaves Tab for focus traversal. Use `Alt+I` for Lisp indentation. Keys that reach `editor-handle-key` still have to pass selection, clipboard and prefix handling. The shared editor has `Ctrl+C` prefix maps. The host decides whether it uses them through `editor-chords-p`.
 
 ## System design
+
+### Who owns the search?
+
+The chooser in {file:generix/lisp/palette.lisp} ranks the supplied rows. It treats punctuation literally and has no shell fallback in these two modes. Workbench owns the documents. It bounds the directory walk and file reads on a worker and installs results on the session thread. Cancelling the picker prevents a late scan from replacing a newer menu.
 
 ### Three ways to find code
 
