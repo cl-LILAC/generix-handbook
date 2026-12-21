@@ -9,7 +9,8 @@
   (:use #:cl #:generix.ui #:generix.windows #:generix.protocol #:generix.session)
   (:import-from #:handbook.workspace #:advance #:capture #:press #:click-node)
   (:local-nicknames (#:book #:generix-handbook) (#:wb #:generix.workbench)
-                    (#:sy #:generix.switchyard-app) (#:hn #:generix.hacker-news)
+                    (#:sy #:generix.switchyard-app) (#:hn #:generix.folio-hn)
+                    (#:f #:generix.smallweb)
                     (#:sm #:generix.service-manager) (#:q #:generix.ai-quota)
                     (#:calc #:generix.lispcalc) (#:epoch #:generix.epoch)))
 (in-package #:handbook.scenes)
@@ -178,9 +179,18 @@
                   (assert (null (epoch::pending-plan app))))))))
       (if old (sb-posix:setenv key old 1) (sb-posix:unsetenv key)))))
 
+(defclass delayed-news (hn:mock-hn-backend)
+  ((started :initform (sb-thread:make-semaphore) :reader news-started)
+   (gate :initform (sb-thread:make-semaphore) :reader news-gate)))
+
+(defmethod hn:hn-fetch-comments :before ((backend delayed-news) story &key max-depth max-count)
+  (declare (ignore story max-depth max-count))
+  (sb-thread:signal-semaphore (news-started backend))
+  (assert (sb-thread:wait-on-semaphore (news-gate backend) :timeout 10)))
+
 (defun news (session)
-  ;; Deliver a reply for 5 after the reader has already selected 8. Switch
-  ;; back to 5 first so the ID matches but the request number doesn't.
+  ;; Hold the worker while navigating 5 -> 8 -> 5. The older request has
+  ;; the same story ID as the current one, but a different identity.
   (let* ((now (hn::hn-now-unix))
          (threads (make-hash-table))
          (stories
@@ -191,10 +201,7 @@
                  collect (hn:make-hn-story :id id :title title :by who :domain "example.org"
                                            :score score :time (- now (* id 600))
                                            :descendants (if (= id 5) 2 0))))
-         (backend (make-instance 'hn:mock-hn-backend :stories stories :comments threads :sync-p nil))
-         (jobs nil)
-         (hn::*hn-submit-job* (lambda (job &key name) (declare (ignore name)) (push job jobs)))
-         (app (make-instance 'hn:hacker-news-app :backend backend :state (hn:make-hn-local-state))))
+         (backend (make-instance 'delayed-news :stories stories :comments threads)))
     (setf (gethash 5 threads)
           (list (hn:make-hn-comment :id 21 :story-id 5 :parent-id 5 :by "willow"
                                     :time (- now 840) :text "How did you check the output?"
@@ -202,26 +209,34 @@
                 (hn:make-hn-comment :id 22 :story-id 5 :parent-id 21 :by "maple"
                                     :depth 1 :op-p t :time (- now 420)
                                     :text "I kept the interpreter. Each example has to give the same answer both ways.")))
-    (labels ((receive (work)
-               (funcall work)
-               (hn::%hn-drain-inbox app)))
-      (call-with-window
-       session app "hacker-news"
-       (lambda (win)
-         (declare (ignore win))
-         (assert (receive (pop jobs)))
-         (press session #x6a)
-         (press session #x6b)
-         (assert (= 3 (length jobs)))
-         (assert (= 5 (hn:story-id (hn:hn-app-selected-story app))))
-         (assert (not (receive (third jobs))))
-         (assert (null (hn:hn-app-selected-comment app)))
-         (assert (null (hn:hn-app-clip-notes app :directory :must-not-write)))
-         (picture session "waiting")
-         (assert (receive (first jobs)))
-         (assert (not (receive (second jobs))))
-         (assert (= 21 (hn:comment-id (hn:hn-app-selected-comment app))))
-         (picture session "replies"))))))
+    (let* ((win (hn:open-hacker-news :backend backend))
+           (app (native-window-app win)))
+      (unwind-protect
+           (flet ((settle ()
+                    (loop repeat 200 while (f::active app) do (advance session 1))
+                    (assert (null (f::active app)))))
+             (settle)
+             (let ((posts (hn::view-posts (f::source app))))
+               (hn::open-post app (first posts))
+               ;; Do not let cancellation skip the first mock fetch.
+               (assert (sb-thread:wait-on-semaphore (news-started backend) :timeout 5))
+               (hn::open-post app (second posts))
+               (hn::open-post app (first posts)))
+             (let* ((view (f::source app)) (first (f::active app)))
+               (assert (= 5 (hn:story-id (hn::view-story view))))
+               (sb-thread:signal-semaphore (news-gate backend))
+               (loop repeat 200 while (eq first (f::active app)) do (advance session 1))
+               (assert (and (f::active app) (not (eq first (f::active app)))))
+               (assert (sb-thread:wait-on-semaphore (news-started backend) :timeout 5))
+               (picture session "waiting")
+               (assert (and (not (hn::view-loaded view)) (null (hn::view-comments view))))
+               (sb-thread:signal-semaphore (news-gate backend))
+               (settle)
+               (assert (equal '(21 22) (mapcar #'hn:comment-id (hn::view-comments view))))
+               (assert (= 21 (hn:comment-id (hn::selected view))))
+               (picture session "replies")))
+        (sb-thread:signal-semaphore (news-gate backend) 2)
+        (close-shot session win)))))
 
 (defun studio (session)
   (let* ((app (make-instance 'wb:workbench-app))

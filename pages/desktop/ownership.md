@@ -71,7 +71,7 @@ You left [[diffusion-studio#repeat|Diffusion Studio]] in DEV. The File Browser i
 
 Check your prediction against {file:generix/tests/test-diffusion-studio.lisp}. The test uses a local mock and activates the actual button from the preview. The desktop follows Studio back to DEV. Its window gets focus. Studio chooses **img2img** and takes the filename. Neither window has to move. The render queue and gallery keep their old lengths. A test that looks only at the filename would miss the original bug. It was possible to set the right image in a hidden window.
 
-That gives you a useful way to review the next application. The session knows how to reveal the single live window. The application knows what **Send** means. In {file:generix/tests/test-studio-reveal.lisp} you can see which part we can test in exactly the same way for [[llm-studio|LLM Studio]], [[hacker-news|Hacker News]], [[services|Service Manager]] and [[generations|Epoch]]. The test even calls the opener while the session is unavailable. If that clears the application's cached window, the next call can create an unwanted second copy.
+That gives you a useful way to review the next application. The session knows how to reveal the single live window. The application knows what **Send** means. In {file:generix/tests/test-studio-reveal.lisp} you can see which part we can test in exactly the same way for [[llm-studio|LLM Studio]], [[hacker-news|Folio via Hacker News]], [[services|Service Manager]] and [[generations|Epoch]]. The test even calls the opener while the session is unavailable. If that clears the application's cached window, the next call can create an unwanted second copy.
 
 ### Where a useful distinction disappears {#identity}
 
