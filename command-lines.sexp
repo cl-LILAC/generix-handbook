@@ -39,7 +39,7 @@
   ("glish" "wait" "glish/lisp/builtins.lisp" 810 "Wait for jobs known to this shell." "glish builtin" "glish")
   ("glish" "which" "glish/lisp/builtins.lisp" 644 "Look for an executable on PATH." "glish builtin" "glish")
  )
- (:herbarium "fd49733b90e847ed3c8625b94e5f634df8ee3010"
+ (:herbarium "6615f20dd5c6efcb443cac0abcdebd39b6d7efea"
   ("cli" "herbariumd gc" "herbarium/lisp/cli.lisp" 97 "Collect unreferenced blobs. Inspect a dry run first." "--config PATH [--keep N] [--grace SECONDS] [--dry-run]" "herbarium")
   ("cli" "herbariumd hash-token" "herbarium/lisp/cli.lisp" 35 "Hash a token or generate a new one. Treat the input and output as private." "[TOKEN]" "herbarium")
   ("cli" "herbariumd init" "herbarium/lisp/cli.lisp" 62 "Initialize a registry and its signing material." "--root DIR [--config-out PATH] [--registry NAME] [--bind IP] [--port PORT] [--signing-key PATH] [--private]" "herbarium")
@@ -61,7 +61,7 @@
   ("cli" "lilac-spawn" "lilac-init/c/lilac_spawn.c" 120 "Prepare the process environment before exec." "See the manual for options and scope." "boot-helpers")
   ("cli" "lilac-switch-root" "lilac-init/c/lilac_switch_root.c" 141 "Hand PID 1 to the installed root." "See the manual for options and scope." "boot-helpers")
  )
- (:lilac-os "a7ff0af73108f3ed2a50f7789857e2f474302316"
+ (:lilac-os "b229eb9e7597a7d1c264e7a542158bfa1bffd6c2"
   ("cli" "lilac-approve" "lilac-os/c/lilac_approve.c" 82 "Request consent for one operation on VT12." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-auth" "lilac-os/c/lilac_auth.c" 187 "Verify one PAM login for the daemon." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-build" "lilac-os/lisp/build-cli.lisp" 375 "Plan and build distribution artifacts." "See the manual for options and scope." "builder")
@@ -209,7 +209,7 @@
   ("cli" "lilac-splash" "lilac-os/splash/console.lisp" 222 "Draw the console greeter." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-sync-kernel" "lilac-os/scripts/lilac-sync-kernel" 16 "Refresh boot files on the EFI partition." "See the manual for options and scope." "install-hooks")
  )
- (:side2d "20c596835ceb141033994de9276ed9ba2d23d1e1"
+ (:side2d "acfca567cb9d8e18bb1e99a5fcade082bcd827f6"
   ("cli" "side2d ctl activity" "side2d/tools/side2ctl.cpp" 2130 "Read one report from the local activity socket." "Keep ctl. The bare name side2d activity falls through to the daemon entry point." "command-lines")
   ("cli" "side2d ctl buf-list" "side2d/tools/side2ctl.cpp" 2178 "Show buffer IDs, revisions, dirty flags and paths from the welcome message." "The unified binary also accepts side2d buf-list." "command-lines")
   ("cli" "side2d ctl buf-open" "side2d/tools/side2ctl.cpp" 2204 "Ask the daemon for a buffer snapshot." "The unified binary also accepts side2d buf-open." "command-lines")
