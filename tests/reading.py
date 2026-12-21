@@ -75,6 +75,9 @@ def check_archive(data, folder):
                         assert 'ch-' + p['id'] + '--' + part['target'] in ids[name]
             assert [''.join(e.itertext()) for e in tree.iter(HTML + 'pre')] == blocks, name
             assert [e.get('value') for e in tree.iter(HTML + 'li') if e.get('value')] == numbers, name
+            warnings = [e for e in tree.iter(HTML + 'p') if e.get('class') == 'alert'
+                        and (e.text or '').startswith('Working copy.')]
+            assert bool(warnings) == (p['verification'] != 'current'), name
             if p['id'] in data['recordings']:
                 observations = [e for e in tree.iter(HTML + 'table') if e.get('class') == 'observation']
                 assert len(observations) == 1, name
