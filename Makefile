@@ -104,6 +104,7 @@ refresh-commands:
 	python3 src/commands.py --write
 commands-test:
 	python3 src/commands.py
+	python3 -B tests/commands.py
 .NOTPARALLEL: edition-test
 edition-test: verify-roots commands-test browser-test
 	python3 tests/roots.py

@@ -272,6 +272,17 @@ reference in the file is insufficient. Leave custom prefixes unlocated."
                generix.workbench::*%wb-mcp-tool-dispatch*
                generix.workbench::*%wb-extra-mcp-tools*
                "generix/apps/workbench/workbench-mcp.lisp"))
+    ;; The merge queue has its own headless server. Read the exported
+    ;; descriptors without opening a queue or scanning a checkout.
+    (let* ((source "generix/apps/merge-train/merge-train.lisp")
+           (lines (uiop:read-file-lines (merge-pathnames (subseq source 8) root))))
+      (loop for tool across generix.merge-train::*merge-mcp-tools*
+            for name = (gethash "name" tool)
+            for marker = (format nil "j:json-object ~S ~S" "name" name)
+            for line = (position-if (lambda (s) (search marker s)) lines)
+            do (unless line (error "Missing merge tool declaration ~A" name))
+               (push (registry-record "mcp" name name source (gethash "description" tool)
+                                      "generix-merge-train" (1+ line)) records)))
     (dolist (tool (generix.agent-bus:list-bus-tools))
       (let ((name (generix.agent-bus:bus-tool-name tool)))
         (unless (eq tool (gethash name generix.agent-bus::*federated-tools*))
