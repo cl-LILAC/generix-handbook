@@ -18,11 +18,15 @@ aliases:
   - reboot
 covers:
   - file:lilac-init/lisp/main.lisp
+  - file:lilac-init/lisp/initrd.lisp
   - file:lilac-os/lisp/world-commands.lisp
   - file:lilac-os/lisp/world-client.lisp
   - file:lilac-os/lisp/ctl.lisp
   - file:lilac-os/lisp/backends/system.lisp
   - file:lilac-os/lisp/hostd-session.lisp
+  - file:lilac-os/lisp/hostd-power-audio.lisp
+  - file:lilac-os/lisp/hostd.lisp
+  - file:lilac-os/docs/hostd-protocol.md
   - file:lilac-os/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp
   - file:lilac-os/lisp/policy.lisp
   - file:lilac-os/image/hardware/mkosi.extra/etc/lilac/policy.sexp
@@ -74,6 +78,23 @@ On the hardware image look in {file:lilac-os/image/hardware/mkosi.extra/etc/skel
 
 If WirePlumber were missing from the second list too, check whether the request reached that supervisor at all. A connection failure leaves the list unknown. A successful list with no matching row raises a different question about what definitions that instance loaded. A row marked waiting points you toward [[pid1|startup dependencies]].
 
+## Why did closing the lid do nothing? {#sleep}
+
+Save your work and keep the lid open. These queries leave the machine awake.
+
+```sh
+lilac-ctl power status --sexp
+lilac-ctl power policy
+lilac-ctl power inhibitors
+lilac-ctl services
+```
+
+Find `:targets` in the first reply. If you see `:mem`, compare `:lid-battery` with `:lid-ac`. Both start at `:ignore`. Check `:ac-online-p` as well. Unknown power, an active external display or a missing lid switch can explain why the laptop stayed awake. An inhibitor can also block the transition. Leave other people's inhibitors alone.
+
+Look for **lilac-power-input** in the service list. A running reader needs a kernel input device advertising `SW_LID`. The Classic Reform 2 keyboard can advertise power and sleep buttons without any lid switch. Both use the button setting. A missing battery reading on this model warrants a check for the `reform2_lpc` kernel driver. See [[front-panel#battery|the battery gauge]].
+
+To enable lid sleep on battery, first record your policy, make sure you know how to wake the machine and set a {setting:lock-passphrase}. As root or an authenticated wheel member, run `lilac-ctl power policy set lid-battery mem`. Restore your previous value to undo it, usually `lilac-ctl power policy set lid-battery ignore`. A change applies to future events. Avoid sending test events on a working machine because they can put it to sleep.
+
 ## Under the hood
 
 ### Stop before the socket {#parse}
@@ -104,6 +125,18 @@ In {file:lilac-os/lisp/backends/system.lisp} the client routes operations to dif
 
 Now predict what changes for `--user logs --limit 20`. Only the init destination changes. A responding log daemon can return the same records either way. If the simple listing succeeds and the filtered query cannot connect, check whether the first answer came from the fallback. That also explains how [[logs|Workbench Logs]] can be offline while a command still returns lines.
 
+### Predict a lid decision {#lid-decision}
+
+In a Lisp session with CL-LBLM loaded, try the same policy with three different power readings. Predict which reading permits sleep. This calls a pure decision function.
+
+```lisp
+(loop for source in '(t nil :unknown)
+      collect (cl-lblm:power-policy-action
+               '(:lid-ac :ignore :lid-battery :mem) :lid-close source))
+```
+
+Expect `(:ignore :mem :ignore)`. The provider in {file:lilac-os/lisp/hostd-power-audio.lisp} samples the power source. Follow `:power-event` in {file:lilac-os/lisp/hostd.lisp} to see the additional display, inhibitor and session lock checks. The supervised reader runs `lilac-hostd --power-input` in a separate process and sends edges over the host socket. It never writes a kernel sleep state.
+
 ### What is the next word allowed to mean? {#names}
 
 Find {cli:cl-init --ctl SOCKET logs} in the Handbook index. `SOCKET` stands for a path, and this name belongs to the supervisor program itself. In {file:lilac-init/lisp/main.lisp} the shortcut expands to `:recent-logs` with a limit of 50. Compare {cli:cl-init --ctl SOCKET list}. It becomes `:list-services`. The shortcut parser even accepts {cli:cl-init --ctl SOCKET generations} although the nearby usage line omits it. The list of shortcuts describes the parser. Permission to use the resulting request is a separate decision.
@@ -123,6 +156,12 @@ sbcl --noinform --no-sysinit --no-userinit --script tests/system-offline.lisp
 The script loads the source systems, parses the sample arguments and checks the policy decisions below. It exercises log queries in a disposable directory under `build/` and simulates recovery selections and service failures. Look for a final `[PASS]` line. It never starts the supervisor loop or calls a daemon. The service manifest in the test even names an imaginary executable.
 
 ## System design
+
+### Why is disk sleep missing? {#resume}
+
+A kernel may list `disk` under `:states` while leaving it out of `:targets`. Check `:resume-storage`. A ready configuration uses a dedicated GPT swap partition on the fixed root disk, an offset of zero pages and enough free swap to cover physical memory. Zram and files, including Btrfs swap files, cannot satisfy these checks.
+
+The matching initrd in {file:lilac-init/lisp/initrd.lisp} must process `lilac.resume=PARTUUID=<GUID>` **before** mounting a filesystem or choosing a Btrfs generation. It attempts to restore a saved image and hands off an activated swap partition on a clean boot. Changing a desktop alone won't install that initrd. Keep the storage trusted and never mount a hibernated system's filesystems elsewhere. Read the storage and recovery instructions in {file:lilac-os/docs/hostd-protocol.md} before planning a change.
 
 ### Who can see, who can act? {#permissions}
 

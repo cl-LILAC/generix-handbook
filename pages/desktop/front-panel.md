@@ -59,6 +59,12 @@ The panel changes as soon as you click a control in the Customizer. Interactive 
 
 Use **Show** to hide or restore an item. A restored Apps drawer goes at the end, so use **Left** to put it back where you want it. If the panel gets crowded, labels can be clipped even for rows marked **ON**. The **Top Strip** section arranges a separate bar. To display it, choose `FRONT-PANEL+TOP-STRIP` for {setting:chrome-mode} in Settings.
 
+## Read the battery gauge {#battery}
+
+**CHG** means charging, **BAT** means discharging and **FULL** is the battery controller's full indication. **PWR** accompanies a percentage without one of those states. **N/A** means the panel could confirm neither a percentage nor external power. Zero is a real reading. **AC OK** requires evidence of external power.
+
+Click the gauge to request a refresh. On LILAC, compare it with `lilac-ctl power status` and Hardware Rack. The panel caches a sample for ten seconds and queries hostd in the background. Hostd skips absent batteries and peripherals such as pens. A valid percentage takes priority over energy or charge counters. Voltage alone cannot tell you a pack's percentage. If hostd is unavailable the panel tries local Linux power supplies. See [[lilac-ctl#sleep|the effect on lid policy]].
+
 ## Read temperatures {#temperature}
 
 Look for `:temp-display` in the Top Strip. Use **Show** in the Customizer to put it on the Front Panel or hide it again. The readings are degrees Celsius. The display uses the warning color from 75°C and the hot color from 90°C. Those are display thresholds. A narrow bay can show only the first reading. A dash pair means no reading is available yet.
