@@ -145,8 +145,8 @@
      ("pending" "Before Mark Failed" "The simulated supervisor has one decision pending. Note the 1 FAIL in the top strip.")
      ("acknowledged" "After Mark Failed" "The pending list is empty. The top strip still says 1 FAIL."))
     ("hacker-news" "identity"
-     ("waiting" "Before the current reply" "The first response for the invented compiler story has arrived. The reader refused to clip it and still says Loading.")
-     ("replies" "After the current reply" "Two replies are visible. The second is a child of the first, so the count of top-level comments is one."))
+     ("waiting" "Waiting for replies" "Folio has returned to the compiler story. Its earlier request cannot fill this discussion.")
+     ("replies" "The current discussion" "The reply from maple is nested under willow’s question. The OP badge marks the submitter."))
     ("architecture" "cancel"
      ("paint-meter" "Paint Meter" "The Listener reports a 702 × 776 surface. Paint Meter sees 690 × 739 inside the frame. One layout, three paints and three uploads have occurred since the baseline."))
     ("chroma" "look"

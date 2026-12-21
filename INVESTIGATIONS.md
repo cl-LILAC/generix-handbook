@@ -102,7 +102,9 @@ The same question came up in the Shell delete dialog. A close acknowledgement ca
 
 ### An answer for the right story at the wrong time
 
-Choose story 5, then 8, then 5 again. Give the newest request its reply first. A check against the selected story ID admits the oldest reply too. [The Hacker News lesson](examples/APPS.md#chapter-hacker-news-identity) follows the request number and the story ID. [The pictures](tests/scenes.lisp) come from the real window with a controlled delivery order.
+Choose story 5, then 8, then 5 again. Release the first request while the final request waits. A check against the selected story ID would admit the old reply. [The Hacker News lesson](examples/APPS.md#chapter-hacker-news-identity) follows Folio’s request identity and the story ID. [The pictures](tests/scenes.lisp) use the Folio window and a controlled mock provider.
+
+**Folio follow-up, 2026-12-20.** Open one story and highlight another in the list. The browser button under **Source** could follow the highlighted row while displaying the first story's address. The button now uses the displayed submission. A second experiment requests a profile, then moves to another reply before delivery. Folio now checks the reply ID before displaying the profile. Run `make test-folio-hn` in Generix to try both with a mock provider and browser.
 
 Three variations are worth tracing.
 
