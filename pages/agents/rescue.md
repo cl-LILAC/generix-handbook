@@ -56,7 +56,7 @@ side2d ctl --socket PATH term-list
 
 ## Get in and back out {#keys}
 
-**For a remote job, stop here.** A failed `--host` request can attach you to a [[rescue#host|local job with the same number]]. Don't add a peer name to the example below.
+**For a remote job, stop here.** On older consoles a failed `--host` request can attach you to a [[rescue#host|local job with the same number]]. Don't add a peer name to the example below.
 
 For the known local job, use {cli:side2d tui} with **41**. This opens a direct view with the sidebar hidden. Leave off `--session 41` to start from the workspace selection instead. That can open another terminal immediately.
 
@@ -105,7 +105,7 @@ Predict two results. Which tab will open on the second visit if the first visito
 
 - **First visit.** Watch is selected. The fixture uses `Ctrl+] s`, `k` and Return to attach Proof. It finds `start of Proof` with `g` in scrollback and leaves with `q`. A line typed in the live view gets no reply. `Ctrl+] c` requests a shell and gets **read-only mode**. Both programs remain at 80 by 24.
 - **Second visit.** Watch opens again. The visitor takes `Ctrl+] p` to Proof and presses `Ctrl+] R` with a capital R. The notice says **PTY resize enabled**. Both grids stay at 80 by 24.
-- **Missing peer.** The exercise repeats the read-only attach with an invented host. Check the [[rescue#host|host in the sidebar]].
+- **Missing peer.** The exercise repeats the read-only attach with an invented host. Expect an error before the [[rescue#host|first terminal frame]].
 - **Writable visit.** The visitor goes directly to Proof with `--no-resize`. Plain `q` followed by Return produces `receipt 1 <q>`. The same resize toggle now gives Proof **100 by 29**. After detaching it stays that size. Watch keeps its original grid.
 
 Read `handle_stdin` in {file:side2d/tools/tui.cpp}. Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
@@ -124,10 +124,10 @@ The console remembers its own current tab. Moving to Proof with the previous-tab
 
 Imagine two machines with session 41. You name the second machine with `--host` and see a familiar prompt. How could you still have the first machine's shell?
 
-The missing-peer case in the exercise asks the private daemon for an invented fleet member and the number of Proof. In {file:side2d/daemon/fleet.cpp}, `bind_client` looks up the member in memory. With no such peer the bind fails. At this revision the console's `connect_host` can fall back to local. Then `select_initial_session` uses the requested number there. The console can show **unknown fleet peer** and local Proof's output together. Showing the sidebar reveals **SPACES @local**.
+The missing-peer case in the exercise asks the private daemon for an invented fleet member and the number of Proof. In {file:side2d/daemon/fleet.cpp}, `bind_client` looks up the member in memory. With no such peer the bind fails. The console at the reviewed revision could fall back to local and apply the requested number there. You could see **unknown fleet peer** alongside Proof's output and **SPACES @local** in the sidebar.
 
-On a bind error, detach with `Ctrl+] d` before typing into the grid. If you have an authorised text login on the [[fleet#identity|intended machine]], take the inventory there through that machine's own control socket. Confirm the job and use the local procedure from that login. If all you have is the failed fleet route, leave the job alone until you can verify the destination.
+If the console still shows a grid after a bind error, detach with `Ctrl+] d` before typing into the grid. If you have an authorised text login on the [[fleet#identity|intended machine]], take the inventory there through that machine's own control socket. Confirm the job and use the local procedure from that login. If all you have is the failed fleet route, leave the job alone until you can verify the destination.
 
-A safer console would stop on a failed explicit bind and require a new choice before attaching anywhere else. That decision belongs before the attach, since even viewing can affect the wrong terminal.
+The updated console requires an acknowledgement of `FleetBind` before continuing. On failure it exits with an error. The starting session number applies only to the starting host. When you choose another host later, its own active tab determines the initial view. The exercise checks the updated behaviour by asking for an absent peer with a valid local session number. Even a read-only fallback would clear attention on the wrong job.
 
 Finally, if the console works while Generix can't connect, compare the two entrances. The console uses the binary socket selected in {file:side2d/shared/io.cpp}. The desktop's `side2-connect` in {file:generix/apps/side2/side2-client.lisp} requires [[cl-side2#welcome|WebSocket v2]]. A healthy console gives you a way to finish reading while you investigate the desktop connection. Keep the daemon holding the job running.

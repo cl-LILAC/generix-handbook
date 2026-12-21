@@ -142,11 +142,13 @@ def experiment(binary, root, env):
     # FleetBind checks the in-memory peer table. No peer, address or connector exists.
     if ctl("fleet", "list") != "no fleet peers":
         raise RuntimeError("Expected an empty peer table")
-    with console(binary, root, env, "--readonly", "--no-resize", "--session", proof,
-                 "--host", "missing-rescue-peer") as step:
-        step(b"", "unknown fleet peer", "Proof waiting")
-        step(PREFIX + b"s", "SPACES @local", "Proof waiting")
-    print("Unknown peer. The console attached to local Proof with the requested number.")
+    failed = subprocess.run(
+        [binary, "tui", "--socket", root / "ipc", "--readonly", "--no-resize",
+         "--session", proof, "--host", "missing-rescue-peer"],
+        cwd=root, env=env, input=PREFIX + b"d", capture_output=True, timeout=6)
+    if failed.returncode != 1 or b"unknown fleet peer" not in failed.stderr or failed.stdout:
+        raise RuntimeError("Expected a bind error before opening any terminal")
+    print("Unknown peer. The console exited without opening local Proof.")
 
     with console(binary, root, env, "--session", proof, "--no-resize") as step:
         step(b"", f"Proof (#{proof}) [NO-RESIZE]")

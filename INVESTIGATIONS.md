@@ -30,11 +30,11 @@ That protects the existing listener. You can still talk to the wrong one. Choose
 
 ### A remote terminal number finds a local job
 
-[The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In one view you can see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.
+[The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In the earlier console you could see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.
 
 The peer lookup failed. The console recovered the local connection and applied the original number there. A writable connection could send input to that local job. **Detach with `Ctrl+] d` on a bind error.** Check the inventory through the intended host's own control socket before attaching. Even a read-only attach can clear attention flags. [The test](tests/rescue.py) uses read-only mode for this case.
 
-The behavior remains in the reviewed SIDE2 console. I'd stop after an explicit peer selection fails and ask for a fresh choice before attaching. A warning over an already-connected terminal comes too late.
+The updated console stops when an explicit bind fails. The revised exercise expects the error on standard error, an unsuccessful exit and no terminal frame. After a successful connection the host picker also leaves the startup number behind when switching hosts.
 
 ## What did I save?
 
