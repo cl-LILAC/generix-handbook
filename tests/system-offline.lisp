@@ -17,6 +17,16 @@
 
 (in-package #:cl-lblm)
 
+;; Evaluate policy only. No hardware, notifications or live sleep.
+(assert (equal '(:ignore :mem :ignore)
+               (loop for source in '(t nil :unknown)
+                     collect (power-policy-action '(:lid-ac :ignore :lid-battery :mem)
+                                                  :lid-close source))))
+(dolist (target '("mem" "ignore"))
+  (assert (eq :power (getf (parse-ctl-args (list "power" "policy" "set" "lid-battery" target))
+                            :command))))
+(format t "~&[PASS] Lid policy and undo parsed without sending a power event.~%")
+
 ;; The two names in a save request need not name the same generation.
 (let* ((options (parse-ctl-args '("world" "save" "--base" "gen-010" "--id" "gen-011")))
        (status '(:running "gen-009")))

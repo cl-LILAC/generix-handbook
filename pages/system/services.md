@@ -44,7 +44,7 @@ Use the Listener that opens in the fresh practice window. If you closed it, use 
 (generix.service-manager:open-service-manager :backend (generix.service-manager:detect-service-backend :prefer :mock) :backend-choice :mock)
 ```
 
-Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Skip **Workbench Logs**, agent tools and **Generix Epoch…**. Beware the `3` shortcut. In Service Manager it opens Epoch on **Local**. In Epoch it can open **Herbarium** and contact a registry, even after you came from Mock. We'll use only the sample rows and fault buttons here.
+Check for **Backend: Mock** and **LILAC-INIT (MOCK) · PID 1 · 11 UP · 1 FAIL**. Stop the exercise if you don't see Mock. Stay in **1 Services** and **2 Faults & Restarts**. Leave the backend selector alone, including the `b` shortcut. Skip **Workbench Logs**, agent tools and both **Generix Epoch** buttons. Avoid shortcuts `3` and `4`. Watch where `3` leads. In Service Manager it opens Epoch on **Local**. In Epoch it can open **Herbarium** and contact a registry, even after you came from Mock. We'll use only the sample rows and fault buttons here.
 
 ### Find the missing process {#find}
 
@@ -84,7 +84,7 @@ Read {protocol:service-manager-protocol} in {file:generix/apps/service-manager/p
 
 ### Where did the third tab go? {#epoch}
 
-Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generations…** button both call {sym:svc-app-open-epoch}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot.
+Older instructions say to press `3` for **Generations**. Follow the `:generations` branch in {sym:svc-app-select-tab}. Outside a text field, the key and the **Generations…** button both call {sym:svc-app-open-epoch}. It opens or focuses [[epoch]] on **Local**, passing the service backend and the selected name. A selected fault can supply that name too. Look for **From Service Manager**. A matching supervisor slot can be selected automatically. A service can exist with no matching slot. **OS & Btrfs…** or `4` opens the OS view without a selected service.
 
 **Check which supervisor you would change.** Say you came from a user service on a custom socket. On a managed machine, `read-local` can take the host path and fetch service slots with `gen list` through the default control program. It doesn't pass that socket along. A matching name can highlight a system slot. The banner records how you got here. Verify the [[lilac-ctl#scope|scope]], slot and generation separately before considering an operation. A system change can affect everyone.
 
@@ -99,3 +99,7 @@ With Mock, the local inventory uses the backend's sample generation slots. It ha
 A service is a named responsibility. A process is one attempt to fulfill it. A pending fault is a request for a decision after attempts have gone wrong. The sample left the same service name in place, supplied a new process only on retry and removed the fault in both cases.
 
 That distinction matters when writing a monitor. Count failed services if you're answering “what's down?” and pending faults if you're answering “who needs a decision?” To find out what happened before either count changed, follow the [[logs|two paths to the logs]].
+
+### Where does Suspend go? {#sleep-bridge}
+
+On LILAC, **Suspend** and **Hibernate** in Service Manager use the same desktop sleep bridge as Settings. Without the bridge the request stops. The supervisor accepts shutdown actions only. Older supervisors could power off when sent a suspend request, so upgrade clients and supervisor together. Use [[lilac-ctl#sleep|the read-only checks]] to diagnose host policy and storage before trying a transition.

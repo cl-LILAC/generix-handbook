@@ -217,3 +217,9 @@ Move a window to an output left of the primary one. Then try a 2× output. In th
 In [Save World](examples/DESKTOP.md#chapter-world-handoff), Workbench can see unsaved documents. The client can check the frozen parent against its expected digest. The service can identify the user and the selected generation. Each knows a different fact about the proposed save.
 
 Take the [two-window CHROMA Studio experiment](examples/CHROMA.md#chapter-studio-design) next. If two editors could write to the same machine, which object could tell you which build it loaded? Which operation has to check that fact again? The extra byte in File Browser is a small example of the same design problem.
+
+## A missing gauge and an idle lid
+
+An empty power-supply directory used to yield a reassuring AC indication. The panel now distinguishes unknown power from a confirmed external source. A system with no power-supply driver can therefore explain both **N/A** and an ignored lid policy. A separate input capability is needed for the lid itself. Compare the three inputs to `power-policy-action` in the offline system exercise.
+
+A second failure involved routing. The supervisor's shutdown latch once accepted suspend. The client and supervisor now reject that route independently. The Service Manager socket tests keep shutdown requests separate from calls to the session sleep bridge.
