@@ -148,6 +148,8 @@
      ("matched-news" "One article, two discussions" "The feed and both submissions point to the same compiler article. Switch to HN to return to willow’s folded reply."))
     ("hacker-news" "lemmy"
      ("lemmy" "Reading through a second server" "North supplies the replies to a post from the radio community. Add to Inbox keeps a local copy."))
+    ("hacker-news" "mastodon"
+     ("mastodon" "Who wrote the post?" "Lee boosted Mira’s post. Browse account opens Mira’s public posts. Ben’s reply stays behind its warning until you select it and choose Show reply."))
     ("hacker-news" "identity"
      ("waiting" "Waiting for replies" "Folio has returned to the compiler story. Its earlier request cannot fill this discussion.")
      ("replies" "The current discussion" "The reply from maple is nested under willow’s question. The OP badge marks the submitter."))

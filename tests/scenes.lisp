@@ -232,6 +232,26 @@
     (assert (and (not (hn::communities app)) (= 6 (length (f::calls http)))))
     (picture session "lemmy")))
 
+(defun mastodon (session app settle)
+  (let* ((base "https://north.example.org/api/v1/")
+         (dir (asdf:system-relative-pathname "generix" "tests/fixtures/folio-mastodon/v1/"))
+         (http (make-instance 'f:mock-smallweb-backend :responses
+                 (loop for (path file) in
+                   '(("timelines/public?limit=20" "timeline")
+                     ("statuses/42" "status") ("statuses/42/context" "context"))
+                   collect (cons (f::cat base path)
+                                 (f::utf8 (uiop:read-file-string (merge-pathnames (f::cat file ".json") dir))))))))
+    (hn::open-mastodon app (make-instance 'hn::mastodon-backend :transport http) :federated
+                       :host "north.example.org")
+    (funcall settle)
+    (hn::open-post app (first (hn::view-posts (f::source app))))
+    (funcall settle)
+    (let ((v (f::source app)))
+      (assert (equal "lee@north.example.org" (hn::boosted-by (hn::view-story v))))
+      (assert (equal "CW: Loud audio" (hn::reply-display-text (fourth (hn::view-comments v))))))
+    (assert (and (null (hn::mastodon-inbox app)) (= 3 (length (f::calls http)))))
+    (picture session "mastodon")))
+
 (defun news (session)
   ;; Hold the worker while navigating 5 -> 8 -> 5. The older request has
   ;; the same story ID as the current one, but a different identity.
@@ -282,7 +302,8 @@
                (assert (= 21 (hn:comment-id (hn::selected view))))
                (picture session "replies")
                (matched-news session app view #'settle)
-               (lemmy session app #'settle)))
+               (lemmy session app #'settle)
+               (mastodon session app #'settle)))
         (sb-thread:signal-semaphore (news-gate backend) 2)
         (close-shot session win)))))
 

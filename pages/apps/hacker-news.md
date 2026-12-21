@@ -2,13 +2,18 @@
 id: hacker-news
 title: "Find one story worth revisiting"
 label: "Folio networks"
-precis: "Compare discussions, add a Lemmy community and save a reply with its context."
+precis: "Compare discussions, add a Lemmy community or Mastodon account and save replies."
 type: task
 reader: both
 status: draft
 part: apps
 order: 60
 covers:
+  - file:generix/apps/smallweb/hn/mastodon.lisp
+  - file:generix/apps/smallweb/hn/timelines.lisp
+  - file:generix/tests/folio-mastodon.lisp
+  - presentation:mastodon-story
+  - presentation:mastodon-comment
   - file:generix/apps/smallweb/hn/lemmy.lisp
   - file:generix/apps/smallweb/hn/communities.lisp
   - file:generix/tests/folio-lemmy.lisp
@@ -40,7 +45,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-21 generix@e78f595"
+verified: "2026-12-21 generix@dda9073"
 ---
 
 # Find one story worth revisiting
@@ -62,7 +67,7 @@ Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fet
 ## Follow the same article on Lobsters {#matches}
 
 1. Choose **Sources → Lobsters**. Try **Hottest**, **Newest** or **Active**. Press `/`, type `lisp` and press Return to read that tag. **Next** and **Prev** keep the tag. If the service asks you to slow down, wait before retrying with `r`.
-2. Open a submission. Its tags appear above the title. Fold one branch with `z`. The **Feed**, **HN**, **Lobsters** and **Lemmy** buttons appear when Folio has seen the same article in more than one place. Each discussion button shows the reply count. If several submissions on one network match, choose one from the list.
+2. Open a submission. Its tags appear above the title. Fold one branch with `z`. The **Feed**, **HN**, **Lobsters**, **Lemmy** and **Mastodon** buttons appear when Folio has seen the same article in more than one place. Each discussion button shows the reply count. If several submissions on one network match, choose one from the list.
 3. Choose **Feed** for the entry from your library. Reading a discussion leaves that entry's unread flag alone. Opening **Feed** marks it read. The **Story** tab also lets you read the matching text while keeping the submission selected.
 4. Choose **HN**, then **Lobsters**. Each discussion remembers its selection, folds and scroll position. The first time you open a discussion, Folio requests replies only from the network you chose.
 5. To check a surprising match, choose **Source** and compare the two addresses. **Separate this submission** removes it from the group. Return to the same submission and choose **Source → Restore article matches** to undo that choice.
@@ -79,6 +84,17 @@ Matching happens in this window using public article links from lists you have b
 6. In **Lemmy → Communities**, choose **Open copy** to read offline or **Remove** to stop including a community. Removing it leaves **Saved** and **Replies** intact. Use `4` or `5` to find them.
 
 A post or community marked NSFW stays hidden until you choose **Show content**. Folio excludes these posts from matching and the local inbox. The inbox keeps up to 100 posts per community and server in `lemmy-inbox.json`. Saved items and read flags live separately in `lemmy.json`. Lemmy clips go to `Clippings/Lemmy/`.
+
+## Read a Mastodon account without signing in {#mastodon}
+
+1. In **Sources → Mastodon**, enter `mastodon.social` in **Server**. Enter `@mastodon` in **@ / #** and choose **Go**. Try a remote address such as `@user@server` or a hashtag such as `#opensource`. Your browsing server has to know the account.
+2. **Local** shows public posts from this server. **Federated** includes other servers it knows about. Some servers require login for these timelines. Try a public account, a tag or another server if you see that message. Use `1`, `2`, `3` and `4` for **Local**, **Federated**, **Account** and **Tag**.
+3. Open a post. On a boost, look for the original author below the name of the person who shared it. **Browse account** opens that author's posts. **Earlier posts** shows the available parent chain. The replies may have gaps because the server only knows part of a conversation.
+4. Choose **Show content** to reveal a warning or select a reply and choose **Show reply**. Returning with **Back** closes the warning again. Clips keep the warning in place of the text. **Media** and **Reply media** show descriptions. Opening an attachment in your browser contacts its host.
+5. From **Account**, choose **Add to Inbox**. Only the public posts by that account join your local inbox. Boosts, sensitive posts and display-only responses stay out. Loading another account page or pressing `r` updates your copy. Folio never signs in, follows the account or polls the server.
+6. Open **Accounts** to review or remove a copy offline. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
+
+Folio keeps up to 100 posts per account and browsing server in `mastodon-inbox.json`. It stores saved posts, saved replies and read flags in `mastodon.json`. Find clips in `Clippings/Mastodon/`.
 
 ## Decide what to keep {#save}
 
@@ -151,6 +167,10 @@ Try the fixture in {file:generix/tests/folio-lobsters.lisp}. Two submissions sha
 ### Whose post 42 is this?
 
 Try the two servers in {file:generix/tests/folio-lemmy.lisp}. Each has a post 42 and a reply 11. The provider in {file:generix/apps/smallweb/hn/lemmy.lisp} keeps the server name with each local ID. A {presentation:lemmy-story} and its {presentation:lemmy-comment} also carry their original federated addresses. Folio checks those addresses when loading a thread. A second server can rank and number the same article differently. The local list in {file:generix/apps/smallweb/hn/communities.lisp} preserves the server you chose.
+
+### Who shared the post?
+
+In {file:generix/tests/folio-mastodon.lisp}, two people share the same post. The reader in {file:generix/apps/smallweb/hn/mastodon.lisp} uses the outer boost number to find the next page. The original post number and browsing server identify the {presentation:mastodon-story}. Each {presentation:mastodon-comment} keeps its own warning. The controls in {file:generix/apps/smallweb/hn/timelines.lisp} reset reveals when restoring a view.
 
 ## See also
 
