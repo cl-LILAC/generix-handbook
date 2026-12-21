@@ -260,13 +260,17 @@ printf '%s\\n' 42")
     (assert (not (wb::sync-entry-now app entry)))
     (assert (null (wb::note-queue state)))
     (wb::control app 'wb:ui-code-view :note-view :app app :buffer buf)
+    ;; The conflict must be visible in the selected Notes pane.
+    (setf (ui:ui-selected-index (wb::widget app :center)) 2)
+    (assert (wb::displayed-conflict-p app entry))
     (wb::resolve-current-note app)
     (let* ((job (pop (wb::note-queue state))) (args (wb::note-job-args job)))
       (assert (eq :read (wb::note-job-operation job)))
       (assert (equal "example" (getf args :id))))
     ;; This stripped-down fixture has no Editor deck for showing the snapshot.
     ;; Simulate its return. The desktop suite also clicks through the real view.
-    (setf (wb::entry-reviewing-p entry) nil (wb::entry-reviewed-revision entry) "8")
+    (setf (wb::entry-fetching-p entry) nil (wb::entry-reviewing-p entry) nil
+          (wb::entry-reviewed-revision entry) "8")
     (wb::resolve-current-note app)
     (let* ((job (pop (wb::note-queue state))) (args (wb::note-job-args job)))
       (assert (eq :publish (wb::note-job-operation job)))

@@ -256,7 +256,7 @@ A fresh reader sees Cover. No terminal sessions.")
 
 (defun check-prompt-address ()
   ;; Two daemons have session 41 and can issue the same prompt number.
-  ;; The status dot and the chat approval bar must agree on the owner.
+  ;; The status dot and the terminal prompt lookup must agree on the owner.
   (let* ((a (make-instance 's::side2-cl-endpoint :name "one" :socket-path "mock-a"))
          (b (make-instance 's::side2-cl-endpoint :name "two" :socket-path "mock-b"))
          (s::*endpoints* (list a b))
@@ -286,11 +286,12 @@ A fresh reader sees Cover. No terminal sessions.")
               (s:side2-daemon-prompts two) (list local))
         (assert (mc::%terminal-has-open-prompt-p term))
         (mc::refresh-chat-prompt-bar app)
-        (assert (eq local (first (mc::chat-prompt-key app))))
-        (assert (generix.ui:ui-visible-p bar))
-        (assert (search "Only on host two"
-                        (generix.ui:ui-label-text (first (generix.ui:ui-children bar)))))
+        (assert (eq local (mc::chat-current-prompt app)))
+        (assert (equal "Only on host two" (s:side2-prompt-question (mc::chat-current-prompt app))))
+        (assert (eq :unified (mc::chat-prompt-key app)))
+        (assert (not (generix.ui:ui-visible-p bar)))
         (setf (s:side2-daemon-prompts two) nil)
+        (assert (null (mc::chat-current-prompt app)))
         (mc::refresh-chat-prompt-bar app)
         (assert (not (generix.ui:ui-visible-p bar)))))))
 

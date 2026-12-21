@@ -27,7 +27,7 @@ Simulate the builder's load order explicitly. The optional OS tests exercise the
            (assert (search form chapter))
            (assert (search "(generix.world:generation-id)" chapter))
            (assert (search "(generix.protocol:format-key-chord 0 #xffbe)" chapter))
-           (assert (equal "0xFFBE" (generix.protocol:format-key-chord 0 #xffbe)))
+           (assert (equal "F1" (generix.protocol:format-key-chord 0 #xffbe)))
            (assert (null (generix.world:generation-id)))
            (loop for var in vars for value in (list "gen-001" (namestring base) (namestring temp))
                  do (sb-posix:setenv var value 1))

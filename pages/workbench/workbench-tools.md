@@ -15,10 +15,8 @@ covers:
   - file:generix/apps/workbench/workbench-notes.lisp
   - sym:workbench-workspace-root
   - sym:set-workbench-workspace-root
-  - mcp:wb_read_buffer
-  - mcp:wb_open_file
-  - mcp:wb_list_pins
-  - mcp:wb_pin_item
+  - mcp:wb_buffers
+  - mcp:wb_ui
   - mcp:wb_query_logs
   - cmd:open-workbench-logs
   - file:generix/apps/workbench/workbench-mcp.lisp
@@ -52,19 +50,19 @@ Suppose you'd like a route back to the command that opens the Examiner. An agent
 
 Use a disposable profile with the full rail visible for this experiment. Follow [[agent-tools#practice|the practice connection check]] first. Attach explicitly to `P/run/generix/workbench-mcp.sock` under the printed temporary home. Confirm `wb_status.socket_path` matches before continuing. The pin store belongs to the desktop and an edit affects every Workbench using it, including stowed ones. A list can reveal file paths and program arguments to the client. You can also follow along on paper. These are the argument objects inside [[notes-mcp#choose|a Workbench tool call]].
 
-1. Call {mcp:wb_list_pins} with `{}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
-2. Give {mcp:wb_pin_item} this request.
+1. Call {mcp:wb_ui} with `{"pin_action":"list"}`. Look for the exact pair of `kind` and `target` in the example below. Stop if it already exists. You don't want to remove someone else's shortcut at the end.
+2. Give {mcp:wb_ui} this request.
 
 ```json
-{"action":"pin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS","label":"Docs lookup"}
+{"pin_action":"pin","pin_kind":"reference","pin_target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS","pin_label":"Docs lookup"}
 ```
 
-3. Check the returned `pin` and list again. In a clean profile expect one pin, labelled **Docs lookup**. Click it. The Inspector should describe the command. The word that mattered was `reference`. A `command` pin with the identical target would invoke it. The label is free text.
+3. Check the returned `pins.pin` and list again. In a clean profile expect one pin, labelled **Docs lookup**. Click it. The Inspector should describe the command. The word that mattered was `reference`. A `command` pin with the identical target would invoke it. The label is free text.
 4. Repeat the pin request with a different label. Predict whether you'll see two buttons or one. You get one with the **original** label. Repeating the request finds the existing pair and returns it.
-5. To undo your addition, send this to the same tool. Check `removed`, then compare the list with the one you started with. Repeating the removal can give you `ok` true with `removed` false.
+5. To undo your addition, send this to the same tool. Check `pins.removed`, then compare the list with the one you started with. Repeating the removal can give you `ok` true with `removed` false.
 
 ```json
-{"action":"unpin","kind":"reference","target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS"}
+{"pin_action":"unpin","pin_kind":"reference","pin_target":"GENERIX.WORKBENCH:OPEN-WORKBENCH-DOCS"}
 ```
 
 ## Under the hood
@@ -92,11 +90,11 @@ The limit of 32 counts **evictable** buffers. Modified buffers, the Editor's cur
 
 ### Which cursor moved? {#open-call}
 
-Recheck the [[agent-tools#practice|practice socket]] if you joined here or restarted the desktop. Try {mcp:wb_open_file} on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
+Recheck the [[agent-tools#practice|practice socket]] if you joined here or restarted the desktop. Try {mcp:wb_buffers} with `action` set to `open` on the ordinary practice file from the first exercise. Supply the absolute filename as `path` and an integer `line` of 3. Compare the returned `path`, `line`, `lines` and `mode` with what you see. The window can show your **unsaved** working copy while the caller gets its name and position. It records a recent file, selects the view and clamps a line beyond the end. It doesn't save your edits.
 
 Now predict what happens with a retained local note. Say the file has one line on disk and three lines in Notes. Ask for line 9. In this edition you should get `mode` equal to `notes`, `lines` equal to 3 and `line` equal to 3. Editor keeps its own cursor. The suffix `.md` alone can't predict this outcome. Workbench looks up the file, then asks whether Notes owns the buffer it found.
 
-That distinction matters for the next call. In {file:generix/apps/workbench/workbench-mcp.lisp}, `%wb-find-buffer` defaults to the Editor buffer even when you're looking at Notes. Supply the returned full path as `name` to {mcp:wb_read_buffer} and compare its text before proposing edits. A [[notes-mcp#replace|local note read]] would give you the saved line.
+That distinction matters for the next call. In {file:generix/apps/workbench/workbench-mcp.lisp}, `%wb-find-buffer` defaults to the Editor buffer even when you're looking at Notes. Supply the returned full path as `name` to {mcp:wb_buffers} with `action` set to `read` and compare its text before proposing edits. Compare that with the [[notes-mcp#replace|saved copy]] on disk.
 
 ### Check a report without switching modes {#log-call}
 

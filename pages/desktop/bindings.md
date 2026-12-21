@@ -36,9 +36,9 @@ A single rebind can rewrite the generated `settings.lisp` alongside your startup
 **Check the host first.** If you're inside another Generix desktop, the outer compositor keeps Super shortcuts. Read the rows and try the Listener queries below. Skip the move. Even a Rebind prompt in the correct window can't learn an event that never reaches it.
 
 1. Confirm that `Super+p` opens the ordinary launcher and **Escape** closes it. Return to **Keybindings**. If your map differs, keep your existing assignments and use the inspection steps below.
-2. Press **Escape** in the filter to clear it. Search for `Super+Ctrl+p`. **Stop if the destination is occupied.** Rebind replaces the destination immediately, without a conflict dialog. Moving back would leave that other command stranded. For a customized map, also check for catch-all bindings in the Listener below.
-3. Clear the filter and search for `open-meta-run` again. Click **Rebind** beside `Super+p`. While the prompt is visible you can cancel with **Escape**. Otherwise hold Super and Ctrl and tap P once, with Caps Lock off. Release all three.
-4. Look for `Super+Ctrl+p` in the same filtered list. Press it again to open Meta-Run. The first press taught Settings the key. The second ran the command.
+2. Press **Escape** in the filter to clear it. Search for `Super+Alt+p`. Leave `Super+Ctrl+p` alone. It opens the Workbench file picker. **Stop if the destination is occupied.** Rebind replaces the destination immediately, without a conflict dialog. Moving back would leave that other command stranded. For a customized map, also check for catch-all bindings in the Listener below.
+3. Clear the filter and search for `open-meta-run` again. Click **Rebind** beside `Super+p`. While the prompt is visible you can cancel with **Escape**. Otherwise hold Super and Alt and tap P once, with Caps Lock off. Release all three.
+4. Look for `Super+Alt+p` in the same filtered list. Press it again to open Meta-Run. The first press taught Settings the key. The second ran the command.
 5. To undo, close Meta-Run, check that `Super+p` is still free, then **Rebind** the new row to the old combination. Verify it opens the launcher again. **Unbind** deletes a row. It won't recover an earlier assignment.
 
 If two shortcuts both matter, move one to a known free combination first. To swap A and B, move A to the spare, B to A, then the spare to B. Write down both commands and their arguments before starting. Each move can save independently.
@@ -66,10 +66,10 @@ Expect `(OPEN-META-RUN NIL T)` before the move. The three results are the comman
 Check the proposed destination in both letter cases.
 
 ```lisp
-(loop for k in '(#x70 #x50) collect (multiple-value-list (lookup-key :global-wm #x44 k)))
+(loop for k in '(#x70 #x50) collect (multiple-value-list (lookup-key :global-wm #x48 k)))
 ```
 
-Two `(NIL NIL NIL)` triples mean neither spelling has a match in this map. Super contributes `#x40`, Ctrl adds `#x04`, and `#x70` and `#x50` are the key symbols for lowercase and uppercase P. {sym:lookup-key} tries the exact modifiers, then an entry accepting `:any` modifiers. That second kind can be hard to spot in a search for a specific combination. The desktop also retries an unmatched uppercase letter in lowercase.
+Two `(NIL NIL NIL)` triples mean neither spelling has a match in this map. Super contributes `#x40`, Alt adds `#x08`, and `#x70` and `#x50` are the key symbols for lowercase and uppercase P. {sym:lookup-key} tries the exact modifiers, then an entry accepting `:any` modifiers. That second kind can be hard to spot in a search for a specific combination. The desktop also retries an unmatched uppercase letter in lowercase.
 
 ### Restore a missing row {#restore}
 
@@ -95,6 +95,6 @@ A missed global lookup gives a focused native window a chance. Try `Ctrl+a` in *
 
 In {file:generix/lisp/settings.lisp}, the exporter compares **GLOBAL-WM** with its declared defaults. Moving the spare produces two instructions on disk. One removes the default and one installs its replacement. Moving it back cancels both differences. A new desktop release can supply additional defaults, while a saved removal continues to suppress the old key.
 
-There is one catch if you upgraded from the single-file setup. Suppose your old `config.lisp` moves the spare from `Super+p` to `Super+Ctrl+p`. You move it back and export. Now `settings.lisp` contains neither change. On a fresh login the old file still moves the key and the new file says nothing about it. Back up the startup file, remove the obsolete pair of `unbind-key` and `bind-key` forms there, then verify at your next login. Reloading a file with a form deleted doesn't reverse what that form did earlier.
+There is one catch if you upgraded from the single-file setup. Suppose your old `config.lisp` moves the spare from `Super+p` to `Super+Alt+p`. You move it back and export. Now `settings.lisp` contains neither change. On a fresh login the old file still moves the key and the new file says nothing about it. Back up the startup file, remove the obsolete pair of `unbind-key` and `bind-key` forms there, then verify at your next login. Reloading a file with a form deleted doesn't reverse what that form did earlier.
 
 Other maps can appear in **Keybindings**. This exporter saves only global overrides. After a rebind, check for **saved** or **live only** in the status line. If a change vanishes at login, check which map you changed, then [[settings#partial|look for a load error]] and inspect the file.

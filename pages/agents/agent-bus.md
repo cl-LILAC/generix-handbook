@@ -8,7 +8,11 @@ reader: both
 status: draft
 part: agents
 order: 70
+aliases:
+  - generix-merge-train
 covers:
+  - file:generix/scripts/generix-merge-train
+  - file:generix/apps/merge-train/merge-train.lisp
   - mode:agent-bus
   - cmd:open-agent-bus
   - mcp:merge_scan_worktrees
@@ -16,8 +20,8 @@ covers:
   - mcp:merge_queue_enqueue
   - mcp:merge_queue_claim
   - mcp:merge_queue_release
-  - sym:scan-repo-worktrees
-  - sym:merge-queue-claim-next
+  - sym:generix.agent-bus:scan-repo-worktrees
+  - sym:generix.agent-bus:merge-queue-claim-next
   - sym:merge-queue-rebase-entry
   - file:generix/apps/agent-bus/bus.lisp
   - file:generix/apps/agent-bus/bus-ui.lisp
@@ -29,13 +33,8 @@ covers:
   - presentation:worktree-overlap
   - mcp:merge_queue_status
   - mcp:merge_queue_reorder
-  - mcp:bus_list_events
   - presentation:bus-tool
   - presentation:bus-event
-  - mcp:bus_post_event
-  - mcp:bus_list_agents
-  - mcp:bus_register_agent
-  - mcp:bus_unregister_agent
   - sym:bus-register-agent
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -82,18 +81,18 @@ The cells in this example are ASCII characters. A real panel also has to measure
 
 ### Why did a clean file light up? {#overlap}
 
-Start with {sym:scan-repo-worktrees} in {file:generix/apps/agent-bus/merge-master.lisp}. Git identifies the checkouts, including checkout paths with spaces. For a branch, `measure-tree` combines two sets.
+Start with {sym:generix.agent-bus:scan-repo-worktrees} in {file:generix/apps/agent-bus/merge-master.lisp}. Git identifies the checkouts, including checkout paths with spaces. For a branch, `measure-tree` combines two sets.
 
 1. Paths committed since the common ancestor with local `main`. Read `main...HEAD` as a comparison starting at that ancestor.
 2. Current working changes from Git status, including untracked paths that Git reports.
 
 The dirty count only measures the second set. `compute-worktree-overlaps` groups the union by path and keeps paths with multiple owners. Each {presentation:worktree-overlap} connects one such path to its owners. It doesn't parse Lisp, compare line ranges or consult the remote server. A change to a function and a change to its caller can be in separate files and escape this check entirely. Imagine moving the caption into its own file **before** the branches split. Now change only the width on the compact branch and only the label on the caption branch. Predict which warning vanishes and which test still fails.
 
-The same records go to the Workbench and to {mcp:merge_scan_worktrees} and {mcp:merge_overlaps}. The UI in {file:generix/apps/agent-bus/bus-ui.lisp} can also construct rows from stored queue information when a fresh overlap list isn't available. A row is a reason to investigate.
+Run `scripts/generix-merge-train --mcp` separately for the headless tools. Its implementation in {file:generix/apps/merge-train/merge-train.lisp} shares the queue file with the desktop implementation. Compare the Workbench rows with {mcp:merge_scan_worktrees} and {mcp:merge_overlaps}. The UI in {file:generix/apps/agent-bus/bus-ui.lisp} can also construct rows from stored queue information when a fresh overlap list isn't available. A row is a reason to investigate.
 
 ### What a claim reserves {#claim}
 
-{mcp:merge_queue_status} reads all trains unless you specify a repository. {mcp:merge_queue_enqueue} adds a checkout to the queue. {mcp:merge_queue_claim} calls {sym:merge-queue-claim-next}. **Claim Next** takes the first eligible queued entry for the repository, regardless of which row you're inspecting. A held or blocked entry waits. The claim can even be for someone else's branch. Check the returned entry before doing work.
+{mcp:merge_queue_status} reads all trains unless you specify a repository. {mcp:merge_queue_enqueue} adds a checkout to the queue. Compare {mcp:merge_queue_claim} with the desktop’s {sym:generix.agent-bus:merge-queue-claim-next}. **Claim Next** takes the first eligible queued entry for the repository, regardless of which row you're inspecting. A held or blocked entry waits. The claim can even be for someone else's branch. Check the returned entry before doing work.
 
 Count rows marked **QUEUED** individually. The header counts the whole train and can include held and merged rows. A second surprise appears when a client claims on behalf of another agent. Supplying `agent_id` on the claim replaces the entry’s agent ID. The desktop’s **Claim Next** leaves it alone. If a roster jump stopped matching, compare the agent ID before and after the claim.
 
@@ -105,23 +104,19 @@ The default store lives at `~/.local/share/generix/merge-trains.sexp`. A Lisp mu
 
 ### Where did Lee's branch go? {#roster}
 
-On the [[agent-tools#route|system endpoint]], a client can read the roster with {mcp:bus_list_agents}. Leave `refresh_proc` out to examine the current records without a process scan. Suppose Lee was registered with a repository and branch. A status update arrives through {mcp:bus_register_agent} with these arguments.
-
-```json
-{"id":"lee","state":"waiting"}
-```
+The desktop roster lives in the running image. Suppose Lee reports a repository and branch and then calls the Lisp registration function again with only an ID and state.
 
 Predict what **Jump to Merge Train** will do when the view has picked up this update. Trace {sym:bus-register-agent} in {file:generix/apps/agent-bus/bus.lisp}. It constructs a fresh object and replaces the entry keyed by `lee`. The old branch and repository are gone. The jump now needs more information. The train itself can be intact.
 
-Repair the sender so it includes the current repository and branch with each update and gives independent agents distinct IDs. Check the new record before jumping. The state `waiting` says nothing about [[attention|an outstanding approval]]. Even {mcp:bus_unregister_agent} only removes a registry entry. A later process scan can discover a still-running program again.
+Repair the sender so it includes the current repository and branch with each update and gives independent agents distinct IDs. Check the new record before jumping. The state `waiting` says nothing about [[attention|an outstanding approval]]. Unregistering an agent only removes a registry entry. A later process scan can discover a still-running program again.
 
 ### What can the tap prove? {#tap}
 
-On paper, start with a single event, “Ada finished”. Predict the newest event returned by {mcp:bus_list_events} with `limit` set to `1`. Assume an otherwise quiet image.
+On paper, start with a single event, “Ada finished”. Call {mcp:sys_status} once. What should the tap show if the handler fails?
 
-Follow `call-tool` in {file:generix/apps/agent-bus/bus.lisp}. After argument validation it increments the {presentation:bus-tool} call count and posts a {presentation:bus-event} **before** running the handler. The reader sees its own call. A limit of two would also give you Ada's event. Other callers can intervene and the image retains only the newest 512 entries.
+Follow `call-tool` in {file:generix/apps/agent-bus/bus.lisp}. After argument validation it increments the {presentation:bus-tool} call count and posts a {presentation:bus-event} **before** running the handler. Look for a call event after Ada’s event. Other callers can intervene and the image retains only the newest 512 entries.
 
-Use **Inspect Event** to follow a lead. A handler can fail after the call is recorded. A client can even post an event of kind `tool-call` through {mcp:bus_post_event}. To establish that a merge happened, compare the actual commit on `main` with the tip you tested.
+Use **Inspect Event** to follow a lead. A handler can fail after the call is recorded. Lisp running inside the desktop can also post events. To establish that a merge happened, compare the actual commit on `main` with the tip you tested.
 
 ## System design
 

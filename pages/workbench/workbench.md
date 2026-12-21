@@ -22,8 +22,7 @@ covers:
   - cmd:pop-out-super-workbench
   - cmd:dock-super-workbench
   - mcp:wb_status
-  - mcp:wb_select_mode
-  - mcp:wb_layout
+  - mcp:wb_ui
   - protocol:window-protocol
   - presentation:desktop-application
   - presentation:desktop-protocol
@@ -102,15 +101,15 @@ Follow [[agent-tools#practice|the practice connection check]] first. Attach expl
 
 With a trusted client connected to that practice Workbench, recreate the Editor and Docs split. Start with Editor primary. Call {mcp:wb_status} with empty arguments, then click in the Docs filter and repeat. Compare `mode`, `active_buffer_name` and `available_modes`. The first should still read `code`. The second comes from the retained Editor. Neither field tells the client where the next character will land.
 
-To promote Docs, give {mcp:wb_select_mode} these arguments. The [[notes-mcp#choose|notes exchange]] shows where the arguments fit into a complete request.
+To promote Docs, give {mcp:wb_ui} these arguments. The [[notes-mcp#choose|notes exchange]] shows where the arguments fit into a complete request.
 
 ```json
 {"mode":"docs"}
 ```
 
-Expect `previous_mode` to be `code` and `mode` to be `docs`. Look for the swapped panes. Select `code` again to reverse the swap. Choose from the published modes deliberately. Entering Notes can resume sync and entering a shell can start a process.
+Compare the previous status with the returned `mode`, now `docs`. Look for the swapped panes. Select `code` again to reverse the swap. Choose from the published modes deliberately. Entering Notes can resume sync and entering a shell can start a process.
 
-For a narrower experiment outside Zen, read {mcp:wb_layout} with empty arguments. Record `rail_mode`, send `{"rail_mode":"slim"}` if the rail was full, then restore `full`. Leave the other fields out. The tool changes the surrounding controls. It has no operation to put a second mode beside the first. In {file:generix/apps/workbench/workbench-mcp.lisp}, compare the call to `select-mode` with the separate setters for the rail and drawer.
+For a narrower experiment outside Zen, read {mcp:wb_ui} with empty arguments. Record `rail_mode`, send `{"rail_mode":"slim"}` if the rail was full, then restore `full`. Leave the other fields out. The tool changes the surrounding controls. It has no operation to put a second mode beside the first. In {file:generix/apps/workbench/workbench-mcp.lisp}, compare the call to `select-mode` with the separate setters for the rail and drawer.
 
 ## System design
 

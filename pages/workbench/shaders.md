@@ -8,6 +8,9 @@ reader: both
 status: draft
 part: workbench
 order: 70
+aliases:
+  - glisp
+  - glisp/egl
 covers:
   - file:generix/tests/test-shader-desktop.lisp
   - cmd:cycle-backdrop-shader
@@ -16,11 +19,9 @@ covers:
   - cmd:set-backdrop-shader
   - key:open-listener
   - setting:backdrop-shader
-  - sym:compile-shader-from-string
-  - sym:shader-eval-cpu
   - sym:shader-playground-compile
   - file:generix/lisp/shader.lisp
-  - file:generix/lisp/shader-library.lisp
+  - file:glisp/lisp/library.lisp
   - file:generix/lisp/session-chrome.lisp
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
@@ -66,7 +67,7 @@ Expect these two lists, in order.
 ((0.25 0.25 0.75 1.0) (0.75 0.25 0.25 1.0))
 ```
 
-The left pixel is blue with a little red and green. The right has swapped the red and blue. {sym:compile-shader-from-string} produced both a Lisp function and GLSL source. {sym:shader-eval-cpu} called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
+The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
 
 ### What does a failed edit leave behind? {#fault}
 
@@ -96,13 +97,13 @@ The Playground calls {cmd:set-backdrop-shader} with the registered name. The com
 
 The unbound {cmd:cycle-backdrop-shader} command steps through a list of presets that includes the classic canvas. It starts from the current setting. Stepping through those presets can leave a custom program behind. **CLEAR** selects the classic canvas. To put a preset back, select its original program and apply it again. A custom name might have no button. If your original program is still registered, call `(generix.session:set-backdrop-shader :my-name)` in the Listener, replacing `:my-name` with the keyword you wrote down. Check the setting again. Changing the background can save your preference immediately.
 
-To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:generix/lisp/shader-library.lisp}.
+To keep a custom program across sessions, preserve the Lisp source separately. The setting stores a name. On a fresh start the preset definitions come from {file:glisp/lisp/library.lisp}.
 
 ### Where would you add a new operator?
 
-Generix builds the compiler in {file:generix/lisp/shader.lisp}. The standalone glisp project builds {file:glisp/lisp/compiler.lisp} and can render offscreen through {file:glisp/lisp/egl.lisp}. They have separate packages and program registries. Editing glisp alone won't change the Workbench compiler.
+Generix re-exports the compiler from {file:glisp/lisp/compiler.lisp} through {file:generix/lisp/shader.lisp}. Try `(eq 'gx.shader:*shaders* 'glisp:*shaders*)` in the Listener. Expect true. Binding either name in the experiment isolates the same registry. Generix supplies theme and canvas integration. The offscreen renderer lives in {file:glisp/lisp/egl.lisp}.
 
-Before extending the language, give both compilers the same two-pixel input. Compare the channels from the CPU path with a real GLES draw. Then try a missing symbol and check that the old program still evaluates. That experiment distinguishes a change in the language from a changed colour conversion or a broken fallback. It also gives you a test to keep if the compilers eventually share one implementation.
+A new operator belongs in glisp. Rebuild the dependent system and compare the CPU channels with the GLES render before changing the Workbench controls. A running image can still have the old definitions.
 
 ## See also
 
