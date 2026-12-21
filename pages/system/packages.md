@@ -82,6 +82,8 @@ For a package, repeat `--system` or pass a comma-separated `--systems` list. Com
 
 The source tree's `scripts/lilac-release` orchestrates the builds. Inspect `init DIR --id gen-NNN --host-id host-NNN --dry-run` with the intended source revisions. Use `--no-host` for a desktop alone. Check the source pins, `--arches` and repeated `--preserve-default ARCH:SLOT:ID`. The workspace holds `release.json`, `release-spec.sexp` and per-architecture bundles, manifests and checksums in `out/`.
 
+If you lost the compiler, image or guest, follow [[arm64-recovery|ARM64 recovery]] before reserving a release ID.
+
 ### Inspect a release workspace {#workspace}
 
 - Pair `--generix-repo` with `--generix-rev`, `--lilac-os-repo` with `--lilac-os-rev`, `--cl-side2-repo` with `--cl-side2-rev` and `--handbook-repo` with `--handbook-rev`. Record `--description` and `--host-description` separately. Inspect an existing workspace before using `--force`.

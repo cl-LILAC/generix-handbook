@@ -8,6 +8,14 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
+## Why could the shell run but the ARM build still fail?
+
+The [ARM64 recovery chapter](pages/system/arm64-recovery.md) follows a development build of Generix `b631772` with lilac-os `b229eb9`. A capped container could fail before starting its shell because the session had no delegated cgroup. Running a single program through QEMU also left a separate question open. Could that program launch the next one? The [nested command probe](examples/arm64-probe.sh) exercises a private [binfmt_misc](https://docs.kernel.org/admin-guide/binfmt-misc.html) registration. It cannot grant [cgroup delegation](https://docs.kernel.org/admin-guide/cgroup-v2.html#delegation).
+
+With the Debian ARM64 root and a bounded worker, the host build produced eight executables. The desktop build produced ten libraries and a saved Lisp image. All 45 final-cell cases passed on the first run. One link test still failed. The source export had omitted `README.md`, which the test opens from scrollback. Restoring that tracked file brought the offline result to 264 passes. A second worker check exercised a signed older archive. Neither check installs a new generation.
+
+For the package list see [Debian's extract variant](https://manpages.debian.org/unstable/mmdebstrap/mmdebstrap.1.en.html#VARIANTS). The guest started with the [MNT i.MX8MQ image job](https://source.mnt.re/reform/reform-system-image/-/jobs/26117/artifacts/browse). Booting a disposable overlay reached initial password setup. The remaining questions are whether a fresh login can launch a bounded ARM container directly and whether the new generation completes an installation trial.
+
 ## Which binding function did the example call?
 
 The [keyboard shortcuts chapter](pages/desktop/bindings.md) uses both `gx:bind-key` and `generix.protocol:bind-key`. Only the first accepts a chord string. The Handbook previously indexed packages starting with `GENERIX.`, which skipped the public scripting package `GENERIX-USER`. The extractor now includes its exported definitions. The chapter qualifies both functions so a reader following either example reaches the matching argument list. [The extraction tests](tests/extract.lisp) check that the remap function and the keyboard macro definition lead back to their declarations.

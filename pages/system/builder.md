@@ -27,6 +27,8 @@ verified: "2026-12-18 generix@83b63cc lilac-os@80b7f3f"
 
 `lilac-build` assembles desktop generations and release artifacts. Use `lilac-build desktop --plan --id gen-012` to inspect the inputs before a build.
 
+If the ARM64 builder or its virtual disk is missing, start with [[arm64-recovery|rebuilding the Reform development environment]].
+
 A colleague can read your new chapter in a checkout. On the machine you delivered, **Handbook** opens an older edition. Both desktops report the expected Generix revision. Before rebuilding anything, ask which file each reader opened.
 
 ## Select a builder mode {#modes}
