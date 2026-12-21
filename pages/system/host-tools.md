@@ -15,6 +15,8 @@ aliases:
   - hostd v0
   - lilac-hostd protocol
   - power suspend
+  - lilac-power-input
+  - lilac-hostd --power-input
   - lilac-ctl power suspend
   - lilac-ctl power inhibitors
   - lilac-ctl power policy
@@ -22,6 +24,9 @@ aliases:
 covers:
   - cli:lilac-hostd
   - cli:lilac-ctl power
+  - cli:lilac-ctl power status
+  - cli:lilac-ctl power policy
+  - cli:lilac-ctl power inhibitors
   - file:lilac-os/docs/hostd-protocol.md
   - file:lilac-os/lisp/hostd.lisp
   - file:lilac-os/lisp/hostd-power-audio.lisp
@@ -43,6 +48,8 @@ lilac-ctl power inhibitors
 ```
 
 If the first request fails, check `lilac-ctl service inspect lilac-hostd` and [[logs]]. A responding daemon may lack the provider. A policy can ignore the lid on AC while allowing sleep on battery. A client may have reserved time to finish a write. Wait for that job or ask its owner. Repeating a sleep request after a lost reply could suspend a newly awakened machine.
+
+A policy needs an event. Use `lilac-ctl service inspect lilac-power-input` to check the supervised reader. In the graphical profiles it runs {cli:lilac-hostd} in `--power-input` mode. Starting a second copy can duplicate requests. See [[lilac-ctl#sleep|lid settings and undo]] and [[front-panel#battery|how the panel reads a missing gauge]].
 
 ## Which interface? {#providers}
 

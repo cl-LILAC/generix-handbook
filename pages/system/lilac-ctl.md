@@ -89,7 +89,7 @@ lilac-ctl power inhibitors
 lilac-ctl services
 ```
 
-Find `:targets` in the first reply. If you see `:mem`, compare `:lid-battery` with `:lid-ac`. Both start at `:ignore`. Check `:ac-online-p` as well. Unknown power, an active external display or a missing lid switch can explain why the laptop stayed awake. An inhibitor can also block the transition. Leave other people's inhibitors alone.
+Find `:targets` under `:sleep-capabilities` in the {cli:lilac-ctl power status} reply. If you see `:mem`, compare `:lid-battery` with `:lid-ac` in {cli:lilac-ctl power policy}. Both start at `:ignore`. Check `:ac-online-p` as well. Unknown power, an active external display or a missing lid switch can explain why the laptop stayed awake. An inhibitor can also block the transition. Leave other people's inhibitors alone.
 
 Look for **lilac-power-input** in the service list. A running reader needs a kernel input device advertising `SW_LID`. The Classic Reform 2 keyboard can advertise power and sleep buttons without any lid switch. Both use the button setting. A missing battery reading on this model warrants a check for the `reform2_lpc` kernel driver. See [[front-panel#battery|the battery gauge]].
 
