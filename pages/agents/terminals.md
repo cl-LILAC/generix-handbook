@@ -69,6 +69,8 @@ Look above the terminal for the grid dimensions and **observer** or **claimed**.
 
 With this shell to yourself, run `stty size` before and after a claim with a differently shaped window. Compare **rows then columns** from the shell with **columns then rows** in the header. Release the claim when you're done. If the display shifted on a second client too, you've seen the difference between local zoom and changing the dimensions of the host's pseudoterminal (PTY).
 
+To check the right edge in a claimed POSIX shell, run `printf '%*s\n' "$(tput cols)" '!'`. Look for **!** in the last column. Drag the sidebar divider, wait for the header to settle and run it again. On a display with fractional scaling, the number of columns can change even when two windows look equally wide. An observer in a smaller pane can still see a clipped grid. Take the size claim only when the other client can spare it.
+
 - `Ctrl+Shift+F` toggles the focused terminal layout. Press it again inside the terminal if navigation disappeared.
 - Use `Shift+PageUp` to revisit output. **FOLLOW TAIL** returns to live output. Typing to return can also send a key to the program.
 - Drag and use `Ctrl+Shift+C` to copy. If **Copy failed** appears, the clipboard may still contain an earlier command. Try a smaller selection and [[clipboard#line|check the contents]] in a scratch buffer. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
@@ -117,6 +119,8 @@ Follow {cmd:close-side2-pane} into `side2-close-pane` in {file:generix/apps/side
 ### Trace three verbs
 
 **Attach** through {cmd:attach-side2-terminal} starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-cl-backend.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
+
+For the size calculation, compare `terminal-grid-size` with `lay-out-terminal` in {file:generix/apps/side2/side2-ui.lisp}. Both use the visible part of the pane inside its focus ring. The painter rounds each cell to a whole number of physical pixels. A seven-pixel cell at 125% occupies nine pixels. A 700-pixel interior scales to 875 pixels and fits 97 complete cells. Asking for 100 would put the line ending beyond the border.
 
 **Detach** through {cmd:detach-side2-terminal} stops observation. The daemon in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
 

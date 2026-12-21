@@ -122,6 +122,8 @@ There are two separate costs worth testing.
 - **Idle cost.** In {file:generix/tests/test-ui-toolkit.lisp}, look for `allocation-gate`. After warming up and collecting garbage, the test measures 4,096 calls with SBCL's byte counter. For a settled mock session with notifications dismissed it requires zero bytes consed and checks that the layout, paint, upload and engine frame counts stay put. This catches work that shouldn't have run at all.
 - **Drawing cost.** {file:generix/tests/test-ui-primitives.lisp} deliberately renders a warmed widget tree repeatedly and checks the allocation delta. Even when drawing is necessary, a recurring allocation in the renderer can create garbage collection pressure. This is a different test from leaving the desktop idle.
 
+Try the two measurements on Meta-Run. A quiet session can skip every candidate row. Forcing a repaint still enters a clip for the label, another for the detail and one for the input caret. In the updated toolkit, `chooser-allocation-tests` exercises both widgets directly. Each clip uses `with-widget-clip` from {file:generix/lisp/ui-core.lisp} so its bounds need only live for the duration of the paint call.
+
 The Handbook's `tests/lisp-machine.lisp` runs a smaller experiment. It arranges the meter on a 540 × 360 canvas and calls `ui-render` directly. Its first sample reads **Layouts 1, Paints 0, Uploads 0**. How can that be? The toolkit laid out the tree, but the test drew straight into memory. The native application's `app-render` method increments the paint count. Its upload notification increments the upload count. The test bypassed both.
 
 ### Who spent the bytes? {#idle}

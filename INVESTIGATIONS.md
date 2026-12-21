@@ -36,13 +36,19 @@ Two sessions for one account can share a runtime directory. The first Agent Bus 
 
 That protects the existing listener. You can still talk to the wrong one. Choose distinct paths before starting the sessions. [Compare `server_pid` with the Listener](examples/SESSIONS.md#chapter-agent-tools-practice). [Two real clients](tests/status.py) make this check on a private test desktop. The number is a local observation at the time of the request. It can't authenticate the peer or distinguish two windows in one Lisp image.
 
+### The last column in a claimed terminal
+
+A shell can agree with the header about `stty size` while its last few columns are invisible. The SIDE2 client used the full widget size for the claim. The renderer clipped the widget to its parents and rounded the scaled advance of each cell. On a wide pane even a quarter of a pixel per character adds up.
+
+The [last-column experiment](examples/SESSIONS.md#chapter-terminals-size) checks the shell and the painted result together. In Generix, `terminal-fit-tests` in `tests/test-side2.lisp` puts a coloured exclamation mark in the lower-right corner of a binary terminal frame. It checks the last pixel inside that cell after changing the pane width, font size and display scale. The observer case stays separate because a second client can choose a larger grid.
+
 ### A remote terminal number finds a local job
 
-[The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In one view you can see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.
+[The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In the earlier console you could see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.
 
 The peer lookup failed. The console recovered the local connection and applied the original number there. A writable connection could send input to that local job. **Detach with `Ctrl+] d` on a bind error.** Check the inventory through the intended host's own control socket before attaching. Even a read-only attach can clear attention flags. [The test](tests/rescue.py) uses read-only mode for this case.
 
-The behavior remains in the reviewed SIDE2 console. I'd stop after an explicit peer selection fails and ask for a fresh choice before attaching. A warning over an already-connected terminal comes too late.
+The updated console stops when an explicit bind fails. The revised exercise expects the error on standard error, an unsuccessful exit and no terminal frame. After a successful connection the host picker also leaves the startup number behind when switching hosts.
 
 ## What did I save?
 

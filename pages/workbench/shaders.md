@@ -67,7 +67,7 @@ Expect these two lists, in order.
 ((0.25 0.25 0.75 1.0) (0.75 0.25 0.25 1.0))
 ```
 
-The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
+The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` in {file:glisp/lisp/compiler.lisp} produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
 
 ### What does a failed edit leave behind? {#fault}
 
@@ -101,9 +101,11 @@ To keep a custom program across sessions, preserve the Lisp source separately. T
 
 ### Where would you add a new operator?
 
-Generix re-exports the compiler from {file:glisp/lisp/compiler.lisp} through {file:generix/lisp/shader.lisp}. Try `(eq 'gx.shader:*shaders* 'glisp:*shaders*)` in the Listener. Expect true. Binding either name in the experiment isolates the same registry. Generix supplies theme and canvas integration. The offscreen renderer lives in {file:glisp/lisp/egl.lisp}.
+Generix imports the compiler from {file:glisp/lisp/compiler.lisp}. The bridge in {file:generix/lisp/shader.lisp} re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Try the same comparison with `gx.shader:*shaders*` and `glisp:*shaders*`. Binding either name isolates the same registry. Add the operator in glisp so both callers can use it. Rebuild the dependent system before trying the change in a running desktop.
 
-A new operator belongs in glisp. Rebuild the dependent system and compare the CPU channels with the GLES render before changing the Workbench controls. A running image can still have the old definitions.
+Before extending the language, give the CPU evaluator and a GLES draw through {file:glisp/lisp/egl.lisp} the same two-pixel input. Compare the channels. Then try a missing symbol and check that the old program still evaluates. This separates language changes from colour conversion and fallback errors.
+
+When reading back a standalone offscreen target, pass the exact width and height used at creation to `egl-readback-target-octets`. In the updated wrapper a 16 by 16 target requested as 16 by 17 returns `NIL`. The Lisp caller owns the output vector, while the native renderer knows how many rows it will write. The wrapper checks both dimensions under the context lock before allocating the vector.
 
 ## See also
 

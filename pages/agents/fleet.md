@@ -85,7 +85,7 @@ At the hub, `ensure_peer_binding` in {file:side2d/daemon/ws_v2.cpp} establishes 
 
 Now trace the return path. Generix looks up a grid by session number **inside one endpoint**. If you pooled all the sockets and keyed only by session number, output from one 41 could appear under another. [[cadrlet|Cadrlet]] uses a shared connection and needs another way to preserve that address.
 
-The [[rescue#host|rescue console]] can show the wrong session at this revision. On a failed request for a peer, it can fall back to a local terminal with that same number. Check the destination before attaching.
+Older versions of the [[rescue#host|rescue console]] could fall back to a local terminal with the same number after a failed peer request. The updated console stops before attaching. Check the destination before attaching.
 
 ## System design
 
