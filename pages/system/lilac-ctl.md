@@ -21,6 +21,7 @@ covers:
   - file:lilac-os/lisp/world-commands.lisp
   - file:lilac-os/lisp/world-client.lisp
   - file:lilac-os/lisp/ctl.lisp
+  - file:lilac-os/Makefile
   - file:lilac-os/lisp/backends/system.lisp
   - file:lilac-os/lisp/hostd-session.lisp
   - file:lilac-os/image/hardware/mkosi.extra/etc/skel/.config/lilac/services.d/40-wireplumber.lisp
@@ -77,6 +78,8 @@ If WirePlumber were missing from the second list too, check whether the request 
 ## Under the hood
 
 ### Stop before the socket {#parse}
+
+Time `lilac-ctl --help` to include the cost of starting the client without waiting for a supervisor. The `build-ctl` target in {file:lilac-os/Makefile} saves an uncompressed Lisp core. It uses more space on disk and avoids decompressing the core on each invocation. The long-running daemons have their own build targets.
 
 Read `parse-ctl-args` in {file:lilac-os/lisp/ctl.lisp}. The parser can turn arguments into data without sending anything. Here's a sample input to that function and part of the result.
 

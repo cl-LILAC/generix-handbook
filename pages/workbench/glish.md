@@ -17,6 +17,7 @@ covers:
   - file:generix/lisp/terminal.lisp
   - setting:terminal-typing-juice
   - file:glish/lisp/main.lisp
+  - file:glish/Makefile
   - file:glish/lisp/line-editor.lisp
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/builtins.lisp
@@ -111,6 +112,8 @@ Leave a fresh glish prompt idle in normal shell mode. Return to [[editor#point|E
 Trace {sym:send-to-lisp-shell} in {file:generix/apps/workbench/workbench-terminal.lisp}. It takes your selection, a form at point or the current line, trims it, adds a comma to a leading opening parenthesis and writes text plus Return to a terminal. The command {cmd:open-workbench-lisp-shell} merely opens the workspace. The child in {file:glish/lisp/main.lisp} owns the language.
 
 The bridge checks that the active tab started the configured glish executable. A successful write means the pseudo-terminal accepted the bytes. A program running **inside** that shell can still be reading its input. Check the prompt yourself. If you need an execution result with an identity and a lifecycle, study [[cl-side2|the session protocol]] before building an integration around terminal output.
+
+Each new shell starts its own Lisp process. The `build-image` target in {file:glish/Makefile} saves the core uncompressed. This takes more disk space, but a new shell can map the core directly and several shells can share clean pages. To compare their memory use on Linux, add up the `Pss` entries in each process's `/proc/PID/smaps_rollup`. Adding resident sizes counts shared pages more than once.
 
 ## See also
 

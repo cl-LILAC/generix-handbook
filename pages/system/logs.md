@@ -92,10 +92,12 @@ To explain the third history, find `history-page` in {file:generix/apps/epoch/vi
 
 The next request asks for entries strictly after 42, with a limit of 200. In {file:lilac-os/lisp/log-store.lisp}, `query-log-store` takes the newest matching entries and returns them in chronological order. The answer begins at **48** and ends at **247**. The Workbench remembers 247 for the next request. Entries 43 through 47 never crossed the screen. The Handbook's [[lilac-ctl#offline|offline exercise]] checks this arithmetic against the real store.
 
-A second limit applies after the reply. Workbench keeps up to 400 rows and reverses them for display. It can send a recognized subsystem keyword to the daemon. For a name handled as a plain string it filters the returned rows locally. An older match can fall outside the batch before the client checks the name.
+A second limit applies after the reply. Workbench keeps up to 400 rows by default and reverses them for display. It can send a recognized subsystem keyword to the daemon. For a name handled as a plain string it filters the returned rows locally. An older match can fall outside the batch before the client checks the name.
+
+Watch the total in the connection badge while a filter is active. New entries can raise that total even when no rows match. An empty reply can also clear an offline warning or apply a lower row limit. If nothing changes, **LIVE TAIL** keeps polling without laying out the window again. A full refresh with no matches clears the table.
 
 ## System design
 
-The supervisor needs recent context even during early startup. A separate log daemon can combine sources and retain more history on disk. The default store keeps 2,048 recent entries in memory and rotates files under `/var/log/lilac`. Retention still has a limit.
+The supervisor needs recent context even during early startup. A separate log daemon can combine sources and retain more history on disk. The default store keeps 2,048 recent entries in memory and rotates files under `/var/log/lilac`. For the last ten matches, the daemon walks backward from the newest entry and stops at the tenth match. A selective filter can take it into older files. It still returns the results oldest first.
 
 When a line goes missing, reconstruct the path in order. Which supervisor observed it? Did the daemon ingest it? Did it survive retention and the query limit? Did the interface filter it out? A gap in a filtered view alone settles none of those questions. Next we'll work out [[lilac-ctl|which program receives a request]] when you use the command line.

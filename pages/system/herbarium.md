@@ -102,6 +102,8 @@ In {file:herbarium/lisp/store.lisp}, the filesystem store checks the uploaded di
 
 There's a narrower guarantee in `index-upsert-entry` in {file:herbarium/lisp/sexp.lisp}. If an existing or incoming entry has saved World ancestry, the server rejects reassigning that channel ID to different bytes or ancestry. Older entries can lack ancestry. Keep the digest when comparing reports.
 
+The health request also visits the blob directory. Follow `GET /v1/health` in {file:herbarium/lisp/http.lisp} to `store-stats` in {file:herbarium/lisp/store.lisp}. One metadata lookup per entry supplies both the file type and the byte count. An empty regular file adds one blob and zero bytes. A large directory can make this request slower even when no one is uploading.
+
 ### Release coordination and publish leases {#coordination}
 
 Parallel builders can race on channel publishes or pick conflicting generation IDs. In {file:herbarium/lisp/train.lisp}, Herbarium stores coordination state atomically in `coordination.sexp` under the same store lock that serializes index commits.
