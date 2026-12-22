@@ -12,6 +12,10 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 Firefox advertised a playing YouTube Music session on the user bus, complete with title, artist and position. The same desktop lacked `playerctl`. LispAmp treated a missing command like an empty player list. The [Firefox exercise](pages/apps/lispamp.md#firefox) shows how to check the fallback through `busctl`. The package self-check reproduces the missing first result with sample replies. The desktop test opens an empty deck, introduces a player and returns focus to the deck, then repeats with Nyxt selected manually.
 
+## Why did a stationary point change when the GPU read it?
+
+The [shader experiment](pages/workbench/shaders.md#sampler-precision) splits a position across two bytes. Decoding the fine component produced bands on a GLES renderer even with high precision float arithmetic. Giving the sampler the same precision restored the expected constant strip. The GLisp compiler tests inspect both shader language targets, and the EGL test decodes 255 positions on an actual renderer.
+
 ## How can a swap file survive a host update while swap goes offline?
 
 An OS clone captures local service definitions when the update is staged. A later edit can enable swap on the outgoing root while the new root still lacks the service. The [boot chapter](pages/system/install-hooks.md#swap) follows the shared choice on the generation volume. The disposable host test enables a small swap area after staging, checks activation on the trial and checks that disabling future activation leaves the live area available. A separate branch of the test boots the fallback with the file still present.

@@ -74,6 +74,20 @@ Expect these two lists, in order.
 
 The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` in {file:glisp/lisp/compiler.lisp} produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
 
+### Can two channels hold one position? {#sampler-precision}
+
+Suppose a red byte locates a stem along a branch and a green byte supplies the fine adjustment. Store 127 in green and vary red from 0 through 254. When sampling at the centre of each texel, predict the brightness of this strip.
+
+```lisp
+(let* ((p (texel-fetch u-data (ivec2 (int (.x frag-coord)) 0)))
+       (pos (+ (.r p) (/ (.g p) 255.0))))
+  (vec4 (fract (* pos 255.0)) 0.0 0.0 1.0))
+```
+
+With an RGBA8 texture each channel reads back as its byte divided by 255. Multiplying the position by 255 leaves the red byte in the integer part. The fractional part should produce the **same red value of 127** across the strip. Run `make test-egl` in the glisp checkout to try this on the local renderer. The test allows a difference of one byte.
+
+If you see bands, inspect the generated GLSL. A texture lookup can lose precision before the arithmetic starts. For a program with a texture uniform, GLisp emits a `sampler2D` precision declaration matching the requested arithmetic precision. Look for `precision highp sampler2D;` with the default settings. For data passes that use the fourth channel independently, request `:premultiply nil` from `glisp:shader-glsl-for` so opacity cannot scale the position.
+
 ### What does a failed edit leave behind? {#fault}
 
 Use a disposable desktop for this edit. Before touching the source or applying a backdrop, read the current name in the [[inside-generix#query|Listener]].
