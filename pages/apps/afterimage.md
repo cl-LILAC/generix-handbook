@@ -12,6 +12,8 @@ covers:
   - app:afterimage
   - cmd:open-afterimage
   - sym:define-visual-module
+  - sym:post-event
+  - sym:send-image
   - sym:corona-graph
   - sym:compile-graph
   - sym:process-block
@@ -34,9 +36,14 @@ covers:
   - file:generix/apps/afterimage/perform.lisp
   - file:generix/apps/afterimage/projector.lisp
   - file:generix/apps/afterimage/record.lisp
+  - file:generix/apps/afterimage/deck.lisp
+  - file:generix/apps/afterimage/events.lisp
+  - file:generix/apps/afterimage/media.lisp
+  - file:generix/apps/afterimage/desktop.lisp
+  - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@5d62f09"
+verified: "2026-12-22 generix@8414844"
 ---
 
 # Make the kick open a ring
@@ -157,11 +164,56 @@ Files go under `~/Videos/Afterimage/` with a patch name and timestamp.
 
 Recording requires FFmpeg with the libx264 encoder. The CPU renderer uses a smaller picture. Pause holds the recording clock. A slow encoder can skip intermediate pictures. The recorder receives picture data only. To reopen an editable patch with cables and automation, use **Save**.
 
+## Play a patch in LispAmp {#player}
+
+1. With [[lispamp#dock|LispAmp]] open, find the **[+]** on the meter. Click it and use **Patches** until you see **Preset / Prismatica**. The current album cover fills the Media input. The folds turn slowly. Listen for the kick as the colours separate. With no artwork, you get a test card.
+2. Choose **Edit** in the large visualizer. The patch opens in a new Afterimage window with a copy of the current cover. The player can change tracks while you edit this copy.
+3. In **Controls**, turn up **amount** for Split. Give the patch a new name and **Save**. In **Connect**, choose **Play saved in LispAmp**. The player loads the saved version and uses its own track artwork and audio. Save and send again after further changes.
+
+LispAmp cycles through saved files and four built-in examples. **Nightshift** includes its performance. **Reflections** includes its instruments. **Corona** is the single-shader ring. A saved copy with a factory name appears as **Afterimage / …**. Each deck has independent signal and picture history.
+
+## Draw through the kaleidoscope {#media}
+
+Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour. Draw one short stroke away from the centre of the black pad and watch the copies go around. Right-drag to erase or choose **Undo stroke** for the last change. Tap **Hit** to separate the colours for a moment.
+
+- **Refresh** puts up to five recent Object Shelf swatches beside the brushes. Choose a swatch and press **Tint**. Select Ink on the canvas and inspect the red, green and blue controls. You can wire signals to them. The colour travels with the patch.
+- **Pin PNG** writes a picture to `~/Videos/Afterimage/` and pins the file on the Shelf. **Shelf image** cycles through recent and pinned image files. Try feeding the folded picture through the same lens again.
+- Paste a local path beside **File**. **Open image** accepts PNG, BMP, PPM and PGM. JPEG and WebP use the desktop image decoder. **Loop movie** plays local MP4, MOV, MKV, WebM, AVI or GIF pictures without sound. Movie playback and camera capture need FFmpeg.
+- Enter the device path, usually `/dev/video0`, then choose **Start camera** to use a V4L2 camera. **Stop video** stays beside Output as you change tabs. Stopping or pausing closes the input and holds its last frame. **Run** leaves it closed. **Clear media** restores the test card and clears the feedback history.
+
+All Media modules in a window share its input. Sending an image to a patch without Media adds a generator. The patch saves the cables. It leaves out the file name, device, drawing and captured frames. Keep a PNG for a picture you want to reuse.
+
+## Send a scene to the desktop {#desktop}
+
+Try **Cathedral** in the gallery. In **Connect** choose **Set backdrop**. Choose **Set screensaver** to send the picture to [[screensaver|Screensaver]] as well. Each **Restore** button returns to that destination's previous choice. If you switch to a different scene elsewhere, Restore leaves the new choice alone.
+
+A desktop scene runs its own clock. Direct sine connections keep moving. Other knobs, including audio and macro contributions, hold their values from the moment you set it. Feedback reads black. A Media input needs **Projector** instead. Closing the editor leaves the scene available without an audio monitor. **Set** replaces the saved copy for that destination in `generix/afterimage/scenes/` under the XDG configuration directory. Settings remembers the selected name. Afterimage registers the two scene files when loaded.
+
 ## Follow music in Firefox
 
 Play a song in Firefox, then select **Firefox**. The monitor prefers a running Firefox output labelled YouTube Music. It leaves playback and volume alone. When the player creates a new stream, click **Firefox** again to reconnect.
 
 **Output mix** follows everything on the default playback sink, including other applications. **Loop** switches back to the silent reference. **Pause / Run** stops or restarts analysis and animation in this window. It leaves the player running. Close the window to release the monitor.
+
+To follow one other player, open **Connect**, type part of the playing app, stream or track name beside **Playing app**, then click **Listen**. For example, try `ThorTracker` or `PatchCart` when that app is sending audio to PipeWire. If several streams match, give a longer name. **Loop** disconnects.
+
+## Trigger the picture from another app {#events}
+
+Select **Relay** in **Connect**. Tap **Hit** to kick the image forward. Click **Gate** to change the speed and colour. Slide **Note** to change the rings and **CV** to stretch the trail. Gate, Note and CV hold their values. A Hit fades. The same controls follow events from another program.
+
+Try these calls in the Listener with Relay open.
+
+```lisp
+(generix.afterimage:post-event nil :note 0.7)
+(generix.afterimage:post-event nil :gate 1)
+(generix.afterimage:post-event nil :hit)
+(generix.afterimage:post-event nil :cv 0.85)
+(generix.afterimage:post-event nil :gate 0)
+```
+
+{sym:post-event} takes a value between 0 and 1. It returns the number of matching modules, including receivers inside instruments. Zero means the patch has no receiver of that kind. The signal graph picks up the last value on the next audio block. On the UI thread, pass an Afterimage window, its application object or `nil` for the most recent window. From a producer thread pass the application object directly.
+
+An image editor can call `(generix.afterimage:send-image nil image)` on the UI thread. {sym:send-image} copies a Generix image into Media. The editor can reuse its original pixels after the call.
 
 ## Under the hood
 
@@ -187,6 +239,10 @@ Each entry names an operation, a new keyword and its inputs or numbers. Inputs m
 | `(:smooth :slow :low 0.2)` | The same time constant in both directions |
 | `(:sine :lfo 0.14)` | Oscillator from 0 to 1 at 0.14 Hz |
 | `(:constant :one 1.0)` | Fixed value |
+| `(:hit :tap)` | A decaying trigger |
+| `(:gate :held)` | A latched level |
+| `(:note :pitch)` | A normalized note value |
+| `(:cv :fader)` | A continuous control value |
 | `(:scale :small :lfo 0.66 0.06)` | Multiply by 0.66 and add 0.06 |
 | `(:offset :shift :small -0.1)` | Add a signed offset |
 | `(:clamp :limit :shift 0.0 1.0)` | Restrict a value to a range |
@@ -227,13 +283,13 @@ The reader processes 512 stereo frames at 48 kHz per call to {sym:process-block}
 
 The display copies completed signal values and about two seconds of history under a lock. It releases the lock before painting. A slow shader can miss pictures while the envelope continues to follow every block.
 
-GLisp float uniforms become rows. The application clamps the sum of Base and the scaled signal to the uniform limits. A sampler named `feedback` receives the preceding picture, starting with black. Recompiling only the shader preserves the oscillator and envelope state. Compiling changed Patch text starts a fresh graph.
+GLisp float uniforms become rows. The application clamps the sum of Base and the scaled signal to the uniform limits. A sampler named `feedback` receives the preceding picture, starting with black. A second sampler named `media` reads the current 640 by 360 input. In GLisp, declare `(media :sampler2d)` in `:uniforms` and use `(sample media uv)`. Recompiling only the shader preserves the oscillator and envelope state. Compiling changed Patch text starts a fresh graph.
 
 Canvas edits take a different path. The canvas checks types and orders dependencies before swapping the graph between audio blocks. It carries over the spectrum history and the state of processors whose names and operations still match. A parameter drag updates the running coefficients as you move. Releasing the slider writes one edit to Patch. The shader keeps its previous picture throughout.
 
 The picture compiler starts at Output. Each image cable evaluates the upstream GLisp in the coordinates requested by its consumer. Separate instances have separate uniforms. Afterimage builds one live shader and checks disconnected branches separately. A patch can contain up to 40 picture modules and 56 uniforms including samplers. Effects such as Bloom can sample their input several times. If compilation hits the expression limit, shorten the chain of multi-sample effects. The previous program keeps running.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Instruments, Delay and modulated signal parameters use version 4 and require Afterimage 0.5.0 or later. You can nest instruments six levels deep and use 256 modules across a document. Using Perform settings adds a score to the document and uses version 5, readable from Afterimage 0.6.0. The file limit is 512 KiB. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Instruments, Delay and modulated signal parameters use version 4 and require Afterimage 0.5.0 or later. You can nest instruments six levels deep and use 256 modules across a document. Using Perform settings adds a score to the document and uses version 5, readable from Afterimage 0.6.0. Media and event receivers use version 6, readable from Afterimage 0.7.0. The file limit is 512 KiB. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
 
 ## See also
 

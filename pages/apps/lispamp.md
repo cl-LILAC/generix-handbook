@@ -37,7 +37,7 @@ covers:
   - file:generix/apps/lispamp/workspace.lisp
   - file:generix/tests/test-lispamp.lisp
 requires: []
-verified: "2026-12-22 generix@94c8290"
+verified: "2026-12-22 generix@8414844"
 ---
 
 # The meters move but the room is quiet
@@ -83,6 +83,12 @@ Start playback in the [[lispamp#demo|demo]] or your usual player. Click **[+]** 
 | Aurora | The two channels bend the ribbons separately. The cover supplies the colour. |
 
 Try **Detach**, resize the new window and put the deck in **Shade**. The picture keeps moving. In the detached window, press `f` for fullscreen, `Esc` to return and **Dock** to put the picture back under the deck. **X** closes the picture and leaves the deck running. With the large view closed, `v` cycles the small meters again.
+
+### Play an Afterimage patch {#patches}
+
+With Afterimage 0.7.0 loaded, open the large visualizer and click **Patches**. This cycles through your saved patches, then Nightshift, Prismatica, Reflections and Corona. The **Preset** label marks the four examples. Choose **Prismatica**. The Media input reads the cover displayed by the player. Change tracks in the demo and watch the folds pick up the new artwork. A track without a cover uses a test card.
+
+Choose **Edit** on an Afterimage scene to open an independent [[afterimage#player|patch editor]]. After saving your changes, use **Connect** → **Play saved in LispAmp** to replace the running scene. The player supplies audio to the patch through its existing monitor. Selecting another scene releases the patch. In an embedded player the picture uses the space below the transport.
 
 ### Remix Phosphor
 

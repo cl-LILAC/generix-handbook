@@ -35,7 +35,7 @@ covers:
   - file:generix/c/hal_input.c
   - file:generix/tests/test-screensaver.lisp
 requires: []
-verified: "2026-12-22 generix@726584d glisp@50a940b"
+verified: "2026-12-22 generix@8414844 glisp@6ee04b3"
 ---
 
 # Choose a screensaver for an idle desktop
@@ -55,6 +55,10 @@ Click **Full screen**. Each active display shows the selected animation. Move th
 Choose **1** in **Idle (min)**, close {app:screensaver} and leave the desktop alone for a minute. Input restarts the countdown. A full-screen client, open menu or active drag can postpone the start. To undo the change, use {cmd:open-screensaver} and choose **Off**, the default. The original scene and speed are **Horizon** and **Normal**.
 
 The desktop saves {setting:screensaver-scene}, {setting:screensaver-speed}, {setting:screensaver-uniforms} and {setting:screensaver-minutes} through [[settings#save|the usual settings file]]. If the choices disappear after login, check [[settings#partial|whether autosave was suspended]].
+
+## Use a patch from Afterimage
+
+In [[afterimage#desktop|Afterimage]], open **Cathedral**, then choose **Connect** → **Set screensaver**. Preview the result in Screensaver. Time and direct sine motion continue after you close Afterimage. The scene uses a snapshot of the other controls. It requires no open microphone, player or camera. **Restore** beside **Set screensaver** returns to the previous scene if this one is still selected. The idle timer is unchanged.
 
 ## Make a copy before editing {#remix}
 
