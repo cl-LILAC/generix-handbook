@@ -49,7 +49,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@691aa42"
+verified: "2026-12-22 generix@9e3a6c7"
 ---
 
 # Make the kick open a ring
@@ -180,7 +180,7 @@ LispAmp cycles through saved files and four built-in examples. **Nightshift** in
 
 ## Play a colour from the Shelf {#conductor}
 
-These steps need a desktop with Conductor and the Object Shelf.
+Use [[conductor#sample|Conductor]] to try a sample first. These steps need a desktop with the Object Shelf.
 
 1. Open **Corona** and choose **Connect**. The first row reads **Target** and **Hue**. Click the knob name to cycle forwards or right-click to go back. A part offers only its exposed knobs.
 2. Choose **Conductor**. The board opens for this window and knob, even if you have two copies of Corona open. Opening the board leaves a new rule disarmed.

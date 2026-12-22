@@ -171,6 +171,14 @@
            (assert (not (equal (frame 300 :fast) (frame 900 :normal)))))
       (generix.canvas:destroy-rgba-canvas c))))
 
+(defun check-apps-conductor ()
+  (check-apps-listing "conductor" "(round (* 360 (generix.conductor:swatch-hue #x25CABAFF)))")
+  (assert (= 174 (round (* 360 (generix.conductor:swatch-hue #x25CABAFF)))))
+  (assert (= (generix.conductor:swatch-hue #x25CABA00)
+             (generix.conductor:swatch-hue #x25CABAFF)))
+  (assert (null (generix.conductor:swatch-hue #x808080FF)))
+  (assert (zerop (generix.conductor:swatch-hue #xFF0000FF))))
+
 (defun run-desk-apps-tests ()
   "Check the Everyday apps exercises with local objects and synthetic inputs."
   (check-apps-rack)
@@ -179,4 +187,5 @@
   (check-apps-monitor)
   (check-apps-calculator)
   (check-apps-deck)
+  (check-apps-conductor)
   t)
