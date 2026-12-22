@@ -26,12 +26,14 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-18 generix@83b63cc glisp@4613e58"
+verified: "2026-12-22 generix@beff38c glisp@7b5f93b"
 ---
 
 # Predict two pixels before pressing Compile
 
 A fragment shader answers a small question many times. At this position on the surface, at this instant, what colour should the compositor draw? The answer has four channels. Red, green, blue and opacity each range from zero to one.
+
+To drive a shader from music, start with [[lispamp#remix|Remix Phosphor]]. **Edit** in LispAmp opens a dedicated Workbench editor with a live audio preview. Its **Save** button adds a visualizer to the deck. You can leave your desktop backdrop untouched.
 
 ## Stop the clock {#preview}
 
