@@ -15,18 +15,20 @@ covers:
   - sym:prune
   - sym:grow-to
   - sym:branch-form
+  - sym:branch-life
   - file:generix/apps/garden/maple.lisp
   - file:generix/apps/garden/save.lisp
   - file:generix/apps/garden/drawing.lisp
   - file:generix/apps/garden/wind.lisp
   - file:generix/apps/garden/light.lisp
   - file:generix/apps/garden/print.lisp
+  - file:generix/apps/garden/wildlife.lisp
   - file:generix/apps/garden/rustle.lisp
   - file:generix/apps/garden/view.lisp
   - file:generix/apps/garden/garden.lisp
   - file:generix/tests/test-garden.lisp
 requires: []
-verified: "2026-12-22 generix@47735ba"
+verified: "2026-12-22 generix@f5c82f2"
 ---
 
 # Look a year ahead in The Garden
@@ -41,11 +43,21 @@ Now point at the branch directly above it, where the trunk splits to the right. 
 
 Release Space. Both branches are still there. Click a branch to keep the mark on it while you move the pointer. Escape clears the mark. **Prune** makes the cut permanent, including all the shoots beyond the mark. You can leave both branches growing for as long as you like.
 
+## Follow a silk moth {#life}
+
+On a fresh sapling, look under the leaves of the low right branch for a cluster of pearl eggs. Scroll over them to zoom in. Drag to pan. Press F or double-click the pot to fit the whole tree again. The maple can grow beyond the original frame. The camera follows it automatically until you move the view.
+
+Press Right to explore the coming year an hour at a time. Left goes back an hour. With no selection, you can leave the pointer over the eggs and keep watching. Select a branch first to explore a possible cut. Escape returns to your maple.
+
+Watch the same twig for the caterpillar, then the silk cocoon. When the sky darkens, look for the pale moth in flight. An empty case stays on the branch through winter. If you prune an occupied branch, the moth finds another place to shelter.
+
+After a shower, look for dew on a web and a snail crossing the moss. Moisture and shade help new tufts spread around the roots. Fireflies appear on clear evenings, mushrooms near the stone in damp autumn weather. In the second spring, look for a nest in a fork.
+
 ## Change the atmosphere {#light}
 
 Open **Light** and try **Moon gate**. Choose **Light → Mix** to change the ink, sunlight, moonlight and paper independently. **Reset** restores the chosen preset. L cycles the four treatments. The tree and its light settings come back together when you reopen the window.
 
-Sound starts off. Choose **Sound** or press M to hear the breeze. G sends another one. **Light → Still print** stops automatic motion and takes a Space preview straight to next year. **Resume motion** brings the breeze back. The seasons keep passing either way.
+Sound starts off. Choose **Sound** or press M to hear the breeze and the patter of showers. G sends another one. **Light → Still print** stops automatic motion and takes a Space preview straight to next year. **Resume motion** brings the breeze back. The seasons keep passing either way.
 
 ## Under the hood
 
@@ -70,16 +82,29 @@ Try the same experiment with a separate sapling in the Listener. {sym:sapling} a
 
 Find 16 in each result. After the first hour the shaded shoot is still a bud. In the second tree it has a child. Look at {sym:branch-form} in {file:generix/apps/garden/maple.lisp} to see how each branch becomes an expression.
 
+### Who lives on this branch? {#inhabitants}
+
+Right-click the lower right shoot before the first hatching. In addition to the branch number you can see a nested form for its inhabitant. Try {sym:branch-life} in the Listener to see the occupants of an entire tree.
+
+```lisp
+(let ((tree (generix.garden:sapling 0)))
+  (generix.garden:branch-life tree (generix.garden:maple-root tree)))
+```
+
+Look for `(bud 16 (inhabitants (silk-moth :eggs)))`. The expression and the artwork in {file:generix/apps/garden/wildlife.lisp} use the same branch numbers.
+
 ## System design
 
 ### Does closing the window change the forecast? {#clock}
 
-The forecast and the saved maple use the same {sym:grow-to} function. Each spring and summer the tree distributes a limited supply of energy among its shoots. A bud's position, light, neighbours and the hour determine its chances. The woody structure has room for 104 shoots. The fine twigs and leaves renew each spring even in a full crown.
+The forecast and the saved maple use the same {sym:grow-to} function. Each spring and summer the tree distributes a limited supply of energy among its shoots. A bud samples morning, midday and afternoon light. Its neighbours, inherited direction and exposure help it choose an open path up or out. The woody structure has room for 156 shoots. The fine twigs and leaves renew each spring even in a full crown.
 
-The save holds the planting time, the last hour of growth, the branches and the atmosphere settings. Opening the window processes the intervening growth in order. A preview has its own clock and never writes the save. The reopening test in {file:generix/tests/test-garden.lisp} compares an entire year of predicted growth with the tree that returns after a day away.
+The save holds the planting time, the last hour of growth, the branches, the moth’s host branch, moss growth and the atmosphere settings. Weather follows from the planting time and garden hour. Older trees keep their branch numbers when loaded. Opening the window processes the intervening growth in order. A preview has its own clock and never writes the save. The reopening test in {file:generix/tests/test-garden.lisp} compares an entire year of predicted growth with the tree that returns after a day away.
 
 ### What moves when the breeze passes? {#wind}
 
 The Lisp drawing supplies wood, buds and engraved leaf shapes. Two GLisp passes in {file:generix/apps/garden/wind.lisp} turn the blades about their stems and paint them in depth order. A third pass in {file:generix/apps/garden/light.lisp} moves the branches, changes the light and adds paper grain. Open **Light → Mix → GLisp source** to read it in the editor.
+
+The camera changes the mapping between the screen and the tree. Branches and their inhabitants share that mapping, so you can zoom into a twig without changing the amount of sunlight reaching it.
 
 The stereo rustle follows the same wind front across the crown. Between breezes the window can repaint from a retained picture. Machines without OpenGL ES 3 use a simpler still print.

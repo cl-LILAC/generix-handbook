@@ -12,6 +12,8 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 The shaded bud on branch 16 provides a small experiment. Previewing removal of branch 10 releases it into the light. Releasing Space must leave the original save byte for byte intact. After committing the same cut, advancing a day in one visit must produce the same branches as watching the year unfold. The [Garden chapter](pages/apps/garden.md#clock) follows both paths through one growth function. The automated check also closes the window and reopens the saved tree with an advanced clock.
 
+[Follow a silk moth](pages/apps/garden.md#life) with the hour keys. The same branch number locates the eggs in the drawing and in the Inspector. The tests compare 83 hourly visits with one long absence, including the host branch and the spread of moss across several springs. They also zoom and pan around a marked branch and check that it remains selectable at the new location.
+
 ## Why could Firefox play music while LispAmp found no player?
 
 Firefox advertised a playing YouTube Music session on the user bus, complete with title, artist and position. The same desktop lacked `playerctl`. LispAmp treated a missing command like an empty player list. The [Firefox exercise](pages/apps/lispamp.md#firefox) shows how to check the fallback through `busctl`. The package self-check reproduces the missing first result with sample replies. The desktop test opens an empty deck, introduces a player and returns focus to the deck, then repeats with Nyxt selected manually.
