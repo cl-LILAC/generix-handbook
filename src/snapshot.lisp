@@ -9,7 +9,7 @@
     :side2d "bbfe61bcaa81f8c3348ac7d5127fa1e646103a37"
     :cadrlet "0fff2facac99a6a9c19b9b7801287e46236f08d6"
     :glish "6dad837cdf32c4cdf31387de5654387da28d6661"
-    :glisp "7b5f93b457805b95ce3dbccdd3447648e8faca47"
+    :glisp "50a940bf68e6d061d659142d5caf8a15dc03c63c"
     :generix-font "21017a38765e1bda5b551de32589a9eb17b606c6"))
 
 (defun projects ()

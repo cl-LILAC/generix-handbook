@@ -128,6 +128,25 @@
 
 (defun check-apps-screensaver ()
   (check-apps-listing "screensaver"
+    "(generix.screensaver:define-screensaver :tide
+    (:title \"Tide\"
+     :uniforms ((u-waves :float :default 2.0 :min 1.0 :max 8.0 :step 0.5)))
+  (let* ((phase (+ u-time (* 6.283185 u-waves (.x uv))))
+         (crest (+ 0.5 (* 0.5 (sin phase)))))
+    (vec4 0.05 (* 0.75 crest) crest 1.0)))")
+  (let ((glisp:*shaders* (make-hash-table :test #'eq)))
+    (generix.screensaver:define-screensaver :tide
+        (:title "Tide"
+         :uniforms ((u-waves :float :default 2.0 :min 1.0 :max 8.0 :step 0.5)))
+      (let* ((phase (+ u-time (* 6.283185 u-waves (.x uv))))
+             (crest (+ 0.5 (* 0.5 (sin phase)))))
+        (vec4 0.05 (* 0.75 crest) crest 1.0)))
+    (let ((prog (glisp:find-shader :tide)))
+      (assert (eq :screensaver (glisp:shader-kind prog)))
+      (assert (> (nth-value 2 (glisp:shader-eval-cpu prog 0.125 0.5 8 8))
+                 (nth-value 2 (glisp:shader-eval-cpu prog 0.125 0.5 8 8 0.0 1.0
+                                                     '((:u-waves . 4.0))))))))
+  (check-apps-listing "screensaver"
     "(let ((c (generix.canvas:make-rgba-canvas 96 64)))
   (unwind-protect
        (flet ((frame (ms speed)
