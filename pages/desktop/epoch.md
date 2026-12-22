@@ -24,6 +24,8 @@ covers:
   - sym:generix.epoch:epoch-package-self-check
   - file:generix/apps/epoch/epoch.lisp
   - file:generix/apps/epoch/views.lisp
+  - file:generix/apps/epoch/herbarium.lisp
+  - file:generix/tests/test-epoch.lisp
   - file:generix/apps/epoch/widgets.lisp
   - file:generix/apps/epoch/graphics.lisp
   - file:generix/apps/epoch/model.lisp
@@ -51,6 +53,14 @@ Press {key:open-meta-run}, type `>open-epoch` and choose {cmd:open-epoch}. Wait 
 Expect `local-008` on `os-001` after a successful fresh login without a reboot. You can check both halves on the map: lane **01 Desktop lineage** (`Per-user · switches at next login`, with a `+N live pkg` shortcut whenever Tier 2 live packages are active) and lane **02 Operating system** (`Machine-wide · switches on reboot`), joined by the clickable OS link bridge between them. Clicking either desktop tile brings that build into view. Clicking either OS tile opens **OS & Btrfs**. Looking at a different build changes the Inspector while the four answers stay put.
 
 Press **2** for **Local**, **4** for **Packages**, or **5** for **OS & Btrfs**. Select a row under **Installed desktops** and choose **View on map**. Press **?** for help and **Escape** to close it. Use **1** for the map and **R** there for a fresh local inventory. Text fields take typing first. If there's no personal desktop provider, follow the paper example. A checkout can have working development tools and no managed login choice.
+
+## Find one app among many releases {#packages}
+
+Open **4 Packages** and press **Refresh**. Each app has one row with a version count. Click its triangle or the app name to open the branch. The map's **+N live pkg** shortcut takes you straight to **Installed**. **Updates** lists apps whose active version is older than the latest compatible signed release. Epoch compares dotted numbers, so 1.10 comes after 1.2. Use **All** to inspect other version labels or packages still on the base generation.
+
+Press `/` or `Ctrl+F` and type an app name, version or part of a description. For example, try `calendar`, then a version you saw under it. A match inside a release opens the branch and shows the matching versions. **Enter** moves from the search box to the results. Use Up and Down to select, Right to expand and Left to return to the parent or close it. Home, End and the page keys move through long lists. Escape clears a search while typing. **Clear** also resets the filter to **All**.
+
+Compare **Active** (the account's selection) with **Session** (what loaded here) and **Latest** (the registry's choice). A **Sealed** version is already on disk. Select one to inspect it or activate an inactive copy. Return to the app row for rollback and **Revert to base**. For a signed update, choose **Review update**, check the version and digest, then **Cancel** to leave everything unchanged. See [[packages#rollback|package recovery]] before removing a copy.
 
 ## Draw the change before making it {#fork}
 
@@ -84,6 +94,12 @@ The archive digest identifies the packaged bytes. **Verify files** checks the in
 Now imagine importing a desktop from another machine that also has an `os-001`. In {file:generix/apps/epoch/model.lisp|model.lisp}, {sym:restore-link} compares the saved restore identity with the one recorded here. The same name with a different identity yields **Different restore identity**. Look at the lower heading in {file:generix/apps/epoch/views.lisp|the map}. **Recorded OS base** follows a matching restore point. **Operating system** falls back to the running OS.
 
 Even a match can show **Writable!**. Matching metadata leaves open whether bytes have changed. Save World records the reported base and restore identity when available. To decide what should travel to another machine, see [[transfer]].
+
+### Which version did search select? {#package-index}
+
+Imagine one local version, 1.2.0, and two signed releases, 1.2.0 and 1.10.0. Predict how many rows you will see. In {file:generix/apps/epoch/herbarium.lisp}, `index-packages` groups by app ID and pairs the local copy with its matching release. With matching builds you get one app and two children. The channel stays part of a signed release's identity. If the registry goes offline the sealed version remains available.
+
+Follow `visible-packages` in {file:generix/apps/epoch/views.lisp} from a version search to the selected row. Searching for 1.2.0 should inspect that version even if a newer one is available. The table asks for rows by index and reuses widgets as the viewport moves. In {file:generix/tests/test-epoch.lisp}, `package-browser-test` jumps to the last of 5,000 sample apps, then finds one older release. Try changing the sample version and predicting which review action appears.
 
 ### When a plan goes stale {#stale}
 

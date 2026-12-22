@@ -46,7 +46,7 @@ lilac-ctl world status
 lilac-ctl os list
 ```
 
-Suppose the same desktop generation shows two different versions of Calendar for two users. Compare the package selections before rebuilding the desktop. In [[epoch|Epoch]] inspect Packages, then compare the application version with the selected version. A package can require reopening windows or waiting until the next login.
+Suppose the same desktop generation shows two different versions of Calendar for two users. Compare the package selections before rebuilding the desktop. In [[epoch#packages|Epoch → 4 Packages]], choose **Installed**, expand Calendar and compare **Session** with **Active**. **Updates** compares the account selection with the latest compatible signed release. A package can require reopening windows or waiting until the next login.
 
 For a configured [[herbarium|registry]], `pkg remote-list` and `world remote-list` accept `--registry NAME`, `--registries-config FILE` and `--channel CHANNEL`. World also accepts `--arch`. Compare the identity and digest with the release you intended. Avoid the signature bypass flags `--no-verify` for package listings and `--unsigned` for World listings.
 

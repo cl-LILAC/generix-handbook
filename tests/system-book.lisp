@@ -101,6 +101,18 @@
       (setf (getf promoted :trial) nil (getf promoted :known-good) "gen-011")
       (assert (handler-case (progn (generix.epoch::check-selection state promoted) nil)
                 (error (e) (search "selection changed" (princ-to-string e)))))))
+  ;; The same release appears in both sources. Only one version row should
+  ;; represent the installed copy, and numeric ordering puts 1.10 above 1.2.
+  (let* ((index (generix.epoch::index-packages
+                 '((:id "sample" :active "1.2.0" :installed ((:version "1.2.0"))))
+                 '((:channel "pkg/sample" :id "sample-1.2.0" :arch :any)
+                   (:channel "pkg/sample" :id "sample-1.10.0" :arch :any :latest-p t))))
+         (apps (generix.epoch::catalog-apps index))
+         (versions (generix.epoch::pkg-item-children (first apps))))
+    (assert (= 1 (length apps) (generix.epoch::catalog-updates index)))
+    (assert (equal '("1.10.0" "1.2.0") (mapcar #'generix.epoch::pkg-item-version versions)))
+    (assert (and (generix.epoch::pkg-item-local (second versions))
+                 (generix.epoch::pkg-item-remote (second versions)))))
   ;; Exercise the confirmed pull with local replies. No registry access or shell.
   (let* ((sha (make-string 64 :initial-element #\a))
          (other (make-string 64 :initial-element #\b))
