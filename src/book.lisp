@@ -124,6 +124,8 @@
      ("save-parent" "The copy with the fix" "Read the first two lines of the review at right. They name gen-009 and its directory. Neither number at the top changed. Cancel leaves the example there."))
     ("pixels" "bands"
      ("pixels" "Two inks" "The fourth pick lands on a single coral square at (12, 9). Read A:128 beside the swatch. The other three samples share one RGB value."))
+    ("screensaver" "preview"
+     ("screensaver" "Screensaver" "Horizon is running in the preview. Off disables the idle timer. Full screen still works."))
     ("lispcalc" "stack"
      ("divide" "Divide by zero" "The error appears at the foot of the window. The input still says 0, X still holds 50/3 and the paper tape still has just one entry."))
     ("hardware-rack" "mock"

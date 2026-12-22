@@ -126,10 +126,35 @@
         (assert (every (lambda (x) (= x 0.5)) (subseq (generix.lispamp:analyzer-levels a) 0 4)))
         (if cancel (assert (zerop peak)) (assert (= 32 (position peak bins))))))))
 
+(defun check-apps-screensaver ()
+  (check-apps-listing "screensaver"
+    "(let ((c (generix.canvas:make-rgba-canvas 96 64)))
+  (unwind-protect
+       (flet ((frame (ms speed)
+                (generix.screensaver:render-scene
+                 c 0 0 96 64 ms :scene :ribbons :speed speed)
+                (loop for i below (* 96 64)
+                      collect (sb-sys:sap-ref-32
+                               (generix.canvas:canvas-sap c) (* 4 i)))))
+         (equal (frame 300 :fast) (frame 600 :normal)))
+    (generix.canvas:destroy-rgba-canvas c)))")
+  (let ((c (generix.canvas:make-rgba-canvas 96 64)))
+    (unwind-protect
+         (flet ((frame (ms speed)
+                  (generix.screensaver:render-scene
+                   c 0 0 96 64 ms :scene :ribbons :speed speed)
+                  (loop for i below (* 96 64)
+                        collect (sb-sys:sap-ref-32
+                                 (generix.canvas:canvas-sap c) (* 4 i)))))
+           (assert (equal (frame 300 :fast) (frame 600 :normal)))
+           (assert (not (equal (frame 300 :fast) (frame 900 :normal)))))
+      (generix.canvas:destroy-rgba-canvas c))))
+
 (defun run-desk-apps-tests ()
   "Check the Everyday apps exercises with local objects and synthetic inputs."
   (check-apps-rack)
   (check-apps-display)
+  (check-apps-screensaver)
   (check-apps-monitor)
   (check-apps-calculator)
   (check-apps-deck)
