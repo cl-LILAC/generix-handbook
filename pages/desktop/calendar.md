@@ -15,6 +15,8 @@ covers:
   - presentation:calendar-date
   - presentation:calendar-event
   - setting:calendar-world-clocks
+  - setting:calendar-mirrors
+  - setting:calendar-mirror-ca-cert
   - sym:world-clocks-refresh
   - app:calendar
   - cmd:open-calendar
@@ -23,9 +25,12 @@ covers:
   - sym:backend-load-events
   - sym:backend-delete-event
   - sym:backend-delete-series
+  - sym:ics-datetime-to-local
+  - sym:sync-calendar-mirrors
   - sym:calendar-event
   - file:generix/apps/calendar/calendar.lisp
   - file:generix/apps/calendar/ics.lisp
+  - file:generix/apps/calendar/mirrors.lisp
 requires: []
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -52,6 +57,14 @@ Select a repeating event. Press `d` or Delete, or choose **Skip once**. Before c
 
 If the selection or file changes before you confirm, reload and check the row again. An identically named event can belong to another file. Skipping one meeting won't update an existing daily note.
 
+## Mirror a remote calendar {#mirrors}
+
+You can subscribe to one or more read-only remote `.ics` feeds with {setting:calendar-mirrors}. Each entry names a short identifier, an HTTP or HTTPS URL, an optional display name, an optional path to a `0600` bearer-token file, an optional CA certificate path (or {setting:calendar-mirror-ca-cert} globally), and a poll interval in seconds.
+
+Mirrored feeds are fetched asynchronously in the background using conditional `ETag` headers and written atomically into `mirrors/<id>.ics` under your calendar directory. If the host is offline, Calendar keeps showing the last cached snapshot and notes the cached state in the status strip. Press `r` or click **Reload .ics** to reload local files and trigger a fresh mirror sync.
+
+Mirrored events are strictly read-only. Selecting one hides the delete buttons, pressing `d` refuses cleanly, and new events created with **+ New Event** always write to local `personal.ics`. UTC timestamps (`Z`) in mirrored or imported `.ics` files convert automatically to the host's local time zone, including daylight saving offsets and cross-midnight date shifts.
+
 ## Open a daily note {#note}
 
 For the two-meeting experiment choose a day marked `(new)` and use sample data. Check the note directory first if it might be synced. The note can include times, titles and locations from every calendar shown for the day. Choose **Open Daily Note** or press `n`. The first visit creates a Markdown file named for that date, with a copy of the day's agenda and a place for notes. Later visits open the existing file. New events won't replace your writing. To update an existing note, edit its agenda yourself. Reloading calendar files refreshes the Calendar window only.
@@ -66,7 +79,9 @@ Before hunting through directories, ask the Listener which paths this image uses
 
 {sym:resolve-calendar-directory} checks the directory override, then {setting:calendar-directory}. With neither set it takes `generix/calendars/` under `XDG_DATA_HOME`, falling back to `~/.local/share/generix/calendars/`. Daily notes have a separate override and {setting:calendar-daily-notes-dir}. The stock default ends in `Documents/SilverBulletAiMemory/Daily/` under your home directory.
 
-Follow {sym:calendar-app-save-composer-event}. It reads the selected date and the entry fields, builds an event, asks the backend to save it, then rebuilds the agenda. For an all-day event on February 29 the stored end date is March 1, the first day outside the event. A visible row is an occurrence. {sym:expand-event-occurrences} can produce several of them with one identifier.
+Follow {sym:calendar-app-save-composer-event}. It reads the selected date and the entry fields, builds an event, asks the backend to save it, then rebuilds the agenda. For an all-day event on February 29 the stored end date is March 1, the first day outside the event. A visible row is an occurrence. {sym:expand-event-occurrences} can produce several of them with one identifier. For UTC timestamps, {sym:ics-datetime-to-local} converts to local display time while preserving the original UTC fields on the event for lossless `.ics` round-trips and `EXDATE` matching.
+
+Mirror fetching lives in {file:generix/apps/calendar/mirrors.lisp|mirrors.lisp}. {sym:sync-calendar-mirrors} runs bounded `curl` workers via `generix.async` with URLs, bearer tokens and `If-None-Match` headers piped over stdin (`--config -`) so credentials never appear in process arguments or presentations. Results arrive on a lock-free channel drained at 0 B idle cost by the session poller.
 
 ### When is it tomorrow? {#clocks}
 
