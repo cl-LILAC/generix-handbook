@@ -23,14 +23,30 @@ covers:
   - file:generix/apps/afterimage/audio.lisp
   - file:generix/apps/afterimage/patch.lisp
   - file:generix/apps/afterimage/afterimage.lisp
+  - file:generix/apps/afterimage/cables.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@d5879f9"
+verified: "2026-12-22 generix@a39e9a1"
 ---
 
 # Make the kick open a ring
 
 Choose **Applications → Afterimage** or press {key:open-meta-run} and run {cmd:open-afterimage}. The picture starts moving on a silent drum loop at 108 beats per minute. You can use {app:afterimage} without a music player.
+
+## Patch the ring by hand
+
+1. In **Cables**, follow the line from **Kick** to **Punch** and then to **radius** on the GLisp module. Kick catches the hit. Punch holds the ring open after the hit.
+2. Drag the right socket of **Wave** to **radius**. The ring now breathes slowly across several beats. The **Signal** button below the picture changes to **Wave** as well.
+3. Click **radius** twice to unplug it. The ring holds its base radius. Click the output of **Punch**, then click **radius** to restore the pulse. Either end can come first. **Esc** cancels a pending cable.
+4. Click the body of **Punch**. Drag **Release s** below the canvas to the left. Watch the ring close sooner as you drag. Release the slider, then open **Patch**. The last number in the envelope form has changed. Return to **Cables** and click **Undo** to recover the previous release time.
+
+A socket on the left accepts one cable. A socket on the right can feed several inputs. A processor needs its inputs to run, so drop a new cable onto an occupied input to replace it. Try connecting Punch back into Kick. The message reports a cycle and the old patch keeps playing.
+
+### Build a second pulse
+
+Select **Kick**. Cycle the **Sine** button above the canvas to **Envelope** and click **+ Add**. The new envelope takes Kick as its input. Connect its output to **glow**. Shorten its release and compare the brief flash with the longer expansion driven by Punch. To remove the new envelope, reconnect **High** to **glow**, select the envelope and click **Remove**.
+
+Drag a module to move it. Drag empty space to pan. Zoom with the wheel or the **+** and **-** buttons. **Fit** brings every module into view. **Arrange** restores the default layout. Use **Undo** and **Redo** to step through canvas edits. Click **Factory** to start the next exercise with Corona.
 
 ## Change the shape while the beat continues
 
@@ -47,6 +63,12 @@ Play a song in Firefox, then select **Firefox**. The monitor prefers a running F
 **Output mix** follows everything on the default playback sink, including other applications. **Loop** switches back to the silent reference. **Pause / Run** stops or restarts analysis and animation in this window. It leaves the player running. Close the window to release the monitor.
 
 ## Under the hood
+
+### Follow a cable into Lisp
+
+Connect **Wave** to the input of **Punch**. Predict which form must move in **Patch**. Wave used to come after Punch. Its sine form now precedes the envelope that reads it. Undo the cable edit and compare the two listings.
+
+A graph edit on the canvas rewrites the Patch listing in dependency order. Compile pending text changes first. Undo can recover the previous formatting and comments. Connecting a signal directly to a GLisp uniform changes the mapping below the picture and leaves the graph listing alone.
 
 ### Predict which signal wins
 
@@ -89,9 +111,11 @@ The reader processes 512 stereo frames at 48 kHz per call to {sym:process-block}
 
 The display copies completed signal values and about two seconds of history under a lock. It releases the lock before painting. A slow shader can miss pictures while the envelope continues to follow every block.
 
-GLisp float uniforms become rows. The application clamps the sum of Base and the scaled signal to the uniform limits. A sampler named `feedback` receives the preceding picture, starting with black. Recompiling only the shader preserves the oscillator and envelope state. A changed signal graph starts with fresh state.
+GLisp float uniforms become rows. The application clamps the sum of Base and the scaled signal to the uniform limits. A sampler named `feedback` receives the preceding picture, starting with black. Recompiling only the shader preserves the oscillator and envelope state. Compiling changed Patch text starts a fresh graph.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the linked graph's source forms, shader source and control settings. Captured audio and the selected monitor stay out of the file.
+Canvas edits take a different path. The canvas checks types and orders dependencies before swapping the graph between audio blocks. It carries over the spectrum history and the state of processors whose names and operations still match. A parameter drag updates the running coefficients as you move. Releasing the slider writes one edit to Patch. The shader keeps its previous picture throughout.
+
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Saving writes version 2, which requires Afterimage 0.2.0 or later. Captured audio and the selected monitor stay out of the file.
 
 ## See also
 
