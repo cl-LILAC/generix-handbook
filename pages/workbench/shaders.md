@@ -16,6 +16,7 @@ covers:
   - cmd:cycle-backdrop-shader
   - mode:shaders
   - cmd:open-shader-playground
+  - cmd:open-screensaver
   - cmd:set-backdrop-shader
   - key:open-listener
   - setting:backdrop-shader
@@ -26,7 +27,7 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-22 generix@beff38c glisp@7b5f93b"
+verified: "2026-12-22 generix@726584d glisp@50a940b"
 ---
 
 # Predict two pixels before pressing Compile
@@ -44,6 +45,8 @@ Enter {mode:shaders} with `Ctrl+8` in Workbench or invoke {cmd:open-shader-playg
 3. Adjust a slider. A **uniform** supplies one value to every pixel in a draw. The pixels can still differ because their positions differ. Observe how the picture changes while the clock remains stopped. Reset the sliders when you're done.
 
 Leave **APPLY BACKDROP** and **CLEAR** alone for now. The preview has its own clock and slider values. The shader program can be shared with the desktop.
+
+To experiment on a copy of an animation, save your current editor text, invoke {cmd:open-screensaver} and choose [[screensaver#remix|Remix]]. Workbench opens the new shader by name. Compile an edit and return to Screensaver to see it in motion. **Edit Lisp** loads the original when the original is selected. Applying a backdrop is optional.
 
 ## Under the hood
 
@@ -104,6 +107,8 @@ To keep a custom program across sessions, preserve the Lisp source separately. T
 ### Where would you add a new operator?
 
 Generix imports the compiler from {file:glisp/lisp/compiler.lisp}. The bridge in {file:generix/lisp/shader.lisp} re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Try the same comparison with `gx.shader:*shaders*` and `glisp:*shaders*`. Binding either name isolates the same registry. Add the operator in glisp so both callers can use it. Rebuild the dependent system before trying the change in a running desktop.
+
+The screensavers exercise the same CPU compiler. For a shader that reads only individual coordinates, it can replace vector reads with scalar expressions. When a shader writes to `uv`, it keeps the vector so later reads see the edit. A final `vec4` built from four scalars can return the channels directly. The `:byte-offset` argument of `glisp:render-to-sap` lets a caller draw into a subrectangle of an existing buffer. The caller must provide enough space for the offset, all row padding and the last row of pixels.
 
 Before extending the language, give the CPU evaluator and a GLES draw through {file:glisp/lisp/egl.lisp} the same two-pixel input. Compare the channels. Then try a missing symbol and check that the old program still evaluates. This separates language changes from colour conversion and fallback errors.
 

@@ -400,7 +400,8 @@ def world():
     for source, extra, verb in [
             (publish, '--registry --slot --arch --desktop-id --desktop-sha256', 'publish'),
             (desktop, '--plan --install --activate --trial --no-trial --set-known-good --rebuild-shims '
-                      '-o --output --generix-dir --lilac-os-dir --side2-bin --sameboy-lib --generations-root',
+                      '-o --output --generix-dir --lilac-os-dir --side2-bin --sameboy-lib '
+                      '--cadrlet-bin --cadrlet-shim --generations-root',
              'desktop')]:
         require(re.findall(r'\(string= tok "([^"]+)"', source), (common+' '+extra).split(),
                 'Builder options for ' + verb)
