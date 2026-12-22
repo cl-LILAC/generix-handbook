@@ -25,7 +25,7 @@ covers:
   - file:generix/apps/afterimage/afterimage.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@45d3c71"
+verified: "2026-12-22 generix@d5879f9"
 ---
 
 # Make the kick open a ring
@@ -91,7 +91,7 @@ The display copies completed signal values and about two seconds of history unde
 
 GLisp float uniforms become rows. The application clamps the sum of Base and the scaled signal to the uniform limits. A sampler named `feedback` receives the preceding picture, starting with black. Recompiling only the shader preserves the oscillator and envelope state. A changed signal graph starts with fresh state.
 
-Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the linked graph's source forms, shader source and control settings. Captured audio and the selected monitor stay out of the file.
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the linked graph's source forms, shader source and control settings. Captured audio and the selected monitor stay out of the file.
 
 ## See also
 
