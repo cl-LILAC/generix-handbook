@@ -32,7 +32,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@25f803f"
 ---
 
 # Find a command, a window or a way out
@@ -94,6 +94,8 @@ Tab advances through the categories. Hold Shift with Tab to go back. Up and Down
 - `@` **Files** searches a bounded collection of home and project files. A missing match is a reason to look in [[files|File Browser]].
 - `%` **Nyxt** uses cached browser information. It can be empty.
 - `?` **Docs** includes documentation, protocols, settings and keymaps. Try `?global-wm`. For editing shortcuts go directly to {key:open-settings}.
+
+For [[presentations#shelf|Object Shelf]], use {key:open-object-shelf} or run {cmd:open-object-shelf}. This search shows only pins and recent objects. Prefix characters are literal here, and Return opens the object's actions. Ordinary Meta-Run searches leave out Shelf history. Files can still appear independently under **Files**.
 
 A useful distinction when learning your way around is that `F1` inside the {file:generix/apps/workbench/workbench-ide.lisp|Workbench editor} can show its own editing shortcuts. Meta-Run's **Docs** is a desktop search. This Handbook is a separate book. Opening one doesn't search the others.
 

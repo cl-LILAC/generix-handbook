@@ -35,7 +35,7 @@ covers:
   - file:generix/lisp/editor-view.lisp
   - file:generix/apps/file-browser/file-browser.lisp
   - file:generix/apps/file-browser/fs-ops.lisp
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@25f803f"
 ---
 
 # Which file will the Browser send?
@@ -57,6 +57,8 @@ Press Return in **Filter** to transfer focus to a result. Click the row you want
 The row represents an {presentation:fs-entry}. Select an {presentation:fs-directory} and try **Browse directory** in the preview. You stay in this window. Go back, select it again and click **Inspect**. The Inspector offers the same label, but its {cmd:browse-directory} opens another Browser. **Open in Shell** runs {cmd:shell-at-directory} on the directory itself.
 
 **Edit Inline** is available for a complete UTF-8 text preview up to 65,536 bytes. If you see a read-only warning, open the full document instead. An {presentation:fs-lisp-file} is a kind of {presentation:fs-text-file} with an extra action. Choose **Edit source** and {cmd:edit-lisp-file} passes the path to {cmd:edit-source}. Return on a selected text file in the listing opens the editor too. Check the encoding before writing a file with invalid UTF-8. **Stay on that row until you've saved.** Choosing another file can throw away the inline editor without a prompt. If a save fails because the file changed, copy your edits into a separate scratch buffer and [[editor|save them under a new name there]] before you filter or navigate. The inline editor won't let you save to a second path. Reopen the original to compare.
+
+When you select several entries in the same folder, look for a single expandable group in the [[presentations#shelf|Object Shelf]]. Open a file, inspect it or use **Copy Path** to give that file its own row. Browsing the Shelf leaves your history in place.
 
 ## Open the same image two ways {#image}
 
