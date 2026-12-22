@@ -40,7 +40,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-22 generix@04761b8"
+verified: "2026-12-22 generix@9d0e1c1"
 ---
 
 # Find a command, a window or a way out
@@ -87,7 +87,7 @@ The next search after a minute refreshes the index in the background. For an imm
 
 ## Find an answer inside Generix {#handbook}
 
-In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. Open **Contents** if the chapter list is hidden. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading.
+In Meta-Run type `>open-handbook` and press Return. You can also choose **Applications → Handbook** in the desktop menu. In a wide window the chapter list sits beside the passage. In a narrow window, use **Contents** to switch between the list and the passage. Choose **All volumes** to switch books. Try opening **Workbench**. Its chapters should replace the list on the left. Select a title to start reading.
 
 For a problem that spans several books choose **All volumes → Read by question**. Pick **Which copy did I change?** and follow the files chapter. Choose **Back** to return to the question. Each chapter can live in a different volume.
 
