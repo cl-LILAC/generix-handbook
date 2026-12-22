@@ -152,6 +152,10 @@
      ("lemmy" "Reading through a second server" "North supplies the replies to a post from the radio community. Add to Inbox keeps a local copy."))
     ("hacker-news" "mastodon"
      ("mastodon" "Who wrote the post?" "Lee boosted Mira’s post. Browse account opens Mira’s public posts. Ben’s reply stays behind its warning until you select it and choose Show reply."))
+    ("hacker-news" "previews"
+     ("folio-previews" "Pine Ridge offline" "The illustration and its description come with Folio. Use Previews at the foot of the window to fold the picture or keep just the description."))
+    ("hacker-news" "accounts"
+     ("folio-accounts" "Choose a reading account" "Connect a personal list or check how a service handles sign-in. Close returns to the article."))
     ("hacker-news" "gopher-art"
      ("gopher-art" "Chate Radio at sunset" "In Fit the whole 80-column picture is visible. The two links below the tower open local sample pages."))
     ("hacker-news" "identity"

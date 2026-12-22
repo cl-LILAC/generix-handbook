@@ -2,13 +2,22 @@
 id: hacker-news
 title: "Find one story worth revisiting"
 label: "Folio networks"
-precis: "Compare discussions, add a Lemmy community or Mastodon account and save replies."
+precis: "Compare discussions, preview images, read personal timelines and save public replies."
 type: task
 reader: both
 status: draft
 part: apps
 order: 60
 covers:
+  - file:generix/apps/smallweb/previews.lisp
+  - file:generix/apps/smallweb/accounts.lisp
+  - file:generix/apps/smallweb/feeds.lisp
+  - file:generix/apps/smallweb/protocol.lisp
+  - file:generix/apps/smallweb/transport.lisp
+  - file:generix/lisp/ui-secret.lisp
+  - file:generix/c/folio_tls.c
+  - file:generix/tests/folio-reading.lisp
+  - file:generix/tests/test-folio-transports.py
   - file:generix/apps/smallweb/gopher-art.lisp
   - file:generix/apps/smallweb/gopher-view.lisp
   - file:generix/apps/smallweb/pages.lisp
@@ -51,7 +60,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-21 generix@478d7b1"
+verified: "2026-12-21 generix@ccbab4e"
 ---
 
 # Find one story worth revisiting
@@ -97,10 +106,35 @@ A post or community marked NSFW stays hidden until you choose **Show content**. 
 2. **Local** shows public posts from this server. **Federated** includes other servers it knows about. Some servers require login for these timelines. Try a public account, a tag or another server if you see that message. Use `1`, `2`, `3` and `4` for **Local**, **Federated**, **Account** and **Tag**.
 3. Open a post. On a boost, look for the original author below the name of the person who shared it. **Browse account** opens that author's posts. **Earlier posts** shows the available parent chain. The replies may have gaps because the server only knows part of a conversation.
 4. Choose **Show content** to reveal a warning or select a reply and choose **Show reply**. Returning with **Back** closes the warning again. Clips keep the warning in place of the text. **Media** and **Reply media** show descriptions. Opening an attachment in your browser contacts its host.
-5. From **Account**, choose **Add to Inbox**. Only the public posts by that account join your local inbox. Boosts, sensitive posts and display-only responses stay out. Loading another account page or pressing `r` updates your copy. Folio never signs in, follows the account or polls the server.
-6. Open **Accounts** to review or remove a copy offline. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
+5. From **Account**, choose **Add to Inbox**. Only the public posts by that account join your local inbox. Boosts, sensitive posts and display-only responses stay out. Loading another account page or pressing `r` updates your copy. This public copy requires no login, follow or automatic polling.
+6. Open **Inbox list** to review or remove a copy offline. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
 
 Folio keeps up to 100 posts per account and browsing server in `mastodon-inbox.json`. It stores saved posts, saved replies and read flags in `mastodon.json`. Find clips in `Clippings/Mastodon/`.
+
+## Preview an image or link {#previews}
+
+1. Open **Samples** and choose **A packet from Pine Ridge**. Find **Previews** at the bottom. Choose **Ask first**. The picture folds away. Choose **Show image details** to see it again.
+2. Compare **Text only**, which keeps links and image descriptions, with **Inline**, which shows local pictures and summaries supplied by a public feed or server. Try the change offline.
+3. On a public post or a feed entry, try **Preview link** or **Load image**. Check the address and choose **Load once** or **Cancel**. Loading contacts that host and reveals your network address. A thumbnail needs its own approval. Opening a warning with **Show content** sends no image request. Use **Hide content** in Discussion to close it again.
+4. Use **Clear downloaded previews** to drop the pictures and summaries you fetched. Folio keeps up to six in this window. The links survive a failed request or a trip offline.
+
+Folio can read PNG images. JPEG, WebP and GIF previews also need `ffmpeg`. Only the first frame is shown. An image over 4 MiB or 4,194,304 pixels exceeds the preview limit. A link may have no summary, or its page may redirect to a different site. You can still open the original.
+
+## Open a personal list {#accounts}
+
+Choose **Accounts** in the footer. Your public document stays open underneath. Pick the service you want to read.
+
+- **Mastodon**. Check the server name and choose **Continue**. Approve read access in your browser, then paste the code within ten minutes. Look for your account and server above **Home** posts.
+- **Lemmy**. Check that this is your own v3 server. Enter your username or email, password and one-time code if required. Lemmy can issue a session with write access. Folio uses it only to read **Subscribed**.
+- **Lobsters**. Sign in on the web and copy your personal RSS address with its tag filters. Choose **Connect** and paste it into the masked field. Confirm the server to open **Filtered**.
+- **RSS / Atom**. Paste a private HTTPS feed address here to read **Members**. Keep the address out of the public subscription box. The **Paste** button leaves the system clipboard unchanged.
+- **Hacker News**. Sign in on the website. **Reply in browser** opens a discussion there for voting and replying. Your browser keeps its cookies. Lobsters discussions have the same shortcut.
+
+Use **Refresh** for new items. **Public** returns to your article. Choose **Accounts** again to reopen the list or **Switch** to change accounts. **Disconnect** clears this connection locally. To revoke access on the server, use its website. Private lists show text and descriptions without loading external images. They stay out of the Inbox, history, saved articles, Notes, Inspector and Agent Desk.
+
+Connections end when you close this window or after eight hours, whichever comes first. If access expires earlier, reconnect. If the server refuses authorization, check the server address, credentials and supported login method. You can continue browsing publicly.
+
+**Gemini** asks for an identity on the capsule page. Verify the server key first. If a certificate is requested, check the full address. Enter the absolute path of a private PEM file containing the certificate followed by the matching unencrypted key. Use an ordinary file you own with mode `0600`. Choose **Use once**. The response stays private. Future requests start as a guest. Gopher and NomadNet also use guest access.
 
 ## Read a Gopher ring in color {#gopher-art}
 
@@ -191,6 +225,14 @@ In {file:generix/tests/folio-mastodon.lisp}, two people share the same post. The
 For a {presentation:gopher-item}, {file:generix/apps/smallweb/pages.lisp} separates the address fields first. Drawing a label over an earlier word cannot change the link. The display text uses UTF-8 with a CP437 fallback for older bulletin board art.
 
 The parser in {file:generix/apps/smallweb/gopher-art.lisp} can move a cursor, set colors and erase cells within an 80-column grid. It ignores clipboard requests, terminal queries and link commands. The widget in {file:generix/apps/smallweb/gopher-view.lisp} draws that grid. The **Escapes** view shows up to 8,192 characters per block. The shelf in {file:generix/apps/smallweb/library.lisp} keeps the original display text alongside the rendered words. The offline checks in {file:generix/tests/folio-gopher-art.lisp} reload a saved menu and verify both the colors and the destination.
+
+### Where do the credentials go?
+
+The feed parser in {file:generix/apps/smallweb/feeds.lisp} records an image address and description. The reader in {file:generix/apps/smallweb/previews.lisp} makes each approved request through the public transport. Every redirect must remain on the same origin. The preview sends no cookies, account credentials or referring page.
+
+The masked input in {file:generix/lisp/ui-secret.lisp} accepts a per-field capacity of up to 4,096 characters. {file:generix/apps/smallweb/accounts.lisp} passes credentials through standard input to a separate HTTPS request with redirects disabled. {file:generix/apps/smallweb/protocol.lisp} keeps request details out of printed representations. The checks in {file:generix/tests/folio-reading.lisp} cover switching users on one server and disconnecting before a reply arrives.
+
+For Gemini, {file:generix/apps/smallweb/transport.lisp} passes the chosen file path to {file:generix/c/folio_tls.c} for one connection. The helper checks the server key during the handshake before it sends the client certificate. The local server in {file:generix/tests/test-folio-transports.py} changes keys to check this behavior.
 
 ## See also
 
