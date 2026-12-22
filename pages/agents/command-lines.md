@@ -9,14 +9,14 @@ status: draft
 part: agents
 order: 42
 covers:
-  - file:side2d/tools/side2_unified.cpp
-  - file:side2d/tools/side2ctl.cpp
-  - file:side2d/daemon/server.cpp
+  - file:side2d/rust/crates/side2d/src/main.rs
+  - file:side2d/rust/crates/side2-cli/src/ctl.rs
+  - file:side2d/rust/crates/side2-net/src/server.rs
   - file:glish/lisp/builtins.lisp
   - file:glish/lisp/eval.lisp
   - file:glish/lisp/side2.lisp
   - file:glish/glish.asd
-verified: "2026-12-18 generix@83b63cc side2d@4ffd5c9 glish@0997500"
+verified: "2026-12-21 generix@83b63cc side2d@ae26cd9 glish@0997500"
 ---
 
 # Why does the daemon reject a command its own client accepts?
@@ -49,15 +49,15 @@ To look up the next surprise, search the Handbook index for `fleet`. Choose {cli
 
 ### Read the program name too {#binary}
 
-Open {file:side2d/tools/side2_unified.cpp}. At `main`, `argv[0]` supplies the name the caller used. The program looks at the last component. In the practice exercise the executable behind the temporary link never changed.
+Open {file:side2d/rust/crates/side2d/src/main.rs}. At `main`, `argv[0]` supplies the name the caller used. The program looks at the last component. In the practice exercise the executable behind the temporary link never changed.
 
-1. Called as `side2ctl`, it handles a few special cases, then goes to `side2_ctl_main`. Called as `side2`, it heads to the text interface. Those last three letters change what will read your arguments.
+1. Called as `side2ctl`, it handles a few special cases, then goes to `run_ctl_main`. Called as `side2`, it heads to the text interface. Those last three letters change what will read your arguments.
 2. Called as `side2d`, it checks its own subcommands. `ctl` rebuilds the argument list, removing that one word. The control client now sees `fleet` as its first command.
-3. For short forms, find `is_ctl_subcmd`. There's a list of names. `status` is in it. `fleet`, {cli:side2d ctl term-rename|term-rename}, {cli:side2d ctl activity|activity} and {cli:side2d ctl recover-sessions|recover-sessions} are missing. The program still has some special cases of its own, including `tui`. Otherwise it hands the original arguments to `side2_daemon_main` in {file:side2d/daemon/server.cpp}.
+3. For short forms, find `is_ctl_subcmd`. There's a list of names. `status`, {cli:side2d ctl activity|activity} and {cli:side2d ctl recover-sessions|recover-sessions} are in it. `fleet` and {cli:side2d ctl term-rename|term-rename} are missing. The program still has some special cases of its own, including `tui`. Otherwise it hands the original arguments to `run_daemon_main` in {file:side2d/rust/crates/side2-net/src/server.rs}.
 
 ### Find the first operation that can fail {#handshake}
 
-In {file:side2d/tools/side2ctl.cpp}, search for `side2_ctl_main`. This client parses socket options **before** reading the command. So the practice launcher puts `--socket` and its temporary path after `ctl` and before `fleet`. The control socket carries binary IPC. [[cl-side2#welcome|Generix connects with WebSocket v2]] instead. A successful report from one connection leaves the other to be checked.
+In {file:side2d/rust/crates/side2-cli/src/ctl.rs}, search for `run_ctl_main`. This client parses socket options **before** reading the command. So the practice launcher puts `--socket` and its temporary path after `ctl` and before `fleet`. The control socket carries binary IPC. [[cl-side2#welcome|Generix connects with WebSocket v2]] instead. A successful report from one connection leaves the other to be checked.
 
 Find the two comparisons with `fleet`. The first helps pick a protocol revision for the greeting. The later branch handles the subcommand. `list` sends `FleetPeersList` and waits for a listing. Only there can the client discover an empty fleet. [[fleet#status|A disconnected peer]] would still be an entry.
 

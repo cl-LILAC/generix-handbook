@@ -30,7 +30,7 @@ covers:
   - file:generix/lisp/session.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/model.lisp
-  - file:side2d/daemon/terminal_timestamps.hpp
+  - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
   - presentation:side2-space
   - presentation:side2-tab
   - presentation:side2-pane
@@ -148,7 +148,7 @@ A workspace mutation and its readback have separate replies. `%workspace-edit` i
 
 ### Activity timestamps, cached age badges, and multi-window focus {#activity-and-detach}
 
-Authoritative `created_at_ms` and `last_activity_ms` timestamps arrive from `side2d` ({file:side2d/daemon/terminal_timestamps.hpp}) through `cl-side2` (`cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` in {file:cl-side2/src/model.lisp}) and are projected by `%sync-session-activity-timestamps` in {file:generix/apps/side2/side2-client.lisp}. When connected to an older `side2d` peer that omits those fields, Generix tracks activity locally and persists a monotonic fallback table to `~/.local/share/generix/side2-activity.sexp` (`*side2-activity-path*`, flushed on a bounded interval). Container rollups (`side2-space-last-activity-ms`, `side2-tab-last-activity-ms`, `side2-daemon-last-activity-ms`) power `SORT:` and `SHOW:` in {file:generix/apps/side2/side2-cleanup.lisp}, while `side2-refresh-age-badge-cache` pre-formats ASCII badges once per minute or generation change so `ui-render` allocates 0 bytes on idle frames.
+Authoritative `created_at_ms` and `last_activity_ms` timestamps arrive from `side2d` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}) through `cl-side2` (`cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` in {file:cl-side2/src/model.lisp}) and are projected by `%sync-session-activity-timestamps` in {file:generix/apps/side2/side2-client.lisp}. When connected to an older `side2d` peer that omits those fields, Generix tracks activity locally and persists a monotonic fallback table to `~/.local/share/generix/side2-activity.sexp` (`*side2-activity-path*`, flushed on a bounded interval). Container rollups (`side2-space-last-activity-ms`, `side2-tab-last-activity-ms`, `side2-daemon-last-activity-ms`) power `SORT:` and `SHOW:` in {file:generix/apps/side2/side2-cleanup.lisp}, while `side2-refresh-age-badge-cache` pre-formats ASCII badges once per minute or generation change so `ui-render` allocates 0 bytes on idle frames.
 
 Scoped detached windows live in {file:generix/apps/side2/side2-detach.lisp} and are registered on the active desktop session via `session-side2-detached-windows` in {file:generix/lisp/session.lisp}. `find-detached-side2-window` compares scopes (`:host`, `:space`, `:tab`, `:agent`) so repeat commands focus the live window. To prevent PTY resize thrashing when two windows view the same terminal, {sym:side2-app-may-claim-terminal-p} grants the resize claim only to the focused window (`%demote-other-terminal-claims` and `sync-detach-focus-claim` transfer ownership when focus moves, allocating 0 bytes when focus is unchanged).
 

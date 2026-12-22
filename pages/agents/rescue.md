@@ -14,13 +14,13 @@ covers:
   - cli:side2d ctl tab
   - cli:side2d ctl shell
   - cli:side2d ctl term-list
-  - file:side2d/tools/tui.cpp
-  - file:side2d/shared/io.cpp
-  - file:side2d/tools/side2ctl.cpp
-  - file:side2d/daemon/server.cpp
-  - file:side2d/daemon/fleet.cpp
+  - file:side2d/rust/crates/side2-cli/src/tui.rs
+  - file:side2d/rust/crates/side2-core/src/fs_util.rs
+  - file:side2d/rust/crates/side2-cli/src/ctl.rs
+  - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-net/src/fleet.rs
   - file:generix/apps/side2/side2-client.lisp
-verified: "2026-12-18 generix@83b63cc side2d@4ffd5c9"
+verified: "2026-12-21 generix@83b63cc side2d@ae26cd9"
 ---
 
 # Find a SIDE2 terminal without the desktop
@@ -108,13 +108,13 @@ Predict two results. Which tab will open on the second visit if the first visito
 - **Missing peer.** The exercise repeats the read-only attach with an invented host. Expect an error before the [[rescue#host|first terminal frame]].
 - **Writable visit.** The visitor goes directly to Proof with `--no-resize`. Plain `q` followed by Return produces `receipt 1 <q>`. The same resize toggle now gives Proof **100 by 29**. After detaching it stays that size. Watch keeps its original grid.
 
-Read `handle_stdin` in {file:side2d/tools/tui.cpp}. Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
+Read `run_tui_inner` in {file:side2d/rust/crates/side2-cli/src/tui.rs}. Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
 
-Now find `maybe_resize_attached`. Either `--readonly` or `--no-resize` blocks a resize. The first visit used only `--readonly`. The second started with both. `Ctrl+] R` flips only the no-resize flag and reports its new value. The read-only check still holds. In a writable console, enabling resize takes effect immediately. Disabling it stops further requests from this client. To restore a size, arrange for the [[terminals#size|client with the intended dimensions]] to claim it again.
+Now check the resize guard in `run_tui_inner`. Either `--readonly` or `--no-resize` blocks a resize. The first visit used only `--readonly`. The second started with both. `Ctrl+] R` flips only the no-resize flag and reports its new value. The read-only check still holds. In a writable console, enabling resize takes effect immediately. Disabling it stops further requests from this client. To restore a size, arrange for the [[terminals#size|client with the intended dimensions]] to claim it again.
 
 ### What changed on the daemon? {#attach}
 
-Compare the inventory requests in {file:side2d/tools/side2ctl.cpp} with `attach_session` in the console. The latter asks for a frame with `TerminalAttach` and sends `TerminalClearFlags` even in read-only mode. In {file:side2d/daemon/server.cpp}, the first handler can attempt pending recovery. The second clears unread and attention and can publish the change to other viewers. A separate agent report can still say **blocked**.
+Compare the inventory requests in {file:side2d/rust/crates/side2-cli/src/ctl.rs} with `switch_session` in the console. The latter asks for a frame with `TerminalAttach`. In {file:side2d/rust/crates/side2-net/src/server.rs}, the handler can attempt pending recovery. A separate agent report can still say **blocked**.
 
 The console remembers its own current tab. Moving to Proof with the previous-tab shortcut sends no workspace tab selection. Choosing an indented shell row in a writable sidebar can request a new active pane for that tab. Look for `TabUpdateIfRevision`. The console can attach even if that [[two-writers#calls|shared edit]] fails. A view of the requested shell alone gives you no receipt for the edit.
 
@@ -124,10 +124,10 @@ The console remembers its own current tab. Moving to Proof with the previous-tab
 
 Imagine two machines with session 41. You name the second machine with `--host` and see a familiar prompt. How could you still have the first machine's shell?
 
-The missing-peer case in the exercise asks the private daemon for an invented fleet member and the number of Proof. In {file:side2d/daemon/fleet.cpp}, `bind_client` looks up the member in memory. With no such peer the bind fails. The console at the reviewed revision could fall back to local and apply the requested number there. You could see **unknown fleet peer** alongside Proof's output and **SPACES @local** in the sidebar.
+The missing-peer case in the exercise asks the private daemon for an invented fleet member and the number of Proof. In {file:side2d/rust/crates/side2-net/src/fleet.rs}, `bind_client` looks up the member in memory. With no such peer the bind fails. The console at the reviewed revision could fall back to local and apply the requested number there. You could see **unknown fleet peer** alongside Proof's output and **SPACES @local** in the sidebar.
 
 If the console still shows a grid after a bind error, detach with `Ctrl+] d` before typing into the grid. If you have an authorised text login on the [[fleet#identity|intended machine]], take the inventory there through that machine's own control socket. Confirm the job and use the local procedure from that login. If all you have is the failed fleet route, leave the job alone until you can verify the destination.
 
 The updated console requires an acknowledgement of `FleetBind` before continuing. On failure it exits with an error. The starting session number applies only to the starting host. When you choose another host later, its own active tab determines the initial view. The exercise checks the updated behaviour by asking for an absent peer with a valid local session number. Even a read-only fallback would clear attention on the wrong job.
 
-Finally, if the console works while Generix can't connect, compare the two entrances. The console uses the binary socket selected in {file:side2d/shared/io.cpp}. The desktop's `side2-connect` in {file:generix/apps/side2/side2-client.lisp} requires [[cl-side2#welcome|WebSocket v2]]. A healthy console gives you a way to finish reading while you investigate the desktop connection. Keep the daemon holding the job running.
+Finally, if the console works while Generix can't connect, compare the two entrances. The console uses the binary socket selected in {file:side2d/rust/crates/side2-core/src/fs_util.rs}. The desktop's `side2-connect` in {file:generix/apps/side2/side2-client.lisp} requires [[cl-side2#welcome|WebSocket v2]]. A healthy console gives you a way to finish reading while you investigate the desktop connection. Keep the daemon holding the job running.

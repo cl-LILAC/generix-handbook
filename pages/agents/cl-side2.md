@@ -22,9 +22,9 @@ covers:
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
-  - file:side2d/daemon/ws_v2.cpp
-  - file:side2d/daemon/terminal_timestamps.hpp
-verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ef4f9ee"
+  - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
+  - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
+verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
 ---
 
 # What happened to the last keystroke?
@@ -66,7 +66,7 @@ Read the lists in endpoint order. Use `endpoint-name` in place of `endpoint-coun
 ### First the link, then the tree {#welcome}
 
 1. In {file:generix/apps/side2/side2-client.lisp}, `side2-connect` expects WebSocket v2 and binary terminal frames. `SIDE2_WS_SOCKET` overrides the local path. {file:cl-side2/src/ws-unix.lisp} uses `$XDG_RUNTIME_DIR/side2/ws.sock` by default when the runtime directory is set. `SIDE2_SOCKET` names a different protocol. A working binary IPC client doesn't test this route.
-2. The server's `build_welcome` in {file:side2d/daemon/ws_v2.cpp} assembles a caller-specific snapshot. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Access controls can limit what's included. Terminal summaries, `terminal.attach` / `terminal.create` replies, and terminal frame events also carry additive Unix-epoch millisecond timestamps (`created_at_ms` and `last_activity_ms`), persisted across daemon restarts in `terminal_timestamps` ({file:side2d/daemon/terminal_timestamps.hpp}).
+2. The server's `build_ws_v2_welcome` in {file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs} assembles a caller-specific snapshot. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Access controls can limit what's included. Terminal summaries, `terminal.attach` / `terminal.create` replies, and terminal frame events also carry additive Unix-epoch millisecond timestamps (`created_at_ms` and `last_activity_ms`), persisted across daemon restarts in `terminal_timestamps` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}).
 3. In {file:cl-side2/src/client.lisp}, `client-poll` first learns that the transport opened. `%reduce-welcome` later replaces the live tables, preserves drafts and emits an event. `%apply-session-timestamps` updates `cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` on each `side2-session` ({file:cl-side2/src/model.lisp}) monotonically while leaving absent fields untouched so older daemons remain wire-compatible. The shared library owns the fleet model and matching replies to request IDs. This part can run on the mock transport.
 4. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-handle-event` responds to welcome by projecting that model into Generix objects (falling back to `~/.local/share/generix/side2-activity.sexp` when an older peer omits timestamps). It marks the endpoint connected and synced, starts follow-up reads and restores subscriptions. **CONNECTED** can therefore precede an agent list or terminal frame.
 

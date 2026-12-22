@@ -26,11 +26,11 @@ covers:
   - file:generix/apps/side2/side2-cl-backend.lisp
   - file:generix/lisp/front-panel.lisp
   - file:cl-side2/src/client.lisp
-  - file:side2d/tools/side2ctl.cpp
-  - file:side2d/daemon/terminal.cpp
-  - file:side2d/daemon/server.cpp
-  - file:side2d/daemon/agent_status.cpp
-verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9"
+  - file:side2d/rust/crates/side2-cli/src/ctl.rs
+  - file:side2d/rust/crates/side2-vt/src/pty.rs
+  - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-vt/src/agent_status.rs
+verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9"
 ---
 
 # Did the command finish?
@@ -86,7 +86,7 @@ The script then checks the blocked state and releases the shell. Look for zero f
 
 ### Find the missing interval {#rows}
 
-Follow `cmd == "read"` in {file:side2d/tools/side2ctl.cpp}. The client asks for a frame using `TerminalAttach` with no previous generation. In {file:side2d/daemon/server.cpp} a missing terminal ID takes a detour through `recover_pending_session`. That's the reason for the recovery check. With a live session, `Terminal::attach` in {file:side2d/daemon/terminal.cpp} returns the full screen for this request.
+Follow `"read"` in {file:side2d/rust/crates/side2-cli/src/ctl.rs}. The client asks for a frame using `TerminalAttach` with no previous generation. In {file:side2d/rust/crates/side2-net/src/server.rs} a missing terminal ID takes a detour through `recover_pending_session`. That's the reason for the recovery check. With a live session, `Terminal::attach` in {file:side2d/rust/crates/side2-vt/src/pty.rs} returns the full screen for this request.
 
 The last row holds the progress field. That leaves 23 rows for numbered parts, so 507 have scrolled off. For a positive line count the client makes a tiny history request to learn the total, then asks once for the requested range. The starting index for 500 rows is `507 − 500 = 7`. History starts at zero. The first part we get is 008.
 
@@ -122,11 +122,11 @@ Why can a busy terminal leave the panel lights steady? A grid frame tells the te
 
 The fixture uses {cli:side2d ctl term-new} to start a single program directly. As in [[two-writers#run|the tab experiment]], terminal sessions and workspace panes can exist independently. Here we have a process without adding a tab.
 
-The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/daemon/agent_status.cpp}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
+The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/rust/crates/side2-vt/src/agent_status.rs}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
 
 Screen evidence has its own path. For approval prompts, `observe_screen` checks up to 16 recent nonempty lines, newest first. It lowercases each line once to look for phrases such as `approve tool`. The detail keeps the original spelling, so you can compare it with the text on screen.
 
-Back in `side2ctl.cpp`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
+Back in `ctl.rs`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
 
 The fixture checks that {cli:side2d ctl send} with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
 

@@ -15,10 +15,10 @@ covers:
   - file:generix/apps/side2/side2-actions.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/desktop.lisp
-  - file:side2d/daemon/ws_v2.cpp
-  - file:side2d/daemon/server.cpp
-  - file:side2d/daemon/workspace_store.cpp
-verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ef4f9ee"
+  - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
+  - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-core/src/workspace.rs
+verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
 ---
 
 # Why did the second title win?
@@ -79,12 +79,12 @@ Follow the `side2-tab` branch of `side2-rename-object`. It calls `side2-update-t
 
 ### When did the clock start? {#interval}
 
-Look up both method names in {file:side2d/daemon/ws_v2.cpp}. Each builds a `TabUpdateIfRevision`. Seeing the same structure in the debugger can be misleading. Trace the number inside it back to its source.
+Look up both method names in {file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs}. Each builds a `TabUpdateIfRevision`. Seeing the same structure in the debugger can be misleading. Trace the number inside it back to its source.
 
 - `tab.update` checks the revision supplied by the caller before interpreting `origin`. Otherwise yesterday's pane zero could select today's entirely different shell. It forwards that same revision for the final check.
 - `tab.rename` reads the workspace while servicing the request. It copies the latest tab it sees, changes the title and forwards **that read's revision**. This protects the interval between the server reading and writing. The time B spent typing lies outside it.
 
-In {file:side2d/daemon/server.cpp} the event loop compares the supplied revision against the owning store before changing anything. This catches a stale view even within the server. In {file:side2d/daemon/workspace_store.cpp} follow `++next.workspace_rev`. A successful change to a different part of the workspace can invalidate the number. Our second conflict is the cost of checking one number for a whole workspace.
+In {file:side2d/rust/crates/side2-net/src/server.rs} the event loop compares the supplied revision against the owning store before changing anything. This catches a stale view even within the server. In {file:side2d/rust/crates/side2-core/src/workspace.rs} follow `workspace_rev += 1`. A successful change to a different part of the workspace can invalidate the number. Our second conflict is the cost of checking one number for a whole workspace.
 
 A possible design for a new title editor is to include the title the person read and ask the owner to compare it at the instant of the write. That would let an unrelated space rename pass. It would also miss **Index → Proof → Index** if you needed to know that someone else had edited the title. Decide which promise your editor makes before choosing the operation.
 

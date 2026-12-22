@@ -17,9 +17,9 @@ covers:
   - file:cadrlet/lisp/generix.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/frame-binary.lisp
-  - file:side2d/daemon/ws_v2.cpp
+  - file:side2d/rust/crates/side2-net/src/ws_v2.rs
   - file:generix/apps/side2/side2-cl-backend.lisp
-verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9 cadrlet@d8acd89"
+verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9 cadrlet@d8acd89"
 ---
 
 # Take the same session to a small screen

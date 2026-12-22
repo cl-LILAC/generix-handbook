@@ -47,7 +47,7 @@ CONTROL = {
     'token': 'Manage access tokens and their scopes.',
     'updater': 'Forward the remaining arguments to the updater entry point.',
     'wait': 'Wait on a session with a timeout.',
-    'ws-serve': 'Run the phone WebSocket service.',
+    'ws-serve': 'Retired Phone Protocol v1 WebSocket bridge (returns an unsupported notice).',
 }
 WORLD = {
     'status': 'Read the host report for the caller’s desktop generation.',
@@ -125,20 +125,28 @@ def require(actual, expected, context):
 
 
 def controls():
-    app = blob('side2d', 'tools/side2_unified.cpp')
-    start = app.index('bool is_ctl_subcmd(std::string_view s) {')
-    body = ' '.join(app[start+1:app.index('}', start)])
-    names = re.findall(r's == "([a-z-]+[a-z0-9-]*)"', body)
+    app = blob('side2d', 'rust/crates/side2d/src/main.rs')
+    start = app.index('fn is_ctl_subcmd(s: &str) -> bool {')
+    end = next(i for i in range(start + 1, len(app)) if app[i] == '}')
+    body = ' '.join(app[start + 1:end])
+    names = re.findall(r'"([a-z][a-z0-9-]*)"', body)
     bare = set(names)
-    if ' '.join(body.split()) != 'return ' + ' || '.join(f's == "{s}"' for s in names) + ';':
-        raise ValueError('Review the SIDE2 dispatch predicate')
-    require(names, CONTROL.keys() - {'activity', 'fleet', 'term-rename', 'recover-sessions', 'updater'},
+    require(names, CONTROL.keys() - {'fleet', 'term-rename', 'updater', 'ws-serve'},
             'Bare SIDE2 command set')
-    for text in ('  if (cmd == "ctl") {', '  if (cmd == "updater") {', '  if (is_ctl_subcmd(cmd)) {'):
-        if app.count(text) != 1:
+    for text in ('Some("ctl") =>', 'Some("updater") =>', 'Some(sub) if is_ctl_subcmd(sub) =>'):
+        if sum(1 for line in app if text in line) != 1:
             raise ValueError('Review SIDE2 dispatch in the unified binary')
-    path = 'tools/side2ctl.cpp'
-    rows = list(matches(blob('side2d', path), r'^    (?:} else )?if \(cmd == "([a-z][a-z0-9-]*)"\)'))
+    path = 'rust/crates/side2-cli/src/ctl.rs'
+    ctl_lines = blob('side2d', path)
+    rows = []
+    for n, line in enumerate(ctl_lines, 1):
+        if n < 995:
+            continue
+        m = re.match(r'^        "([a-z][a-z0-9-]*)" =>', line)
+        if m:
+            rows.append((n, m.group(1)))
+        elif line == '    if cmd == "connect" {':
+            rows.append((n, 'connect'))
     require([name for _, name in rows], CONTROL, 'SIDE2 control handlers')
     for n, verb in rows:
         if verb in bare:
@@ -150,16 +158,15 @@ def controls():
         yield 'cli', 'side2d ctl ' + verb, path, n, CONTROL[verb], detail, 'command-lines'
 
     # The rescue console has its own entry point. It never enters side2ctl.
-    branch = '  if (cmd == "tui") {'
-    if app.count(branch) != 1 or 'side2_tui_main(' not in '\n'.join(
-            app[app.index(branch):app.index(branch)+7]):
+    tui_lines = [i for i, l in enumerate(app, 1) if 'Some("tui") =>' in l]
+    if len(tui_lines) != 1 or 'run_tui_main(' not in app[tui_lines[0] - 1]:
         raise ValueError('Review the SIDE2 console dispatch')
-    console = '\n'.join(blob('side2d', 'tools/tui.cpp')).split('int side2_tui_main(')[1]
-    require(re.findall(r'a == "([^"]+)"', console),
-            '-h --help --socket --host --session --no-resize --readonly --read-only --no-sidebar --ascii'.split(),
+    console = '\n'.join(blob('side2d', 'rust/crates/side2-cli/src/tui.rs')).split('fn run_tui_inner(')[1].split('let mut cli =')[0]
+    require(re.findall(r'"(-[a-zA-Z0-9-]+)"', console),
+            '-h --help --tui --socket --host --session --readonly -r --no-resize --ascii'.split(),
             'SIDE2 console options')
-    yield ('cli', 'side2d tui', 'tools/side2_unified.cpp', app.index(branch)+1,
-           'Open the console. A failed peer selection can attach locally. Even a read-only attachment can change server state.',
+    yield ('cli', 'side2d tui', 'rust/crates/side2d/src/main.rs', tui_lines[0],
+           'Open the console. Fails closed before attaching if --host is unknown. Even a read-only attachment can change server state.',
            '[--socket PATH] [--readonly] [--no-resize] [--session ID]', 'rescue')
 
 

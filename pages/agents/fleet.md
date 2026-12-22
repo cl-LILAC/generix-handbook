@@ -14,9 +14,9 @@ covers:
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
-  - file:side2d/daemon/ws_v2.cpp
-  - file:side2d/daemon/server.cpp
-  - file:side2d/daemon/fleet.cpp
+  - file:side2d/rust/crates/side2-net/src/ws_v2_mesh.rs
+  - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-net/src/fleet.rs
   - file:cl-side2/src/client.lisp
   - presentation:side2-endpoint
   - presentation:side2-daemon
@@ -26,7 +26,7 @@ covers:
   - cmd:reconnect-side2-host
   - cmd:disconnect-side2-host
   - presentation:side2-forwarded-endpoint
-verified: "2026-12-18 generix@83b63cc cl-side2@227b01d side2d@4ffd5c9"
+verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9"
 ---
 
 # A live hub and a missing host
@@ -81,7 +81,7 @@ Read the extra controls at the bottom before deciding on a repair. A {presentati
 
 ### Two hosts both have session 41 {#identity}
 
-At the hub, `ensure_peer_binding` in {file:side2d/daemon/ws_v2.cpp} establishes a per-client peer binding for streaming. Follow `bind_peer_client` and `forward_peer_packet` through {file:side2d/daemon/server.cpp} to {file:side2d/daemon/fleet.cpp}. A terminal attach becomes a request on the peer link. A reply must still match the connection and binding before it can update the client.
+At the hub, `ensure_ws_peer_binding` in {file:side2d/rust/crates/side2-net/src/ws_v2_mesh.rs} establishes a per-client peer binding for streaming. Follow `bind_client` and `forward_from_client` through {file:side2d/rust/crates/side2-net/src/server.rs} to {file:side2d/rust/crates/side2-net/src/fleet.rs}. A terminal attach becomes a request on the peer link. A reply must still match the connection and binding before it can update the client.
 
 Now trace the return path. Generix looks up a grid by session number **inside one endpoint**. If you pooled all the sockets and keyed only by session number, output from one 41 could appear under another. [[cadrlet|Cadrlet]] uses a shared connection and needs another way to preserve that address.
 

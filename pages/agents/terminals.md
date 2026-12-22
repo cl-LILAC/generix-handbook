@@ -21,13 +21,11 @@ covers:
   - file:generix/apps/side2/side2-detach.lisp
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
-  - file:side2d/daemon/server.cpp
-  - file:side2d/daemon/holder.cpp
-  - file:side2d/daemon/reboot_recovery.cpp
-  - file:side2d/daemon/reboot_recovery.hpp
-  - file:side2d/daemon/ws_v2.cpp
-  - file:side2d/daemon/reaper.cpp
-  - file:side2d/daemon/reaper.hpp
+  - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-net/src/holder.rs
+  - file:side2d/rust/crates/side2-core/src/reboot_recovery.rs
+  - file:side2d/rust/crates/side2-net/src/ws_v2.rs
+  - file:side2d/rust/crates/side2-core/src/reaper.rs
   - presentation:side2-pane
   - cmd:close-side2-shell
   - presentation:side2-terminal
@@ -40,7 +38,7 @@ covers:
   - cmd:delete-side2-space
   - cmd:open-side2-cleanup
   - sym:side2-app-may-claim-terminal-p
-verified: "2026-12-21 generix@7455f14 side2d@ef4f9ee"
+verified: "2026-12-21 generix@7455f14 side2d@ae26cd9"
 ---
 
 # Did the build survive?
@@ -126,11 +124,11 @@ Follow {cmd:close-side2-pane} into `side2-close-pane` in {file:generix/apps/side
 
 For the size calculation, compare `terminal-grid-size` with `lay-out-terminal` in {file:generix/apps/side2/side2-ui.lisp}. Both use the visible part of the pane inside its focus ring. The painter rounds each cell to a whole number of physical pixels. A seven-pixel cell at 125% occupies nine pixels. A 700-pixel interior scales to 875 pixels and fits 97 complete cells. Asking for 100 would put the line ending beyond the border.
 
-**Detach** through {cmd:detach-side2-terminal} stops observation. The daemon in {file:side2d/daemon/ws_v2.cpp} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/daemon/server.cpp} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
+**Detach** through {cmd:detach-side2-terminal} stops observation. The daemon in {file:side2d/rust/crates/side2-net/src/ws_v2.rs} drops delivery and pending frames for a session on that connection. In Generix, `release-observed-terminal` in {file:generix/apps/side2/side2-ui.lisp} releases a reader. Another reader can still be using the subscription. A layout edit is different again. `emit_detached_terminals` in {file:side2d/rust/crates/side2-net/src/server.rs} compares the set of referenced sessions before and after an edit and emits a lifecycle event when the last reference disappears.
 
 **Close** in the Shell delete dialog calls `side2-delete-terminal`. Follow `TerminalClose` in the server. Signal zero in this request means use the default `SIGHUP` for a live terminal. An already dead terminal can instead be removed. When a restored workspace pane references a session ID with no backing PTY on `side2d` (for instance an ordinary shell skipped by reboot recovery), `%cl-project-workspace` in {file:generix/apps/side2/side2-cl-backend.lisp} marks the stub terminal non-alive with lifecycle `:detached` (`no PTY` in the delete dialog), and `side2-delete-terminal` treats a definitive `not_found` reply from `TerminalClose` as confirmation that no process exists so it still proceeds to `side2-close-pane`. In {file:generix/apps/side2/side2-client.lisp} the client captured the original connection, workspace revision and pane. Imagine someone rearranged the tab before the acknowledgement arrived. Even an unchanged terminal number doesn't prove the same pane is still there. If those checks fail the client reports the partial result and skips the layout edit. A successful close reply and a confirmed layout change are different evidence again from an exit status.
 
-The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
+The ordinary reaper in {file:side2d/rust/crates/side2-core/src/reaper.rs} skips living terminals. Its configurable exit policy explains why some panes disappear after a clean shell exit while others linger.
 
 ## System design
 
@@ -138,10 +136,10 @@ The ordinary reaper in {file:side2d/daemon/reaper.cpp} skips living terminals. I
 
 **A client reconnects.** The process may have continued running. A new subscription and grid restore the view. The [[cl-side2|shared client]] has to establish which session it is seeing and whether it can combine new output with old state.
 
-**The daemon restarts.** In the default holder configuration a separate process owns the PTY master and keeps draining it. Follow the read loop in {file:side2d/daemon/holder.cpp} and `adopt_holder` in the server. A replacement daemon using the same state directory can recover a surviving holder. A supervisor that kills the whole process group or service can defeat this arrangement. With `--no-holders` the terminal lives directly in the daemon. A matching session number alone proves neither case.
+**The daemon restarts.** In the default holder configuration a separate process owns the PTY master and keeps draining it. Follow the read loop in {file:side2d/rust/crates/side2-net/src/holder.rs} and `adopt_holder` in the server. A replacement daemon using the same state directory can recover a surviving holder. A supervisor that kills the whole process group or service can defeat this arrangement. With `--no-holders` the terminal lives directly in the daemon. A matching session number alone proves neither case.
 
-**The host reboots.** A new process may be started under the old SIDE2 session ID. In {file:side2d/daemon/reboot_recovery.cpp}, `collect_reboot_recovery_candidates` examines saved workspace panes. It requires a supported harness and usable external session ID and skips active sessions and preserved holder sockets. An ordinary shell with a local variable doesn't qualify. For Codex it builds a resume command, for Claude and agy a command with `--resume`. Recovery can fall back to the home directory when the saved directory is gone. Check the working directory as well as the conversation.
+**The host reboots.** A new process may be started under the old SIDE2 session ID. In {file:side2d/rust/crates/side2-core/src/reboot_recovery.rs}, `collect_reboot_recovery_candidates` examines saved workspace panes. It requires a supported harness and usable external session ID and skips active sessions and preserved holder sockets. An ordinary shell with a local variable doesn't qualify. For Codex it builds a resume command, for Claude and agy a command with `--resume`. Recovery can fall back to the home directory when the saved directory is gone. Check the working directory as well as the conversation.
 
-The defaults in {file:side2d/daemon/reboot_recovery.hpp} request eager recovery with a 750 ms stagger and a maximum of 16 automatic starts. Configuration can change these values, defer recovery until needed or disable it. Selecting a tab or attaching to a pending session can itself trigger recovery. To investigate before opening a view, a suitably authorised local v2 caller can ask `workspace.recover_sessions` with `dry_run` set to true for pending, recovered and failed entries. Omitting that flag can launch programs.
+The defaults in {file:side2d/rust/crates/side2-core/src/reboot_recovery.rs} request eager recovery with a 750 ms stagger and a maximum of 16 automatic starts. Configuration can change these values, defer recovery until needed or disable it. Selecting a tab or attaching to a pending session can itself trigger recovery. To investigate before opening a view, a suitably authorised local v2 caller can ask `workspace.recover_sessions` with `dry_run` set to true for pending, recovered and failed entries. Omitting that flag can launch programs.
 
 A recovered entry records that SIDE2 started a process. It can't tell you that the harness restored the intended conversation or that a compiler finished. For a long build, keep the job's own log, exit status and expected artifact alongside the shell marker. Each answers a different question.
