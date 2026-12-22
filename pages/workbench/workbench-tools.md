@@ -21,7 +21,7 @@ covers:
   - cmd:open-workbench-logs
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:generix/apps/workbench/workbench-logs.lisp
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@25f803f"
 ---
 
 # Find your place in a project
@@ -41,6 +41,8 @@ Search Quick Jump for a file you opened earlier. The same name can appear severa
 With your file in primary Editor, click **PIN** if the button doesn't already say **UNPIN**. This saves a rail shortcut. Visit [[workbench#examiner|the Examiner]], select a command and return by clicking your new pin. Right-click that pin to remove it. Leave any pre-existing pin alone.
 
 To pin the definition's **reference**, keep Docs primary with a command selected and use **PIN REF** in Inspector. This is a toggle too. Activating the reference inspects the current registration for that name. Other pin kinds can run a command or start a program. Inspect the kind and target in Quick Jump before activating an unfamiliar pin.
+
+Use **Shelf** in the Inspector to keep the inspected object on the desktop [[presentations#shelf|Object Shelf]] for this session. Try it with a command descriptor, then press {key:open-object-shelf}. This leaves your Workbench pins and navigation history alone.
 
 Here's the trap. Leave a command in Inspector, then switch to Editor. The same **PIN REF** control now targets the file, or finds nothing to pin in an ordinary scratch buffer. With a split open, use the mode shortcut to make the intended mode primary before pinning. Clicking in the other pane can leave the header unchanged.
 
