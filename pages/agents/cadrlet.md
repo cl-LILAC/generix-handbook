@@ -13,6 +13,8 @@ covers:
   - file:cadrlet/lisp/ui.lisp
   - file:cadrlet/lisp/ws.lisp
   - file:cadrlet/lisp/side2.lisp
+  - file:cadrlet/lisp/hardware.lisp
+  - file:cadrlet/lisp/generix.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/frame-binary.lisp
   - file:side2d/daemon/ws_v2.cpp
@@ -28,7 +30,7 @@ Cadrlet is a terminal interface with its own Lisp image. You can use it as a sec
 
 From a built Cadrlet checkout, `./build/cadrlet --demo` supplies sample SIDE2 hosts and agents. This replaces the SIDE2 connection for the exercise. Other integrations can still have real configuration. Stay in Desk and Log.
 
-1. Press `F1` for **DESK**. Tab switches between the tree and a flat list. In the tree, move with Up and Down and use Space to fold or unfold groups. Follow `workstation-01` to the `lilac-os` space and the Claude session numbered 101.
+1. Press `F1` (or `Alt+1`) for **DESK**. On a bare Linux console (`TERM=linux`), `decode-csi-sequence` decodes `ESC [ [ A` through `ESC [ [ E` as `F1` through `F5`, and `Alt+1`–`7` / `Alt+0` mirror the room shortcuts. Tab switches between the tree and a flat list. In the tree, move with Up and Down and use Space to fold or unfold groups. Follow `workstation-01` to the `lilac-os` space and the Claude session numbered 101.
 2. Highlight the session row and press `F3` for **LOG**. Look for a user request, a tool result and a reply. Use `n` and `p` to move between turns. Return with `F1`.
 3. If a session disappears in the tree, check `f` for the recent filter and `e` for exited sessions. Press each twice to see what it changes and restore the setting. A missing row needn't mean a process ended.
 
@@ -49,6 +51,14 @@ A message about **held** input means the local send queue refused an operation. 
 After a disconnect, an uncertain delivery calls for [[cl-side2#drop|a different check]]. Inspect the program before repeating a command. A retry of held input can itself be refused if the agent, client or connection generation changed.
 
 With a connection attempt or error strip visible in **Desk**, `r` retries and `i` takes you to the Listener with the current error (`NIL` if still pending). The `o` key pauses retries and moves to the notebook. That room has its own storage and network behaviour. To request a fresh connection on a configured client, return to Desk, open the interactor with `F12`, type `reconnect` and press Enter.
+
+## Local-first minimal session tools {#local}
+
+When Cadrlet runs on a LILAC OS host (including inside a `generix-desktop --minimal` session), three local-first features activate automatically and degrade cleanly on non-LILAC hosts such as Alpine/Eee PC:
+
+- **LILAC OS & Hardware (`F6 HW`).** When `lilac-ctl` and `/etc/lilac` are present, `F6` displays PipeWire volume/mute controls (`{` / `}` / `m`) alongside generalized backlight and battery sensors (including MNT Reform 2) and a right-hand **LILAC OS & Herbarium** pane showing active/known-good/trial generations and `hostd` service states. Press `s` to toggle between the LILAC pane and USB-Serial console, or `r` to refresh.
+- **Generix WM switcher & launcher (`/`).** When `generix-mcp` is detected inside a Generix session, the `/` fuzzy picker merges live Wayland windows (`◆ WIN`, `Enter` focuses via `sys_focus_window`), Activity jumpers (`▶ RUN`), and dynamic `!cmd` launches (`sys_meta_run`) alongside SIDE2 agents.
+- **Local file browser & editing (`F5 NOTE`).** Press `f` in the `F5` sidebar to toggle between Switchyard `NOTES` and local `FILES` (`j`/`k` move, `Enter`/`l` enter directories or open a file into the Vim modal editor, `Backspace`/`h` go up, `.` toggles dotfiles). Save changes atomically with `:w`, or open/create local files directly with `:e <path>`.
 
 ## Under the hood
 
