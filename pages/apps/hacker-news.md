@@ -9,6 +9,12 @@ status: draft
 part: apps
 order: 60
 covers:
+  - file:generix/apps/smallweb/gopher-art.lisp
+  - file:generix/apps/smallweb/gopher-view.lisp
+  - file:generix/apps/smallweb/pages.lisp
+  - file:generix/apps/smallweb/library.lisp
+  - file:generix/tests/folio-gopher-art.lisp
+  - presentation:gopher-item
   - file:generix/apps/smallweb/hn/mastodon.lisp
   - file:generix/apps/smallweb/hn/timelines.lisp
   - file:generix/tests/folio-mastodon.lisp
@@ -45,7 +51,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-21 generix@dda9073"
+verified: "2026-12-21 generix@478d7b1"
 ---
 
 # Find one story worth revisiting
@@ -95,6 +101,14 @@ A post or community marked NSFW stays hidden until you choose **Show content**. 
 6. Open **Accounts** to review or remove a copy offline. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
 
 Folio keeps up to 100 posts per account and browsing server in `mastodon-inbox.json`. It stores saved posts, saved replies and read flags in `mastodon.json`. Find clips in `Clippings/Mastodon/`.
+
+## Read a Gopher ring in color {#gopher-art}
+
+1. In **Inbox**, choose **All**. If your own library is open, click **Samples** at the bottom of the list. Open **chate.io** under **Bookmarks**. This radio sunset and its two links work offline. To visit the live site separately, enter `gopher://chate.io/1` in the address bar and choose **Open**.
+2. Look at the tower in **ANSI**, then switch to **Plain**. The colors disappear and the tower stays in place. **Escapes** shows the instructions behind the picture. Changing views uses the same local copy.
+3. On a narrow screen, choose **Fit** to see the whole picture. Choose **80 cols** for larger letters and use the horizontal scrollbar to see the other side. Press `f` to number the links. Follow **Network map.txt** and use **Back** to return.
+
+The controls appear on pages with artwork or formatting. **Save** keeps the artwork for offline reading. **Clip** keeps the text you see, without the terminal commands.
 
 ## Decide what to keep {#save}
 
@@ -171,6 +185,12 @@ Try the two servers in {file:generix/tests/folio-lemmy.lisp}. Each has a post 42
 ### Who shared the post?
 
 In {file:generix/tests/folio-mastodon.lisp}, two people share the same post. The reader in {file:generix/apps/smallweb/hn/mastodon.lisp} uses the outer boost number to find the next page. The original post number and browsing server identify the {presentation:mastodon-story}. Each {presentation:mastodon-comment} keeps its own warning. The controls in {file:generix/apps/smallweb/hn/timelines.lisp} reset reveals when restoring a view.
+
+### Can a picture change a link?
+
+For a {presentation:gopher-item}, {file:generix/apps/smallweb/pages.lisp} separates the address fields first. Drawing a label over an earlier word cannot change the link. The display text uses UTF-8 with a CP437 fallback for older bulletin board art.
+
+The parser in {file:generix/apps/smallweb/gopher-art.lisp} can move a cursor, set colors and erase cells within an 80-column grid. It ignores clipboard requests, terminal queries and link commands. The widget in {file:generix/apps/smallweb/gopher-view.lisp} draws that grid. The **Escapes** view shows up to 8,192 characters per block. The shelf in {file:generix/apps/smallweb/library.lisp} keeps the original display text alongside the rendered words. The offline checks in {file:generix/tests/folio-gopher-art.lisp} reload a saved menu and verify both the colors and the destination.
 
 ## See also
 

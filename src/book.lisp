@@ -152,6 +152,8 @@
      ("lemmy" "Reading through a second server" "North supplies the replies to a post from the radio community. Add to Inbox keeps a local copy."))
     ("hacker-news" "mastodon"
      ("mastodon" "Who wrote the post?" "Lee boosted Mira’s post. Browse account opens Mira’s public posts. Ben’s reply stays behind its warning until you select it and choose Show reply."))
+    ("hacker-news" "gopher-art"
+     ("gopher-art" "Chate Radio at sunset" "In Fit the whole 80-column picture is visible. The two links below the tower open local sample pages."))
     ("hacker-news" "identity"
      ("waiting" "Waiting for replies" "Folio has returned to the compiler story. Its earlier request cannot fill this discussion.")
      ("replies" "The current discussion" "The reply from maple is nested under willow’s question. The OP badge marks the submitter."))
