@@ -25,14 +25,36 @@ covers:
   - file:generix/apps/afterimage/afterimage.lisp
   - file:generix/apps/afterimage/cables.lisp
   - file:generix/apps/afterimage/library.lisp
+  - file:generix/apps/afterimage/pictures.lisp
+  - file:generix/apps/afterimage/palette.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@d33dd5d"
+verified: "2026-12-22 generix@5fb3450"
 ---
 
 # Make the kick open a ring
 
 Choose **Applications → Afterimage** or press {key:open-meta-run} and run {cmd:open-afterimage}. The picture starts moving on a silent drum loop at 108 beats per minute. You can use {app:afterimage} without a music player.
+
+## Make a picture with four clicks
+
+Click **New**. If you have unsaved changes, save them or click **New** again to discard them. Only Output remains on the canvas. Choose **Modules** and use **Find** for each of these cards.
+
+1. Click **Plasma**. Its square output goes straight to **Output**.
+2. Click **Kaleidoscope**. The folds now move with the plasma.
+3. Click **Particles**. The stars take over the screen. The first branch stays on the canvas.
+4. Click **Screen**. Follow the two cables. The folded picture enters A and the particles enter B. Open **Controls** and move **amount** to fade the stars.
+
+Click **Kaleido1**. The knobs now belong to the kaleidoscope. Select **Show** to send that branch to Output by itself. Click **Screen1** and **Show** to restore the mix. Try connecting a **Sine** signal to **amount**. Round sockets carry signals and square sockets carry pictures. You can click an image input twice to unplug it. An unplugged input supplies a dark background.
+
+Select a picture before adding an effect to insert it on that branch. Remove an effect to reconnect what fed it. **Arrange** lines up the branches. In **Modules**, cycle **All modules** to narrow the search to generators, transforms, effects, blends or signals. Hover over a picture card to animate that example on a GPU. The cards use a sample picture so you can compare effects before committing.
+
+### Take a picture apart
+
+Open **Cathedral** in the gallery. Select **Prism** and choose **Edit GLisp**. The expression `(input (+ q (vec2 0.2 0.3) offset))` looks up the upstream picture at a folded coordinate. Change `0.2` to `0.6` and press **Ctrl+Enter**. Only this branch changes. A second picture can be sampled with `(layer uv)`. Adding a float uniform creates a knob and a signal socket. Compile or undo text edits before switching the editor to another picture.
+
+Try **Glasshouse** for a kick-driven bloom, **Parallax** for a two-layer tunnel and **Solarwind** for a trail made from the previous frame. Select **Factory** to return to Corona.
+
 
 ## Patch the ring by hand
 
@@ -57,7 +79,7 @@ Drag a module to move it. Drag empty space to pan. Zoom with the wheel or the **
 2. Click **GLisp**. Change `(petals 5.0)` to `(petals 8.0)` and press **Ctrl+Enter**. Count the lobes while the ring is open. Try leaving out a closing parenthesis and compiling again. The message at the bottom tells you what went wrong. The last working picture keeps playing. Restore the parenthesis before continuing.
 3. Switch to **Patch**. Find `(:envelope :punch :kick 0.004 0.36)`. The last two numbers are attack and release in seconds. Change `0.36` to `0.08`, compile, then return to **Signals**. The ring should close more quickly.
 4. Click **Controls** below the picture. In the **radius** row, cycle the **Signal** button to **Wave**. Right-click cycles backwards. Watch the radius breathe slowly across several kicks. **Base** sets its resting size. **Depth** determines how far the signal moves it. Try dragging Depth left of centre to make the ring contract. **Live** shows the value the shader receives. Select **Manual** to use Base alone.
-5. Enter a new name such as `Eight` beside **Patch** at the top and click **Save**. Save compiles both editors first. **Factory** restores the five-lobed Corona. Click **Gallery**, search for `Eight` and click your thumbnail to bring back the edit.
+5. Enter a new name such as `Eight` beside **New** at the top and click **Save**. Save compiles both editors first. **Factory** restores the five-lobed Corona. Click **Gallery**, search for `Eight` and click your thumbnail to bring back the edit.
 
 ### Compare pictures
 
@@ -124,7 +146,9 @@ GLisp float uniforms become rows. The application clamps the sum of Base and the
 
 Canvas edits take a different path. The canvas checks types and orders dependencies before swapping the graph between audio blocks. It carries over the spectrum history and the state of processors whose names and operations still match. A parameter drag updates the running coefficients as you move. Releasing the slider writes one edit to Patch. The shader keeps its previous picture throughout.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Saving writes version 2, which requires Afterimage 0.2.0 or later. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
+The picture compiler starts at Output. Each image cable evaluates the upstream GLisp in the coordinates requested by its consumer. Separate instances have separate uniforms. Afterimage builds one live shader and checks disconnected branches separately. A patch can contain up to 40 picture modules and 56 uniforms including samplers. Effects such as Bloom can sample their input several times. If compilation hits the expression limit, shorten the chain of multi-sample effects. The previous program keeps running.
+
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
 
 ## See also
 
