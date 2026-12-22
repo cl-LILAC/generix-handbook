@@ -29,10 +29,11 @@ covers:
   - sym:quit-confirmation-input
   - sym:%dispatch-workspace-input
   - file:generix/lisp/palette.lisp
+  - file:generix/tests/test-atlas.lisp
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-22 generix@25f803f"
+verified: "2026-12-22 generix@a83d00c"
 ---
 
 # Find a command, a window or a way out
@@ -45,7 +46,19 @@ This chapter starts in a running Generix workspace. In a [[inside-generix#outer|
 
 Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** tab light up and a row marked `[CMD]`. Check the name, then press Return. Try once more and press Escape before Return. The dialog goes away without running the row.
 
-**Use Cmds while exploring.** In **All** or **Apps**, Return can run what you typed through a shell if there's no matching row. A program name followed by arguments can do that too. Shift with Return can force it. Don't paste unfamiliar text there to see what it means. With `>` and no matching command, Return leaves the search open. A fuzzy match can still run, so check the highlighted name.
+**Use Cmds while exploring.** In compact **All** or **Apps**, Return can run what you typed through a shell if there's no matching row. A program name followed by arguments can do that too. Shift with Return can force it. Don't paste unfamiliar text there to see what it means. With `>` and no matching command, Return leaves the search open. A fuzzy match can still run, so check the highlighted name.
+
+## Compare matches in Atlas {#atlas}
+
+Press {key:open-meta-run} and type `>open-`. Move down a few rows. Remember the highlighted name, then press **F2** or click **Expand F2**. The same Meta-Run window grows. Your query, cursor and selected result stay in place.
+
+**Atlas** shows the selected description beside the list. A narrow window puts it below. Drag the divider to give one side more space. Try the arrow keys or click a row to preview it. Page Down skips eight results. When several rows share a title, check the passage on each row before choosing one. Return or the button below the preview runs the selection. The launcher closes.
+
+In Atlas, Return with no selection leaves the query open. If you type a program name with arguments, the program row matches only the name. Check the full command before pressing Shift with Return to run it as typed.
+
+Try again with `>open-calendar`. Press Escape once to return to compact Meta-Run. Press it again to dismiss the launcher. F2 also switches back. In compact view clicking a result still activates it immediately.
+
+Atlas uses the text each search source already supplies. You can match words inside a command description. Highlighting a file shows its details without reading the file. Atlas hides previews for password entries. The dedicated [[presentations#shelf|Shelf]] search and Workbench pickers keep their own controls.
 
 ## Find an answer inside Generix {#handbook}
 
@@ -101,7 +114,7 @@ A useful distinction when learning your way around is that `F1` inside the {file
 
 ## Get back to work {#recover}
 
-- **The keyboard seems to be going nowhere.** Look for a floating Meta-Run box first. Press Escape on its own. Then click the window you want and try {key:focus-next-window} to see focus move. A nested desktop only gets the keys the host passes through.
+- **The keyboard seems to be going nowhere.** Look for a floating Meta-Run box first. Press Escape once if the box is compact or twice if you see the Atlas preview. Then click the window you want and try {key:focus-next-window} to see focus move. A nested desktop only gets the keys the host passes through.
 - **I want to close this one thing.** On your own desktop save your work, check the focused title and press {key:close-window}. In a practice window use the inner title bar controls. The host shortcut can close the whole exercise. Generix asks a foreign client to close. A native app can disappear immediately. Don't count on a save dialog.
 - **I see an exit confirmation.** Plain Escape cancels it. Return confirms exit. Holding Super with Escape also confirms, even if you've rebound the ordinary quit command. Save your work before using {key:quit-session} to leave the entire desktop. For the practice session [[escape-hatches#nested|quit by mouse]] and check which desktop is asking before you confirm.
 
@@ -119,7 +132,11 @@ Expect `(:WINS "Calendar")`. Change `#` to `>` and you get `:CMDS`. Change it to
 
 On opening, {sym:meta-run-open-with-prefix} samples context before the chooser becomes the focused window. It prefers a hovered panel object and falls back to a focused surface. {sym:meta-run-refresh-candidates} gathers rows from several sources. Two searches can rank a command differently because a different object was under the pointer.
 
-Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row captures a command name and invokes it with `NIL`. A window row resolves a target, remembers the receiving Activity before dismissing the dialog, then follows or moves the window. An unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. The category and kind of row decide what Return means.
+Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row captures a command name and invokes it with `NIL`. A window row resolves a target, remembers the receiving Activity before dismissing the dialog, then follows or moves the window. In compact Meta-Run an unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. In Atlas, Return acts only on the previewed result. Running typed shell text requires Shift with Return.
+
+### Does expanding repeat the search? {#atlas-results}
+
+Open Meta-Run and move to the second match. F2 changes the split pane around the retained results. It leaves the ranked list and the original actions in place. In {file:generix/tests/test-atlas.lisp} a test source supplies two passages with the same title. Each has a different destination. Check which one opens after expanding, collapsing and expanding again. The source counts how often the launcher asks it for results.
 
 ### Why are there three launchers? {#launchers}
 
@@ -153,7 +170,7 @@ The reader asks {sym:handbook-path} for its local edition. If you're comparing v
 
 ### Why my shortcut stopped working
 
-The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape dismisses it. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
+The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape collapses Atlas or dismisses a compact dialog. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
 
 ## System design
 
