@@ -56,7 +56,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
-verified: "2026-12-22 generix@82a6328 cl-side2@353079b side2d@a181965"
+verified: "2026-12-22 generix@c867c66 cl-side2@f17bab7 side2d@a181965"
 ---
 
 # Which machine owns this shell?
@@ -117,6 +117,10 @@ Besides the full **DETACH** Mission Control window, the Super-Workbench Side2 he
 - {cmd:detach-side2-agent} (**DETACH AGENT**) opens a minimal pane-only window for a single terminal or agent, with **BACK TO WB** to jump back to Super-Workbench and **SHOW TREE** to reveal its scoped navigation tree on demand.
 
 Re-invoking detach for an already-detached scope focuses the existing window rather than duplicating it. If the scoped host disconnects or the space/tab/agent disappears, the window displays a status banner (with **RECONNECT** for a dropped host) instead of silently retargeting. When the same shell is visible in two Generix windows at once, only the focused window claims its PTY size.
+
+If a daemon restarts while an agent is running, the terminal process can survive. When the agent has a known thread ID, Mission Control tries to reopen that thread in the same window. If **SELECT A SHELL** appears, pick the intended row in the tree. A selection you make during reconnection takes priority.
+
+The client reads the thread ID from session metadata in {file:cl-side2/src/client.lisp}. A partial update such as an unread flag keeps it. Changing the harness clears the old ID. Mission Control matches the endpoint, shell number, harness and external session ID from {file:generix/apps/side2/side2-cl-backend.lisp} inside the window's scope. It attaches a fresh view and asks the reconnected host for the current prompts.
 
 ## Read a shell's activity {#activity}
 

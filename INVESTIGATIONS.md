@@ -56,6 +56,8 @@ That protects the existing listener. You can still talk to the wrong one. Choose
 
 In a detached SIDE2 host window, select a space, then open a shell in a second space. Ask a question in that shell. The old dock still checked the first space, even though the tree correctly marked the second shell as blocked. The hidden question was also missing from the blocked count because the agent still reported work.
 
+A daemon restart can also leave a view showing the first shell on the host while its old selection still points to a surviving agent. [Reconnect the host](pages/agents/side2.md#detach) with another host offering the same shell number. The selection follows the original host and agent thread. If its identity changes, the user chooses a shell before input can resume.
+
 The regression in `tests/test-side2-detach.lisp` exercises the display in Terminal and Chat. It switches away and back, resolves the question, and checks that both windows show current activity. The same file checks that neither window can consume the other window's animation tick.
 
 ### The last column in a claimed terminal
