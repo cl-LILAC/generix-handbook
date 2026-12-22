@@ -221,13 +221,13 @@
   ("cli" "lilac-splash" "lilac-os/splash/console.lisp" 222 "Draw the console greeter." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-sync-kernel" "lilac-os/scripts/lilac-sync-kernel" 16 "Refresh boot files on the EFI partition." "See the manual for options and scope." "install-hooks")
  )
- (:side2d "ae26cd9cfa8c80683003cc44b3de4fe1778016d0"
+ (:side2d "139b05b5d24d0fd49d0af4cdae38921633cd8e44"
   ("cli" "side2d ctl activity" "side2d/rust/crates/side2-cli/src/ctl.rs" 2440 "Read one report from the local activity socket." "The unified binary also accepts side2d activity." "command-lines")
-  ("cli" "side2d ctl buf-list" "side2d/rust/crates/side2-cli/src/ctl.rs" 2520 "Show buffer IDs, revisions, dirty flags and paths from the welcome message." "The unified binary also accepts side2d buf-list." "command-lines")
-  ("cli" "side2d ctl buf-open" "side2d/rust/crates/side2-cli/src/ctl.rs" 2575 "Ask the daemon for a buffer snapshot." "The unified binary also accepts side2d buf-open." "command-lines")
+  ("cli" "side2d ctl buf-list" "side2d/rust/crates/side2-cli/src/ctl.rs" 2520 "List editor buffers. The headless daemon returns an empty list." "The unified binary also accepts side2d buf-list." "command-lines")
+  ("cli" "side2d ctl buf-open" "side2d/rust/crates/side2-cli/src/ctl.rs" 2575 "Ask for a legacy editor buffer. The headless daemon rejects this operation." "The unified binary also accepts side2d buf-open." "command-lines")
   ("cli" "side2d ctl config" "side2d/rust/crates/side2-cli/src/ctl.rs" 1428 "Inspect or change SIDE2 configuration." "The unified binary also accepts side2d config." "command-lines")
   ("cli" "side2d ctl connect" "side2d/rust/crates/side2-cli/src/ctl.rs" 2482 "Enter the connection handler before the ordinary control handshake." "The unified binary also accepts side2d connect." "command-lines")
-  ("cli" "side2d ctl doctor" "side2d/rust/crates/side2-cli/src/ctl.rs" 1572 "Check the client environment and socket setup." "The unified binary also accepts side2d doctor." "command-lines")
+  ("cli" "side2d ctl doctor" "side2d/rust/crates/side2-cli/src/ctl.rs" 1572 "Report listeners, recovery, credential lifetimes and trusted peer counts." "The unified binary also accepts side2d doctor." "command-lines")
   ("cli" "side2d ctl fleet" "side2d/rust/crates/side2-cli/src/ctl.rs" 3557 "List peers or request that a peer reconnect." "Keep ctl. The bare name side2d fleet falls through to the daemon entry point." "command-lines")
   ("cli" "side2d ctl hook-install" "side2d/rust/crates/side2-cli/src/ctl.rs" 1000 "Install a reporting hook in an agent harness. Inspect the dry run first." "The unified binary also accepts side2d hook-install." "command-lines")
   ("cli" "side2d ctl interrupt" "side2d/rust/crates/side2-cli/src/ctl.rs" 3504 "Request an interrupt for a terminal session." "The unified binary also accepts side2d interrupt." "command-lines")
