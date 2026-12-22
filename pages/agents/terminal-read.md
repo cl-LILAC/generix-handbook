@@ -33,7 +33,7 @@ covers:
   - file:side2d/rust/crates/side2-net/src/mcp_edits.rs
   - file:side2d/rust/crates/side2-net/src/transcript_lookup.rs
   - file:side2d/rust/crates/side2-vt/src/agent_status.rs
-verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9"
+verified: "2026-12-22 generix@82a6328 cl-side2@353079b side2d@a181965"
 ---
 
 # Did the command finish?
@@ -121,6 +121,8 @@ When two Codex sessions share a directory, the newest file can belong to either 
 
 Why can a busy terminal leave the panel lights steady? A grid frame tells the terminal which rows to repaint. The agent bank in {file:generix/lisp/front-panel.lisp} follows the SIDE2 model generation. A change to agent counts, an open prompt or a link retry can refresh the bank even when the terminal text stays the same.
 
+Compare the [[side2#activity|shell indicator]] with the harness report. While a structured SIDE2 question is open, the panel can show **Blocked** even when a hook reports **Working**. Closing the question reveals the current activity. A native approval can also produce a blocked report without a SIDE2 card.
+
 ## System design
 
 ### What should an automation wait for? {#receipt}
@@ -130,6 +132,8 @@ The fixture uses {cli:side2d ctl term-new} to start a single program directly. A
 The shell deliberately stops at `read`. The fixture uses {cli:side2d ctl report-agent} to supply the `blocked` state. This is a **write** to the test session's status. No one inferred it from `phase=failed`. In {file:side2d/rust/crates/side2-vt/src/agent_status.rs}, `AgentStatusTracker::recompute` gives a known explicit report priority while the process lives. Process exit takes priority over that report.
 
 Screen evidence has its own path. For approval prompts, `observe_screen` checks up to 16 recent nonempty lines, newest first. It lowercases each line once to look for phrases such as `approve tool`. The detail keeps the original spelling, so you can compare it with the text on screen.
+
+Codex can run its `SessionStart` hook again during a long turn. When that event carries `source` set to `compact`, {file:side2d/rust/crates/side2-cli/src/ctl.rs} leaves the current state and turn alone. The next `Stop` can still report idle.
 
 Back in `ctl.rs`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
 

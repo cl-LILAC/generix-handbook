@@ -52,6 +52,12 @@ Two sessions for one account can share a runtime directory. The first Agent Bus 
 
 That protects the existing listener. You can still talk to the wrong one. Choose distinct paths before starting the sessions. [Compare `server_pid` with the Listener](examples/SESSIONS.md#chapter-agent-tools-practice). [Two real clients](tests/status.py) make this check on a private test desktop. The number is a local observation at the time of the request. It can't authenticate the peer or distinguish two windows in one Lisp image.
 
+### Why did the shell have a diamond but no question?
+
+In a detached SIDE2 host window, select a space, then open a shell in a second space. Ask a question in that shell. The old dock still checked the first space, even though the tree correctly marked the second shell as blocked. The hidden question was also missing from the blocked count because the agent still reported work.
+
+The regression in `tests/test-side2-detach.lisp` exercises the display in Terminal and Chat. It switches away and back, resolves the question, and checks that both windows show current activity. The same file checks that neither window can consume the other window's animation tick.
+
 ### The last column in a claimed terminal
 
 A shell can agree with the header about `stty size` while its last few columns are invisible. The SIDE2 client used the full widget size for the claim. The renderer clipped the widget to its parents and rounded the scaled advance of each cell. On a wide pane even a quarter of a pixel per character adds up.
