@@ -21,7 +21,7 @@ covers:
   - file:generix/lisp/games.lisp
   - file:generix/tests/test-mahjong.lisp
 requires: []
-verified: "2026-12-22 generix@1d2c824"
+verified: "2026-12-22 generix@558d5c4"
 ---
 
 # Free a pair in Mahjong Solitaire
