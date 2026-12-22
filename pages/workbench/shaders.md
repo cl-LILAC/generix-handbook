@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-22 generix@726584d glisp@50a940b"
+verified: "2026-12-22 generix@726584d glisp@6ee04b3"
 ---
 
 # Predict two pixels before pressing Compile
@@ -107,6 +107,19 @@ Trace {sym:shader-playground-compile} in {file:generix/apps/workbench/workbench-
 - **OK · CPU** can be a normal result on a system without a GPU backend.
 
 Why check the revision? The old preview could keep drawing a cached GPU program after a driver rejected its replacement. Its label showed the new revision. In {file:generix/tests/test-shader-desktop.lisp} the test registers a red program and simulates that rejection twice, once with a previous GPU handle and once without it. It checks the pixels as well as the label.
+
+### Check the whole edit
+
+In a private registry, try compiling two complete shaders in a single buffer.
+
+```lisp
+(let ((glisp:*shaders* (make-hash-table :test #'eq))) (nth-value 2 (glisp:compile-shader-from-string "(define-shader :red () (vec4 1.0 0.0 0.0 1.0)) (define-shader :green () (vec4 0.0 1.0 0.0 1.0))")))
+```
+
+The compiler reports the unexpected form after `DEFINE-SHADER`. Give each definition its own compile call. A raw fragment body can still contain multiple expressions. Comments after a definition are fine.
+
+Two uniform keys also need distinct names on the GPU. For instance, both `low-band` and `low_band` become `low_band` in GLSL. The compiler reports the collision before installing either evaluator. Rename one to `high-band` and keep the built-in names such as `u-time` and `uv` free. These errors leave the previous revision running.
+
 
 ## System design
 
