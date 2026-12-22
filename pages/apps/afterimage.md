@@ -43,7 +43,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@8414844"
+verified: "2026-12-22 generix@18c9393"
 ---
 
 # Make the kick open a ring
@@ -180,6 +180,8 @@ Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour
 - **Pin PNG** writes a picture to `~/Videos/Afterimage/` and pins the file on the Shelf. **Shelf image** cycles through recent and pinned image files. Try feeding the folded picture through the same lens again.
 - Paste a local path beside **File**. **Open image** accepts PNG, BMP, PPM and PGM. JPEG and WebP use the desktop image decoder. **Loop movie** plays local MP4, MOV, MKV, WebM, AVI or GIF pictures without sound. Movie playback and camera capture need FFmpeg.
 - Enter the device path, usually `/dev/video0`, then choose **Start camera** to use a V4L2 camera. **Stop video** stays beside Output as you change tabs. Stopping or pausing closes the input and holds its last frame. **Run** leaves it closed. **Clear media** restores the test card and clears the feedback history.
+
+If the desktop predates the Object Shelf, use Afterimage **0.7.1** or later. Pick a brush colour for **Tint**. **Save PNG** writes the picture to the same directory and **Use PNG** feeds the last picture saved here back into this window.
 
 All Media modules in a window share its input. Sending an image to a patch without Media adds a generator. The patch saves the cables. It leaves out the file name, device, drawing and captured frames. Keep a PNG for a picture you want to reuse.
 
