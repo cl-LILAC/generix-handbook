@@ -14,12 +14,13 @@ covers:
   - sym:tableau-fit-p
   - file:generix/apps/solitaire/klondike.lisp
   - file:generix/apps/solitaire/history.lisp
+  - file:generix/lisp/games.lisp
   - file:generix/apps/solitaire/table.lisp
   - file:generix/apps/solitaire/deck.lisp
   - file:generix/apps/solitaire/solitaire.lisp
   - file:generix/tests/test-solitaire.lisp
 requires: []
-verified: "2026-12-22 generix@98bcf26"
+verified: "2026-12-22 generix@1d2c824"
 ---
 
 # Move a run in Solitaire
@@ -61,5 +62,7 @@ Dragging changes the position of the picture. The deal stays intact until the ru
 The saved game contains the original permutation, draw count and accepted actions. Reopening reconstructs the states by applying the rules again. A change to the rules can make an old sequence impossible to replay. A change to the deck illustration leaves the same sequence playable.
 
 ## See also
+
+[[mahjong|Mahjong Solitaire]] uses the same history to undo a matched pair.
 
 [[lispcalc|LispCalc]] keeps a different kind of history. Compare what the calculator keeps on the tape with the actions Solitaire needs to replay a deal.
