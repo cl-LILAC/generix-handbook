@@ -30,10 +30,17 @@ covers:
   - sym:%dispatch-workspace-input
   - file:generix/lisp/palette.lisp
   - file:generix/tests/test-atlas.lisp
+  - file:generix/tests/test-atlas-index.lisp
+  - file:generix/lisp/atlas-index.lisp
+  - file:generix/lisp/atlas.lisp
+  - cmd:atlas-sources
+  - setting:atlas-handbook-p
+  - setting:atlas-notes-p
+  - setting:atlas-folders
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-22 generix@a83d00c"
+verified: "2026-12-22 generix@04761b8"
 ---
 
 # Find a command, a window or a way out
@@ -46,7 +53,7 @@ This chapter starts in a running Generix workspace. In a [[inside-generix#outer|
 
 Press {key:open-meta-run}. Type `>open-calendar`. You should see the **Cmds** tab light up and a row marked `[CMD]`. Check the name, then press Return. Try once more and press Escape before Return. The dialog goes away without running the row.
 
-**Use Cmds while exploring.** In compact **All** or **Apps**, Return can run what you typed through a shell if there's no matching row. A program name followed by arguments can do that too. Shift with Return can force it. Don't paste unfamiliar text there to see what it means. With `>` and no matching command, Return leaves the search open. A fuzzy match can still run, so check the highlighted name.
+**Use Cmds while exploring.** In compact **All** or **Apps**, Return can run what you typed through a shell after a search with no matching row. A recognized program name followed by arguments can do that even while Atlas is searching. Shift with Return can force it. Don't paste unfamiliar text there to see what it means. With `>` and no matching command, Return leaves the search open. A fuzzy match can still run, so check the highlighted name.
 
 ## Compare matches in Atlas {#atlas}
 
@@ -58,7 +65,25 @@ In Atlas, Return with no selection leaves the query open. If you type a program 
 
 Try again with `>open-calendar`. Press Escape once to return to compact Meta-Run. Press it again to dismiss the launcher. F2 also switches back. In compact view clicking a result still activates it immediately.
 
-Atlas uses the text each search source already supplies. You can match words inside a command description. Highlighting a file shows its details without reading the file. Atlas hides previews for password entries. The dedicated [[presentations#shelf|Shelf]] search and Workbench pickers keep their own controls.
+You can also match words inside a command description. Atlas hides previews for password entries. The dedicated [[presentations#shelf|Shelf]] search and Workbench pickers keep their own controls.
+
+### Find a passage you remember {#atlas-search}
+
+Press {key:open-meta-run} and type `?the keyboard`. Wait for **Searching local text...** to clear on the first search. Look for a `[BOOK]` row, press F2 and compare the highlighted phrase with its neighbors. Return opens that line in Handbook and reveals the reading depth it needs. This works with a local edition. See [[first-steps#handbook|how to find the book]] if none is installed.
+
+Atlas looks for three or more consecutive characters on one saved line, ignoring case. You can keep typing to narrow it down. Two lines in one document give you two results. **All** mixes these passages with ordinary launcher results. Use `?` for Handbook and Notes or `@` for files. The existing search by name still works. Check the badge and highlighted name before you press Return.
+
+### Choose what Atlas searches {#atlas-sources}
+
+The Handbook starts enabled. Notes and folder contents start off. In Meta-Run, type `>atlas-sources` and press Return. Choose one change at a time.
+
+- **Enable Workbench Notes** includes saved local Markdown pages in your SilverBullet notebook. Try writing a distinctive line in a note, save it and choose **Rebuild local index**. Search for that line with `?`. Return on the `[NOTE]` row takes you to Notes.
+- **Include** shows the current Workbench folder. To choose a different folder, use {cmd:atlas-sources} on a directory in [[files|File Browser]]. Check the whole path before including it. Atlas reads eligible text files in its subfolders too. A `[TEXT]` result opens at the match in the Workbench Editor.
+- **Remove** or **Disable** drops that source from search. Your files stay in place. Check for overlapping folders if a file still appears. Removing a folder from content search leaves ordinary filename search alone.
+
+Choose folders you trust. A visible source file can contain private information. Atlas skips dotfiles, symbolic links, binary files and files over 512 KiB. It reads common UTF-8 text and source formats including Markdown, plain text, Lisp and C. It leaves out generated directories named `build`, `dist`, `target` and `node_modules`. It never asks Switchyard for notes or indexes unsaved edits.
+
+The next search after a minute refreshes the index in the background. For an immediate refresh, run {cmd:atlas-sources} and choose **Rebuild local index**. The report lists passages, files and skipped inputs. If you reach a limit, narrow the selected folders. Each scan stops at 1,500 files, 50,000 directory entries, 80,000 passages or 8,388,608 characters. Up to 48 matching passages join the launcher results.
 
 ## Find an answer inside Generix {#handbook}
 
@@ -104,9 +129,9 @@ Tab advances through the categories. Hold Shift with Tab to go back. Up and Down
 - `!` **Apps** includes native applications, desktop launchers and programs on the executable search path. Try `!calendar` and look at the detail on the row for **Calendar & Agenda**.
 - `>` **Cmds** lists named Generix operations. Try `>open-`. Some commands expect an object. [[presentations#command|The Listener and Inspector]] can tell you which kind.
 - `#` **Wins** searches windows and editor buffers across Activities.
-- `@` **Files** searches a bounded collection of home and project files. A missing match is a reason to look in [[files|File Browser]].
+- `@` **Files** searches a bounded collection of home and project files. It also includes text matches from the folders you chose in [[first-steps#atlas-sources|Atlas]]. Try [[files|File Browser]] if a file is missing.
 - `%` **Nyxt** uses cached browser information. It can be empty.
-- `?` **Docs** includes documentation, protocols, settings and keymaps. Try `?global-wm`. For editing shortcuts go directly to {key:open-settings}.
+- `?` **Docs** includes documentation, protocols, settings, keymaps, Handbook passages and any enabled local Notes. Try `?global-wm`. For editing shortcuts go directly to {key:open-settings}.
 
 For [[presentations#shelf|Object Shelf]], use {key:open-object-shelf} or run {cmd:open-object-shelf}. This search shows only pins and recent objects. Prefix characters are literal here, and Return opens the object's actions. Ordinary Meta-Run searches leave out Shelf history. Files can still appear independently under **Files**.
 
@@ -137,6 +162,12 @@ Look at the action on the chosen row in {sym:meta-run-execute-selected}. A comma
 ### Does expanding repeat the search? {#atlas-results}
 
 Open Meta-Run and move to the second match. F2 changes the split pane around the retained results. It leaves the ranked list and the original actions in place. In {file:generix/tests/test-atlas.lisp} a test source supplies two passages with the same title. Each has a different destination. Check which one opens after expanding, collapsing and expanding again. The source counts how often the launcher asks it for results.
+
+### What changes after the first search? {#atlas-index}
+
+Try two different queries while the first search is still working. Predict which text you will see when the worker finishes. The worker reads saved lines and builds lists of line numbers for groups of three characters. The launcher uses the shortest relevant list and checks the literal phrase on each candidate line. It always uses the query in the field when the worker finishes. See {file:generix/tests/test-atlas-index.lisp} for the same experiment with a small edition.
+
+The three settings are {setting:atlas-handbook-p}, {setting:atlas-notes-p} and {setting:atlas-folders}. The last holds a vector of directory names. The worker reads its own copy of the source choices. Changing them discards the active results and prevents an older scan from putting them back.
 
 ### Why are there three launchers? {#launchers}
 
@@ -173,6 +204,12 @@ The reader asks {sym:handbook-path} for its local edition. If you're comparing v
 The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape collapses Atlas or dismisses a compact dialog. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
 
 ## System design
+
+### What survives a restart? {#atlas-cache}
+
+Atlas keeps numeric lookups in an owner-only file named `generix/atlas/postings-v1.bin` under your XDG cache directory. The lookups can reveal patterns in the text. Treat the file as private. The launcher keeps passage text and actions in memory. On the next start, the first search reads the current sources and checks whether the saved lookups still fit those lines. Atlas rebuilds a missing, damaged or outdated cache locally. If it cannot write the replacement, the status says **memory only** and search still works.
+
+Opening a file uses the Workbench file reader. If you inserted lines above the passage, Atlas can follow a unique exact match. If the line disappeared or moved to several places, search again. An open editor buffer keeps its edits.
 
 ### Who decides how an application starts? {#launch}
 
