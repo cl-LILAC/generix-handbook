@@ -33,6 +33,10 @@ covers:
   - file:generix/tests/test-atlas-index.lisp
   - file:generix/lisp/atlas-index.lisp
   - file:generix/lisp/atlas.lisp
+  - file:generix/lisp/atlas-live.lisp
+  - file:generix/tests/test-atlas-live.lisp
+  - setting:atlas-buffers-p
+  - setting:atlas-side2-p
   - cmd:atlas-sources
   - setting:atlas-handbook-p
   - setting:atlas-notes-p
@@ -40,7 +44,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-22 generix@9d0e1c1"
+verified: "2026-12-22 generix@3a22319"
 ---
 
 # Find a command, a window or a way out
@@ -71,19 +75,35 @@ You can also match words inside a command description. Atlas hides previews for 
 
 Press {key:open-meta-run} and type `?the keyboard`. Wait for **Searching local text...** to clear on the first search. Look for a `[BOOK]` row, press F2 and compare the highlighted phrase with its neighbors. Return opens that line in Handbook and reveals the reading depth it needs. This works with a local edition. See [[first-steps#handbook|how to find the book]] if none is installed.
 
-Atlas looks for three or more consecutive characters on one saved line, ignoring case. You can keep typing to narrow it down. Two lines in one document give you two results. **All** mixes these passages with ordinary launcher results. Use `?` for Handbook and Notes or `@` for files. The existing search by name still works. Check the badge and highlighted name before you press Return.
+Atlas looks for three or more consecutive characters on one line, ignoring case. You can keep typing to narrow it down. Two lines in one document give you two results. **All** mixes these passages with ordinary launcher results. Use `?` for Handbook, Notes and chats, `#` for open buffers or `@` for files. The existing search by name still works. Check the badge and highlighted name before you press Return.
+
+### Find an edit before you save {#atlas-live}
+
+Type `brass bell` into a scratch buffer in Workbench or Lisp Editor. Leave it unsaved. Press {key:open-meta-run} and type `#brass bell`. Look for a `[LIVE]` row. An asterisk marks unsaved edits or a buffer without a file. Press F2 to read the surrounding lines. Return selects that same buffer and moves the cursor to the phrase.
+
+While a file is open, Atlas searches the editor's copy in place of the saved lines. Closing the buffer reveals any matches from the saved index again. Open local Notes participate only when you enable Workbench Notes.
+
+### Find the shell behind a conversation {#atlas-chat}
+
+With a [[side2#find|SIDE2 agent connected]], search for a few words from a message you remember. Try `?blue pennant` if the message contains those words. Look for `[CHAT]`, check the host and shell, then press F2.
+
+- **Return** focuses the agent's shell in Workbench. If several shells claim that conversation or the agent has no external session ID, pick a shell explicitly or press Escape. **Message source** marks the shell that supplied the passage.
+- **Show in Chat** or `Ctrl+Return` takes you to that message in Workbench. This also works for an assistant's reply. Newer messages can appear below it.
+
+Atlas searches recent user and assistant messages. It skips tool output, system messages and reasoning. When the connection drops, the matches disappear. If an edit or a disconnect invalidates a result before you open it, search again.
 
 ### Choose what Atlas searches {#atlas-sources}
 
-The Handbook starts enabled. Notes and folder contents start off. In Meta-Run, type `>atlas-sources` and press Return. Choose one change at a time.
+The Handbook, open buffers and connected SIDE2 chats start enabled. Notes and folder contents start off. In Meta-Run, type `>atlas-sources` and press Return. Choose one change at a time.
 
+- **Disable Open buffers** or **Disable SIDE2 chats** removes that source from passage search. Choose **Enable** to restore it. Neither switch closes a document or disconnects a shell.
 - **Enable Workbench Notes** includes saved local Markdown pages in your SilverBullet notebook. Try writing a distinctive line in a note, save it and choose **Rebuild local index**. Search for that line with `?`. Return on the `[NOTE]` row takes you to Notes.
 - **Include** shows the current Workbench folder. To choose a different folder, use {cmd:atlas-sources} on a directory in [[files|File Browser]]. Check the whole path before including it. Atlas reads eligible text files in its subfolders too. A `[TEXT]` result opens at the match in the Workbench Editor.
 - **Remove** or **Disable** drops that source from search. Your files stay in place. Check for overlapping folders if a file still appears. Removing a folder from content search leaves ordinary filename search alone.
 
-Choose folders you trust. A visible source file can contain private information. Atlas skips dotfiles, symbolic links, binary files and files over 512 KiB. It reads common UTF-8 text and source formats including Markdown, plain text, Lisp and C. It leaves out generated directories named `build`, `dist`, `target` and `node_modules`. It never asks Switchyard for notes or indexes unsaved edits.
+Choose folders you trust. A visible source file can contain private information. Atlas skips dotfiles, symbolic links, binary files and files over 512 KiB. It reads common UTF-8 text and source formats including Markdown, plain text, Lisp and C. It leaves out generated directories named `build`, `dist`, `target` and `node_modules`. The saved index excludes unsaved edits, chat messages and Switchyard notes.
 
-The next search after a minute refreshes the index in the background. For an immediate refresh, run {cmd:atlas-sources} and choose **Rebuild local index**. The report lists passages, files and skipped inputs. If you reach a limit, narrow the selected folders. Each scan stops at 1,500 files, 50,000 directory entries, 80,000 passages or 8,388,608 characters. Up to 48 matching passages join the launcher results.
+The next search after a minute refreshes the saved index in the background. For an immediate refresh, run {cmd:atlas-sources} and choose **Rebuild local index**. The report lists passages, files and skipped inputs. If you reach a limit, narrow the selected folders. Each scan stops at 1,500 files, 50,000 directory entries, 80,000 passages or 8,388,608 characters. Live search checks up to 1,048,576 characters of editor text and the same amount of chat text, with up to 120 recent entries per connected agent. Up to 48 matching passages join the launcher results.
 
 ## Find an answer inside Generix {#handbook}
 
@@ -128,10 +148,10 @@ Tab advances through the categories. Hold Shift with Tab to go back. Up and Down
 
 - `!` **Apps** includes native applications, desktop launchers and programs on the executable search path. Try `!calendar` and look at the detail on the row for **Calendar & Agenda**.
 - `>` **Cmds** lists named Generix operations. Try `>open-`. Some commands expect an object. [[presentations#command|The Listener and Inspector]] can tell you which kind.
-- `#` **Wins** searches windows and editor buffers across Activities.
-- `@` **Files** searches a bounded collection of home and project files. It also includes text matches from the folders you chose in [[first-steps#atlas-sources|Atlas]]. Try [[files|File Browser]] if a file is missing.
+- `#` **Wins** searches windows and editor buffers across Activities, including text in open buffers.
+- `@` **Files** searches a bounded collection of home and project files. It also includes text in open files and matches from the folders you chose in [[first-steps#atlas-sources|Atlas]]. Try [[files|File Browser]] if a file is missing.
 - `%` **Nyxt** uses cached browser information. It can be empty.
-- `?` **Docs** includes documentation, protocols, settings, keymaps, Handbook passages and any enabled local Notes. Try `?global-wm`. For editing shortcuts go directly to {key:open-settings}.
+- `?` **Docs** includes documentation, protocols, settings, keymaps, Handbook passages, enabled local Notes and connected SIDE2 chats. Try `?global-wm`. For editing shortcuts go directly to {key:open-settings}.
 
 For [[presentations#shelf|Object Shelf]], use {key:open-object-shelf} or run {cmd:open-object-shelf}. This search shows only pins and recent objects. Prefix characters are literal here, and Return opens the object's actions. Ordinary Meta-Run searches leave out Shelf history. Files can still appear independently under **Files**.
 
@@ -167,7 +187,9 @@ Open Meta-Run and move to the second match. F2 changes the split pane around the
 
 Try two different queries while the first search is still working. Predict which text you will see when the worker finishes. The worker reads saved lines and builds lists of line numbers for groups of three characters. The launcher uses the shortest relevant list and checks the literal phrase on each candidate line. It always uses the query in the field when the worker finishes. See {file:generix/tests/test-atlas-index.lisp} for the same experiment with a small edition.
 
-The three settings are {setting:atlas-handbook-p}, {setting:atlas-notes-p} and {setting:atlas-folders}. The last holds a vector of directory names. The worker reads its own copy of the source choices. Changing them discards the active results and prevents an older scan from putting them back.
+The saved sources use {setting:atlas-handbook-p}, {setting:atlas-notes-p} and {setting:atlas-folders}. The last holds a vector of directory names. The worker reads its own copy of the source choices. Changing them discards the active results and prevents an older scan from putting them back.
+
+The two in-memory switches are {setting:atlas-buffers-p} and {setting:atlas-side2-p}. Try changing a buffer with Meta-Run open, then compare the preview with the saved file. The checks in {file:generix/tests/test-atlas-live.lisp} also simulate two endpoints advertising the same agent with the same shell number. Predict which window will take focus before you choose a host.
 
 ### Why are there three launchers? {#launchers}
 
@@ -210,6 +232,8 @@ The floating dialog is a native window with special input handling. {sym:%dispat
 Atlas keeps numeric lookups in an owner-only file named `generix/atlas/postings-v1.bin` under your XDG cache directory. The lookups can reveal patterns in the text. Treat the file as private. The launcher keeps passage text and actions in memory. On the next start, the first search reads the current sources and checks whether the saved lookups still fit those lines. Atlas rebuilds a missing, damaged or outdated cache locally. If it cannot write the replacement, the status says **memory only** and search still works.
 
 Opening a file uses the Workbench file reader. If you inserted lines above the passage, Atlas can follow a unique exact match. If the line disappeared or moved to several places, search again. An open editor buffer keeps its edits.
+
+The session thread in {file:generix/lisp/atlas-live.lisp} reads open buffers and checks their revisions before moving point. For conversation searches it shares transcript subscriptions with SIDE2 Chat. The query stays on the desktop. Each result identifies a connection, a shell and a message. Atlas checks them again before switching, then locates the message card by its identifier after layout. A reused shell number alone cannot restore a result.
 
 ### Who decides how an application starts? {#launch}
 

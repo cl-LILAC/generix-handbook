@@ -14,6 +14,7 @@ aliases:
   - side2.v2
   - agent.v1
 covers:
+  - file:generix/lisp/atlas-live.lisp
   - mode:side2
   - app:side2-mission-control
   - key:open-side2-mission-control
@@ -59,7 +60,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
-verified: "2026-12-22 generix@c867c66 cl-side2@f17bab7 side2d@a181965"
+verified: "2026-12-22 generix@3a22319 cl-side2@172215d side2d@a181965"
 ---
 
 # Which machine owns this shell?
@@ -78,6 +79,8 @@ In a configured session open the standalone window with {key:open-side2-mission-
 
 1. If you see **Spaces & Shells**, press **CMPT** to leave compact mode. Wait for **CONNECTED** and for **(syncing)** to clear. This badge reports the local endpoint or the first available entry. Locate your actual host under **Daemons / Spaces / Tabs / Shells**.
 2. With a terminal you can resize, press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows. Check the host and tab before choosing a shell. Enter chooses the highlighted item and Escape backs out.
+
+Remember the words of a message instead of a shell name? In [[first-steps#atlas-chat|Meta-Run]], type `?` followed by the phrase. On a `[CHAT]` row, Return takes you to the shell in Workbench and `Ctrl+Return` shows the matching message. Check the host in the chooser if the same agent appears on two machines.
 
 The **DETACH** button in the Workbench header opens or focuses the standalone Mission Control. It leaves the embedded view in place. Neither moving to another mode nor opening a second window creates a second copy of the process.
 
