@@ -29,6 +29,9 @@ covers:
   - file:cl-side2/tests/run-tests.lisp
   - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
   - file:side2d/rust/crates/side2-net/src/ws_v2.rs
+  - file:side2d/rust/crates/side2-proto/src/compact.rs
+  - file:side2d/rust/crates/side2-proto/tests/wire_golden.rs
+  - file:side2d/rust/crates/side2-vt/src/lib.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
 verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
 ---
@@ -97,6 +100,8 @@ Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab
 Terminal pictures take a shorter route. `encode_s2f2_frame` writes a 32-byte little-endian header followed by changed cells encoded in runs. `client-poll` gives a binary consumer the first chance to take a frame. In Generix, `%cl-apply-binary-s2f2` finds the session ID at byte offset 16 and looks up the grid on **that endpoint**. A late frame for a detached grid is consumed and discarded. A successful native update in {file:generix/c/side2_grid_cabi.cpp} avoids applying a second copy to the Lisp grid.
 
 A frame generation describes screen contents. An ordinary update can carry one row, even after several generations of changes. Keep untouched rows and replace the whole grid on a snapshot. A resize or a gap beyond the daemon's retained history can trigger a new snapshot. After reconnecting, wait for the new attachment's snapshot before drawing. Binary frames carry a generation and no wall-clock timestamps.
+
+Follow a full frame back to its source. In {file:side2d/rust/crates/side2-vt/src/lib.rs} the capture callback reserves enough cells for a row. The WebSocket encoder can borrow the [[terminal-read|current screen]] for a full snapshot. In {file:side2d/rust/crates/side2-proto/src/compact.rs} a text run reuses one temporary UTF-8 buffer. The byte check in {file:side2d/rust/crates/side2-proto/tests/wire_golden.rs} includes adjacent text and spaces, a combining character, a style change and a stream ID.
 
 This gives you two different checks for a blank terminal. Look for the correct session under its tab, then check attachment, native grid availability and incoming frames. Seeing sessions in the tree proves only the first path worked.
 
