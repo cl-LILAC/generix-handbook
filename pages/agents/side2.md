@@ -13,6 +13,7 @@ aliases:
   - side2ctl
   - side2.v2
   - agent.v1
+  - Nanocoder
 covers:
   - file:generix/lisp/atlas-live.lisp
   - mode:side2
@@ -35,6 +36,8 @@ covers:
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/model.lisp
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
+  - file:side2d/rust/crates/side2-core/src/proc_probe.rs
+  - file:side2d/rust/crates/side2-vt/src/nanocoder.rs
   - presentation:side2-space
   - presentation:side2-tab
   - presentation:side2-pane
@@ -60,7 +63,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
-verified: "2026-12-22 generix@3a22319 cl-side2@172215d side2d@a181965"
+verified: "2026-12-22 generix@4345b32 cl-side2@95c943c side2d@1699388"
 ---
 
 # Which machine owns this shell?
@@ -100,7 +103,7 @@ Remote viewing needs an SSH destination configured for that peer, a trusted host
 
 Click **MANAGE** (`Ctrl+Shift+M`) on a connected host to open the unified **Create / Rename / Delete** modal. **+ NEW** (`Ctrl+N`) opens the same modal directly on **CREATE**, and **DELETE** (`Ctrl+Shift+D`) opens it directly on **DELETE**.
 
-Inside the modal, explicit **Host → Space → Tab → Shell** picker cyclers let you verify or change every level of the target without leaving the dialog. Switch between **SPACE**, **TAB**, and **SHELL / AGENT** (under **CREATE**, choose a starter template — `shell`, `claude`, `codex`, or `agy` — and compare **CURRENT TAB** with **NEW TAB**). Watch the **live ASCII tree preview** update before committing: additions appear as `[+ ...]`, renames as `[~ ...]`, and removals as `[- ...]`. Choose **CANCEL** or press `Escape` to back out cleanly. This is a safe rehearsal before a command starts on another machine.
+Inside the modal, explicit **Host → Space → Tab → Shell** picker cyclers let you verify or change every level of the target without leaving the dialog. Switch between **SPACE**, **TAB**, and **SHELL / AGENT** (under **CREATE**, choose a starter template — `shell`, `claude`, `codex`, `agy` or `nanocoder` — and compare **CURRENT TAB** with **NEW TAB**). Watch the **live ASCII tree preview** update before committing: additions appear as `[+ ...]`, renames as `[~ ...]`, and removals as `[- ...]`. Choose **CANCEL** or press `Escape` to back out cleanly. This is a safe rehearsal before a command starts on another machine.
 
 To rename the shell you are currently looking at without opening the full modal, press `F2` even while keyboard focus is inside the terminal grid. The inline quick-rename bar displays a `<host> / <space> / <tab>` breadcrumb above the input so you can verify which shell you are naming. `F2`, `Ctrl+N`, `Ctrl+Shift+M`, `Ctrl+Shift+D`, `Ctrl+Shift+T`, and `Ctrl+Shift+[` / `]` are intercepted by `ui-side2-terminal` before PTY input forwarding so the running program never receives them as escape sequences.
 
@@ -153,6 +156,14 @@ Expand a tab to check each shell. The tab and space show the highest priority st
 
 A separate **?** marks an inline Codex question. Codex can keep working while you decide. A structured SIDE2 question blocks the shell's display until it closes. The tree, Chat, and agent counts then show the latest activity. Two routes to the same daemon contribute one set of agents.
 
+### Nanocoder has a red mark but no card {#nanocoder}
+
+Select the shell with the **N** emblem and open **Terminal**. Nanocoder asks about folder trust, tools, plans and Architect edits there. A native question also waits there. Review the request on the intended host before answering. A SIDE2 question has its own [[side2#approvals|question panel]]. In normal mode Nanocoder may first ask permission in the terminal to call the question tool. On SIDE2 Remote, use **Term** for those native controls and **Agent Inbox** for a SIDE2 card.
+
+To try the starter without launching it, open **CREATE**, choose **SHELL / AGENT** and select **nanocoder**. Check the host, directory and preview, then choose **CANCEL**. Starting it requires `nanocoder` on the destination daemon's PATH. If only your interactive shell can find the program, start it there. The same shell can gain and lose the **N** as the foreground program changes.
+
+Working covers a running request. The input box can still be visible during work. Idle means the prompt is ready again, including after an error or cancellation. An unfamiliar layout can leave the state unknown. Use [[command-lines#nanocoder|the installer previews]] to check the optional status hooks and question tool. The published Nanocoder 1.32.0 client gives a SIDE2 tool call 60 seconds.
+
 ## Who is asking? {#approvals}
 
 Terminal and Chat share the question panel for the shell you see. A space or tab filter left over from browsing the detail lists won't hide that shell's question. To reopen a minimized panel, use **Show Prompt** or press `Ctrl+Shift+Q`. Hiding a question leaves it open.
@@ -174,6 +185,12 @@ The views navigate a common set of Lisp objects. In {file:generix/apps/side2/sid
 Read the Inspector for a {presentation:side2-space} from the top down. The directory belongs to the Space. Its {presentation:side2-tab} links lead to lists of panes. On a {presentation:side2-pane}, look for the kind and the terminal or buffer link. Stop at the action buttons. **SELECT SHELL** runs {cmd:select-side2-shell} on that pane. **+ SHELL** runs {cmd:add-side2-shell} on its **tab**. That explains why the same add button appears one level up.
 
 Here's a trap when writing your own shortcut. Suppose the build is in the second pane of an inactive tab in a different Space. {cmd:focus-side2-pane} delegates to `side2-select-shell` with tab selection enabled. After confirming the shell selection, that can issue the equivalent of {cmd:select-side2-tab} **within** the Space. Look for a call to {cmd:select-side2-space} in that path. There isn't one. Check the daemon's active Space separately. These selections change shared workspace state and can affect another viewer.
+
+### What can you infer from a prompt? {#observation}
+
+Imagine two programs drawing an identical Nanocoder input box. Which one gets the emblem? {file:side2d/rust/crates/side2-core/src/proc_probe.rs} checks the foreground process. For an npm launch it checks both the interpreter and the resolved package entry point. {file:side2d/rust/crates/side2-vt/src/nanocoder.rs} then reads the current controls. A short hook can reveal work between two screen samples. A visible wait takes precedence over that hint.
+
+The controls tell you about activity. They cannot identify a saved conversation or guarantee that a message can be sent safely. Use Terminal for Nanocoder. Chat, managed agent launch, automatic messages and [[terminals#recovery|conversation recovery]] are unavailable for this harness.
 
 ### Which result can you reuse? {#switch}
 

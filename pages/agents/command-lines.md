@@ -11,6 +11,7 @@ order: 42
 covers:
   - file:side2d/rust/crates/side2d/src/main.rs
   - file:side2d/rust/crates/side2-cli/src/ctl.rs
+  - file:side2d/rust/crates/side2-cli/src/ctl/nanocoder.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:glish/lisp/builtins.lisp
   - file:glish/lisp/eval.lisp
@@ -44,6 +45,21 @@ make try-routing
 Both control clients should print `no fleet peers`. That's a successful question with an empty answer. The final line should include `unknown option fleet`. A failure to connect to a socket would be a third result, one step further along than an option error.
 
 To look up the next surprise, search the Handbook index for `fleet`. Choose {cli:side2d ctl fleet} and compare {cli:side2d ctl status}. The index names the entry point. Some verbs take more arguments or make changes. Follow the source link before trying an unfamiliar one.
+
+## Preview the two Nanocoder files {#nanocoder}
+
+The first preview shows the status hooks. The second shows the stdio server for SIDE2 tools. Run these in the intended project with a trusted, installed SIDE2 client. Both previews leave your files untouched.
+
+```sh
+side2ctl hook-install nanocoder --dry-run
+side2ctl mcp-install nanocoder --dry-run
+```
+
+Check for `agents.config.json` on the first line of the first preview and `.mcp.json` on the second preview. The directory follows `NANOCODER_CONFIG_DIR` or the `nanocoder` subdirectory of your XDG configuration home. Check any warning about project overrides before changing user settings. If the client rejects the harness, check which version is installed.
+
+To install, back up the two private files, repeat the commands without `--dry-run` and restart Nanocoder. Keep a disabled server disabled unless you intend to enable it. Restore the backups to undo the change. If the installers created a file and you added settings later, remove only the generated entries.
+
+{cli:side2d ctl hook-install} and {cli:side2d ctl mcp-install} share the merge routines in {file:side2d/rust/crates/side2-cli/src/ctl/nanocoder.rs}. A hook reports only when it has a SIDE2 session and socket. Starting Nanocoder outside SIDE2 should still accept a prompt. To distinguish a native wait from a tool call, [[side2#nanocoder|check the terminal and the question panel]].
 
 ## Under the hood
 

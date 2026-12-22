@@ -1,5 +1,6 @@
 """Run two Lisp clients or compare command lines against a private SIDE2 daemon."""
 import argparse
+import json
 from pathlib import Path
 import os
 import shutil
@@ -26,6 +27,16 @@ def check_routes(side2d, home, env):
     if result.returncode == 0 or "unknown option fleet" not in result.stderr:
         raise RuntimeError("The bare fleet command took a different route")
     print("side2d fleet → unknown option fleet")
+    for op, filename, section in (("hook-install", "agents.config.json", "nanocoder"),
+                                  ("mcp-install", ".mcp.json", "mcpServers")):
+        target = Path(home) / "nanocoder" / filename
+        result = subprocess.run([link, op, "nanocoder", "--dry-run"], cwd=home, env=env,
+                                stdin=subprocess.DEVNULL, capture_output=True,
+                                text=True, check=True, timeout=5)
+        header, _, body = result.stdout.partition("\n")
+        if not header.endswith(str(target)) or target.exists() or section not in json.loads(body):
+            raise RuntimeError(f"Unexpected Nanocoder preview for {op}")
+        print(f"side2ctl {op} nanocoder → {filename} (preview only)")
 
 
 def main():

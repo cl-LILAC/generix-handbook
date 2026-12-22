@@ -33,7 +33,7 @@ covers:
   - file:side2d/rust/crates/side2-proto/tests/wire_golden.rs
   - file:side2d/rust/crates/side2-vt/src/lib.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
-verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
+verified: "2026-12-22 generix@4345b32 cl-side2@95c943c side2d@1699388"
 ---
 
 # What happened to the last keystroke?
@@ -78,6 +78,8 @@ Read the lists in endpoint order. Use `endpoint-name` in place of `endpoint-coun
 2. The server's `build_welcome_json` in {file:side2d/rust/crates/side2-net/src/ws_v2.rs} assembles a snapshot for the caller. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Grants also limit live events and replay. Local summaries and attach replies can include `created_at_ms` and `last_activity_ms` in Unix milliseconds. The daemon saves these across restarts in `terminal_timestamps` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}).
 3. In {file:cl-side2/src/client.lisp}, `client-poll` first learns that the transport opened. `%reduce-welcome` later replaces the live tables, preserves drafts and emits an event. `%apply-session-timestamps` updates `cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` on each `side2-session` ({file:cl-side2/src/model.lisp}) monotonically while leaving absent fields untouched so older daemons remain wire-compatible. The shared library owns the fleet model and matching replies to request IDs. This part can run on the mock transport.
 4. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-handle-event` responds to welcome by projecting that model into Generix objects (falling back to `~/.local/share/generix/side2-activity.sexp` when an older peer omits timestamps). It marks the endpoint connected and synced, starts follow-up reads and restores subscriptions. **CONNECTED** can therefore precede an agent list or terminal frame.
+
+Watch the identity fields on two updates for a [[side2#nanocoder|Nanocoder shell]]. An unread flag can arrive without a harness field. The client keeps the current harness. When the foreground program exits back to the shell, an explicit empty harness clears the agent name and its conversation ID. The same shell number can then show a different program.
 
 A desktop connection can edit the workspace even when the daemon has no editor. The Rust daemon advertises `buffer_review` as false. In {file:cl-side2/src/desktop.lisp}, `review-request` still allows an empty buffer listing. It rejects a request to open a file before sending its path. An older desktop can omit the flag and keep its review tools.
 

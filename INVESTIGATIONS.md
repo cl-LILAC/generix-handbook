@@ -8,6 +8,12 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
+## Why could a status hook silently stop a prompt?
+
+An older Nanocoder prompt hook put a shell test before the reporting command. A missing SIDE2 session made that test return failure. Nanocoder treated the exit code as a veto before calling the provider. Error handling inside the skipped command could never help.
+
+The [two installer previews](pages/agents/command-lines.md#nanocoder) show which file owns each setting. The status hook now succeeds outside SIDE2 and bounds the reporting time inside it. The [terminal guide](pages/agents/side2.md#nanocoder) covers another way a question can seem to disappear. A native question or tool approval lives in the terminal and has no SIDE2 card.
+
 ## Can a preview change tomorrow's maple?
 
 The shaded bud on branch 16 provides a small experiment. Previewing removal of branch 10 releases it into the light. Releasing Space must leave the original save byte for byte intact. After committing the same cut, advancing a day in one visit must produce the same branches as watching the year unfold. The [Garden chapter](pages/apps/garden.md#clock) follows both paths through one growth function. The automated check also closes the window and reopens the saved tree with an advanced clock.

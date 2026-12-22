@@ -42,7 +42,7 @@ covers:
   - cmd:delete-side2-space
   - cmd:open-side2-cleanup
   - sym:side2-app-may-claim-terminal-p
-verified: "2026-12-21 generix@7455f14 side2d@ae26cd9"
+verified: "2026-12-22 generix@4345b32 side2d@1699388"
 ---
 
 # Did the build survive?
@@ -156,7 +156,7 @@ The ordinary reaper in {file:side2d/rust/crates/side2-core/src/reaper.rs} skips 
 
 **The daemon restarts.** In the default holder configuration a separate process owns the PTY master and keeps draining it. Follow the read loop in {file:side2d/rust/crates/side2-net/src/holder.rs} and `adopt_holder` in the server. A replacement daemon using the same state directory can recover a surviving holder. A supervisor that kills the whole process group or service can defeat this arrangement. With `--no-holders` the terminal lives directly in the daemon. A matching session number alone proves neither case.
 
-**The host reboots.** A new process may be started under the old SIDE2 session ID. In {file:side2d/rust/crates/side2-core/src/reboot_recovery.rs}, `collect_reboot_recovery_candidates` examines saved workspace panes. It requires a supported harness and usable external session ID and skips active sessions and preserved holder sockets. An ordinary shell with a local variable doesn't qualify. For Codex it builds a resume command, for Claude and agy a command with `--resume`. Recovery can fall back to the home directory when the saved directory is gone. Check the working directory as well as the conversation.
+**The host reboots.** A new process may be started under the old SIDE2 session ID. In {file:side2d/rust/crates/side2-core/src/reboot_recovery.rs}, `collect_reboot_recovery_candidates` examines saved workspace panes. It requires a supported harness and usable external session ID and skips active sessions and preserved holder sockets. An ordinary shell with a local variable doesn't qualify. A [[side2#nanocoder|Nanocoder]] hook key also fails this test. The running terminal can survive a daemon restart, but a reboot loses that process. For Codex it builds a resume command, for Claude and agy a command with `--resume`. Recovery can fall back to the home directory when the saved directory is gone. Check the working directory as well as the conversation.
 
 The defaults in {file:side2d/rust/crates/side2-core/src/reboot_recovery.rs} request eager recovery with a 750 ms stagger and a maximum of 16 automatic starts. Configuration can change these values, defer recovery until needed or disable it. Selecting a tab or attaching to a pending session can itself trigger recovery. To investigate before opening a view, a suitably authorised local v2 caller can ask `workspace.recover_sessions` with `dry_run` set to true for pending, recovered and failed entries. Omitting that flag can launch programs.
 
