@@ -54,7 +54,9 @@ covers:
   - cmd:detach-side2-agent
   - cmd:side2-toggle-sidebar-only
   - sym:side2-app-may-claim-terminal-p
-verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ef4f9ee"
+  - sym:side2-session-display-state
+  - sym:side2-session-prompt
+verified: "2026-12-22 generix@c867c66 cl-side2@f17bab7 side2d@a181965"
 ---
 
 # Which machine owns this shell?
@@ -116,7 +118,26 @@ Besides the full **DETACH** Mission Control window, the Super-Workbench Side2 he
 
 Re-invoking detach for an already-detached scope focuses the existing window rather than duplicating it. If the scoped host disconnects or the space/tab/agent disappears, the window displays a status banner (with **RECONNECT** for a dropped host) instead of silently retargeting. When the same shell is visible in two Generix windows at once, only the focused window claims its PTY size.
 
+If a daemon restarts while an agent is running, the terminal process can survive. When the agent has a known thread ID, Mission Control tries to reopen that thread in the same window. If **SELECT A SHELL** appears, pick the intended row in the tree. A selection you make during reconnection takes priority.
+
+The client reads the thread ID from session metadata in {file:cl-side2/src/client.lisp}. A partial update such as an unread flag keeps it. Changing the harness clears the old ID. Mission Control matches the endpoint, shell number, harness and external session ID from {file:generix/apps/side2/side2-cl-backend.lisp} inside the window's scope. It attaches a fresh view and asks the reconnected host for the current prompts.
+
+## Read a shell's activity {#activity}
+
+Expand a tab to check each shell. The tab and space show the highest priority state among their children.
+
+| Mark | What it means | Where to look |
+| --- | --- | --- |
+| ◆ Blocked | A session needs an answer or approval. | Open the shell and check the question panel, then the terminal itself. |
+| Moving dots | The agent is working. | The same animation can run in several windows. |
+| λ | The agent finished work and the result is still unread after a minute of idle time. | Open the shell to acknowledge it. |
+| ○ Idle | No work is indicated. A plain shell can also show this mark. | Check the terminal or the job's exit status before relying on completion. |
+
+A separate **?** marks an inline Codex question. Codex can keep working while you decide. A structured SIDE2 question blocks the shell's display until it closes. The tree, Chat, and agent counts then show the latest activity. Two routes to the same daemon contribute one set of agents.
+
 ## Who is asking? {#approvals}
+
+Terminal and Chat share the question panel for the shell you see. A space or tab filter left over from browsing the detail lists won't hide that shell's question. To reopen a minimized panel, use **Show Prompt** or press `Ctrl+Shift+Q`. Hiding a question leaves it open.
 
 An agent can be waiting for input inside a terminal. Look in **Prompts** for a structured question. Select the row and read the card. If the list is empty, check the program's own screen. If a question or option is clipped, establish its full meaning and target before acting. **Dismiss question** sends a cancellation. Switch views to leave it unanswered.
 
@@ -155,6 +176,8 @@ Scoped detached windows live in {file:generix/apps/side2/side2-detach.lisp} and 
 ## System design
 
 ### Two sessions numbered 41
+
+Try opening a host window, selecting one space, then picking a shell under a different space. {sym:side2-session-prompt} matches the displayed shell by daemon and session. {sym:side2-session-display-state} combines the result with the current activity without changing the agent's recorded state. A detached view still enforces its host, space, tab or shell boundary.
 
 Terminal and Chat share a prompt sheet. In {file:generix/apps/side2/side2-chat-ui.lisp}, `refresh-moshi-chat-prompt-bar` keeps the old inline bar hidden. Follow `answer` in {file:generix/apps/side2/side2-ui.lisp}. It checks that the captured {presentation:side2-prompt} is still the current one. A prompt can link back to its {presentation:side2-agent}. The question itself is the object that takes the answer. Even a perfectly reliable connection can deliver an answer to the wrong agent if the view selected the wrong prompt.
 

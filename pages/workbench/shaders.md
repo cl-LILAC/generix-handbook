@@ -34,6 +34,8 @@ verified: "2026-12-22 generix@726584d glisp@50a940b"
 
 A fragment shader answers a small question many times. At this position on the surface, at this instant, what colour should the compositor draw? The answer has four channels. Red, green, blue and opacity each range from zero to one.
 
+To drive a shader from music, start with [[lispamp#remix|Remix Phosphor]]. **Edit** in LispAmp opens a dedicated Workbench editor with a live audio preview. Its **Save** button adds a visualizer to the deck. You can leave your desktop backdrop untouched.
+
 ## Stop the clock {#preview}
 
 Enter {mode:shaders} with `Ctrl+8` in Workbench or invoke {cmd:open-shader-playground}. If you've edited the source already, save a copy before changing presets. Selecting a preset replaces the editor text.

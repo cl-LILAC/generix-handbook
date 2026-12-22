@@ -100,6 +100,8 @@
     (assert (eql 25/3 (generix.lispcalc::operate app :/)))))
 
 (defun check-apps-deck ()
+  (check-apps-listing "lispamp" "(getf (generix.lispamp:lispamp-package-self-check) :ok)")
+  (assert (getf (generix.lispamp:lispamp-package-self-check) :ok))
   (check-apps-listing "lispamp"
     "(generix.lispamp:open-lispamp :backend (make-instance 'generix.lispamp:mock-audio-deck-backend :playing-p nil))")
   (let* ((b (make-instance 'generix.lispamp:mock-audio-deck-backend :playing-p nil :clock (constantly 0)))

@@ -8,6 +8,10 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 **If you're upgrading**, check [old layout exports](#the-layout-that-followed-you-home) and [private settings](#the-font-button-that-saved-a-passphrase). For experiments with delivery or persistence, keep your own work elsewhere. A disposable desktop still runs with your permissions.
 
+## Why could Firefox play music while LispAmp found no player?
+
+Firefox advertised a playing YouTube Music session on the user bus, complete with title, artist and position. The same desktop lacked `playerctl`. LispAmp treated a missing command like an empty player list. The [Firefox exercise](pages/apps/lispamp.md#firefox) shows how to check the fallback through `busctl`. The package self-check reproduces the missing first result with sample replies. The desktop test opens an empty deck, introduces a player and returns focus to the deck, then repeats with Nyxt selected manually.
+
 ## How can a swap file survive a host update while swap goes offline?
 
 An OS clone captures local service definitions when the update is staged. A later edit can enable swap on the outgoing root while the new root still lacks the service. The [boot chapter](pages/system/install-hooks.md#swap) follows the shared choice on the generation volume. The disposable host test enables a small swap area after staging, checks activation on the trial and checks that disabling future activation leaves the live area available. A separate branch of the test boots the fallback with the file still present.
@@ -51,6 +55,14 @@ Two sessions for one account can share a runtime directory. The first Agent Bus 
 [One listener implementation](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/lisp/local-listener.lisp) now handles these four desktop endpoints. It recovers an abandoned name after a refused connection, refuses a live one and checks the device and inode before unlinking on exit. [The test](https://github.com/cl-LILAC/generix/blob/83b63cc28ed3df465b24fe0563d4416ba9cd1557/tests/test-local-listeners.lisp) deliberately gives the name to a successor before stopping the first process's listener. The new peer must still accept a connection.
 
 That protects the existing listener. You can still talk to the wrong one. Choose distinct paths before starting the sessions. [Compare `server_pid` with the Listener](examples/SESSIONS.md#chapter-agent-tools-practice). [Two real clients](tests/status.py) make this check on a private test desktop. The number is a local observation at the time of the request. It can't authenticate the peer or distinguish two windows in one Lisp image.
+
+### Why did the shell have a diamond but no question?
+
+In a detached SIDE2 host window, select a space, then open a shell in a second space. Ask a question in that shell. The old dock still checked the first space, even though the tree correctly marked the second shell as blocked. The hidden question was also missing from the blocked count because the agent still reported work.
+
+A daemon restart can also leave a view showing the first shell on the host while its old selection still points to a surviving agent. [Reconnect the host](pages/agents/side2.md#detach) with another host offering the same shell number. The selection follows the original host and agent thread. If its identity changes, the user chooses a shell before input can resume.
+
+The regression in `tests/test-side2-detach.lisp` exercises the display in Terminal and Chat. It switches away and back, resolves the question, and checks that both windows show current activity. The same file checks that neither window can consume the other window's animation tick.
 
 ### The last column in a claimed terminal
 
