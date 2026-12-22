@@ -20,6 +20,15 @@ covers:
   - key:open-workbench
   - key:open-meta-run
   - presentation:desktop-command
+  - cmd:toggle-shelf-history
+  - cmd:open-object-shelf
+  - file:generix/lisp/object-shelf.lisp
+  - file:generix/lisp/hal-abi.lisp
+  - file:generix/lisp/session.lisp
+  - file:generix/apps/passwords/passwords.lisp
+  - file:generix/apps/firefox-bridge/firefox-bridge.lisp
+  - file:generix/apps/nyxt-bridge/nyxt-bridge.lisp
+  - file:generix/tests/test-object-shelf.lisp
   - sym:copy-clipboard-text
   - sym:editor-paste
   - sym:listener-app-splice-object
@@ -32,7 +41,7 @@ covers:
   - file:generix/c/hal_input.c
   - file:generix/tests/test-clipboard-selection.c
   - file:generix/tests/test-clipboard-editor.lisp
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@2cc42c5"
 ---
 
 # Where did the second line go?
@@ -63,6 +72,20 @@ Middle-click the command button. You should see something like `(%obj 1)` in the
 Click the field. Press `Ctrl+A`, then `Ctrl+V`. What shows up? The line starting with `(find-command` returns. The middle click left the clipboard alone. Now select the field contents again and **type** the short `(%obj 1)` form, using your own number. Press Return. The command button comes back even though you replaced the text of its handle.
 
 Press Escape in the Listener to release the keyboard. Return to the end of your scratch buffer. Start a new line and paste again. Look for **both** original lines. The reminder survived every trip through the Listener. You can discard this scratch buffer.
+
+## Recover a copy or pause history {#history}
+
+Press {key:open-object-shelf} and search for `find-command`. The [[presentations#shelf|Object Shelf]] keeps successful native text copies in **Recent** by default. Return shows actions. Choose **Inspect** to read the copy without changing what you can paste, or **Copy** to put both lines back on the clipboard. The list shows a short, single-line preview. The stored text keeps its line breaks.
+
+**Pause before you copy something private.** Press {key:open-inspector}, show **Shelf** and choose **Pause**. You can also run {cmd:toggle-shelf-history} from Meta-Run. Pause stops automatic additions to Recent, including file previews and color picks. Paste and manual pinning still work. **Resume** starts with the next copy.
+
+**Clear Recent** removes unpinned entries. To forget a pin, select it and use **Remove**. These controls leave the current clipboard contents alone. Replace the clipboard separately if needed. Locking clears Recent and turns off external capture. Pins survive until the session ends.
+
+### Include external apps {#external}
+
+External clipboard history starts off. Normal Wayland paste works with this setting off. To include text from Wayland clients and clipboard events sent by the Firefox and Nyxt bridges, choose **External...** in the Inspector and read the warning. Choose **Enable until lock** to start, or **Cancel** to leave it off. **External on** turns it off immediately. Existing copies do not enter the list when you enable it.
+
+Generix Passwords bypasses history. Generix also skips Wayland offers carrying recognized privacy markers, including the KDE password manager hint. **Unmarked secrets can still enter Recent**, even when copied from a native editor. Anyone using your unlocked session can see them. Keep external capture off if you are unsure what other apps put on the clipboard.
 
 ## Under the hood
 
@@ -99,6 +122,12 @@ If the foreign editor fails to paste, make a fresh copy and check what formats t
 Look at {file:generix/tests/test-clipboard-editor.lisp}. The external client creates a small surface, gets keyboard focus and asks for the offer. The test checks the exact line break and the accented letter, then sends two lines the other way. Merely starting a client on the right display can leave it waiting for focus.
 
 A successful paste into scratch establishes what a native widget could read. A successful paste into the foreign window gives you evidence about the Wayland exchange too. Neither one transports the Lisp object behind the command button. Design a cross-application handoff around something both sides can interpret, such as a complete filename. Save the object handle for use in the Listener that issued it.
+
+### Why does a private copy stay out of history? {#privacy}
+
+Follow {sym:copy-clipboard-text} in {file:generix/lisp/hal-abi.lisp}. The Shelf gets a native copy only after the backend accepts the whole string. Pass `:history nil` for a private copy. The raw backend setter used by {file:generix/apps/passwords/passwords.lisp} bypasses that notification. Browser bridges identify incoming text with `:history :external`.
+
+For a Wayland client, `on_request_set_selection` checks eligibility when the offer arrives. Only a complete, current text transfer can reach the external queue. It holds at most eight waiting copies and drops the oldest on overflow. A pause, clear or change in consent discards waiting entries and excludes transfers already in flight. The desktop drains the queue into {file:generix/lisp/object-shelf.lisp}. It skips malformed UTF-8 and embedded NUL bytes. Binary clipboard payloads stay out of Recent.
 
 ### Two copies and a slow reader {#slow}
 

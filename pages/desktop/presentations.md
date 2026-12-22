@@ -31,7 +31,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-22 generix@25f803f"
+verified: "2026-12-22 generix@2cc42c5"
 ---
 
 # What did I click?
@@ -62,7 +62,7 @@ Try this with a [[pixels#bands|color picked in Image Viewer]]. Search for the he
 
 Press {key:open-inspector} and use **Shelf** to show or hide the sidebar. Up and Down move through the list. A row displays its details alongside the list. Return on a group of [[files#image|file previews]] expands or folds it. Return on an object opens its actions. **Remove** or Delete forgets the selected row and leaves the source file alone. **Clear Recent** leaves the pins in place.
 
-Recent holds up to 256 objects, newest first. Picking a color and selecting a file in File Browser can add entries. Locking the desktop clears Recent. Up to 128 pins survive locking. Both lists end with this session. The Shelf does not read the clipboard.
+Recent holds up to 256 objects, newest first. Native text copies, color picks and file selections can add entries. **Pause** stops automatic additions. See [[clipboard#history|clipboard history and privacy]] before enabling capture from external apps. Locking clears Recent and turns off external capture. Up to 128 pins survive locking. Both lists end with this session.
 
 If a file has gone missing or another file has taken its place, review the path in File Browser and pin the new entry yourself. A live Lisp reference can expire when the last owner lets it go. Remove an unavailable row when you no longer need it.
 
