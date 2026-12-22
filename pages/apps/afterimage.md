@@ -30,9 +30,13 @@ covers:
   - file:generix/apps/afterimage/palette.lisp
   - file:generix/apps/afterimage/instruments.lisp
   - file:generix/apps/afterimage/subpatch.lisp
+  - file:generix/apps/afterimage/score.lisp
+  - file:generix/apps/afterimage/perform.lisp
+  - file:generix/apps/afterimage/projector.lisp
+  - file:generix/apps/afterimage/record.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@f63798a"
+verified: "2026-12-22 generix@5d62f09"
 ---
 
 # Make the kick open a ring
@@ -111,6 +115,48 @@ In **Patches**, try **Loom**, **Meridian**, **Embers**, **Kepler** and **Prism**
 
 Loading a different patch over an edited draft asks for another click. Save first to keep your changes. A saved patch can share a name with a factory patch. Check the **Saved** label. Saving the file you loaded replaces it. Choosing another existing name asks before replacing that file. Closing a window discards unsaved edits.
 
+## Perform a patch
+
+Open **Nightshift** in **Patches**. You arrive on **Perform**. The eight bars under Orbit play in order. Draw a new height for each step. Right-click a step to return it to the middle. Move **Folds** to change the symmetry, then **Drift** to spin the trail. Click the **0** beside a macro to return to centre. The little green meters show what the patch receives.
+
+### Move between two looks
+
+1. Open **Factory**, then **Perform**. Click **Store A**. The star on the button means you have stored this side.
+2. Move **hue** and **radius** under **Controls**. Click **Store B**.
+3. Play the slider between **A** and **B**, or click either letter. The fader moves the base of each control. The kick continues to open the ring at both ends.
+4. Cycle the button at the right of **Morph** to **Sweep**. Watch the marker travel from A to B and back. **Use Base** takes you back to the manual settings under Output.
+
+To store a different look, click **Use Base**, edit the base sliders and store that side again. Both snapshots use the current signal cables and depths. An empty side uses the base sliders.
+
+### Give one gesture several effects
+
+Select **Macro 1**. Click the name **radius** under Output, then **hue**. Drag the macro. Both knobs move together. Choose hue beside **Rename** and move **Amount** left of centre. Now dragging the macro to the right opens the ring and shifts the colour in the opposite direction. An amount of 0.25 takes the control a quarter of its range from the centre to one end of the macro. Type a name and choose **Rename**.
+
+A highlighted knob name belongs to the selected macro. Click it to remove that assignment. The target button beside **Rename** also reaches knobs on other modules. Cycle to one and click **Link**. Select **Morph** or a macro to draw its eight steps. **Ramp** draws a rising pattern and starts it. **Flat** centres all eight values. Drawing changes the selected lane to **Steps**. Dragging its fader takes it back to **Hand**.
+
+Choose **Tempo** for a regular clock. Tap **Tap** in time or move the BPM slider. At 108 BPM an eight-beat pattern takes about 4.4 seconds. The beat count sets the duration of the whole pattern. **Restart** returns to the first step. Cycle **Tempo** to **Kick** for one beat per hit instead. A new hit crosses 0.4 after falling below 0.15. **Tap** returns to the regular clock.
+
+Save as usual. Snapshots, assignments, step patterns and tempo travel with the patch, even when you load it as a part.
+
+## Put the picture on another screen
+
+Choose **Projector** in **Perform**. The picture opens in a separate window. With a second display connected, the projector prefers a different display from the editor. In that window, press **M** to move to the next screen, **F** for fullscreen and **Escape** to leave fullscreen. **Space** pauses and resumes the patch. **Full** opens the projector directly in fullscreen.
+
+The editor and projector share a single 16 by 9 output. Black bars preserve its proportions. Keep editing in the first window. Closing the projector leaves the patch and any recording running. Closing the editor also closes its projector.
+
+### Keep a performance
+
+Files go under `~/Videos/Afterimage/` with a patch name and timestamp.
+
+| Button | Result |
+| --- | --- |
+| **Still** | A PNG of the picture without the desktop or editor |
+| **Record** | A silent MP4 of the clean output, normally 1280 by 720 at 30 frames per second |
+| **Stop REC** | Finish the file and show its location |
+| **Export** | The last working GLisp program, its GLSL ES 3.00 fragment shader and a table of live uniforms in a separate S-expression file |
+
+Recording requires FFmpeg with the libx264 encoder. The CPU renderer uses a smaller picture. Pause holds the recording clock. A slow encoder can skip intermediate pictures. The recorder receives picture data only. To reopen an editable patch with cables and automation, use **Save**.
+
 ## Follow music in Firefox
 
 Play a song in Firefox, then select **Firefox**. The monitor prefers a running Firefox output labelled YouTube Music. It leaves playback and volume alone. When the player creates a new stream, click **Firefox** again to reconnect.
@@ -187,7 +233,7 @@ Canvas edits take a different path. The canvas checks types and orders dependenc
 
 The picture compiler starts at Output. Each image cable evaluates the upstream GLisp in the coordinates requested by its consumer. Separate instances have separate uniforms. Afterimage builds one live shader and checks disconnected branches separately. A patch can contain up to 40 picture modules and 56 uniforms including samplers. Effects such as Bloom can sample their input several times. If compilation hits the expression limit, shorten the chain of multi-sample effects. The previous program keeps running.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Instruments, Delay and modulated signal parameters use version 4 and require Afterimage 0.5.0 or later. You can nest instruments six levels deep and use 256 modules across a document. The file limit is 512 KiB. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Instruments, Delay and modulated signal parameters use version 4 and require Afterimage 0.5.0 or later. You can nest instruments six levels deep and use 256 modules across a document. Using Perform settings adds a score to the document and uses version 5, readable from Afterimage 0.6.0. The file limit is 512 KiB. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
 
 ## See also
 
