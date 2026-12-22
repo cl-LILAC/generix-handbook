@@ -21,6 +21,10 @@ covers:
   - file:generix/apps/side2/side2-detach.lisp
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:generix/tests/side2-integration.py
+  - file:generix/tests/side2-switch-bench.lisp
+  - file:generix/lisp/session-chrome.lisp
+  - sym:side2-terminal-dirty-rows
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:side2d/rust/crates/side2-net/src/holder.rs
   - file:side2d/rust/crates/side2-core/src/reboot_recovery.rs
@@ -78,6 +82,8 @@ To check the right edge in a claimed POSIX shell, run `printf '%*s\n' "$(tput co
 - Drag and use `Ctrl+Shift+C` to copy. If **Copy failed** appears, the clipboard may still contain an earlier command. Try a smaller selection and [[clipboard#line|check the contents]] in a scratch buffer. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
 - **link lost** means the displayed grid can be stale. Wait for the connection and attachment, then ask for fresh output before resubmitting work.
 
+If the output names a Markdown file, [[side2#markdown|click the path or link label]]. Try dragging across the same text to select it without opening anything.
+
 ## Which Close? {#close}
 
 The **LAYOUT** action **CLOSE SHELL** removes a pane and closes its tab if it was the last pane. Removing the last reference can leave a living terminal with no place in the tree. Closing a tab or deleting a space can do the same. Avoid using layout changes to stop work.
@@ -117,6 +123,16 @@ Expect `0`. Now change only the type to {presentation:side2-terminal}.
 Expect `1`. In both expressions change `close-side2-terminal` to `close-side2-shell`. Predict the pair before pressing Enter. The layout command {cmd:close-side2-shell} gives you `1` then `0`. The two lists can share other commands because both types descend from {presentation:side2-object}. In {file:generix/lisp/protocol.lisp}, `find-commands-for-type` tests the declared first argument, including supertypes. It has no terminal to check for liveness and a command can require more arguments.
 
 Follow {cmd:close-side2-pane} into `side2-close-pane` in {file:generix/apps/side2/side2-actions.lisp}. It delegates to the same shell removal function. With two panes it edits the layout. With one it takes the same path as {cmd:close-side2-tab}. Go up one more level and {cmd:delete-side2-space} removes the space with its tabs. Which of these requests names the process to signal? None. That requires the terminal operation.
+
+### Time a switch {#timing}
+
+Which screen would you count as ready? A sidebar highlight can change while the terminal is still attaching. A live grid can arrive before the host confirms the requested size.
+
+In a built Generix checkout, {file:generix/tests/side2-integration.py} accepts `--bench mock` and `--bench wlroots`. Set `SIDE2D` to the daemon executable. The experiment uses a temporary home, a private socket and 22 disposable PTYs by default. Add `--ptys 46` to try a larger workspace. In {file:generix/tests/side2-switch-bench.lisp}, follow `press-row` through `sample`. Each series drops the warmup, then reports the median and 95th percentile of 40 samples. The first time includes a paint of the new live grid and a Workbench texture upload. The second also requires the acknowledged grid dimensions. Neither measures physical scanout. The upload, pixel and Lisp allocation counts include six follow-up steps. Compare these with the time to paint one echoed character.
+
+During a [[side2#switch|switch]], Workbench requests the new observer before releasing the previous session's size claim. If a live screen was already painted, {file:generix/lisp/session-chrome.lisp} can defer that window's repaint for up to 12 ms to combine attachment and resize. The other windows keep running. A silent host can still take much longer to deliver a live grid.
+
+For ordinary output, {sym:side2-terminal-dirty-rows} asks which rows changed for this viewer without consuming the change. It returns the first row and the exclusive end. Two zeroes mean the view is clean. A missing query on an older grid library means the whole widget needs a paint. See [[ui-toolkit#invalidation|how the host clips the update]].
 
 ### Trace three verbs
 

@@ -79,6 +79,12 @@ The shared library can represent many hosts in one client. Generix takes another
 
 Read the extra controls at the bottom before deciding on a repair. A {presentation:side2-fleet-endpoint} adds **RECONNECT PEER** and **REMOVE PEER**. The first uses {cmd:reconnect-side2-host} and can ask the hub to reconnect upstream. The second uses {cmd:disconnect-side2-host} and can affect everyone using that peer. A managed {presentation:side2-forwarded-endpoint} instead shows the SSH host, tunnel state and controls for that forward. Leave these buttons untouched during diagnosis.
 
+### A second route to this machine
+
+If a hub lists its own network address as a connected peer, count daemon IDs before counting terminals. The local flag alone can miss this case. When a peer and its parent share the same nonzero daemon ID, Generix keeps the administrative peer record and skips the extra automatic subscription. A late welcome for that route cannot take ownership of the direct connection's terminals. You can see one set of sessions and still find both routes in the host controls.
+
+For [[side2#markdown|Markdown previews]], check the SSH destination as well. A healthy mesh route can deliver a terminal even when direct SSH from this desktop is unavailable.
+
 ### Two hosts both have session 41 {#identity}
 
 At the hub, `ensure_ws_peer_binding` in {file:side2d/rust/crates/side2-net/src/ws_v2_mesh.rs} establishes a per-client peer binding for streaming. Follow `bind_client` and `forward_from_client` through {file:side2d/rust/crates/side2-net/src/server.rs} to {file:side2d/rust/crates/side2-net/src/fleet.rs}. A terminal attach becomes a request on the peer link. A reply must still match the connection and binding before it can update the client.

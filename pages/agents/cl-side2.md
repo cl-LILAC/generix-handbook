@@ -23,6 +23,10 @@ covers:
   - file:cl-side2/src/desktop.lisp
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
+  - file:cl-side2/src/ws-frame.lisp
+  - file:cl-side2/src/frame-binary.lisp
+  - file:cl-side2/src/json.lisp
+  - file:cl-side2/tests/run-tests.lisp
   - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
   - file:side2d/rust/crates/side2-net/src/ws_v2.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
@@ -79,6 +83,12 @@ In {file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs}, follow a peer edit
 The header's `rev` deserves a second look. `%cl-ensure-daemon` assigns version 8 for v2. The workspace revision comes separately from `fleet-workspace-rev`. If the header stays at 8 while you add tabs, the display is behaving as implemented.
 
 What if the socket accepts only the first byte of a message? In {file:cl-side2/src/transport.lisp}, `%tr-flush-tx` advances the offset in the first queued buffer. A later message joins at the tail, so it cannot overtake that suffix. The updated queue keeps a pointer to its last entry to avoid walking the backlog on each send. Draining the queue or resetting the connection drops that pointer. Neither event proves that the program handled your keystroke.
+
+### The cost of a workspace update
+
+Look at the text path in {file:cl-side2/src/ws-frame.lisp}. The decoder validates the complete message and counts Unicode characters before allocating the result string. A code point can cross a WebSocket fragment boundary. The same decoder checks cell text in {file:cl-side2/src/frame-binary.lisp}. In {file:cl-side2/src/json.lisp}, an ordinary quoted field needs one substring. An escape takes the longer parsing path.
+
+In {file:cl-side2/tests/run-tests.lisp}, `test-workspace-text-decoding` splits one message at each byte boundary. It also checks the allocation cost of decoding a long message. Watch the request count too. A [[side2#switch|confirmed selection]] can save the cost of a whole second workspace.
 
 ### From a tab to a grid {#grid}
 
