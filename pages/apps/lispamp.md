@@ -23,6 +23,7 @@ covers:
   - app:lispamp
   - cmd:open-lispamp
   - sym:deck-poll-state
+  - sym:lispamp-package-self-check
   - sym:mock-excitation
   - sym:analyze-frame
   - sym:request-deck
@@ -31,7 +32,7 @@ covers:
   - file:generix/apps/lispamp/fft.lisp
   - file:generix/apps/lispamp/lispamp.lisp
 requires: []
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@9b00dd6"
 ---
 
 # The meters move but the room is quiet
@@ -59,12 +60,29 @@ Reopen **PL**. With the [[repl|Workbench REPL]] input empty, middle-click **Spri
 For ordinary use, open {key:open-meta-run} and enter `>open-lispamp`. Expect player discovery, possible artwork fetching and a PipeWire monitor during playback. If another application is already playing, check the source and title before touching any controls. A source switch changes what the deck follows. The previous player can keep playing.
 
 - **Nyxt YT Music** follows YouTube Music in Nyxt. If the connection is missing, **Open YTM in Nyxt** requests the site. This can start a browser and use your session. Treat **Like** as a real account action.
-- **MPRIS2** looks for media players via `playerctl`. Start a track in your own player first, open **PL** and choose **MPRIS2**. Look for the player name in the status line. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one. **No MPRIS player available** means the query yielded no usable player. Check that the player exposes MPRIS and that the desktop can run `playerctl`.
+- **MPRIS2** follows the media session a player shares with the desktop. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one.
 - **Demo / Mock** returns to the silent source. The drawer’s **Search YTM** still targets the online service. A pinned mix is an {presentation:audio-bookmark}. Clicking it can switch the deck back to Nyxt and request the URL.
+
+### Play YouTube Music in Firefox {#firefox}
+
+1. Start a song at `music.youtube.com` in Firefox. Opening the site alone may leave the browser without a media session.
+2. Open LispAmp. Look for **MPRIS**, the track title and a status line naming Firefox. When Firefox supplies the YouTube Music address, the status also says **YouTube Music**. The Firefox extension is optional.
+3. If the deck was already open and empty, return focus to it to try discovery again. If a Nyxt player is present, even paused, it has priority on opening. Choose **PL** → **MPRIS2** to switch. A manual choice stays in effect when you return to the window.
+4. Check the title before pressing **Play** or **Pause**. Firefox decides which tab is its active media session. Use the tab for **Like** and queue changes. If you see **No MPRIS player available**, check that Firefox is sharing playback with the desktop and that `playerctl` or `busctl` is available in the same user session.
 
 If the title and clock advance but you hear nothing, check the player's own volume, then [[hardware-rack#audio|follow its stream to the output]]. If you can hear music but the spectrum stays flat, expand the deck, check that visualization is on and look for **PipeWire monitor unavailable** or **PipeWire monitor ended**. The player and the meter have separate connections.
 
 ## Under the hood
+
+### Test discovery without a browser
+
+Predict what happens when the first player query comes back empty. Run this in the Listener.
+
+```lisp
+(getf (generix.lispamp:lispamp-package-self-check) :ok)
+```
+
+Expect `T`. The {sym:lispamp-package-self-check} function supplies an empty reply for `playerctl` and a simulated Firefox player for `busctl`. This checks the fallback on a machine with neither tool installed. Only the [[lispamp#firefox|playback exercise]] checks your browser connection.
 
 ### Make two loud channels cancel {#stereo}
 
@@ -79,6 +97,10 @@ The first four readings are all **0.5**. They're the left and right peaks follow
 Change `(- x)` to `x` and `(evenp i)` to `(evenp (floor i 8))`. Both channels now agree, alternating sign every eight samples. The meter readings stay the same. The largest bin rises above zero. Each full cycle takes 16 samples, giving a 3000 Hz fundamental and 32 cycles in the analysis window. Look for the peak at bin 32.
 
 ## System design
+
+### How does the deck find Firefox?
+
+The MPRIS adapter in {file:generix/apps/lispamp/backends.lisp} asks `playerctl` for all players. If that returns no usable rows, it asks `busctl` to list names on the user's D-Bus session. It reads the player properties of running MPRIS services. The selected service name directs subsequent controls to the same instance. An absolute seek also needs the track identifier, and the position goes over the bus in microseconds. The adapter reads the site label from the media URL. It never needs a list of open tabs.
 
 ### Which signal is on the screen? {#signal}
 

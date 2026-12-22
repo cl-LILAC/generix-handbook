@@ -131,11 +131,13 @@ Read {sym:define-protocol} and {sym:protocol-compliance-report} together in {fil
 
 That rule explains several surprises. An inherited method on a broad parent counts. A method specialized on one particular object using `eql` cannot by itself satisfy the class check. The checker ignores method qualifiers and later arguments. For example, `deck-jump` has a method accepting an audio source and a track of type {presentation:audio-track}. Passing the printed track title as the second argument would fail dispatch even for the demo.
 
-The adapter for [[lispamp#player|MPRIS players]] shows another limit. The `mpris-cockpit-backend` class passes the report and inherits `deck-toggle-like`. Its `send-control` has no `:like` branch. In {file:generix/apps/lispamp/lispamp.lisp}, `publish-state` explicitly disables **Like** on that class. If a second player lacks this feature, consider giving the UI a way to ask each player which actions it supports. A report on the whole class cannot tell you what a connected player can do right now.
+The adapter for [[lispamp#player|MPRIS players]] shows another limit. The `mpris-cockpit-backend` class passes the report. Its `deck-toggle-like` method returns `NIL`. In {file:generix/apps/lispamp/lispamp.lisp}, `publish-state` explicitly disables **Like** on that class. If a second player lacks this feature, consider giving the UI a way to ask each player which actions it supports. A report on the whole class cannot tell you what a connected player can do right now.
 
 ### What does the common interface buy us? {#boundary}
 
 Follow the slider through `build-main`. It converts a value from 0 through 1000 into seconds by multiplying the fraction by the current track duration. {sym:request-deck} runs the demonstration directly. For a busy real player it discards older unsent seeks before queueing the new one, so releasing the slider needn't trigger a replay of the entire drag.
+
+For a [[lispamp#firefox|Firefox player]] discovered through `busctl`, look for `SetPosition` in {file:generix/apps/lispamp/backends.lisp}. The adapter multiplies seconds by one million and sends that integer with the current track's object path. If the player omitted the path, the adapter skips the request. The method still exists in both cases.
 
 Both routes reach `run-operation`. It calls the seek operation and then {sym:deck-poll-state}. That last poll is why the exercise checked the position returned by a fresh poll each time. A method can return success while the next reading still shows the old position.
 
