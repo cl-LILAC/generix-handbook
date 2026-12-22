@@ -12,7 +12,9 @@ The following cases accompany [Generix 83b63cc](https://github.com/cl-LILAC/gene
 
 The shaded bud on branch 16 provides a small experiment. Previewing removal of branch 10 releases it into the light. Releasing Space must leave the original save byte for byte intact. After committing the same cut, advancing a day in one visit must produce the same branches as watching the year unfold. The [Garden chapter](pages/apps/garden.md#clock) follows both paths through one growth function. The automated check also closes the window and reopens the saved tree with an advanced clock.
 
-[Follow a silk moth](pages/apps/garden.md#life) with the hour keys. The same branch number locates the eggs in the drawing and in the Inspector. The tests compare 83 hourly visits with one long absence, including the host branch and the spread of moss across several springs. They also zoom and pan around a marked branch and check that it remains selectable at the new location.
+[Follow a silk moth](pages/apps/garden.md#life) with the hour keys. The same branch number locates the eggs in the drawing and in the Inspector. The tests compare 83 hourly visits with one long absence, including the host branch and the spread of moss across several springs.
+
+[Widen the window](pages/apps/garden.md#frame) and drag a twig into the extra space on the left. Can you still select it there? The test checks the twig against both its painted position and the pointer. It also grabs a moving view partway through a zoom and checks that the branch stays under the pointer. Then it compares the save with the original bytes.
 
 ## Why could Firefox play music while LispAmp found no player?
 

@@ -28,7 +28,7 @@ covers:
   - file:generix/apps/garden/garden.lisp
   - file:generix/tests/test-garden.lisp
 requires: []
-verified: "2026-12-22 generix@f5c82f2"
+verified: "2026-12-22 generix@ea17bbf"
 ---
 
 # Look a year ahead in The Garden
@@ -43,9 +43,13 @@ Now point at the branch directly above it, where the trunk splits to the right. 
 
 Release Space. Both branches are still there. Click a branch to keep the mark on it while you move the pointer. Escape clears the mark. **Prune** makes the cut permanent, including all the shoots beyond the mark. You can leave both branches growing for as long as you like.
 
-## Follow a silk moth {#life}
+## Frame the maple {#frame}
 
-On a fresh sapling, look under the leaves of the low right branch for a cluster of pearl eggs. Scroll over them to zoom in. Drag to pan. Press F or double-click the pot to fit the whole tree again. The maple can grow beyond the original frame. The camera follows it automatically until you move the view.
+Widen the window to see more of the hills on either side of the pot. Pull one edge back in for a small garden in the corner of your desktop. The pot keeps its shape and the sky fills the window.
+
+On a fresh sapling, look under the leaves of the low right branch for a cluster of pearl eggs. Scroll over them to zoom in. The twig stays under the pointer as you approach. Drag to pan, even partway through a zoom. Press F or double-click the pot to ease back until you can see the whole tree. As the maple grows, this view keeps the crown in sight until you move the camera again.
+
+## Follow a silk moth {#life}
 
 Press Right to explore the coming year an hour at a time. Left goes back an hour. With no selection, you can leave the pointer over the eggs and keep watching. Select a branch first to explore a possible cut. Escape returns to your maple.
 
@@ -55,9 +59,11 @@ After a shower, look for dew on a web and a snail crossing the moss. Moisture an
 
 ## Change the atmosphere {#light}
 
-Open **Light** and try **Moon gate**. Choose **Light → Mix** to change the ink, sunlight, moonlight and paper independently. **Reset** restores the chosen preset. L cycles the four treatments. The tree and its light settings come back together when you reopen the window.
+Open **Light** and try **Watercolour**. Zoom in on a leaf and watch how the pale pools of colour move with it. Pull back until you see the front of the bench. After rain you may catch a reflection of the pot in the wood.
 
-Sound starts off. Choose **Sound** or press M to hear the breeze and the patter of showers. G sends another one. **Light → Still print** stops automatic motion and takes a Space preview straight to next year. **Resume motion** brings the breeze back. The seasons keep passing either way.
+Try **Moon gate** for a darker sky. Choose **Light → Mix** to change the ink, sunlight, moonlight and paper independently. **Reset** restores the chosen preset. L cycles the four treatments. The tree and its light settings come back together when you reopen the window.
+
+Sound starts off. Choose **Sound** or press M to hear the breeze and the patter of showers. G sends another one. **Light → Still print** stops automatic motion, makes camera changes instant and takes a Space preview straight to next year. **Resume motion** brings the breeze back. The seasons keep passing either way.
 
 ## Under the hood
 
@@ -105,6 +111,8 @@ The save holds the planting time, the last hour of growth, the branches, the mot
 
 The Lisp drawing supplies wood, buds and engraved leaf shapes. Two GLisp passes in {file:generix/apps/garden/wind.lisp} turn the blades about their stems and paint them in depth order. A third pass in {file:generix/apps/garden/light.lisp} moves the branches, changes the light and adds paper grain. Open **Light → Mix → GLisp source** to read it in the editor.
 
-The camera changes the mapping between the screen and the tree. Branches and their inhabitants share that mapping, so you can zoom into a twig without changing the amount of sunlight reaching it.
+The sky, ridges and tree move by different amounts as you drag. The shorter side of the window sets the scale of the tree. Branches, cut marks and inhabitants share its coordinates, so you can pan a twig to the far left of a wide window and still select it. Changing the view keeps the preview at the same instant and leaves the light reaching each bud unchanged.
+
+For small prints the GPU can average up to four samples per pixel before returning the image. Look at the fine gold line on the pot as you narrow the window. {file:generix/apps/garden/print.lisp} keeps the leaf textures through the resize.
 
 The stereo rustle follows the same wind front across the crown. Between breezes the window can repaint from a retained picture. Machines without OpenGL ES 3 use a simpler still print.
