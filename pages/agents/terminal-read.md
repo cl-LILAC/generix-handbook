@@ -15,6 +15,7 @@ covers:
   - cli:side2d ctl wait
   - cli:side2d ctl send
   - cli:side2d ctl report-agent
+  - cli:side2d ctl register-session
   - cli:side2d ctl buf-list
   - cli:side2d ctl recover-sessions
   - presentation:side2-terminal
@@ -30,6 +31,7 @@ covers:
   - file:side2d/rust/crates/side2-vt/src/pty.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:side2d/rust/crates/side2-net/src/mcp_edits.rs
+  - file:side2d/rust/crates/side2-net/src/transcript_lookup.rs
   - file:side2d/rust/crates/side2-vt/src/agent_status.rs
 verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9"
 ---
@@ -111,9 +113,11 @@ The carriage return moved the cursor back to the first column. The new text occu
 
 In an attached SIDE2 terminal, `Ctrl+Shift+E` asks for Copy Mode. **Open Workbench first** if you want the stock action to create a buffer there. With no live Workbench window it can copy the screen to the desktop clipboard instead. Try it only on harmless text.
 
-Follow {sym:side2-terminal-screen-text} in {file:generix/apps/side2/side2-ui.lisp}. It asks {sym:side2-terminal-row-text} for each visible row of the client grid and removes trailing blank lines. The default handler creates a local Editor buffer named `*side2-copy: …*`. New output won't update it. {cli:side2d ctl buf-list} enumerates the daemon's file buffers. That list can be empty while you read this copy in Workbench.
+Follow {sym:side2-terminal-screen-text} in {file:generix/apps/side2/side2-ui.lisp}. It asks {sym:side2-terminal-row-text} for each visible row of the client grid and removes trailing blank lines. The default handler creates a local Editor buffer named `*side2-copy: …*`. New output won't update it. {cli:side2d ctl buf-list} enumerates the daemon's file buffers. The headless Rust daemon always returns an empty list here, even while you read this copy in Workbench.
 
 **CHAT** follows another path. Find `%sync-chat-watch-ext` in {file:generix/apps/side2/side2-ui-ext.lisp}. It can show cached entries before the subscription replies. {sym:side2-terminal-transcript-entries} in {file:generix/apps/side2/side2-cl-backend.lisp} reads the Lisp client's ordered conversation. In {file:cl-side2/src/client.lisp}, `%trim-transcript` limits that cache to 600 entries and also honors the lower bound supplied by the server. A revised tool result can replace an entry with the same UID. Counting conversation entries won't locate a row in scrollback.
+
+When two Codex sessions share a directory, the newest file can belong to either one. In {file:side2d/rust/crates/side2-net/src/transcript_lookup.rs} the daemon checks the foreground process and rejects ambiguous matches. CHAT can stay empty while the agent starts. If it stays empty, check the terminal and the agent's own session ID. Once you know which conversation belongs to that terminal, {cli:side2d ctl register-session} can associate the two on the owning host.
 
 Why can a busy terminal leave the panel lights steady? A grid frame tells the terminal which rows to repaint. The agent bank in {file:generix/lisp/front-panel.lisp} follows the SIDE2 model generation. A change to agent counts, an open prompt or a link retry can refresh the bank even when the terminal text stays the same.
 

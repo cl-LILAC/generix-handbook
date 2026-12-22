@@ -221,7 +221,7 @@
   ("cli" "lilac-splash" "lilac-os/splash/console.lisp" 222 "Draw the console greeter." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-sync-kernel" "lilac-os/scripts/lilac-sync-kernel" 16 "Refresh boot files on the EFI partition." "See the manual for options and scope." "install-hooks")
  )
- (:side2d "139b05b5d24d0fd49d0af4cdae38921633cd8e44"
+ (:side2d "4e9cf8439270e4d37da8b2099052f714dcbb39ad"
   ("cli" "side2d ctl activity" "side2d/rust/crates/side2-cli/src/ctl.rs" 2440 "Read one report from the local activity socket." "The unified binary also accepts side2d activity." "command-lines")
   ("cli" "side2d ctl buf-list" "side2d/rust/crates/side2-cli/src/ctl.rs" 2520 "List editor buffers. The headless daemon returns an empty list." "The unified binary also accepts side2d buf-list." "command-lines")
   ("cli" "side2d ctl buf-open" "side2d/rust/crates/side2-cli/src/ctl.rs" 2575 "Ask for a legacy editor buffer. The headless daemon rejects this operation." "The unified binary also accepts side2d buf-open." "command-lines")
