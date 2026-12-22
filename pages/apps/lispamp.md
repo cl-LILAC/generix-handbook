@@ -34,9 +34,10 @@ covers:
   - file:generix/apps/lispamp/scenes.lisp
   - file:generix/apps/lispamp/visualizer.lisp
   - file:generix/apps/lispamp/remix.lisp
+  - file:generix/apps/lispamp/workspace.lisp
   - file:generix/tests/test-lispamp.lisp
 requires: []
-verified: "2026-12-22 generix@beff38c"
+verified: "2026-12-22 generix@94c8290"
 ---
 
 # The meters move but the room is quiet
@@ -59,6 +60,16 @@ Start with other decks closed. Open the Listener with {key:open-listener}, paste
 
 Reopen **PL**. With the [[repl|Workbench REPL]] input empty, middle-click **Sprite DMA** in **Session history**. Look for a quoted list with artist, title, album and `:seconds`. The 187 seconds come from the duration, even with the demo clock at zero. The text stays in the input until you use or clear it.
 
+## Move the deck into Workbench {#dock}
+
+Open the [[lispamp#demo|silent demo]] and leave it paused. Press `Ctrl+8` in [[workbench|Super-Workbench]], choose **Player** under **LispAmp** and click **Dock here**. If you opened the mode without a floating deck, Player starts discovery itself. Check the source before pressing play.
+
+1. Open **PL** and note the title and position. Click **Detach player** in the Workbench header. The whole player moves into its own window. The drawer stays open. You can leave the player there and close Workbench.
+2. Click **Dock player** to move it back. Switch to the Editor, then click **Now Playing** on the Front Panel. You should be back on **Player**. With keyboard focus in the player, `l` toggles the drawer and `s` toggles the compact strip.
+3. **Remix** edits a deck scene. **Backdrop** opens the [[shaders#preview|desktop Shader Playground]]. Each has its own draft. **Afterimage** opens the [[afterimage|patch editor]] when installed.
+
+In the large visualizer **Detach** moves the picture alone. **Detach player** moves the transport. **Dock** at the far right of the Workbench header moves the whole Workbench. Closing Workbench with the player still inside releases that deck and its monitor. Browser playback can continue.
+
 ## Make a visualizer follow the beat {#remix}
 
 Start playback in the [[lispamp#demo|demo]] or your usual player. Click **[+]** at the right of the small meter or press `g`. A larger picture opens below the transport. Use the arrows or `v` to choose a scene.
@@ -75,7 +86,7 @@ Try **Detach**, resize the new window and put the deck in **Shade**. The picture
 
 ### Remix Phosphor
 
-1. Right-click the large **Phosphor** picture or choose **Edit**. Workbench opens its **LispAmp** Shader Playground. The left pane holds the GLisp source. The preview on the right follows the same audio as the deck. Your [[shaders#preview|desktop shader]] has a separate buffer.
+1. Right-click the large **Phosphor** picture or choose **Edit**. Workbench opens **LispAmp** → **Remix**. The left pane holds the GLisp source. The preview on the right follows the same audio as the deck. Your [[shaders#preview|desktop shader]] has a separate buffer.
 2. Right-click the **zoom** slider or click **Bass** beside it. Choose **Beat**. Lower **Smooth** for a sharper kick. Raise **Gain** for a bigger excursion. **Manual** disconnects the signal. **Done** closes the controls while keeping your change.
 3. Change the green beam colour in the final `vec3` to `(vec3 1.8 0.65 0.08)`. Press `Ctrl+Enter` or **Compile**. Look for an amber trace. **GLSL** toggles the generated source. A failed compile leaves the previous preview running. Correct the code and compile again.
 4. Give the preset a new name such as **Amber pulse** and click **Save**. The deck selects it. Return to the deck and press `v` to cycle through the built-ins and saved scenes. Reopen LispAmp to check that the new preset persists.
@@ -149,7 +160,7 @@ Automatic targeting can look for a browser stream. For a non-browser MPRIS playe
 
 ### Which player gets a media key?
 
-With the stock LispAmp handler, {cmd:media-play-pause} toggles playback and {cmd:media-pause} requests a pause. In the demo, {cmd:media-stop} also rewinds, while {cmd:media-next} and {cmd:media-prev} move between tracks. Follow `active-deck` in the deck source. It takes the first open deck in the session's native window list. Keyboard focus doesn't enter that search. The deck's current {presentation:audio-source} determines which backend receives the action. If you have two decks open, use the controls in the one showing the right title.
+With the stock LispAmp handler, {cmd:media-play-pause} toggles playback and {cmd:media-pause} requests a pause. In the demo, {cmd:media-stop} also rewinds, while {cmd:media-next} and {cmd:media-prev} move between tracks. Follow `active-deck` in the deck source. It checks for a floating deck first, then an embedded player. In {file:generix/apps/lispamp/workspace.lisp}, docking transfers the original widgets. The track, monitor and playback backend stay with the player. A hidden deck can still accept media keys. A meter hidden behind another mode no longer needs the monitor. Keyboard focus doesn't enter that search. The deck's current {presentation:audio-source} determines which backend receives the action. If you have two decks open, use the controls in the one showing the right title.
 
 Try explaining how a song title reaches the Front Panel. In the stock setup, a {presentation:now-playing-widget} can call {sym:lispamp-now-playing-snapshot}. The deck supplies the title, artist, playing flag and a copy of its level readings. Making this snapshot sends no request to the music player. The widget can show you the last sample while the deck waits for the next one.
 
@@ -159,4 +170,4 @@ The controls have their own timing problem. {sym:request-deck} serializes real p
 
 ## See also
 
-[[hardware-rack]] · [[activity-monitor]] · [[lispcalc]]
+[[afterimage]] · [[hardware-rack]] · [[activity-monitor]] · [[lispcalc]]

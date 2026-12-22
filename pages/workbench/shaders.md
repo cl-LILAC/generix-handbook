@@ -27,7 +27,7 @@ covers:
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-22 generix@726584d glisp@6ee04b3"
+verified: "2026-12-22 generix@94c8290 glisp@6ee04b3"
 ---
 
 # Predict two pixels before pressing Compile
@@ -38,7 +38,7 @@ To drive a shader from music, start with [[lispamp#remix|Remix Phosphor]]. **Edi
 
 ## Stop the clock {#preview}
 
-Enter {mode:shaders} with `Ctrl+8` in Workbench or invoke {cmd:open-shader-playground}. If you've edited the source already, save a copy before changing presets. Selecting a preset replaces the editor text.
+Press `Ctrl+8` in Workbench, then choose **Backdrop** in **LispAmp**. The command {cmd:open-shader-playground} goes there directly, as does **Playground** in Settings. This workspace still uses the {mode:shaders} identifier so old splits keep working. When LispAmp is absent, the rail calls the workspace **Shaders**. If you've edited the source already, save a copy before changing presets. Selecting a preset replaces the editor text.
 
 1. Choose **Plasma**. Pause the animation if the button says **PAUSE**. Press **+0.25s** twice. Watch the time and a recognisable band of colour in the preview.
 2. Click **GLSL**. Find `void main()` and the line containing `uv`. Switch back to Lisp. These are two descriptions of the same picture. You edit the Lisp side.
