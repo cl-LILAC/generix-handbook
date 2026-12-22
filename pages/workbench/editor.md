@@ -26,6 +26,9 @@ covers:
   - file:generix/apps/workbench/workbench-ide.lisp
   - file:generix/apps/workbench/workbench-jump.lisp
   - file:generix/lisp/editor.lisp
+  - file:generix/lisp/editor-view.lisp
+  - file:generix/tests/test-perf-editor.lisp
+  - sym:open-file-at-line
   - file:generix/lisp/lisp-structural.lisp
   - sym:buffer-form-at-point
   - sym:workbench-evaluate
@@ -86,6 +89,8 @@ Press {key:find-workbench-file} or run {cmd:find-workbench-file} to search the c
 
 If the directory is wrong, open a file in the desired directory in Workbench and choose **Set Workspace Root** in its command menu. Repeat with a file from the old directory to switch back.
 
+Follow a [[side2#markdown|local Markdown link]] such as `README.md:8:2` from SIDE2. {sym:open-file-at-line} uses one-based lines and columns. A column past the last character lands at the end of that line. An already open file keeps its buffer, including unsaved changes. A remote preview has no local document to save.
+
 ## Follow a call and come back {#jump}
 
 In a source checkout, revisit [[workbench#examiner|the Docs command]] and open its source. Click in the name `display-docs` in the command body. Press `Alt+.` and look for the function definition. `Alt+,` returns to the saved line and column of the caller. Try `Ctrl+Shift+O` in Editor for an outline of definitions in this file.
@@ -121,6 +126,8 @@ Follow [[agent-tools#practice|the practice connection check]] first. Attach expl
 To diagnose a size difference from an attached client, call {mcp:wb_ui} with `{}` and compare `fonts.code` and `fonts.notes`. With permission to change a practice profile, send only `{"fonts":{"notes":16}}`, then restore the recorded pixel size. This restores the appearance and can leave a local override. The tool checks the requested sizes together before applying them. Avoid `scale_all` for this test. It sets an absolute pixel size across several controls, including the desktop UI and SIDE2 terminal. A second call with a single size can't restore a mix of earlier values.
 
 Try `(list ")")` in the standalone editor. Put point on the opening parenthesis, then on the closing one inside the string. Only the final parenthesis closes the list. When the editor redraws, `find-matching-paren` in {file:generix/lisp/lisp-structural.lisp} can skip parsing at an ordinary letter or the end of a line. At a parenthesis it needs the surrounding Lisp syntax to decide what counts.
+
+Change the wrap width, then repaint without typing. In {file:generix/lisp/editor.lisp}, `editor-paint-rows` lets each view reuse its visible rows and line numbers until the buffer, scroll position or wrapping changes. Workbench and the embedded preview in {file:generix/lisp/editor-view.lisp} draw [[ui-toolkit#pixels|ranges of the original lines]]. Look in {file:generix/tests/test-perf-editor.lisp} for the cost of repeating those paints.
 
 ### Read the margin without running the buffer {#margin}
 

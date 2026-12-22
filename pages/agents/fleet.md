@@ -14,6 +14,7 @@ covers:
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:generix/tests/test-side2.lisp
   - file:side2d/rust/crates/side2-net/src/ws_v2_mesh.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:side2d/rust/crates/side2-net/src/fleet.rs
@@ -78,6 +79,18 @@ The shared library can represent many hosts in one client. Generix takes another
 `side2-fleet-peers` returns peer records. The earlier `mapcar` extracted a state from each one. To see what you can actually reconnect, read the Inspector for a {presentation:side2-endpoint}. The endpoint describes the route. Follow its {presentation:side2-daemon} link for workspace revision, terminals and open prompt counts. **RESNAPSHOT** requests fresh data through {cmd:side2-refresh}. **RECONNECT NOW** uses {cmd:side2-reconnect} to restart the connection and can start a dead managed tunnel.
 
 Read the extra controls at the bottom before deciding on a repair. A {presentation:side2-fleet-endpoint} adds **RECONNECT PEER** and **REMOVE PEER**. The first uses {cmd:reconnect-side2-host} and can ask the hub to reconnect upstream. The second uses {cmd:disconnect-side2-host} and can affect everyone using that peer. A managed {presentation:side2-forwarded-endpoint} instead shows the SSH host, tunnel state and controls for that forward. Leave these buttons untouched during diagnosis.
+
+### Why an idle peer can wake a busy desktop {#heartbeat}
+
+Suppose a hub has four connected peers. A heartbeat about one peer can reach the hub client and all four child sockets. In {file:generix/apps/side2/side2-cl-backend.lisp}, each child checks its own route. A lost binding disconnects and a new binding starts a refresh. An unchanged binding leaves the view alone.
+
+The hub asks for the current list in {file:generix/apps/side2/side2-actions.lisp}. Compare two replies in `fleet-heartbeat-tests` in {file:generix/tests/test-side2.lisp}. An identical reply still completes the request. A new round-trip time changes the badge once. Reordering the same hosts also changes the view. This keeps a quiet fleet from repainting the terminal on every ping.
+
+### A second route to this machine
+
+If a hub lists its own network address as a connected peer, count daemon IDs before counting terminals. The local flag alone can miss this case. When a peer and its parent share the same nonzero daemon ID, Generix keeps the administrative peer record and skips the extra automatic subscription. A late welcome for that route cannot take ownership of the direct connection's terminals. You can see one set of sessions and still find both routes in the host controls.
+
+For [[side2#markdown|Markdown previews]], check the SSH destination as well. A healthy mesh route can deliver a terminal even when direct SSH from this desktop is unavailable.
 
 ### Two hosts both have session 41 {#identity}
 

@@ -70,6 +70,20 @@ A shell can agree with the header about `stty size` while its last few columns a
 
 The [last-column experiment](examples/SESSIONS.md#chapter-terminals-size) checks the shell and the painted result together. In Generix, `terminal-fit-tests` in `tests/test-side2.lisp` puts a coloured exclamation mark in the lower-right corner of a binary terminal frame. It checks the last pixel inside that cell after changing the pane width, font size and display scale. The observer case stays separate because a second client can choose a larger grid.
 
+### What if the shell was already active?
+
+Pick a shell in Workbench, then pick the active shell of a quiet tab. The tree can update its selection without attaching the new grid. Waiting for a workspace change in that case can leave the old screen visible indefinitely. The navigation tests in `tests/test-side2.lisp` check the observer request before delivering a daemon event. The private daemon test in `tests/side2-integration.lisp` also checks the opposite race. Click away and back before the first reply, then compare the final choice with a fresh workspace snapshot.
+
+For [the timing experiment](examples/SESSIONS.md#chapter-terminals-timing), run the same benchmark on both checkouts with the same daemon binary. Keep the live grid, confirmed size and echoed-character results separate. A change that saves a full texture upload can improve one result while leaving socket latency unchanged.
+
+### Does a fleet heartbeat need a repaint?
+
+Connect one mock hub and four mock peer clients. Deliver one unchanged [route notification](pages/agents/fleet.md#heartbeat) to each client, then deliver the status reply to the hub separately. Count model changes and Workbench uploads before and after. The old path announced six changes and painted twice. The updated path leaves both counters alone. Change the reported round-trip time and look for one change and one paint.
+
+### How many copies of a resized screen does a reconnect need?
+
+Alternate two disposable terminals between 80 by 24 and 145 by 82. A history of 32 frames can retain dozens of entire grids in the daemon and again in the PTY holders. Compare the proportional memory of those processes before and after 128 switches. Then run the replay test in `side2d/rust/crates/side2-vt/src/screen.rs`. It checks the previous frame history against the [current screen and row generations](pages/agents/terminal-read.md) across repeated writes, cursor moves and resizes. A viewer can still ask for a fresh snapshot at any point.
+
 ### A remote terminal number finds a local job
 
 [The rescue experiment](examples/SESSIONS.md#chapter-rescue-host) starts a private daemon with no peers. Ask the console for an invented peer and a number that exists locally. In the earlier console you could see **unknown fleet peer** and the output from the local terminal. In the sidebar, look for **SPACES @local**.

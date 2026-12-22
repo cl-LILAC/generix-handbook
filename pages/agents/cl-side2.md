@@ -23,8 +23,15 @@ covers:
   - file:cl-side2/src/desktop.lisp
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
+  - file:cl-side2/src/ws-frame.lisp
+  - file:cl-side2/src/frame-binary.lisp
+  - file:cl-side2/src/json.lisp
+  - file:cl-side2/tests/run-tests.lisp
   - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
   - file:side2d/rust/crates/side2-net/src/ws_v2.rs
+  - file:side2d/rust/crates/side2-proto/src/compact.rs
+  - file:side2d/rust/crates/side2-proto/tests/wire_golden.rs
+  - file:side2d/rust/crates/side2-vt/src/lib.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
 verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
 ---
@@ -80,6 +87,12 @@ The header's `rev` deserves a second look. `%cl-ensure-daemon` assigns version 8
 
 What if the socket accepts only the first byte of a message? In {file:cl-side2/src/transport.lisp}, `%tr-flush-tx` advances the offset in the first queued buffer. A later message joins at the tail, so it cannot overtake that suffix. The updated queue keeps a pointer to its last entry to avoid walking the backlog on each send. Draining the queue or resetting the connection drops that pointer. Neither event proves that the program handled your keystroke.
 
+### The cost of a workspace update
+
+Look at the text path in {file:cl-side2/src/ws-frame.lisp}. The decoder validates the complete message and counts Unicode characters before allocating the result string. A code point can cross a WebSocket fragment boundary. The same decoder checks cell text in {file:cl-side2/src/frame-binary.lisp}. In {file:cl-side2/src/json.lisp}, an ordinary quoted field needs one substring. An escape takes the longer parsing path.
+
+In {file:cl-side2/tests/run-tests.lisp}, `test-workspace-text-decoding` splits one message at each byte boundary. It also checks the allocation cost of decoding a long message. Watch the request count too. A [[side2#switch|confirmed selection]] can save the cost of a whole second workspace.
+
 ### From a tab to a grid {#grid}
 
 Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab by its ID on that daemon. For each pane it includes the tab, position, kind, session and buffer in the lookup key. Replace shell 41 with 42 in the same position and the tab can survive while the old pane becomes obsolete. That explains [[side2#receipt|the dialog's target check]].
@@ -87,6 +100,8 @@ Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab
 Terminal pictures take a shorter route. `encode_s2f2_frame` writes a 32-byte little-endian header followed by changed cells encoded in runs. `client-poll` gives a binary consumer the first chance to take a frame. In Generix, `%cl-apply-binary-s2f2` finds the session ID at byte offset 16 and looks up the grid on **that endpoint**. A late frame for a detached grid is consumed and discarded. A successful native update in {file:generix/c/side2_grid_cabi.cpp} avoids applying a second copy to the Lisp grid.
 
 A frame generation describes screen contents. An ordinary update can carry one row, even after several generations of changes. Keep untouched rows and replace the whole grid on a snapshot. A resize or a gap beyond the daemon's retained history can trigger a new snapshot. After reconnecting, wait for the new attachment's snapshot before drawing. Binary frames carry a generation and no wall-clock timestamps.
+
+Follow a full frame back to its source. In {file:side2d/rust/crates/side2-vt/src/lib.rs} the capture callback reserves enough cells for a row. The WebSocket encoder can borrow the [[terminal-read|current screen]] for a full snapshot. In {file:side2d/rust/crates/side2-proto/src/compact.rs} a text run reuses one temporary UTF-8 buffer. The byte check in {file:side2d/rust/crates/side2-proto/tests/wire_golden.rs} includes adjacent text and spaces, a combining character, a style change and a stream ID.
 
 This gives you two different checks for a blank terminal. Look for the correct session under its tab, then check attachment, native grid availability and incoming frames. Seeing sessions in the tree proves only the first path worked.
 

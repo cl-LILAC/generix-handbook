@@ -125,6 +125,8 @@ The advance stays the same within each pair of drawings. Clipping removes ink. T
 
 In {file:generix/lisp/canvas.lisp}, compare {sym:canvas-measure-text} and {sym:canvas-draw-text}. Both take the canvas scale into account. A 2× canvas stores the scale as 131072, twice the fixed-point value for one. In custom drawing code, use the canvas-aware measurement for a caret that needs to follow the painted text. The ordinary label's earlier size request uses a base measurement, which helps explain why a tight fit can fail on one display.
 
+For part of a wrapped line, give measurement and drawing the same `:start` and `:end` character offsets. For example, offsets 1 and 2 select the lambda in `aλb`. The [[ui-toolkit#pixels|range stays in the original string]] even when its UTF-8 encoding uses several bytes per character.
+
 ### Who drew that lambda? {#fallback}
 
 A **glyph** is a drawable form of a character. Here are three measurements with CADR Mono alone. The coverage query asks whether the renderer could supply the character without substituting a replacement. The last row uses a Unicode noncharacter chosen for the test.

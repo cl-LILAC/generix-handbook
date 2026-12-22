@@ -19,6 +19,17 @@ covers:
   - sym:ui-invalidate
   - sym:ensure-layout
   - sym:repaint-native-region
+  - sym:pane-begin
+  - sym:pane-header
+  - sym:canvas-fill-bevel-rect
+  - sym:canvas-draw-text
+  - sym:measure-text
+  - sym:measure-text-at-scale
+  - sym:canvas-measure-text
+  - file:generix/lisp/canvas.lisp
+  - file:generix/lisp/theme.lisp
+  - file:generix/lisp/windows.lisp
+  - file:generix/tests/test-perf-hidpi-canvas.lisp
   - file:generix/lisp/ui-core.lisp
   - file:generix/lisp/ui-widgets.lisp
   - file:generix/lisp/ui-primitives.lisp
@@ -97,6 +108,8 @@ When {sym:ensure-layout} next sees a stale root, a changed theme generation or d
 
 Try setting **Trial B** twice in separate Listener submissions. This setter invalidates layout on both writes, even with identical text. Three setters in a single `sample` callback can share one subsequent layout because the root remembers a dirty flag. The flag is cleared at the start of a layout pass. The toolkit can also ensure layout before a pointer hit test, so the pass needn't wait for a paint.
 
+Suppose only one line changed and the widget kept its size. `(ui-invalidate node :top 20 :bottom 40)` asks for logical rows 20 through 39 measured from the widget's top. The host clips and combines the requests. A pending layout still takes precedence. [[terminals#timing|Watch an echoed character]] to see how a terminal maps physical rows back to logical coordinates at fractional scale.
+
 ### Why use attach and detach? {#detach}
 
 {sym:ui-attach} links both sides of the parent relationship. It refuses a cycle, detaches the node from any old parent and asks for layout. {sym:ui-detach} clears the parent and repairs the old root. The repair matters even more for a button than for our label. The window could still be routing keystrokes or a captured drag to a control you removed. Editing the children list behind the toolkit's back would leave those relationships inconsistent.
@@ -110,6 +123,12 @@ When you finish, detach the note and use [[plugins#unload|the cleanup steps]]. K
 A tempting design would rebuild the strings every time the window paints. Think through one turn. The paint method writes a label. That marks the layout dirty and asks for another paint. The native window already detached the current batch of damage before calling the app, so the new request can survive into the next turn. A diagnostic window intended to detect wasted work could be the source of it.
 
 Paint Meter formats its strings on demand. A click can allocate new strings. A quiet window can reuse the ones it already has. Hovering a button can invalidate a small rectangle without altering its preferred size. During a partial repaint, {sym:repaint-native-region} clips the canvas and the upload uses the full canvas stride to find each source row. Painting a small region still counts as one paint. A count alone can't tell you how much data crossed that boundary.
+
+### How many times did you paint that pixel? {#pixels}
+
+Trace {sym:repaint-native-region} in {file:generix/lisp/windows.lisp}. By default {sym:pane-begin} clears the clip. Workbench can pass `:clear-p nil` because {sym:pane-header} calls a built-in window painter that covers that whole area. A custom frame class keeps the clear. In {file:generix/lisp/theme.lisp}, the Motif painter passes `nil` as the fill color to {sym:canvas-fill-bevel-rect} to draw only the edges. Change the initial canvas color and compare the resulting pixels, as `frame-coverage-tests` does in {file:generix/tests/test-perf-hidpi-canvas.lisp}.
+
+Text has a similar cost. In {file:generix/lisp/canvas.lisp}, {sym:measure-text}, {sym:measure-text-at-scale}, {sym:canvas-measure-text} and {sym:canvas-draw-text} accept `:start` and `:end` character offsets into the original string. The end is exclusive. Pass the same range for measurement and drawing to avoid copying every visible part of a [[editor#views|wrapped line]].
 
 ### What does zero mean? {#zero}
 

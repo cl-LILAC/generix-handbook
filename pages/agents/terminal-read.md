@@ -29,6 +29,8 @@ covers:
   - file:cl-side2/src/client.lisp
   - file:side2d/rust/crates/side2-cli/src/ctl.rs
   - file:side2d/rust/crates/side2-vt/src/pty.rs
+  - file:side2d/rust/crates/side2-vt/src/screen.rs
+  - file:side2d/rust/crates/side2-net/src/holder.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:side2d/rust/crates/side2-net/src/mcp_edits.rs
   - file:side2d/rust/crates/side2-net/src/transcript_lookup.rs
@@ -90,6 +92,8 @@ The script then checks the blocked state and releases the shell. Look for zero f
 ### Find the missing interval {#rows}
 
 Follow `"read"` in {file:side2d/rust/crates/side2-cli/src/ctl.rs}. The client asks for a frame using `TerminalAttach` with no previous generation. In {file:side2d/rust/crates/side2-net/src/server.rs} a missing terminal ID takes a detour through `recover_pending_session`. That's the reason for the recovery check. With a live session, `Terminal::attach` in {file:side2d/rust/crates/side2-vt/src/pty.rs} returns the full screen for this request.
+
+An attached viewer can also ask for changes since a frame it has already painted. Suppose row 7 changed in generations 51 and 53. A viewer at 50 receives one copy of row 7, from generation 53. In {file:side2d/rust/crates/side2-vt/src/screen.rs}, `TerminalScreen` records the latest change to each row alongside the current screen. The PTY and the daemon's copy in {file:side2d/rust/crates/side2-net/src/holder.rs} use the same rule. A gap, a new full snapshot or a delay of more than 32 generations sends the viewer a full screen. A [[side2#switch|resize while switching]] can cause that reset.
 
 The last row holds the progress field. That leaves 23 rows for numbered parts, so 507 have scrolled off. For a positive line count the client makes a tiny history request to learn the total, then asks once for the requested range. The starting index for 500 rows is `507 − 500 = 7`. History starts at zero. The first part we get is 008.
 

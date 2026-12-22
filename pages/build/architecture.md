@@ -107,6 +107,8 @@ A **dirty** window has work pending. A press can dirty the button's rectangle. R
 
 Imagine a quick press and release already waiting in the ring. Both can run in one drain. The button can reach its released state before drawing starts. Hold the button across several turns and the intermediate state gets a chance to appear. A test that demands two pictures for every click would confuse event order with presentation timing.
 
+Now try the [[terminals#timing|Workbench terminal timing experiment]]. A switch can produce an attachment, a live snapshot and a resize in quick succession. The session can leave that Workbench window dirty briefly while the next frame arrives. The normal wait still watches the terminal socket and has a deadline even if the reply never comes. Compare the time to paint the first live grid with the time to confirm its size.
+
 ### Locate the next fault {#diagnose}
 
 - **The wrong control responds.** Check the last motion, the window's position and the content inset. A repeatable offset equal to the titlebar height is a useful clue.

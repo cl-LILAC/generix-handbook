@@ -27,6 +27,9 @@ covers:
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
   - file:generix/apps/side2/side2-chat-ui.lisp
+  - file:generix/apps/side2/side2-markdown.lisp
+  - sym:side2-terminal-path-at-cell
+  - sym:open-file-at-line
   - file:generix/lisp/session.lisp
   - file:cl-side2/src/client.lisp
   - file:cl-side2/src/model.lisp
@@ -77,6 +80,18 @@ In a configured session open the standalone window with {key:open-side2-mission-
 2. With a terminal you can resize, press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows. Check the host and tab before choosing a shell. Enter chooses the highlighted item and Escape backs out.
 
 The **DETACH** button in the Workbench header opens or focuses the standalone Mission Control. It leaves the embedded view in place. Neither moving to another mode nor opening a second window creates a second copy of the process.
+
+## Follow a Markdown file back to its host {#markdown}
+
+Suppose both machines have a file called `README.md`. Check the host above the shell before following the link.
+
+1. In **Terminal**, click a visible path such as `docs/guide.md:12:4` or the label in `[Guide](docs/guide.md#L12)`. Keep the link on one screen row. A drag selects text. `Ctrl+click` opens immediately.
+2. In **Chat**, click the label, a path in the text or its file button. With the text focused, use the left and right arrows to choose a link and Enter to open it.
+3. For a local file, look in [[editor#pickers|Workbench's editor or Notes]]. You have the original file. A remote file opens in a separate **[read-only]** window named for the host and path. Close that window to dismiss the copy. Open the link again to fetch a newer copy.
+
+Both `.md` and `.markdown` work. A path can be absolute, start with `~/` or use the directory SIDE2 reports for the pane or space. Use an absolute path if the shell has since changed directory. For spaces in a link destination try `[Guide](docs/my%20guide.md)`. An HTTP or HTTPS link still goes to the browser.
+
+Remote viewing needs an SSH destination configured for that peer, a trusted host key and a login that works without a prompt. Only open links from sources you trust. The viewer requests a readable regular file of at most 1 MiB and displays its UTF-8 source. A failed remote lookup never substitutes your local `README.md`.
 
 ## Preview a change without making one {#add}
 
@@ -155,7 +170,15 @@ The views navigate a common set of Lisp objects. In {file:generix/apps/side2/sid
 
 Read the Inspector for a {presentation:side2-space} from the top down. The directory belongs to the Space. Its {presentation:side2-tab} links lead to lists of panes. On a {presentation:side2-pane}, look for the kind and the terminal or buffer link. Stop at the action buttons. **SELECT SHELL** runs {cmd:select-side2-shell} on that pane. **+ SHELL** runs {cmd:add-side2-shell} on its **tab**. That explains why the same add button appears one level up.
 
-Here's a trap when writing your own shortcut. Suppose the build is in the second pane of an inactive tab in a different Space. {cmd:focus-side2-pane} delegates to `side2-select-shell` with tab selection enabled. After a successful shell edit and readback, that can issue the equivalent of {cmd:select-side2-tab} **within** the Space. Look for a call to {cmd:select-side2-space} in that path. There isn't one. Check the daemon's active Space separately. These selections change shared workspace state and can affect another viewer.
+Here's a trap when writing your own shortcut. Suppose the build is in the second pane of an inactive tab in a different Space. {cmd:focus-side2-pane} delegates to `side2-select-shell` with tab selection enabled. After confirming the shell selection, that can issue the equivalent of {cmd:select-side2-tab} **within** the Space. Look for a call to {cmd:select-side2-space} in that path. There isn't one. Check the daemon's active Space separately. These selections change shared workspace state and can affect another viewer.
+
+### Which result can you reuse? {#switch}
+
+Click back and forth between two shells before the host answers. In the visible Terminal view, `pick-tree-row` in {file:generix/apps/side2/side2-ui.lisp} changes the observed session immediately. A pane already active in its tab only needs a tab selection if the tab itself is inactive. While a selection is pending, `%select-view-pane` in {file:generix/apps/side2/side2-actions.lisp} keeps the last choice for that space. Even a click back on the starting shell counts.
+
+The daemon can send `workspace.updated` before acknowledging a selection. Once the acknowledgement arrives, a newer workspace on the same connection that shows the requested selection saves a second download. An unchanged or mismatched workspace still needs a readback. Creates and deletes keep their own confirmation checks.
+
+File links preserve their source too. {sym:side2-terminal-path-at-cell} returns the target, line, column, HTML suffix and an optional remote origin. A Chat card retains its origin when you switch hosts. Local files go through {sym:open-file-at-line}. In {file:generix/apps/side2/side2-markdown.lisp}, the worker sends a remote path and directory over standard input to a fixed SSH command. It unlinks the temporary file before writing any content. The preview has no save path. A late reply cannot reopen a closed window.
 
 ### Why Add can succeed halfway {#receipt}
 
