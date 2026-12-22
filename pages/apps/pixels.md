@@ -28,7 +28,7 @@ covers:
   - file:generix/lisp/ui-widgets.lisp
   - file:generix/lisp/image-codec.lisp
 requires: []
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@25f803f"
 ---
 
 # What color is an invisible pixel?
@@ -68,6 +68,8 @@ Pixel      Stored RGB    A      Lisp integer
 The bottom band looks empty. Move across it from right to left. Watch the big chip turn coral even though the checkerboard continues uninterrupted. The viewer can recover the hidden color because you handed it the original pixels. A screenshot of this pane would record the checkerboard.
 
 Click the coral tip as a fourth sample. In **Picked Swatches** the newest row comes first. Click the row for `(13,9)` to recover its alpha. Move the pointer from the history directly to the swatch buttons. Crossing the picture can replace the chip with a fresh hover reading.
+
+Picked colors also appear in the [[presentations#shelf|Object Shelf]]. Press {key:open-object-shelf}, type `#20C0C0` and choose **Inspect** on a match. Two colors with the same hex digits can have different alpha values. Check the channels before you pin one.
 
 **Copy #HEX** gives the same six digits for all three turquoise samples. It replaces the clipboard contents. **Copied** means the desktop accepted the full string. If you see **Copy failed**, the readout still gives you the value to type by hand. For a comparison that preserves alpha, read the eight digits next to `#x`. **Splice #x** appends a reference like `(%obj 1)` to the Listener input. The number inside the parentheses is a lookup key for the eight-digit color value. Save any unfinished input before trying it. The toolbar's **Splice** acts on the whole {presentation:generix-image}. Try **Inspect** beside it. Look for the 24 × 18 dimensions and 1,728 bytes of pixel data, four per pixel.
 

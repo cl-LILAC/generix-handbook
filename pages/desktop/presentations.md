@@ -16,6 +16,11 @@ covers:
   - file:generix/lisp/litho-overlays.lisp
   - app:presentation-listener
   - app:object-inspector
+  - cmd:open-object-shelf
+  - cmd:open-inspector
+  - file:generix/lisp/object-shelf.lisp
+  - file:generix/lisp/presentation-menu.lisp
+  - file:generix/tests/test-object-shelf.lisp
   - cmd:open-listener
   - cmd:inspect-anything
   - cmd:splice-pathname
@@ -26,7 +31,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@25f803f"
 ---
 
 # What did I click?
@@ -48,6 +53,18 @@ Hold Super and right-click the button without dragging. The {app:object-inspecto
 Choose **FIND IN HANDBOOK**. Which chapters use this command? Try the same route from a setting or an application descriptor. The results depend on the installed edition. Return to the Inspector when you’re done.
 
 If you have the matching source checkout, **EDIT SOURCE** asks the editor to open the recorded file and find the command by name. You can also search for `(define-command splice-pathname` in {file:generix/apps/file-browser/file-browser.lisp}. Leave the definition alone for now.
+
+## Keep an object for later {#shelf}
+
+Choose **Pin to Shelf** on the command you inspected. You can also right-click a presentation that supports pinning and choose the same action. Close the Inspector, press {key:open-object-shelf} and type `splice-pathname`. Press Return to see the actions. Choose **Inspect** to get back to the command. Escape cancels the menu.
+
+Try this with a [[pixels#bands|color picked in Image Viewer]]. Search for the hex digits, including the leading `#`. Choose **Inspect** and check the alpha and bevel ramp. This route leaves your clipboard alone. The Shelf keeps the sampled color even after you close the image.
+
+Press {key:open-inspector} and use **Shelf** to show or hide the sidebar. Up and Down move through the list. A row displays its details alongside the list. Return on a group of [[files#image|file previews]] expands or folds it. Return on an object opens its actions. **Remove** or Delete forgets the selected row and leaves the source file alone. **Clear Recent** leaves the pins in place.
+
+Recent holds up to 256 objects, newest first. Picking a color and selecting a file in File Browser can add entries. Locking the desktop clears Recent. Up to 128 pins survive locking. Both lists end with this session. The Shelf does not read the clipboard.
+
+If a file has gone missing or another file has taken its place, review the path in File Browser and pin the new entry yourself. A live Lisp reference can expire when the last owner lets it go. Remove an unavailable row when you no longer need it.
 
 ## Use the button as an argument {#splice}
 
@@ -76,6 +93,10 @@ Expect `T`. Two objects can print alike. For these command descriptors, `eq` ask
 **If the number stops working**, splice again. Each Listener keeps up to 128 objects by default. A new Listener has its own numbering. A lookup that misses can even fall through to the desktop HUD's table. Save the lookup by command name if you need a repeatable expression.
 
 ## Under the hood
+
+### Where do the rows come from?
+
+The session owns the collection in {file:generix/lisp/object-shelf.lisp}. A method on `generix.shelf:describe-item` opts a type into pinning. Use a detached value for a small sample and a weak reference for a live object. Returning no description declines the pin. The separate `record-use` method lets a type opt into Recent on inspection. The round trip in {file:generix/tests/test-object-shelf.lisp} exercises a color, forty file previews and a replacement while the menu is open.
 
 ### What makes a hover card appear? {#peek}
 
