@@ -11,6 +11,7 @@ status: draft
 covers:
   - app:afterimage
   - cmd:open-afterimage
+  - sym:define-visual-module
   - sym:corona-graph
   - sym:compile-graph
   - sym:process-block
@@ -27,9 +28,11 @@ covers:
   - file:generix/apps/afterimage/library.lisp
   - file:generix/apps/afterimage/pictures.lisp
   - file:generix/apps/afterimage/palette.lisp
+  - file:generix/apps/afterimage/instruments.lisp
+  - file:generix/apps/afterimage/subpatch.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@5fb3450"
+verified: "2026-12-22 generix@f63798a"
 ---
 
 # Make the kick open a ring
@@ -55,6 +58,27 @@ Open **Cathedral** in the gallery. Select **Prism** and choose **Edit GLisp**. T
 
 Try **Glasshouse** for a kick-driven bloom, **Parallax** for a two-layer tunnel and **Solarwind** for a trail made from the previous frame. Select **Factory** to return to Corona.
 
+
+## Turn a saved picture into an instrument
+
+1. Open **Reflections** in **Patches**. It mixes two instruments through Screen and sends the result into Feedback. Double-click **Iris** or select it and press Enter. Follow the path at the top of the window. You are inside a copy of Corona.
+2. In **GLisp**, change `(petals 5.0)` to `(petals 9.0)`. Press **Ctrl+Enter**, then **Up**. Only Iris has nine petals. Undo on the canvas rolls back the entire visit. To return without applying an edit, choose **Discard inside** and confirm with a second click.
+3. Click Iris, then **Controls**. Pick **radius** beside **Knob**. Type `Size` beside it and click **Label**. Size is the same control with a new name. **Hide** takes it off the front of the instrument. **Expose** brings it back. Unplug a control before hiding it.
+4. Save the patch under a new name. Click **New**, then **Parts**. Drag the saved patch onto the canvas twice. Each copy follows the same audio input with its own oscillators, envelopes and knobs. The first four controls of a new part are exposed. Choose more in **Controls** if needed.
+
+Saving from inside a part applies your edits up to the outermost level and writes the entire patch under the name at the top. It leaves the original part file alone. Changing or moving that file later leaves both copies intact.
+
+### Make a two-input effect
+
+Open **Reflections** again. Select **Light** (Screen) and Shift-click **Echo** (Feedback). Click **Group** above the canvas. The two image cables now enter a single module. Double-click it to see Screen and Feedback connected to two input pictures. While you work inside, each input uses the outer control values from the moment you opened the part. Press **Backspace** on the canvas to go up.
+
+A group can receive two outside pictures and must have one picture leaving it. Blend two outputs first if needed. Select **Output** and click **Group** to wrap the entire patch, signals included.
+
+### Make a loop
+
+Open **Loopback**. Click **Mod** to reveal signal parameter sockets. **Spin** feeds **Past**, a Delay. Past changes the rate of Spin. Select Spin, lower **Depth** towards zero and watch its wave become regular. Drag to the other side of zero to reverse the modulation. Double-click the rate socket to recover the hand setting.
+
+**Feedback** mixes a new picture with a rotated, scaled copy of the preceding output. Reduce **decay** for a shorter trail. **Previous** gives you the preceding output alone. Try sending Previous through a transform and into one side of a blend. **Clear** resets picture history to black. All parts in the patch see the same previous output.
 
 ## Patch the ring by hand
 
@@ -121,6 +145,10 @@ Each entry names an operation, a new keyword and its inputs or numbers. Inputs m
 | `(:offset :shift :small -0.1)` | Add a signed offset |
 | `(:clamp :limit :shift 0.0 1.0)` | Restrict a value to a range |
 | `(:mix :both :tail :limit 0.5)` | Interpolate between two signals |
+| `(:delay :past :spin 0.14)` | Read Spin from about 140 ms ago |
+| `(:sine :spin (:mod 0.2 :past 1.8))` | Set Spin's rate to 0.2 Hz plus 1.8 times Past |
+
+A Delay records at the end of the block. Its input can appear later in the list. Use 0 to 2.7 seconds. Even zero introduces one block, about 10.7 ms. Any numeric signal parameter can use `(:mod base source depth)`. The source must be an earlier scalar signal. The result stays within the parameter limits.
 
 Run this in the Listener. Predict which signal moves even when all 512 input pairs are silent.
 
@@ -133,6 +161,17 @@ Run this in the Listener. Predict which signal moves even when all 512 input pai
 ```
 
 Expect zero for Kick and a little over 0.54 for Wave. {sym:compile-graph} links a fresh set of processors. With a live application object, use {sym:running-graph} and {sym:find-signal} to inspect the actual oscillator. Leave stepping the live graph to its audio reader.
+
+### Add a card from the Listener
+
+Run this form and reopen **Modules**. Look for Raspberry.
+
+```lisp
+(generix.afterimage:define-visual-module
+ :tint "Raspberry" '(vec4 (.x uv) 0.0 0.3 1.0))
+```
+
+{sym:define-visual-module} checks the GLisp before adding the card to the current Lisp session. The source can also be a string. Choose a group with `:group :generator`, `:transform`, `:effect` or `:blend`. A saved instance carries its source even after you restart.
 
 ## System design
 
@@ -148,7 +187,7 @@ Canvas edits take a different path. The canvas checks types and orders dependenc
 
 The picture compiler starts at Output. Each image cable evaluates the upstream GLisp in the coordinates requested by its consumer. Separate instances have separate uniforms. Afterimage builds one live shader and checks disconnected branches separately. A patch can contain up to 40 picture modules and 56 uniforms including samplers. Effects such as Bloom can sample their input several times. If compilation hits the expression limit, shorten the chain of multi-sample effects. The previous program keeps running.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Single-shader patches still save as version 2. Adding a visual module turns the original shader into a module and preserves its knobs and cables. These patches save as version 3 and require Afterimage 0.4.0 or later. Each module keeps its own editable GLisp source. Instruments, Delay and modulated signal parameters use version 4 and require Afterimage 0.5.0 or later. You can nest instruments six levels deep and use 256 modules across a document. The file limit is 512 KiB. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
 
 ## See also
 
