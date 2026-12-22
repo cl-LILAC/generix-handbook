@@ -20,9 +20,11 @@ covers:
   - file:cl-side2/src/mock-transport.lisp
   - file:cl-side2/src/transport.lisp
   - file:cl-side2/src/client.lisp
+  - file:cl-side2/src/desktop.lisp
   - file:cl-side2/src/model.lisp
   - file:cl-side2/src/ws-unix.lisp
   - file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs
+  - file:side2d/rust/crates/side2-net/src/ws_v2.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
 verified: "2026-12-21 generix@7455f14 cl-side2@abb70c7 side2d@ae26cd9"
 ---
@@ -66,9 +68,13 @@ Read the lists in endpoint order. Use `endpoint-name` in place of `endpoint-coun
 ### First the link, then the tree {#welcome}
 
 1. In {file:generix/apps/side2/side2-client.lisp}, `side2-connect` expects WebSocket v2 and binary terminal frames. `SIDE2_WS_SOCKET` overrides the local path. {file:cl-side2/src/ws-unix.lisp} uses `$XDG_RUNTIME_DIR/side2/ws.sock` by default when the runtime directory is set. `SIDE2_SOCKET` names a different protocol. A working binary IPC client doesn't test this route.
-2. The server's `build_ws_v2_welcome` in {file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs} assembles a caller-specific snapshot. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Access controls can limit what's included. Terminal summaries, `terminal.attach` / `terminal.create` replies, and terminal frame events also carry additive Unix-epoch millisecond timestamps (`created_at_ms` and `last_activity_ms`), persisted across daemon restarts in `terminal_timestamps` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}).
+2. The server's `build_welcome_json` in {file:side2d/rust/crates/side2-net/src/ws_v2.rs} assembles a snapshot for the caller. Look for the peer ID, daemon ID, boot ID, epoch, cursor, host list, workspace and terminal summaries. Grants also limit live events and replay. Local summaries and attach replies can include `created_at_ms` and `last_activity_ms` in Unix milliseconds. The daemon saves these across restarts in `terminal_timestamps` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}).
 3. In {file:cl-side2/src/client.lisp}, `client-poll` first learns that the transport opened. `%reduce-welcome` later replaces the live tables, preserves drafts and emits an event. `%apply-session-timestamps` updates `cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` on each `side2-session` ({file:cl-side2/src/model.lisp}) monotonically while leaving absent fields untouched so older daemons remain wire-compatible. The shared library owns the fleet model and matching replies to request IDs. This part can run on the mock transport.
 4. In {file:generix/apps/side2/side2-cl-backend.lisp}, `%cl-handle-event` responds to welcome by projecting that model into Generix objects (falling back to `~/.local/share/generix/side2-activity.sexp` when an older peer omits timestamps). It marks the endpoint connected and synced, starts follow-up reads and restores subscriptions. **CONNECTED** can therefore precede an agent list or terminal frame.
+
+A desktop connection can edit the workspace even when the daemon has no editor. The Rust daemon advertises `buffer_review` as false. In {file:cl-side2/src/desktop.lisp}, `review-request` still allows an empty buffer listing. It rejects a request to open a file before sending its path. An older desktop can omit the flag and keep its review tools.
+
+In {file:side2d/rust/crates/side2-net/src/ws_v2_dispatch.rs}, follow a peer edit. The request's `id` pairs it with a reply. A separate `peer_id` tells the hub which peer to change. After an interrupted edit, check the fleet list before repeating it.
 
 The header's `rev` deserves a second look. `%cl-ensure-daemon` assigns version 8 for v2. The workspace revision comes separately from `fleet-workspace-rev`. If the header stays at 8 while you add tabs, the display is behaving as implemented.
 
@@ -79,6 +85,8 @@ What if the socket accepts only the first byte of a message? In {file:cl-side2/s
 Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab by its ID on that daemon. For each pane it includes the tab, position, kind, session and buffer in the lookup key. Replace shell 41 with 42 in the same position and the tab can survive while the old pane becomes obsolete. That explains [[side2#receipt|the dialog's target check]].
 
 Terminal pictures take a shorter route. `encode_s2f2_frame` writes a 32-byte little-endian header followed by changed cells encoded in runs. `client-poll` gives a binary consumer the first chance to take a frame. In Generix, `%cl-apply-binary-s2f2` finds the session ID at byte offset 16 and looks up the grid on **that endpoint**. A late frame for a detached grid is consumed and discarded. A successful native update in {file:generix/c/side2_grid_cabi.cpp} avoids applying a second copy to the Lisp grid.
+
+A frame generation describes screen contents. An ordinary update can carry one row, even after several generations of changes. Keep untouched rows and replace the whole grid on a snapshot. A resize or a gap beyond the daemon's retained history can trigger a new snapshot. After reconnecting, wait for the new attachment's snapshot before drawing. Binary frames carry a generation and no wall-clock timestamps.
 
 This gives you two different checks for a blank terminal. Look for the correct session under its tab, then check attachment, native grid availability and incoming frames. Seeing sessions in the tree proves only the first path worked.
 

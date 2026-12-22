@@ -129,7 +129,9 @@ Follow `deliver` to the transport to decide what a receipt means.
 
 Check the original terminal after a [[cl-side2#drop|lost acknowledgement]]. A failed dispatch alone doesn't prove that the input is empty.
 
-### A second way to send a review {#review}
+### Reviewing a buffer on an older daemon {#review}
+
+The Rust daemon has no built-in editor. Open the file in Workbench Editor and use [[agent-tools|the Workbench tools]] for its unsaved text. The rest of this example requires a desktop daemon with [[cl-side2#welcome|buffer review]] enabled.
 
 First locate the file. {cmd:open-side2-buffer} takes an endpoint and a path. It asks that daemon to open a review buffer. If two machines have a checkout at the same path, check the endpoint before you compare any lines.
 

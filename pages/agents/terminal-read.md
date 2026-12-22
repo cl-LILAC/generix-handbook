@@ -29,6 +29,7 @@ covers:
   - file:side2d/rust/crates/side2-cli/src/ctl.rs
   - file:side2d/rust/crates/side2-vt/src/pty.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
+  - file:side2d/rust/crates/side2-net/src/mcp_edits.rs
   - file:side2d/rust/crates/side2-vt/src/agent_status.rs
 verified: "2026-12-21 generix@83b63cc cl-side2@227b01d side2d@ae26cd9"
 ---
@@ -129,6 +130,12 @@ Screen evidence has its own path. For approval prompts, `observe_screen` checks 
 Back in `ctl.rs`, the client checks existing reports before it starts its timer. That explains how a zero-second wait can succeed. It also explains why waiting again immediately after submitting work can return an earlier idle report. As in [[two-writers#interval|the title race]], ask which observation your request actually depends on.
 
 The fixture checks that {cli:side2d ctl send} with `--safe` refuses the blocked session. The same guard allows a working session. It samples state before a separate input request and can't reserve the keyboard. Our test owns both ends and sends a known release line to a program that compares it as data. Keep that step inside the fixture.
+
+For a fleet call, inspect `side2_list_spaces` and choose the peer by ID or an unambiguous label. Pass the same `host` to `side2_list_terminals`, `side2_terminal_read` and `side2_terminal_send`. Session numbers can repeat on different hosts. A disconnected peer can leave an old listing on screen. Wait for a live read before relying on it.
+
+With `submit=true`, the MCP tool queues a separate Enter 60 milliseconds after a nonempty message, unless the message already ends in a carriage return. This keeps a terminal application from interpreting Enter as part of a paste. Later input for the session waits behind that Enter. A receipt tells you the daemon accepted the input. Check for fresh output or an application acknowledgement before deciding what to send next. If you lose the reply, inspect the session first.
+
+To remove a shell from the layout while keeping its process alive, use `side2_close_pane` with `terminate_terminal=false`. To do that for a whole tab, use `side2_close_tab` with the plural `terminate_terminals=false`. Both tools normally terminate the processes. Update the hub and owner before using these options. The Rust hub checks the owner's capabilities in {file:side2d/rust/crates/side2-net/src/mcp_edits.rs}. An earlier Rust daemon could ignore the option and terminate the process.
 
 Compare that result with [[jobs#wait|collecting a status in glish]]. There a second wait can fail because the first one consumed the exit status. Ask which program owns the record and what happens to it when you read it.
 
