@@ -179,6 +179,8 @@ CTL = {
     'pkg': ('packages', 'Manage application packages independently of the base desktop.'),
     'gen': ('generations', 'Legacy slot administration. Prefer world for desktops.'),
     'os': ('install-hooks', 'list|create|activate|confirm|rollback|delete|prune'),
+    'host': ('packages', 'status|list|pull|stage — inspect and stage standalone headless host releases.'),
+    'status-display': ('host-tools', 'Render headless LILAC OS status on framebuffer, ANSI console, or read-only HTTP/JSON.'),
     'swap': ('install-hooks', 'Manage one pre-provisioned swap file across OS roots.'),
     'mounts': ('host-tools', 'List mounts.'),
     'net': ('host-tools', 'status|links|routes|dns|up|down|dhcp|set-dns'),
@@ -226,7 +228,7 @@ SUBCOMMANDS = {
     'audio': 'status volume mute default',
     'guest': 'list tiers plan run',
     'auth': 'status login revoke',
-    'session': 'list status login logout lock unlock',
+    'session': 'list status profiles login logout lock unlock',
 }
 
 
@@ -363,7 +365,9 @@ def world():
     path = 'lisp/build-cli.lisp'
     lines = blob('lilac-os', path)
     verbs = list(matches(lines, r'^      \(\((?:and \()?string/?= first-arg "([a-z][a-z-]*)"\)'))
-    require([verb for _, verb in verbs], ['desktop', 'publish', 'host', 'host-baseline', 'pkg', 'release'], 'Builder dispatch')
+    require([verb for _, verb in verbs],
+            ['desktop', 'publish', 'host', 'host-baseline', 'headless-host', 'headless-host-baseline', 'pkg', 'release'],
+            'Builder dispatch')
     # PUBLISH has a separate option loop. For example --registry is an
     # alias for --push there, but the DESKTOP loop rejects it.
     publish, desktop = '\n'.join(lines).split('(defun parse-build-cli-args')
@@ -398,6 +402,8 @@ def world():
             'host': ('Pack built host userspace.', 'host-ID OUTPUT.tar.zst [--format 1|2] [--glish-bin FILE --glish-shim FILE] '
                      '[--cl-init-bin FILE --lilac-spawn-bin FILE] [--adopt RELPATH=SHA256 ...]'),
             'host-baseline': ('Record stock files in a staging root.', 'ROOT [--format 1|2]'),
+            'headless-host': ('Pack standalone v2 headless host userspace.', 'headless-host-ID OUTPUT.tar.zst'),
+            'headless-host-baseline': ('Record v2 stock files in a staged headless root.', 'ROOT [--allow-live-root]'),
             'pkg': ('Build a live application package.', '--source DIR --id ID --version VER [--output PATH]'),
             'release': ('Coordinate releases across architectures.', 'fixture|preflight|publish|verify --spec FILE'),
         }
