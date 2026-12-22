@@ -64,6 +64,10 @@ Pick a shell in Workbench, then pick the active shell of a quiet tab. The tree c
 
 For [the timing experiment](examples/SESSIONS.md#chapter-terminals-timing), run the same benchmark on both checkouts with the same daemon binary. Keep the live grid, confirmed size and echoed-character results separate. A change that saves a full texture upload can improve one result while leaving socket latency unchanged.
 
+### Does a fleet heartbeat need a repaint?
+
+Connect one mock hub and four mock peer clients. Deliver one unchanged [route notification](pages/agents/fleet.md#heartbeat) to each client, then deliver the status reply to the hub separately. Count model changes and Workbench uploads before and after. The old path announced six changes and painted twice. The updated path leaves both counters alone. Change the reported round-trip time and look for one change and one paint.
+
 ### How many copies of a resized screen does a reconnect need?
 
 Alternate two disposable terminals between 80 by 24 and 145 by 82. A history of 32 frames can retain dozens of entire grids in the daemon and again in the PTY holders. Compare the proportional memory of those processes before and after 128 switches. Then run the replay test in `side2d/rust/crates/side2-vt/src/screen.rs`. It checks the previous frame history against the [current screen and row generations](pages/agents/terminal-read.md) across repeated writes, cursor moves and resizes. A viewer can still ask for a fresh snapshot at any point.
