@@ -24,9 +24,10 @@ covers:
   - file:generix/apps/afterimage/patch.lisp
   - file:generix/apps/afterimage/afterimage.lisp
   - file:generix/apps/afterimage/cables.lisp
+  - file:generix/apps/afterimage/library.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@a39e9a1"
+verified: "2026-12-22 generix@d33dd5d"
 ---
 
 # Make the kick open a ring
@@ -44,7 +45,9 @@ A socket on the left accepts one cable. A socket on the right can feed several i
 
 ### Build a second pulse
 
-Select **Kick**. Cycle the **Sine** button above the canvas to **Envelope** and click **+ Add**. The new envelope takes Kick as its input. Connect its output to **glow**. Shorten its release and compare the brief flash with the longer expansion driven by Punch. To remove the new envelope, reconnect **High** to **glow**, select the envelope and click **Remove**.
+Select **Kick**. Click **+ Modules** above the canvas or press **A** with the canvas focused. Type `attack` in **Find**. Drag the **Envelope** card onto an empty spot. Clicking a card or pressing Enter places it for you. Use the arrows beside the count or the mouse wheel for more cards. The little graphs illustrate the response to a test signal. The traces on the canvas follow your input.
+
+Hover over the cable from Kick to the new module. The value next to the source name shows how much signal is reaching the envelope. The far end of a dragged cable snaps to a nearby compatible socket. The new envelope takes Kick as its input. Connect its output to **glow**. Click the new envelope. Attack and release appear together below the patch. Shorten its release and compare the brief flash with the longer expansion driven by Punch. To remove the new envelope, reconnect **High** to **glow**, select the envelope and click **Remove**.
 
 Drag a module to move it. Drag empty space to pan. Zoom with the wheel or the **+** and **-** buttons. **Fit** brings every module into view. **Arrange** restores the default layout. Use **Undo** and **Redo** to step through canvas edits. Click **Factory** to start the next exercise with Corona.
 
@@ -53,8 +56,14 @@ Drag a module to move it. Drag empty space to pan. Zoom with the wheel or the **
 1. Watch **Kick** and **Punch** in **Signals**. They jump together. Kick falls quickly while Punch lingers. The radius of the ring follows Punch.
 2. Click **GLisp**. Change `(petals 5.0)` to `(petals 8.0)` and press **Ctrl+Enter**. Count the lobes while the ring is open. Try leaving out a closing parenthesis and compiling again. The message at the bottom tells you what went wrong. The last working picture keeps playing. Restore the parenthesis before continuing.
 3. Switch to **Patch**. Find `(:envelope :punch :kick 0.004 0.36)`. The last two numbers are attack and release in seconds. Change `0.36` to `0.08`, compile, then return to **Signals**. The ring should close more quickly.
-4. In the **radius** row, cycle the **Signal** button to **Wave**. Right-click cycles backwards. Watch the radius breathe slowly across several kicks. **Base** sets its resting size. **Depth** determines how far the signal moves it. Try dragging Depth left of centre to make the ring contract. **Live** shows the value the shader receives. Select **Manual** to use Base alone.
-5. Enter a new name such as `Eight` beside **Patch** at the top and click **Save**. Save compiles both editors first. It replaces the file with that name. **Factory** restores the five-lobed Corona. Cycle the saved-name button beside Save to **Eight** and press **Load** to bring back your edit. Save first if you want to keep the current draft. Loading, restoring the factory patch and closing the window discard unsaved edits.
+4. Click **Controls** below the picture. In the **radius** row, cycle the **Signal** button to **Wave**. Right-click cycles backwards. Watch the radius breathe slowly across several kicks. **Base** sets its resting size. **Depth** determines how far the signal moves it. Try dragging Depth left of centre to make the ring contract. **Live** shows the value the shader receives. Select **Manual** to use Base alone.
+5. Enter a new name such as `Eight` beside **Patch** at the top and click **Save**. Save compiles both editors first. **Factory** restores the five-lobed Corona. Click **Gallery**, search for `Eight` and click your thumbnail to bring back the edit.
+
+### Compare pictures
+
+In **Patches**, try **Loom**, **Meridian**, **Embers**, **Kepler** and **Prism**. Each uses the Corona signal chain with different GLisp. Can you see where the kick lands in each picture?
+
+Loading a different patch over an edited draft asks for another click. Save first to keep your changes. A saved patch can share a name with a factory patch. Check the **Saved** label. Saving the file you loaded replaces it. Choosing another existing name asks before replacing that file. Closing a window discards unsaved edits.
 
 ## Follow music in Firefox
 
@@ -115,7 +124,7 @@ GLisp float uniforms become rows. The application clamps the sum of Base and the
 
 Canvas edits take a different path. The canvas checks types and orders dependencies before swapping the graph between audio blocks. It carries over the spectrum history and the state of processors whose names and operations still match. A parameter drag updates the running coefficients as you move. Releasing the slider writes one edit to Patch. The shader keeps its previous picture throughout.
 
-The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Saving writes version 2, which requires Afterimage 0.2.0 or later. Captured audio and the selected monitor stay out of the file.
+The patch reader accepts data and disables read-time evaluation. Named patches live under `generix/afterimage/` in the XDG configuration directory. They contain the graph forms, shader source, control settings and module positions. Older files open with the default layout. Saving writes version 2, which requires Afterimage 0.2.0 or later. Captured audio and the selected monitor stay out of the file. The gallery reads a separate thumbnail after a save or load. Previously saved patches have a placeholder until opened. Browsing a saved file does not run its shader.
 
 ## See also
 
