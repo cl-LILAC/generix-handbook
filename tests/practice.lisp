@@ -22,10 +22,10 @@
 
 ;; These are the two Listener expressions in the agent tools chapter.
 (let ((prefix (namestring (merge-pathnames "run/generix/" (user-homedir-pathname)))))
-  (assert (equal (concatenate 'string prefix "workbench-mcp.sock")
+  (assert (equal (concatenate 'string prefix "generix-mcp.sock")
                  (and (generix.workbench:workbench-mcp-running-p)
-                      (generix.workbench::%wb-active-socket-path))))
+                      (generix.workbench:workbench-mcp-socket-path))))
   (assert (equal (concatenate 'string prefix "generix-mcp.sock")
                  (and (generix.agent-bus:agent-bus-running-p)
                       (generix.agent-bus:agent-bus-socket-path)))))
-(format t "~&[PASS] Practice notebook, blocked publication and private MCP sockets.~%")
+(format t "~&[PASS] Practice notebook, blocked publication and private unified MCP socket.~%")

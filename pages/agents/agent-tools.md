@@ -23,6 +23,7 @@ covers:
   - mcp:sys_screenshot
   - mcp:gbc_status
   - sym:register-workbench-mcp-tool
+  - sym:workbench-mcp-socket-path
   - file:generix/lisp/session.lisp
   - file:generix/scripts/generix-mcp
   - file:generix/scripts/generix-workbench-mcp
@@ -31,7 +32,7 @@ covers:
   - file:generix/apps/workbench/workbench-settings.lisp
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:generix/apps/gbc-studio/mcp-server.lisp
-verified: "2026-12-18 generix@83b63cc"
+verified: "2026-12-22 generix@1440457"
 ---
 
 # Which desktop can the agent reach?
@@ -50,10 +51,10 @@ Imagine the agent lists Workbench tools but says it can't see your open test. Be
 
 On a managed desktop, [[login#identity|two sessions under the same account]] can even share a runtime directory. An agent started in your usual terminal can reach your everyday desktop even while you're looking at [[inside-generix#practice|the practice desktop]]. Keep the agent disconnected for now. Find **Temporary home** in the terminal that started `make try-desktop`. Call that exact directory `P`. The launcher gives the nested desktop its own runtime directory, `P/run`. Both desktops can run servers with the same filenames.
 
-The practice session tries to start two servers. Either can fail. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. Check **Workbench** first.
+The practice session starts one desktop server for Workbench and system tools. Check that both report the same private socket. Use the Listener **inside** the fresh practice window to check them locally, one expression at a time. These forms read server state without sending a request. Check **Workbench** first.
 
 ```lisp
-(and (generix.workbench:workbench-mcp-running-p) (generix.workbench::%wb-active-socket-path))
+(and (generix.workbench:workbench-mcp-running-p) (generix.workbench:workbench-mcp-socket-path))
 ```
 
 Check **Agent Bus** separately. If you paste both checks into the Listener in one go, the [[clipboard#line|second line never enters the field]].
@@ -68,16 +69,13 @@ Now ask that same Listener for the process number of the desktop.
 (sb-posix:getpid)
 ```
 
-Keep the number beside the path. For the server you need, require a complete path matching the printed temporary home and the correct suffix below. Stop on a missing, clipped or different result. A path under your usual runtime directory would put other work in reach.
+Keep the number beside the path. Both checks should return `P/run/generix/generix-mcp.sock`. Stop on a missing, clipped or different result. A path under your usual runtime directory would put other work in reach.
 
-- For the dedicated Workbench socket, use a raw local JSON-RPC client at `P/run/generix/workbench-mcp.sock`. The compatibility launcher also accepts an explicit socket in attach mode.
-- System tools use `P/run/generix/generix-mcp.sock`. Give `scripts/generix-mcp` the explicit `--socket` argument for that path.
-
-Substitute the printed directory for `P`. Check the actual launcher arguments before connecting. Use only a client you trust with your account and only the one server the exercise needs. The separate runtime directory keeps the names apart. The Lisp image still has your permissions. If you can't isolate the client, use the [[agent-tools#fixture|local Lamp exercise]] instead. Disconnect the client when you finish. A new practice run gets a new path.
+Give `scripts/generix-mcp` the arguments `--mode attach --socket P/run/generix/generix-mcp.sock`. Substitute the printed directory for `P`. Check the actual launcher arguments before connecting. Use only a client you trust with your account. The separate runtime directory keeps the names apart. The Lisp image still has your permissions. If you can't isolate the client, use the [[agent-tools#fixture|local Lamp exercise]] instead. Disconnect the client when you finish. A new practice run gets a new path.
 
 ## Ask for one read {#read}
 
-After verifying the Workbench path, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench. Have the dedicated client ask for status alone. On this build compare both `socket_path` and `server_pid` with the Listener readings before requesting a buffer list. If you're checking system tools instead, compare `server_pid` in {mcp:sys_status}. A local Studio connection exposes the same field in {mcp:gbc_status}. A headless emulator has its own process. The number identifies the current server on this machine. It doesn't identify a window or authenticate a peer, and a later process can reuse it. Even status can disclose the active file. Stop on an error or mismatch. Open `Documents/lamp.txt` in the practice profile. It contains `expected 2`. Add `actual 1` on the second line. Leave that edit unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
+After verifying the Workbench path, check [[workbench#examiner|the connection settings]] before opening Workbench. Open Workbench. Have the attached client ask for {mcp:wb_status} alone. On this build compare both `socket_path` and `server_pid` with the Listener readings before requesting a buffer list. If you're checking system tools instead, compare `server_pid` in {mcp:sys_status}. A local Studio connection exposes the same field in {mcp:gbc_status}. A headless emulator has its own process. The number identifies the current server on this machine. It doesn't identify a window or authenticate a peer, and a later process can reuse it. Even status can disclose the active file. Stop on an error or mismatch. Open `Documents/lamp.txt` in the practice profile. It contains `expected 2`. Add `actual 1` on the second line. Leave that edit unsaved. Here's a request you can give an agent. It will see some session metadata, including paths. Skip to the local experiment below to keep everything private.
 
 > Use only the Generix Workbench tools. List the open buffers. If there's exactly one lamp.txt, read only lines 1 and 2 of it by full path. Report the path, modified flag and counts. Stop on any ambiguity. Leave the buffer and disk alone.
 
@@ -126,11 +124,11 @@ The six stock Workbench tools offer no terminal input operation. A [[terminals|S
 
 ### Diagnose a missing server {#failure}
 
-1. If status reports `no_workbench`, the tool ran far enough to look for an app. Check which Workbench started the server. If that window has closed, reopen Workbench and restart the server from the intended window's Settings before repeating the read. A JSON-RPC success envelope can carry a tool result with `isError` true.
-2. If the launcher reports the server isn't running, compare `GENERIX_WORKBENCH_MCP_SOCKET` and the runtime directory in both processes. Check **glish & Logs** under {cmd:open-workbench-settings}. The **Workbench MCP Server** row has **START** and **STOP**. Use START only when ready to expose the service. It restarts the service in this Lisp image and associates this app. If another process owns the address, expect **MCP start failed** and **STOPPED**. See the callback in {file:generix/apps/workbench/workbench-settings.lisp}. Never remove a socket by hand to get past this message.
-3. If a write timed out, inspect the destination before any retry. In the auto launcher, `query_live_socket` can return the same empty result for a missing socket and for a timeout after a successful send. The generic error message cannot settle which happened.
+1. If status reports `no_workbench`, check that Workbench is open on the intended desktop. A JSON-RPC success envelope can carry a tool result with `isError` true.
+2. If the launcher reports the server isn't running, compare `GENERIX_MCP_SOCKET` and the runtime directory in both processes. Check **glish & Logs** under {cmd:open-workbench-settings}. The **Generix MCP Server** row has **START** and **STOP**. These controls affect both system and Workbench tools on the shared server. See the callback in {file:generix/apps/workbench/workbench-settings.lisp}. Never remove a socket by hand to get past a failed start.
+3. If a write timed out, inspect the destination before any retry. The server may have handled the request before the client stopped waiting.
 
-Look at session startup and teardown in {file:generix/lisp/session.lisp}. A normal interactive session attempts to start the Workbench service even before you open the window. Session destruction stops it. Closing the editor and stopping the server are different operations. The system bus has its own lifecycle in {file:generix/apps/agent-bus/bus.lisp}, and CHROMA Studio reports its own attachment in {file:generix/apps/gbc-studio/mcp-server.lisp}.
+Look at session startup and teardown in {file:generix/lisp/session.lisp}. A normal interactive session starts the shared server in {file:generix/apps/agent-bus/bus.lisp} before you open Workbench. Closing the editor leaves the server running. CHROMA Studio reports its own attachment in {file:generix/apps/gbc-studio/mcp-server.lisp}.
 
 How can you tell a dead server from a busy one? Trace `clear-stale-socket` in {file:generix/lisp/local-listener.lisp}. A name can survive a crash. Each of these servers and the Nyxt event listener checks that the name is a socket owned by this account. A refused connection lets the new listener reclaim that same socket. A successful connection or an inconclusive error leaves it alone. The empty `.lock` file serializes setup across processes. It can remain even after a clean exit. On shutdown, compare the device and inode before removing the name. In {file:generix/tests/test-local-listeners.lisp}, another listener takes the old name before the first stops. Which connection should still succeed?
 
