@@ -35,6 +35,8 @@ covers:
   - file:generix/lisp/atlas.lisp
   - file:generix/lisp/atlas-live.lisp
   - file:generix/tests/test-atlas-live.lisp
+  - file:generix/lisp/atlas-actions.lisp
+  - file:generix/tests/test-atlas-actions.lisp
   - setting:atlas-buffers-p
   - setting:atlas-side2-p
   - cmd:atlas-sources
@@ -44,7 +46,7 @@ covers:
   - file:generix/lisp/session-input.lisp
   - file:generix/scripts/run-nested.lisp
 requires: []
-verified: "2026-12-22 generix@3a22319"
+verified: "2026-12-22 generix@1440457"
 ---
 
 # Find a command, a window or a way out
@@ -70,6 +72,16 @@ In Atlas, Return with no selection leaves the query open. If you type a program 
 Try again with `>open-calendar`. Press Escape once to return to compact Meta-Run. Press it again to dismiss the launcher. F2 also switches back. In compact view clicking a result still activates it immediately.
 
 You can also match words inside a command description. Atlas hides previews for password entries. The dedicated [[presentations#shelf|Shelf]] search and Workbench pickers keep their own controls.
+
+### Choose an action {#atlas-actions}
+
+Type `>open-calendar` and press **F4** or click **Actions F4**. Try it in compact Meta-Run and in the expanded view. **Run command** starts selected. Move down to **Inspect result** and press Return to read the command’s help without opening Calendar. You can also choose **Pin to Shelf** to [[presentations#shelf|keep the command]] for this session.
+
+To keep searching, press Escape or F4 while the menu is open. Clicking outside the menu or choosing **Cancel** does the same thing. Your query, cursor and selected row stay in place.
+
+The actions depend on the row. With a passage selected, **Open passage** jumps to the match and **View whole document** starts at the top. On a saved file, **Copy path** puts the full path on the clipboard. On a window, **Bring here** moves it to this Activity. A chat offers **Focus shell** and **Show in Chat**. Inspecting a chat result shows its source and line number without copying the conversation into the Inspector.
+
+The menu acts only on the selected result. It stays unavailable for an empty result list, a password or a program name followed by arguments. If the source changes while the menu is open, check the current row and open the menu again.
 
 ### Find a passage you remember {#atlas-search}
 
@@ -223,7 +235,7 @@ The reader asks {sym:handbook-path} for its local edition. If you're comparing v
 
 ### Why my shortcut stopped working
 
-The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape collapses Atlas or dismisses a compact dialog. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
+The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape closes an open action menu first. Otherwise it collapses Atlas or dismisses a compact dialog. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
 
 ## System design
 
@@ -232,6 +244,8 @@ The floating dialog is a native window with special input handling. {sym:%dispat
 Atlas keeps numeric lookups in an owner-only file named `generix/atlas/postings-v1.bin` under your XDG cache directory. The lookups can reveal patterns in the text. Treat the file as private. The launcher keeps passage text and actions in memory. On the next start, the first search reads the current sources and checks whether the saved lookups still fit those lines. Atlas rebuilds a missing, damaged or outdated cache locally. If it cannot write the replacement, the status says **memory only** and search still works.
 
 Opening a file uses the Workbench file reader. If you inserted lines above the passage, Atlas can follow a unique exact match. If the line disappeared or moved to several places, search again. An open editor buffer keeps its edits.
+
+When you ask for actions, {file:generix/lisp/atlas-actions.lisp} resolves the selection and looks up [[presentations#atlas-actions|commands for that object]]. A file can be replaced while you decide. The menu checks the file’s identity again before passing it to a command. The replacement test in {file:generix/tests/test-atlas-actions.lisp} keeps the old file under a new name and creates a different file at the original path.
 
 The session thread in {file:generix/lisp/atlas-live.lisp} reads open buffers and checks their revisions before moving point. For conversation searches it shares transcript subscriptions with SIDE2 Chat. The query stays on the desktop. Each result identifies a connection, a shell and a message. Atlas checks them again before switching, then locates the message card by its identifier after layout. A reused shell number alone cannot restore a result.
 

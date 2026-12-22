@@ -20,6 +20,11 @@ covers:
   - cmd:open-inspector
   - file:generix/lisp/object-shelf.lisp
   - file:generix/lisp/presentation-menu.lisp
+  - file:generix/lisp/session-chrome.lisp
+  - file:generix/lisp/atlas-actions.lisp
+  - sym:presentation-menu-applicable-commands
+  - sym:presentation-menu-open-at
+  - sym:open-presentation-menu
   - file:generix/tests/test-object-shelf.lisp
   - cmd:open-listener
   - cmd:inspect-anything
@@ -31,7 +36,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-22 generix@2cc42c5"
+verified: "2026-12-22 generix@1440457"
 ---
 
 # What did I click?
@@ -53,6 +58,8 @@ Hold Super and right-click the button without dragging. The {app:object-inspecto
 Choose **FIND IN HANDBOOK**. Which chapters use this command? Try the same route from a setting or an application descriptor. The results depend on the installed edition. Return to the Inspector when you’re done.
 
 If you have the matching source checkout, **EDIT SOURCE** asks the editor to open the recorded file and find the command by name. You can also search for `(define-command splice-pathname` in {file:generix/apps/file-browser/file-browser.lisp}. Leave the definition alone for now.
+
+You can reach the same command from [[first-steps#atlas-actions|Meta-Run]]. Type `>splice-pathname`, highlight the command and press **F4**. Choose **Inspect result**. Check that the Inspector still lists `FS-ENTRY` as the argument.
 
 ## Keep an object for later {#shelf}
 
@@ -144,13 +151,17 @@ Look in {file:generix/apps/file-browser/fs-ops.lisp} for two declarations of `fs
 
 ## System design
 
-### Who decides what you can do?
+### Who decides what you can do? {#atlas-actions}
 
 Select a Lisp file in [[files|the Browser]] and press **Inspect**. The Inspector offers **Edit source**. Where did **Splice** go? The registry accepts that file.
 
 In {file:generix/lisp/apps.lisp}, the Inspector gives {sym:inspect-object} a target and a pane. The file method in `fs-ops.lisp` builds rows for the path, kind, byte count and mode. It adds the actions from `entry-commands`. The Lisp file method lists **Edit source**. The directory method lists **Browse directory** and **Open in Shell**. These are choices about the task at hand. The Browser also uses that list for its preview and adds its own buttons. The Workbench uses the registry in `%marg-command-chips-for` in {file:generix/apps/workbench/workbench-marginalia.lisp}. It filters out commands needing extra arguments and takes up to five candidates.
 
 Repeat the command search with `generix.file-browser::open-in-gbc-studio` and `fs-lisp-file`. The double colon reaches an internal symbol in this build. You get a candidate because the command takes an `FS-ENTRY`. Leave it unexecuted. The preview does a further check with `rom-file-entry-p` before offering CHROMA Studio for a cartridge file.
+
+What does **F4** offer on that Lisp file in Meta-Run? In {file:generix/lisp/atlas-actions.lisp}, Atlas asks {sym:presentation-menu-applicable-commands} for commands taking one specific argument. It includes inherited types. It applies the Browser’s cartridge check too. You should see **Splice Pathname** alongside **Edit Lisp File**. Choosing one passes the file object to the command.
+
+The desktop’s {sym:open-presentation-menu} passes the rows to {sym:presentation-menu-open-at} in {file:generix/lisp/presentation-menu.lisp}. The optional `:actions` argument supplies a complete menu, including its header. A row can bind a local key and supply a function of no arguments. The menu closes and checks the target before running the function. Without custom rows, a presentation keeps its usual command and object actions.
 
 {sym:invoke-command} looks up a registered name and calls its current function. It doesn't perform that filename check or run the presentation type search. A caller can also supply too few arguments. When adding an operation, use the type hierarchy to make it discoverable, choose where to show it and put essential checks in the operation itself. Test a direct call as well as the button.
 
