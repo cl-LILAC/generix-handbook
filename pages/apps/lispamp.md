@@ -28,6 +28,9 @@ covers:
   - sym:analyze-frame
   - sym:request-deck
   - sym:lispamp-handle-media-command
+  - sym:deck-pref
+  - sym:set-deck-pref
+  - sym:deck-like-available-p
   - file:generix/apps/lispamp/protocol.lisp
   - file:generix/apps/lispamp/backends.lisp
   - file:generix/apps/lispamp/faceplate.lisp
@@ -78,6 +81,18 @@ Open the [[lispamp#demo|silent demo]] and leave it paused. Click **Dock in Workb
 
 In the large visualizer **Detach** moves the picture alone. **Detach player** moves the transport. **Dock** at the far right of the Workbench header moves the whole Workbench. Closing Workbench with the player still inside releases that deck and its monitor. Browser playback can continue.
 
+### Studio bays and Preferences {#preferences}
+
+In a tall Workbench pane (or a tall floating window), LispAmp caps the main faceplate height and fills the surplus space with modular studio bays, each toggleable from the gear button in the header or by pressing `,` (**Preferences**, `Esc` to close):
+
+- **Studio Lower Deck** — keeps **Recent Tracks** (with quick **Log current**) and **Sources & Pinned Mixes** open below the player without opening the modal drawer.
+- **Multi-Meter Rack** — runs the 20-band spectrum, phosphor oscilloscope, and dual analog L/R VU needles side by side. Click to cycle display colors or re-enable meters; right-click to open **Remix**.
+- **Signal & PW Telemetry** — shows the active route (such as `FIREFOX | YTM | PW #54 | 48 kHz STEREO`), live L/R peak, bass and treble micro-gauges, and the current **BG EQ** state.
+- **Keybind Reference** — displays a compact single-line keyboard and mouse shortcut bar along the bottom edge.
+- **Background Bar EQ** *(off by default)* — keeps the PipeWire audio tap running when LispAmp is dormant behind another Workbench tab so the Front Panel **Now Playing** meter stays animated while you code.
+
+All five toggles are stored via {sym:deck-pref} and {sym:set-deck-pref} in `generix/lispamp/preferences.sexp` under your XDG configuration directory. Opening **Tracks**, **Preferences**, or inline **Visuals** automatically yields the studio bays so compact panes and inline GLisp views keep full room.
+
 ## Make a visualizer follow the beat {#remix}
 
 Start playback in the [[lispamp#demo|demo]] or your usual player. Click **Visuals** or press `g`. A larger picture opens below the transport. Use the arrows or `v` to choose a scene. Clicking the small meter still changes its own display.
@@ -126,7 +141,7 @@ In **Tracks** → **Pinned**, type a search and press Enter to open the results 
 1. Start a song at `music.youtube.com` in Firefox. Opening the site alone may leave the browser without a media session.
 2. Open LispAmp. Look for **YouTube Music / Firefox** above the title, shortened to **YTM / Firefox** in a narrow pane. With no YouTube Music address in the media data, the label reads **MPRIS / Firefox**. The Firefox extension is optional.
 3. If the deck was already open and empty, return focus to it to try discovery again. A Nyxt player takes priority on opening, even when paused. Click the source name and choose **Firefox / MPRIS** to switch. A manual choice stays in effect when you return to the window.
-4. Check the title before pressing Space to play or pause. Firefox chooses the active tab. Use that tab for **Like** and queue changes. The player dims controls it knows the session cannot use. With no duration, the total reads **--:--** and the clock stays on elapsed time.
+4. Check the title before pressing Space to play or pause. Firefox chooses the active tab. If you have the optional Generix Bridge Firefox extension (`v1.3.0+`, see [[firefox]]) installed and a `music.youtube.com` tab open, {sym:deck-like-available-p} enables the heart **Like** button right on the LispAmp faceplate to read and toggle your YouTube Music Like state; without the extension, **Like** stays hidden and you use the Firefox tab for likes and queue changes. The player dims controls it knows the session cannot use. With no duration, the total reads **--:--** and the clock stays on elapsed time.
 
 If you see **No MPRIS player available**, check that Firefox is sharing playback with the desktop and that `playerctl` or `busctl` is available in the same user session.
 
@@ -194,7 +209,7 @@ Automatic targeting can look for a browser stream. For a non-browser MPRIS playe
 
 With the stock LispAmp handler, {cmd:media-play-pause} toggles playback and {cmd:media-pause} requests a pause. In the demo, {cmd:media-stop} also rewinds, while {cmd:media-next} and {cmd:media-prev} move between tracks. Follow `active-deck` in the deck source. It checks for a floating deck first, then an embedded player. In {file:generix/apps/lispamp/workspace.lisp}, docking transfers the original widgets. The track, monitor and playback backend stay with the player. A hidden deck can still accept media keys. A meter hidden behind another mode no longer needs the monitor. Keyboard focus doesn't enter that search. The deck's current {presentation:audio-source} determines which backend receives the action. If you have two decks open, use the controls in the one showing the right title.
 
-Try explaining how a song title reaches the Front Panel. In the stock setup, a {presentation:now-playing-widget} can call {sym:lispamp-now-playing-snapshot}. The deck supplies the title, artist, playing flag and a copy of its level readings. Making this snapshot sends no request to the music player. The widget can show you the last sample while the deck waits for the next one.
+Try explaining how a song title reaches the Front Panel. In the stock setup, a {presentation:now-playing-widget} can call {sym:lispamp-now-playing-snapshot}. The deck supplies the title, artist, playing flag, current `:position` and `:duration` (driving the micro progress hairline), and a copy of its level readings. Making this snapshot sends no request to the music player. The widget can show you the last sample while the deck waits for the next one. By default, hiding the embedded deck behind another Workbench mode stops the PipeWire monitor to stay zero-cost; toggling **Background Bar EQ** in Preferences keeps the tap running while hidden so the top-bar EQ stays live.
 
 Click the body of **Now Playing** away from the transport buttons. The stock callback {sym:focus-or-open-lispamp} follows that deck to its Activity. With no deck it can open the default backend, so start the [[lispamp#demo|silent demo]] first if you're practicing.
 

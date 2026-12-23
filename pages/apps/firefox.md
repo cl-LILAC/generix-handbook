@@ -25,6 +25,8 @@ covers:
   - sym:firefox-modeline-sync
   - sym:firefox-modeline-render
   - sym:firefox-tab-bar-mode
+  - sym:firefox-ytm-like-state
+  - sym:firefox-ytm-toggle-like
   - sym:register-foreign-strip-provider
   - sym:surface-entry-extra-bottom-inset
   - file:generix/apps/firefox-bridge/firefox-bridge.lisp
@@ -87,7 +89,7 @@ A WebExtension content script cannot inject UI onto privileged pages (`about:con
 
 - {sym:surface-entry-extra-bottom-inset} in `lisp/tier1.lisp` reduces the height sent to Firefox in Wayland `configure` events (for both client-side and server-side decorated Firefox windows), so web content is never overlapped.
 - The strip uploads as a per-surface `:firefox-modeline` GPU sub-quad positioned flush inside the active theme's frame border (`2 px` under Chroma Lithograph, `5 px` under Motif, `0 px` on CSD windows). Because `wlr_scene_node_at` hits the compositor quad rather than Firefox's Wayland surface, clicks and scroll events on the modeline never leak into the web page.
-- All data crossing from Firefox (`extension/background.js` -> {file:generix/apps/firefox-bridge/host/generix-firefox-host.py} -> {file:generix/apps/firefox-bridge/firefox-bridge.lisp}) is validated as pure data with `*read-eval*` disabled; neither side evaluates arbitrary Lisp or JavaScript from the peer.
+- All data crossing from Firefox (`extension/background.js` -> {file:generix/apps/firefox-bridge/host/generix-firefox-host.py} -> {file:generix/apps/firefox-bridge/firefox-bridge.lisp}) is validated as pure data with `*read-eval*` disabled; neither side evaluates arbitrary Lisp or JavaScript from the peer. Starting with extension `v1.3.0`, two bounded pure-data helpers ({sym:firefox-ytm-like-state} and {sym:firefox-ytm-toggle-like}) let [[lispamp]] query and toggle the Like button on an open `music.youtube.com` tab without exposing arbitrary script execution.
 
 ## See also
 
