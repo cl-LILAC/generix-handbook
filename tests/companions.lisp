@@ -50,3 +50,21 @@
          (format t "~&[PASS] glisp CPU and GLES agree at the two pixel centres. RGBA ~S on ~A.~%"
                  pixels (glisp.egl:egl-renderer-info)))
     (glisp.egl:egl-shutdown)))
+
+;; Fixed text only. Compare the checked listing with the chapter before drawing.
+(let* ((glisp:*shaders* (make-hash-table :test #'eq))
+       (source "(let* ((i (floor (.x frag-coord))) (row (floor (/ i 3.0)))) (vec4 (/ row 255.0) 0.0 0.0 1.0))")
+       (page (uiop:read-file-string "pages/workbench/shaders.md" :external-format :utf-8))
+       (expected '(0 0 0 1 1 1 2 2 2 3 3 3)))
+  (assert (search (format nil "~%~a~%" source) page))
+  (assert (search (format nil "~{~d~^ ~}" expected) page))
+  (let ((p (glisp:compile-shader-from-string source :name :rows)))
+    (assert (equal expected
+                   (loop for i below 12
+                         collect (round (* 255 (glisp:shader-eval-cpu p (/ (+ i 0.5) 12) 0.5 12 1))))))
+    (unwind-protect
+         (multiple-value-bind (pixels err) (glisp.egl:egl-render-shader-to-octets p 12 1)
+           (when err (error "~a" err))
+           (assert (equal expected (loop for i below 12 collect (aref pixels (* 4 i)))))
+           (format t "~&[PASS] Three glyphs per row on CPU and GPU. Red bytes ~S.~%" expected))
+      (glisp.egl:egl-shutdown))))
