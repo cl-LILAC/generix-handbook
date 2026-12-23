@@ -61,6 +61,8 @@ Dragging changes the position of the picture. The deal stays intact until the ru
 
 The saved game contains the original permutation, draw count and accepted actions. Reopening reconstructs the states by applying the rules again. A change to the rules can make an old sequence impossible to replay. A change to the deck illustration leaves the same sequence playable.
 
+On the CPU renderer, {file:generix/apps/solitaire/table.lisp} caches pre-scaled card faces (via {sym:paint-cached-sprite} in {file:generix/lisp/games.lisp}) and retains the stationary felt and piles in an off-heap canvas; dragging invalidates only the union of the old and new lifted-stack bounds. When {setting:gpu-ui} is enabled, {sym:paint-sprite} routes directly to cached GPU textures and coalesced instanced quads in {file:generix/lisp/gpu-ui.lisp} without CPU scaling or per-frame texture uploads.
+
 ## See also
 
 [[mahjong|Mahjong Solitaire]] uses the same history to undo a matched pair.

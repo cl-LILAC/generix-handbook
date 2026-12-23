@@ -69,6 +69,8 @@ The board stores positions in half-tile units. The painter and the rules share t
 
 The local save contains those faces, the plan, the moves and the undo cursor. Reopening checks the inventory and replays both the plan and the player's moves through the rules. If the file fails validation, the game reports the problem and opens the original Turtle.
 
+On the CPU renderer, {file:generix/apps/mahjong/table.lisp} pre-scales the tile faces, shadows and silk backdrop once per window size and retains the five-layer board in an off-heap canvas so pointer hover and selection repaint only the affected tile rectangles. When {setting:gpu-ui} is enabled, {sym:paint-sprite} uploads the sprite sheets once to persistent GPU textures and coalesces all 288 shadow and tile quads into batched instanced draw calls.
+
 ## See also
 
 [[solitaire|Solitaire]] shares the history and artwork drawing code. Compare the two games' ideas of a single undoable action.
