@@ -11,6 +11,8 @@ status: draft
 covers:
   - app:conductor
   - cmd:open-conductor
+  - cmd:open-conductor-resident
+  - cmd:stop-all-conductor-rules
   - sym:open-for-target
   - sym:swatch-hue
   - sym:item-pinned
@@ -26,6 +28,7 @@ covers:
   - file:generix/apps/conductor/builds.lisp
   - file:generix/apps/conductor/events.lisp
   - file:generix/apps/conductor/history.lisp
+  - file:generix/apps/conductor/resident.lisp
   - file:generix/apps/conductor/board.lisp
   - file:generix/apps/conductor/conductor.lisp
   - file:generix/lisp/object-shelf.lisp
@@ -36,8 +39,9 @@ covers:
   - file:generix/tests/test-conductor.lisp
   - file:generix/tests/conductor-events.lisp
   - file:generix/tests/conductor-modules.lisp
+  - file:generix/tests/conductor-resident.lisp
 requires: []
-verified: "2026-12-23 generix@b770395"
+verified: "2026-12-23 generix@fcd3add"
 ---
 
 # Play a color
@@ -158,6 +162,17 @@ If the watched folder moves or disappears, or changes arrive too fast for the qu
 
 Compiler output can contain private paths. Conductor keeps up to the last 200 lines in memory, with limits of 1,024 characters per line and 32,768 characters per build. Look for **Output shortened** above the log. The saved board contains no runs or logs.
 
+## Keep a rule running {#resident}
+
+Any saved, complete rule that uses notifications, logs or embedded Afterimage instruments (such as **Build Bell** or **Photo Finish**) can outlive its Conductor window. Rules wired to an external live Afterimage window stay tied to an open board.
+
+1. Give the board a name and click **Arm**, then click **Keep running** (or open **Rules** and click **Run current board**). Conductor saves the board, records its approval and SHA-256 digest in a separate local ledger, and attaches the window live in **RESIDENT** mode.
+2. Close the Conductor window. While at least one resident rule is active, a compact **RULES** badge appears on the Front Panel (and disappears again once zero rules run). Clicking a resident **Offer log** or **Event notice** toast reopens Conductor attached live to that exact run and log.
+3. Click the Front Panel badge, click **Rules** in Conductor, or run {cmd:open-conductor-resident} to inspect every running, paused, stopped or errored rule. From there you can **Open board** (reusing the single attached window rather than starting a duplicate), inspect **Runs**, **Start** or **Stop**, toggle **Login: On/Off**, **Revoke** approval, or click **Stop all**. Run {cmd:stop-all-conductor-rules} through Meta-Run at any time to stop every resident rule immediately.
+4. Click **Stop** on an attached board to release watches and unlock editing. Locking the desktop pauses running resident rules, closes their watches, releases instrument drives and clears their run histories and notifications; unlocking resumes healthy rules automatically while isolating vanished folders or closed instruments to an explicit error state.
+
+Opening or copying a saved board file never grants permission to start. Per-rule **Start at login** is opt-in and checked against the approved board's SHA-256 hash on startup; if the board file changed on disk, Conductor refuses to auto-start it until you review and approve it again.
+
 ## Build your own rule {#wire}
 
 Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid output into empty space. The picker offers **Is swatch?** because its input accepts a pin. Choose it. Drag from its output into empty space and choose **Notify**. Test a file and a color, then arm the board. Pin a different swatch to see its hex value in a desktop notification. Click **Stop** before editing again.
@@ -214,6 +229,8 @@ The return trip uses {sym:open-for-target}. It checks the window and control aga
 Reusable filter/transform modules use version 5 of the board format, where cables from a named module output record both the upstream card ID and its stable port key. Boards without reusable modules still save in their original formats: desktop event modules use version 4, build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
 
 A board can hold up to 8 reusable modules and counts outer cards together with expanded interior filters and transforms against the 32-card limit so grouping cannot bypass board bounds. Saving a reusable module writes an independent copy under `generix/conductor/modules/` in the user data directory with no outer cables, live handles or runs attached.
+
+Resident rules are owned by the desktop session (up to 16 per session) rather than a window. Local authorization lives separately in `generix/conductor/resident.json` with each approved rule's board name, canonical SHA-256 digest, locally granted folder path and explicit login opt-in flag. Portable board files never carry authorization or watched folder paths. Locking suspends watches and wipes private runs and toasts before resuming healthy resident rules on unlock; shutdown tears down every resident rule and removes the Front Panel indicator.
 
 Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
 
