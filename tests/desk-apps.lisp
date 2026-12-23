@@ -206,6 +206,12 @@
   (loop for port in (getf copy :ports) collect (getf port :id)))")
   (let ((copy (generix.afterimage:instrument-snapshot "@Beacon")))
     (assert (equal '(:success :failure :halo)
+                   (loop for port in (getf copy :ports) collect (getf port :id)))))
+  (check-apps-listing "conductor"
+    "(let ((copy (generix.afterimage:instrument-snapshot \"@Iris\")))
+  (loop for port in (getf copy :ports) collect (getf port :id)))")
+  (let ((copy (generix.afterimage:instrument-snapshot "@Iris")))
+    (assert (equal '(:expose :drift :warmth)
                    (loop for port in (getf copy :ports) collect (getf port :id))))))
 
 (defun run-desk-apps-tests ()

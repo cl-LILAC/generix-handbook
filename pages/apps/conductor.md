@@ -2,7 +2,7 @@
 id: conductor
 title: "Play a color"
 label: "Conductor"
-precis: "Play a Shelf swatch in Afterimage or wire a MicroBench build to a signal and its log."
+precis: "Play a Shelf colour, signal a finished build or light a camera when a picture arrives."
 part: apps
 order: 52
 type: task
@@ -15,22 +15,27 @@ covers:
   - sym:swatch-hue
   - sym:item-pinned
   - sym:build-finished
+  - sym:desktop-event
+  - sym:instrument-snapshot
   - cmd:open-microbench
   - file:generix/apps/conductor/graph.lisp
   - file:generix/apps/conductor/documents.lisp
   - file:generix/apps/conductor/runtime.lisp
   - file:generix/apps/conductor/instruments.lisp
   - file:generix/apps/conductor/builds.lisp
+  - file:generix/apps/conductor/events.lisp
   - file:generix/apps/conductor/history.lisp
   - file:generix/apps/conductor/board.lisp
   - file:generix/apps/conductor/conductor.lisp
   - file:generix/lisp/object-shelf.lisp
   - file:generix/lisp/protocol.lisp
+  - file:generix/lisp/tier1.lisp
   - file:generix/apps/microbench/ui.lisp
   - file:generix/lisp/patch-geometry.lisp
   - file:generix/tests/test-conductor.lisp
+  - file:generix/tests/conductor-events.lisp
 requires: []
-verified: "2026-12-22 generix@e3241eb"
+verified: "2026-12-23 generix@22aecad"
 ---
 
 # Play a color
@@ -89,9 +94,43 @@ Choose **Open → Build Bell**. The **Build finished** card has one output with 
 
 Build Bell listens to completed **Build** jobs in all tabs of the desktop app. A toolchain error counts as a failure. Flash, Erase, cancelled jobs, the terminal client and the agent server send no build events. If Beacon is unavailable, the example opens with the two notification actions. You can still inspect the log.
 
-### Review a run {#runs}
+## Catch a new picture {#photo-finish}
 
-**Runs** lists the last 12 live events on this board, newest first. Choose a row or use the arrow keys. You can still get to a log after the notification disappears. A Shelf run shows its module trace instead. **Trace on board** shows the recorded inputs without sending any actions. While armed, the board keeps listening. **Latest** returns to the current readings.
+Choose **Open → Photo Finish**. Look for the two cables leaving **Image ready?**. One sends a notification. The other opens the shutter of [[afterimage#iris|Iris]] for three seconds.
+
+1. Choose **Image** on the sample button. Click **Step** twice. The folder reports a save and the filter accepts `sunset.png`. Click **Test** to see both routes. The preview uses an invented name and leaves the shutter closed.
+2. Try **Text** and **Deleted**. The first name ends in `.txt`. The second belongs to a picture that was removed. Both stop at the filter.
+3. Use **Places...** to choose an existing directory, or type an absolute path or a path beginning with `~/` in **Folder**. Click **Arm**. Save a PNG there or move one in from another folder. The shutter opens onto a drawn landscape. Click the notification to see the exact event, even if another picture has arrived.
+4. Click **Stop**. Another save leaves the board quiet. Change the pulse length or edit the instrument, then arm again.
+
+The board sees names of visible files directly in that directory. It skips subfolders, dotfiles and files already there when you arm it. A save means a writer closed the file. The filter recognises PNG, JPEG, WebP, GIF, BMP, TIFF and AVIF by extension alone. Conductor never opens the pictures. If Iris is unavailable, Photo Finish still offers the notification.
+
+**Folder** belongs to this open board. Stop keeps the path for another take. Opening a board, closing the window or locking the desktop forgets it. File names can appear in notifications and **Runs**. Pick a folder you are comfortable showing.
+
+## Try another source {#events}
+
+Choose **Open → Desk Signal**. Test the **Open** and **Close** samples. **Arrives?** passes only the opening. Arm and open Calendar to see the application ID in a notification and a pulse on Iris. Stop the board.
+
+Select the **Window** card and click **Source...** beside **Lisp**. Choose **Timer**. The cables and instrument stay in place. **Test** shows a tick immediately. **Arm** waits five seconds for the first tick and repeats until you stop it. A single **Undo** after stopping restores Window. You can try all six sources this way. Photo Finish keeps its **Folder** because **Image ready?** requires file events.
+
+| Source | What reaches the board |
+| --- | --- |
+| **Window** | An application ID when a native or Wayland window opens or closes. Window titles stay private. |
+| **Activity** | The activity you entered. Switching to the same activity again is quiet. |
+| **Display** | The resolution of a monitor when it connects or disconnects. Resizing is quiet. |
+| **Serial port** | A name such as `ttyACM0` or `ttyUSB1` appearing or disappearing in `/dev`. Conductor leaves the port closed. |
+| **Folder** | A file name on save, move in, move out or deletion. |
+| **Timer** | One tick each interval, starting a full interval after arming. Click the duration to cycle from five seconds to an hour. Missed ticks are skipped. |
+
+Use **Arrives?** for opens, connections, saves, moves in, activity switches and ticks. Use **Leaves?** for closes, disconnections, moves out and deletions. A **Pulse** converts a passing event or build into a temporary level for a knob. **Event notice** links back to a run. Only a build result can feed **Offer log**.
+
+To follow one activity, choose **New → + Module**. Add **Activity** and drag from its output into empty space. Choose **Name has**, type `dev`, then drag from its output and choose **Event notice**. Compare the **Dev** and **Web** samples. Arm and switch to the Dev activity to get a notification. The filter matches literal text anywhere in a name, ignoring case. Its text is saved with the board.
+
+If the watched folder moves or disappears, or changes arrive too fast for the queue, the board stops. Check the folder and click **Arm** to listen again.
+
+## Review a run {#runs}
+
+**Runs** lists the last 12 live events on this board, newest first. Choose a row or use the arrow keys. Build runs keep their log after the notification disappears. Other runs show a module trace, including events a filter stopped. **Trace on board** shows the recorded inputs without sending any actions. While armed, the board keeps listening. **Latest** returns to the current readings.
 
 **Stop** releases the controls and keeps the history for review. **Clear** in Runs forgets the history and dismisses its notifications. Editing the graph, opening another board in this window, closing it or locking the desktop also clears the history. **Undo** restores the wiring alone.
 
@@ -104,7 +143,7 @@ Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid out
 - Drag from socket to socket or click the two in turn. Click an input twice to unplug it. Escape cancels an unfinished cable.
 - Drag the background to pan, turn the wheel to zoom and press **F** to fit the board. **Arrange** moves connected cards into dependency order.
 - With the board focused, press **A** to add a module. Use Left and Right to select one. Press **O** for its output, move to the destination and press **I** for its input. Delete removes the selected card. Use **Undo** or **Redo** to revisit a change.
-- Select **Glide**, **Pulse** or **At least** and click the value beside **Lisp** to cycle the duration or threshold. Return on the card also cycles it. A **Glide** after **Pulse** reaches its destination before the hold time starts.
+- Select **Timer**, **Glide**, **Pulse** or **At least** and click the value beside **Lisp** to cycle the duration or threshold. Return on the card also cycles it. A **Glide** after **Pulse** reaches its destination before the hold time starts.
 
 Enter a name at the top and choose **Save**. Confirm a replacement with a second click. **Open** lists the examples and saved patches. The document keeps the modules, their positions, cables, parameters and instrument copies. It opens stopped. For a card that controls a separate live window, choose its destination again.
 
@@ -129,17 +168,30 @@ Build Bell shows two inputs on Beacon. How many controls does the instrument off
 
 The result is `(:SUCCESS :FAILURE :HALO)`. Use **Inputs** to show Halo. Until you wire that control, the instrument's own oscillator moves it.
 
+Predict which control the Photo Finish pulse drives. Inspect the factory camera without opening the editor or watching a directory.
+
+```lisp
+(let ((copy (generix.afterimage:instrument-snapshot "@Iris")))
+  (loop for port in (getf copy :ports) collect (getf port :id)))
+```
+
+The result is `(:EXPOSE :DRIFT :WARMTH)`. Only **Expose** has a cable in the example.
+
 ## System design
 
 {app:conductor} checks socket types and rejects event loops before committing a cable. It can save an unfinished board. Arming requires one event source and a complete path to each action. The same evaluator produces test and live traces. Only live events dispatch actions.
 
 MicroBench calls {sym:build-finished} on the desktop thread when it receives a worker result. If any build rules are listening, Conductor copies a bounded snapshot once for all of them. Each board records its own route. An **Offer log** notification looks up a run number on its original board. That number is never reused, so an expired action cannot open a newer log.
 
+Tier 1 calls {sym:desktop-event} on a window, activity or display transition. Each interested board queues a copy of the relevant fields. The session poller runs up to four queued events per board per step, after the engine has finished changing the desktop. The queue holds 64 events. Directory and serial sources use nonblocking Linux inotify watches. A timer compares the session clock with its next deadline. Stop, lock and close discard pending work.
+
 The editors share cable drawing, picking and zoom calculations. Conductor sends a normalized destination and duration once through {sym:drive-live-target}. Afterimage maps it into the knob's range and advances the transition. Conductor reads {sym:live-target-level} to paint the meter. Reading a meter cannot advance the picture or issue another desktop command.
 
 The return trip uses {sym:open-for-target}. It checks the window and control against the live editor. Saving writes a JSON document under `generix/conductor/` in the user data directory. No live handle, Shelf value or permission to run travels in that file.
 
-Build modules use version 3 of the board format. Other boards use version 2 with instruments or version 1 without them. Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
+Desktop event modules use version 4 of the board format. Boards with only earlier modules still save in their original formats. Build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
+
+Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
 
 ## See also
 
