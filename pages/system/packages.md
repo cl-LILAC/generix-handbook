@@ -53,7 +53,7 @@ For a configured [[herbarium|registry]], `pkg remote-list` and `world remote-lis
 ### Keep an exit path {#rollback}
 
 - {cli:lilac-ctl pkg pull} takes an ID and optional `--version`, channel and registry options. `pkg install` takes a local bundle. Keep activation separate by leaving out `--activate`. Inspect `pkg verify ID [VERSION]` first.
-- `pkg activate ID VERSION` changes selection. `--known-good` records a recovery choice. Keep the previous version until you have tested the change. `pkg rollback ID [VERSION]` can select an older version. Use `base` to return to the built-in app. Recheck the running app after the required reload or login.
+- `pkg activate ID VERSION` changes selection. `--known-good` records a recovery choice. Keep the previous version until you have tested the change. `pkg rollback ID [VERSION]` can select an older version. Use `base` to return to the built-in app. Recheck the running app after the required reload or login. In a packaged desktop image, `rollback-live-package` in {file:generix/lisp/packages.lisp} temporarily unmarks the primary `generix` system from ASDF's immutable table while reloading the built-in app's secondary system from the generation's `generix.asd`, routes those base FASLs into the generation-keyed cache, and records `:failed` instead of `:base` if zero source files reload.
 - `mark-unhealthy ID VERSION` records a bad version. `fork ID [VERSION]` creates an editable copy. `remove ID VERSION` discards an installed version. Check the selection and recovery target before removal. Avoid `--force` during diagnosis.
 
 ## Under the hood
