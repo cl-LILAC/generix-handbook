@@ -63,7 +63,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
-verified: "2026-12-22 generix@767ec89 cl-side2@95c943c side2d@5a2eaf6"
+verified: "2026-12-22 generix@c67eb49 cl-side2@95c943c side2d@5a2eaf6"
 ---
 
 # Which machine owns this shell?
@@ -160,7 +160,7 @@ A separate **?** marks an inline Codex question. Codex can keep working while yo
 
 Select the shell with the **N** emblem and open **Terminal**. Nanocoder asks about folder trust, tools, plans and Architect edits there. A native question also waits there. Review the request on the intended host before answering. A SIDE2 question has its own [[side2#approvals|question panel]]. In normal mode Nanocoder may first ask permission in the terminal to call the question tool. On SIDE2 Remote, use **Term** for those native controls and **Agent Inbox** for a SIDE2 card.
 
-To try the starter without launching it, open **CREATE**, choose **SHELL / AGENT** and select **nanocoder**. Check the host, directory and preview, then choose **CANCEL**. Starting it requires `nanocoder` on the destination daemon's PATH. If only your interactive shell can find the program, start it there. The same shell can gain and lose the **N** as the foreground program changes.
+To try the starter without launching it, open **CREATE**, choose **SHELL / AGENT** and select **nanocoder**. The hint below the preview points to [[side2#observation|saved Chat in SIDE2 Remote]]. Workbench keeps this shell in **Terminal**. Check the host, directory and preview, then choose **CANCEL**. Starting it requires `nanocoder` on the destination daemon's PATH. If only your interactive shell can find the program, start it there. The same shell can gain and lose the **N** as the foreground program changes.
 
 Working covers a running request. The input box can still be visible during work. Idle means the prompt is ready again, including after an error or cancellation. An unfamiliar layout can leave the state unknown. Use [[command-lines#nanocoder|the installer previews]] to check the optional status hooks and question tool. The published Nanocoder 1.32.0 client gives a SIDE2 tool call 60 seconds.
 
@@ -192,7 +192,7 @@ Imagine two programs drawing an identical Nanocoder input box. Which one gets th
 
 The controls tell you about activity. They cannot identify a saved conversation or guarantee that a message can be sent safely. Use Terminal for Nanocoder input. Managed agent launch, automatic messages and [[terminals#recovery|conversation recovery]] are unavailable for this harness.
 
-On SIDE2 Remote, choose **Chat** to read saved turns from an active Nanocoder terminal. This requires the optional SIDE2 launcher on that host. Open a new terminal after installing it. The default save interval is 30 seconds. Unsaved turns may take time to appear. Use **Term** to type or run `/resume`. Clearing the conversation clears Chat when the launcher reports the change. If no saved turns appear, check the launcher and Nanocoder's session settings.
+On SIDE2 Remote, choose **Chat** to read saved turns from an active Nanocoder terminal. This requires the optional SIDE2 launcher on that host. Open a new terminal after installing it. The default save interval is 30 seconds. Unsaved turns may take time to appear. Use **Term** to type or run `/resume`. Clearing the conversation clears Chat when the launcher reports the change. If no saved turns appear, check that the daemon finds the launcher first on its PATH, that Nanocoder saves sessions and that the connection has permission to read transcripts.
 
 ### Which result can you reuse? {#switch}
 
