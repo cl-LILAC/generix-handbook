@@ -34,7 +34,7 @@ Search Quick Jump for a file you opened earlier. The same name can appear severa
 2. Choose **New buffer** in Buffers. Return to your file by clicking its row. Look for the cursor position you left behind. A buffer is the working text and its editing state. It can outlive its turn on screen.
 3. Press `Ctrl+P` and search for the filename. Look at both the kind and the path. **BUF** selects the buffer. **RECENT** goes through file opening again. Both can lead to exactly the same buffer, even if a process outside Workbench has changed the file. Press Escape to leave the list.
 
-**FILE** results come from the workspace index. **BUF** and **RECENT** paths suppress duplicates from that index. To search the folder of the file you're visiting, make Editor primary with `Ctrl+1` and choose **Set Workspace Root** from `Ctrl+Shift+P`. This changes a shared preference. To go back to another directory, visit a file there and repeat. A scratch buffer has no directory to contribute.
+**FILE** results come from the workspace index (and **ATLAS** results from configured `:atlas-folders`). **BUF** and **RECENT** paths suppress duplicates from that index. Inside Workbench, Quick Jump unifies all modes via prefix chips: `>` (**Cmds**), `?` (**Files**, with create-on-miss for new paths), `#` (**Agents**, also opened directly by `Ctrl+K` in Side2 or `Ctrl+Shift+K` anywhere in Workbench), `@` (**Syms**), and `:` (**Line**). To search the folder of the file you're visiting, make Editor primary with `Ctrl+1` and choose **Set Workspace Root** from `Ctrl+Shift+P`. This changes a shared preference. To go back to another directory, visit a file there and repeat. A scratch buffer has no directory to contribute.
 
 ## Pin a route, then take it down {#pins}
 

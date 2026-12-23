@@ -81,7 +81,7 @@ Selecting a terminal can mark it viewed. The embedded Workbench view can automat
 In a configured session open the standalone window with {key:open-side2-mission-control}.
 
 1. If you see **Spaces & Shells**, press **CMPT** to leave compact mode. Wait for **CONNECTED** and for **(syncing)** to clear. This badge reports the local endpoint or the first available entry. Locate your actual host under **Daemons / Spaces / Tabs / Shells**.
-2. With a terminal you can resize, press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` there. In the finder's **All** category type `#` and part of a tab title. Try `/` for spaces, `:` for hosts, `@` for agents or `$` for shells. Tab cycles categories. Move with the arrows. Check the host and tab before choosing a shell. Enter chooses the highlighted item and Escape backs out.
+2. With a terminal you can resize, press {key:open-workbench}, then `Ctrl+Alt+S` for the embedded {mode:side2} view. Press `Ctrl+K` (or `Ctrl+Shift+K` from any Workbench mode) to open the unified Workbench Quick-Jump pre-filtered to `#` (**Agents & Shells**). In the standalone Mission Control window, `Ctrl+K` still opens its dedicated finder (`#` tabs, `/` spaces, `:` hosts, `@` agents, `$` shells). Move with the arrows, check the host and tab before choosing a shell, press Enter to jump and Escape to back out.
 
 Remember the words of a message instead of a shell name? In [[first-steps#atlas-chat|Meta-Run]], type `?` followed by the phrase. On a `[CHAT]` row, Return takes you to the shell in Workbench and `Ctrl+Return` shows the matching message. Check the host in the chooser if the same agent appears on two machines.
 
@@ -105,7 +105,7 @@ Click **MANAGE** (`Ctrl+Shift+M`) on a connected host to open the unified **Crea
 
 Inside the modal, explicit **Host → Space → Tab → Shell** picker cyclers let you verify or change every level of the target without leaving the dialog. Switch between **SPACE**, **TAB**, and **SHELL / AGENT** (under **CREATE**, choose a starter template — `shell`, `claude`, `codex`, `agy` or `nanocoder` — and compare **CURRENT TAB** with **NEW TAB**). Watch the **live ASCII tree preview** update before committing: additions appear as `[+ ...]`, renames as `[~ ...]`, and removals as `[- ...]`. Choose **CANCEL** or press `Escape` to back out cleanly. This is a safe rehearsal before a command starts on another machine.
 
-To rename the shell you are currently looking at without opening the full modal, press `F2` even while keyboard focus is inside the terminal grid. The inline quick-rename bar displays a `<host> / <space> / <tab>` breadcrumb above the input so you can verify which shell you are naming. `F2`, `Ctrl+N`, `Ctrl+Shift+M`, `Ctrl+Shift+D`, `Ctrl+Shift+T`, and `Ctrl+Shift+[` / `]` are intercepted by `ui-side2-terminal` before PTY input forwarding so the running program never receives them as escape sequences.
+To rename the shell you are currently looking at without opening the full modal, press `F2` even while keyboard focus is inside the terminal grid. The inline quick-rename bar displays a `<host> / <space> / <tab>` breadcrumb above the input so you can verify which shell you are naming. You can also right-click any Space, Tab, or Shell row in the navigation tree to open its context menu (**Rename**, **Delete / Close**, **Detach into Window**, and **Copy CWD**); **Delete / Close** routes through the pre-targeted confirmation dialog so a misclick never kills a live agent. Hovering the prominent shell identity button in the terminal header (or any truncated sidebar row) displays a Toolkit Tooltip with the full untruncated name, host/space/tab location, status, and working directory. `F2`, `Ctrl+N`, `Ctrl+Shift+M`, `Ctrl+Shift+D`, `Ctrl+Shift+T`, and `Ctrl+Shift+[` / `]` are intercepted by `ui-side2-terminal` before PTY input forwarding so the running program never receives them as escape sequences.
 
 For the [[terminals#marker|process experiment]], use a disposable host where you can launch a shell. Open **CREATE** (`Ctrl+N`), choose **SPACE**, enter a distinctive name like `lamp-test`, keep **shell**, give an existing absolute directory on that host or leave **CWD** empty and press **CREATE** once. Expect a new space with a starter tab. Wait for it to appear. If the space appears alone, select it and check for the tab before adding one there.
 
@@ -115,10 +115,11 @@ For the [[terminals#marker|process experiment]], use a disposable host where you
 
 ## Sort, filter, and clean up stale threads {#cleanup}
 
-Above the navigation tree, two hierarchy-preserving controls keep busy fleets legible without flattening Hosts, Spaces, or Tabs:
+Above the navigation tree, three controls keep busy fleets legible:
 
-- **SORT:** cycles `Default`, `Active`, `Recent`, and `Stale>48h`, reordering siblings within each container while keeping every shell under its owning host, space, and tab.
-- **SHOW:** cycles `All`, `Active`, and `Stale>48h` to hide non-matching threads (containers stay visible only when they hold at least one matching descendant).
+- **SORT:** cycles `Default`, `Active`, `Recent`, and `Stale>48h`. `Default` keeps the full **Host → Space → Tab → Shell** tree; non-default sorts (`Active`, `Recent`, `Stale>48h`) flatten into globally sorted individual agent/shell units with a compact `[space]` or `[host/space]` suffix while keeping the **Unread** section pinned at the top.
+- **SHOW:** cycles `All`, `Active`, and `Stale>48h` to hide non-matching threads (in tree mode, containers stay visible only when they hold at least one matching descendant).
+- **`/` (inline search):** press `/` while the tree is focused (or click **`/`** in the header bar) to filter visible rows live by name, space, tab, host, harness, or working directory. Press Enter to jump straight to the first match, or Escape to clear and close.
 
 Every terminal row carries a cached ASCII age badge (`now`, `4m`, `3h`, `3d`), dimmed once a thread reaches `>= 48h` without activity. Agent rows (including entries under **Unread**) also display a compact HiDPI vector harness emblem right after the status glyph — a 4-point star (`✦`) for Antigravity (`agy`), `>_` for Codex, a 6-ray starburst (`✳`) for Claude, and a hollow diamond (`◇`) for other harnesses — while plain shells omit the emblem so AI agents stand out at a glance.
 
