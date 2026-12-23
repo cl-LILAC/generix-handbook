@@ -63,7 +63,7 @@
   ("cli" "lilac-spawn" "lilac-init/c/lilac_spawn.c" 120 "Prepare the process environment before exec." "See the manual for options and scope." "boot-helpers")
   ("cli" "lilac-switch-root" "lilac-init/c/lilac_switch_root.c" 141 "Hand PID 1 to the installed root." "See the manual for options and scope." "boot-helpers")
  )
- (:lilac-os "c5f787b881c169300b1dbdbde257ab4b0c7abfb1"
+ (:lilac-os "a6227a9a7d712abf5c25c21f2e4e7c3fe6f58bdf"
   ("cli" "lilac-approve" "lilac-os/c/lilac_approve.c" 82 "Request consent for one operation on VT12." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-auth" "lilac-os/c/lilac_auth.c" 187 "Verify one PAM login for the daemon." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-build" "lilac-os/lisp/build-cli.lisp" 499 "Plan and build distribution artifacts." "See the manual for options and scope." "builder")
@@ -221,7 +221,7 @@
   ("cli" "lilac-splash" "lilac-os/splash/console.lisp" 227 "Draw the console greeter." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-sync-kernel" "lilac-os/scripts/lilac-sync-kernel" 16 "Refresh boot files on the EFI partition." "See the manual for options and scope." "install-hooks")
  )
- (:side2d "5a2eaf6ed7a6513112a5de650c6efc76fba96e27"
+ (:side2d "60cec0767bc54e288cf2d53f75e457516edc2d7e"
   ("cli" "side2d ctl activity" "side2d/rust/crates/side2-cli/src/ctl.rs" 2448 "Read one report from the local activity socket." "The unified binary also accepts side2d activity." "command-lines")
   ("cli" "side2d ctl buf-list" "side2d/rust/crates/side2-cli/src/ctl.rs" 2528 "List editor buffers. The headless daemon returns an empty list." "The unified binary also accepts side2d buf-list." "command-lines")
   ("cli" "side2d ctl buf-open" "side2d/rust/crates/side2-cli/src/ctl.rs" 2583 "Ask for a legacy editor buffer. The headless daemon rejects this operation." "The unified binary also accepts side2d buf-open." "command-lines")
