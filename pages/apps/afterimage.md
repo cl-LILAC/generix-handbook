@@ -57,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@dbbfc60"
+verified: "2026-12-22 generix@8db4681"
 ---
 
 # Make the kick open a ring
@@ -199,7 +199,7 @@ You can keep editing and saving the patch during a drive. The saved knob, signal
 
 ## Reuse a picture on a Conductor board {#board-instruments}
 
-To keep the picture with a [[conductor|Conductor]] board, add an **Instrument** and choose a saved patch or a preset. Each instance gets its own copy. Moving the source file later leaves the board intact. A second copy can have different controls and GLisp.
+To keep the picture with a [[conductor#copies|Conductor board]], add an **Instrument** and choose a saved patch or a preset. Each instance gets its own copy. Moving the source file later leaves the board intact. A second copy can have different controls and GLisp.
 
 1. Try **Corona**. Double-click the instrument to open its Afterimage editor. Look for **Instrument copy** above the tabs. Another Corona window can keep playing while you edit this one.
 2. Click **GLisp** and change `(petals 5.0)` to `(petals 9.0)`. Choose **Apply to board**. Afterimage checks the GLisp and signal graph together before sending the picture back. A compile error leaves your draft and the last working picture in place.

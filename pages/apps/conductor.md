@@ -2,7 +2,7 @@
 id: conductor
 title: "Play a color"
 label: "Conductor"
-precis: "Follow a swatch through five modules, then use it to change a running Afterimage patch."
+precis: "Use a Shelf swatch to drive Afterimage and build a board with visual instruments."
 part: apps
 order: 52
 type: task
@@ -17,13 +17,14 @@ covers:
   - file:generix/apps/conductor/graph.lisp
   - file:generix/apps/conductor/documents.lisp
   - file:generix/apps/conductor/runtime.lisp
+  - file:generix/apps/conductor/instruments.lisp
   - file:generix/apps/conductor/board.lisp
   - file:generix/apps/conductor/conductor.lisp
   - file:generix/lisp/object-shelf.lisp
   - file:generix/lisp/patch-geometry.lisp
   - file:generix/tests/test-conductor.lisp
 requires: []
-verified: "2026-12-22 generix@9e3a6c7"
+verified: "2026-12-22 generix@8db4681"
 ---
 
 # Play a color
@@ -50,6 +51,27 @@ Opening another copy of Corona leaves the first binding in place. Closing the ch
 
 If Conductor reports an older Afterimage, you can still test samples and build notification rules. Open [[epoch#packages|Epoch → 4 Packages]] and compare **Active** and **Session** for Afterimage. To use this desktop's built-in controls, save and close any Afterimage windows first. Select **Revert to base live...** on the app row and review the change before confirming. Reopen Afterimage and choose the control again.
 
+## Play two controls with one pin {#instruments}
+
+Choose **Open → Color Duet**. The Corona card contains a copy of an Afterimage patch. Start with the turquoise sample. **Test** sends a value down each cable without opening an editor.
+
+1. Follow the top cable. Hue will travel to 174 degrees over three seconds. Follow the bottom cable. Lightness sets **Glow** to 47 percent of its range in half a second.
+2. Try **Gray**. It has lightness but no hue. Only the lower cable carries a value.
+3. Click **Arm**. Conductor opens the copy in Afterimage and keeps the board in front. Pin a new swatch to the Shelf. The little picture comes from the actual editor. A mark on each bar shows the destination and the fill tracks the current value.
+4. Pin a lighter gray. Watch Glow change while Hue keeps its previous setting. **Stop** releases both knobs. The editor stays open.
+
+## Make your own instrument {#copies}
+
+Choose **+ Module → Instrument** and pick a saved patch or a factory preset. You can also drag a level output into empty space and choose **Instrument** to connect its first input. Each copy travels with the board. You can move or rename the original file later.
+
+- Select the card and use **Inputs** to show up to six of the patch's exposed controls. Hover over a row to read the full name and trace the cable. Unplug an input before hiding it. Unwired controls keep their own settings and modulation.
+- Connect at least one level to each instrument. The same output can feed several controls. With the keyboard, start at the output with **O**, select the instrument with the arrow keys and press **I**. Pick the input by name.
+- **Duplicate** copies the instrument and its cables. Try giving the second Corona nine petals. Each copy gets its own editor. A board can play up to four instruments.
+
+Double-click a card or choose **Edit inside** to [[afterimage#board-instruments|edit the copy in Afterimage]]. **Back to board** leaves a draft in its editor. To keep changes, stop the board, click **Apply to board** in Afterimage, then **Save** in Conductor. Afterimage's own **Save** writes a separate patch file. Applying an edit leaves the original file alone.
+
+**Undo** restores the previous instrument in one step and leaves the edited window open as a separate draft. If you remove a wired knob, unplug it on the board before applying. Closing an editor or loading another document into it stops the board. **Arm** reopens the copy you last applied.
+
 ## Build your own rule {#wire}
 
 Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid output into empty space. The picker offers **Is swatch?** because its input accepts a pin. Choose it. Drag from its output into empty space and choose **Notify**. Test a file and a color, then arm the board. Pin a different swatch to see its hex value in a desktop notification. Click **Stop** before editing again.
@@ -59,7 +81,7 @@ Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid out
 - With the board focused, press **A** to add a module. Use Left and Right to select one. Press **O** for its output, move to the destination and press **I** for its input. Delete removes the selected card. Use **Undo** or **Redo** to revisit a change.
 - Select **Glide** or **At least** and click the value beside **Lisp** to cycle the duration or threshold. Return on the card also cycles it.
 
-Enter a name at the top and choose **Save**. Confirm a replacement with a second click. **Open** lists the built-in example and saved patches. The document keeps the modules, their positions, cables and parameters. It opens stopped. Choose the live destination again after opening a saved patch.
+Enter a name at the top and choose **Save**. Confirm a replacement with a second click. **Open** lists the examples and saved patches. The document keeps the modules, their positions, cables, parameters and instrument copies. It opens stopped. For a card that controls a separate live window, choose its destination again.
 
 ## Under the hood
 
@@ -79,7 +101,9 @@ An explicit pin that changes the Shelf calls {sym:item-pinned}. Moving an older 
 
 The editors share cable drawing, picking and zoom calculations. Conductor sends a normalized destination and duration once through {sym:drive-live-target}. Afterimage maps it into the knob's range and advances the transition. Conductor reads {sym:live-target-level} to paint the meter. Reading a meter cannot advance the picture or issue another desktop command.
 
-The return trip uses {sym:open-for-target}. It checks the window and control against the live editor. Saving writes a small JSON document under `generix/conductor/` in the user data directory. No live handle, Shelf value or permission to run travels in that file.
+The return trip uses {sym:open-for-target}. It checks the window and control against the live editor. Saving writes a JSON document under `generix/conductor/` in the user data directory. No live handle, Shelf value or permission to run travels in that file.
+
+Boards with instruments use version 2. Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
 
 ## See also
 
