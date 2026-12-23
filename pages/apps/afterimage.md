@@ -12,6 +12,12 @@ covers:
   - app:afterimage
   - cmd:open-afterimage
   - sym:define-visual-module
+  - sym:live-targets
+  - sym:live-target-valid-p
+  - sym:live-target-level
+  - sym:drive-live-target
+  - sym:release-live-target
+  - sym:reveal-live-target
   - sym:post-event
   - sym:send-image
   - sym:corona-graph
@@ -43,7 +49,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@18c9393"
+verified: "2026-12-22 generix@9e3a6c7"
 ---
 
 # Make the kick open a ring
@@ -172,6 +178,17 @@ Recording requires FFmpeg with the libx264 encoder. The CPU renderer uses a smal
 
 LispAmp cycles through saved files and four built-in examples. **Nightshift** includes its performance. **Reflections** includes its instruments. **Corona** is the single-shader ring. A saved copy with a factory name appears as **Afterimage / …**. Each deck has independent signal and picture history.
 
+## Play a colour from the Shelf {#conductor}
+
+Use [[conductor#sample|Conductor]] to try a sample first. These steps need a desktop with the Object Shelf.
+
+1. Open **Corona** and choose **Connect**. The first row reads **Target** and **Hue**. Click the knob name to cycle forwards or right-click to go back. A part offers only its exposed knobs.
+2. Choose **Conductor**. The board opens for this window and knob, even if you have two copies of Corona open. Opening the board leaves a new rule disarmed.
+3. Arm **Play a Color** in Conductor and pin a colour swatch to the Object Shelf. Watch the ring change colour. Pin another swatch. Hue glides the shorter way around the colour wheel.
+4. Return to the editor from Conductor. **Cables** selects the module and **Controls** shows the live value. A vertical mark beside the meter and **Driven** in Connect identify the override. Stop the rule to let the current base, cables and performance take over again.
+
+You can keep editing and saving the patch during a drive. The saved knob, signal connections and undo history stay independent of the drive. Pausing the audio loop still lets you play colours. Closing the window, loading a patch or going inside a part retires the old targets. Choose the new target before arming again.
+
 ## Draw through the kaleidoscope {#media}
 
 Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour. Draw one short stroke away from the centre of the black pad and watch the copies go around. Right-drag to erase or choose **Undo stroke** for the last change. Tap **Hit** to separate the colours for a moment.
@@ -181,7 +198,7 @@ Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour
 - Paste a local path beside **File**. **Open image** accepts PNG, BMP, PPM and PGM. JPEG and WebP use the desktop image decoder. **Loop movie** plays local MP4, MOV, MKV, WebM, AVI or GIF pictures without sound. Movie playback and camera capture need FFmpeg.
 - Enter the device path, usually `/dev/video0`, then choose **Start camera** to use a V4L2 camera. **Stop video** stays beside Output as you change tabs. Stopping or pausing closes the input and holds its last frame. **Run** leaves it closed. **Clear media** restores the test card and clears the feedback history.
 
-If the desktop predates the Object Shelf, use Afterimage **0.7.1** or later. Pick a brush colour for **Tint**. **Save PNG** writes the picture to the same directory and **Use PNG** feeds the last picture saved here back into this window.
+If the desktop predates the Object Shelf, use the standalone Afterimage **0.7.1** package. Pick a brush colour for **Tint**. **Save PNG** writes the picture to the same directory and **Use PNG** feeds the last picture saved here back into this window.
 
 All Media modules in a window share its input. Sending an image to a patch without Media adds a generator. The patch saves the cables. It leaves out the file name, device, drawing and captured frames. Keep a PNG for a picture you want to reuse.
 
@@ -198,6 +215,16 @@ Play a song in Firefox, then select **Firefox**. The monitor prefers a running F
 **Output mix** follows everything on the default playback sink, including other applications. **Loop** switches back to the silent reference. **Pause / Run** stops or restarts analysis and animation in this window. It leaves the player running. Close the window to release the monitor.
 
 To follow one other player, open **Connect**, type part of the playing app, stream or track name beside **Playing app**, then click **Listen**. For example, try `ThorTracker` or `PatchCart` when that app is sending audio to PipeWire. If several streams match, give a longer name. **Loop** disconnects.
+
+## Address a single knob from Lisp
+
+On the desktop UI thread, {sym:live-targets} returns one property list for each exposed control in each open Afterimage editor. Corona offers `:patch "Corona"`, `:id :hue` and `:label "Hue"`. Use `:window-id` to distinguish copies. Keep the chosen `:handle` while driving. Each lookup gives a fresh handle, and only the one that acquired the knob can change or release it.
+
+Call {sym:drive-live-target} with the handle, a value from 0 to 1 and optionally `:glide-ms` from 0 to 3000. The default is 250 milliseconds. Afterimage maps the value to `:min` through `:max`. A failed drive returns `nil` and a reason. Use {sym:release-live-target} on stop. {sym:reveal-live-target} follows the handle to its editor and preserves pending source edits.
+
+For a live meter, call {sym:live-target-level} with the driving handle. It reads the current position from 0 to 1, including the intermediate values of a glide. Reading the meter leaves the clock alone. Zero is a valid position. An idle, released or stale handle returns `nil`, as does a different handle for the same knob.
+
+Use {sym:live-target-valid-p} before reusing a handle. Recompiling a patch keeps compatible controls connected. Removing or hiding a knob invalidates its handles, even if you bring it back later. Keep handles out of saved rules.
 
 ## Trigger the picture from another app {#events}
 
