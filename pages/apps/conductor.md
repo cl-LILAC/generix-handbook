@@ -19,6 +19,7 @@ covers:
   - sym:instrument-snapshot
   - cmd:open-microbench
   - file:generix/apps/conductor/graph.lisp
+  - file:generix/apps/conductor/modules.lisp
   - file:generix/apps/conductor/documents.lisp
   - file:generix/apps/conductor/runtime.lisp
   - file:generix/apps/conductor/instruments.lisp
@@ -34,8 +35,9 @@ covers:
   - file:generix/lisp/patch-geometry.lisp
   - file:generix/tests/test-conductor.lisp
   - file:generix/tests/conductor-events.lisp
+  - file:generix/tests/conductor-modules.lisp
 requires: []
-verified: "2026-12-23 generix@d66daaa"
+verified: "2026-12-23 generix@b770395"
 ---
 
 # Play a color
@@ -82,6 +84,20 @@ Choose **+ Module → Instrument** and pick a saved patch or a factory preset. Y
 Double-click a card or choose **Edit inside** to [[afterimage#board-instruments|edit the copy in Afterimage]]. **Back to board** leaves a draft in its editor. To keep changes, stop the board, click **Apply to board** in Afterimage, then **Save** in Conductor. Afterimage's own **Save** writes a separate patch file. Applying an edit leaves the original file alone.
 
 **Undo** restores the previous instrument in one step and leaves the edited window open as a separate draft. If you remove a wired knob, unplug it on the board before applying. Closing an editor or loading another document into it stops the board. **Arm** reopens the copy you last applied.
+
+## Group cards into a reusable module {#modules}
+
+Open **Color Duet** while stopped. Select **Hue**, then **Shift-click** **Lightness** and both **Glide** cards (or **Shift-drag** a box around them, or press **Space** on focused cards). Press **G** or click **Group** to collapse all four cards into one module with a shared **Color** input and two outputs, **Hue** and **Glow**.
+
+1. Click **Edit inside** or double-click the module. The same canvas switches to the module interior with a breadcrumb bar at the top, boundary **Input** cards on the left and **Output** cards on the right.
+2. Rename the module to **Swatch motion** in the breadcrumb bar. Select the **Glow** output card to rename its socket label or cycle its type, or drag boundary cards vertically to reorder sockets. Outer cables follow each socket's stable key rather than its label or row.
+3. Click **Apply** to commit the whole interior draft as one undoable edit on the parent board, or **Cancel** to discard private changes. Removing or incompatibly retyping a socket that is still wired on the parent board blocks **Apply** until you unplug that cable.
+4. Choose **Gray** on the **Sample** button and click **Step** through the board. The module runs in one step, leaving **Hue** quiet while sending the 500 ms lightness glide to **Corona**. Hover an output row or cable to read that output directly.
+5. Click **Trace inside** (or double-click the module while inspecting a run) to open the recorded interior trace read-only. You can see **Hue** stop at **No hue** while **Lightness** and its **Glide** continue. Click **Back to board** to return to the same parent run without replaying actions.
+
+Click **Duplicate** to place an independent copy on the same board, or **Save module** to store a copy in the local module library. On a new board, **+ Module** (or dropping a compatible cable into empty space) offers saved modules as independent copies that continue working even if the original board is removed. **Ungroup** splices the interior filters and transforms back onto the outer board as one undoable edit.
+
+Modules contain one level of pure filters and transforms with 1 to 6 typed inputs and 1 to 6 typed outputs. Event sources, notifications, live targets and instruments stay visible on the outer board.
 
 ## Catch a failed build {#build-bell}
 
@@ -147,8 +163,8 @@ Compiler output can contain private paths. Conductor keeps up to the last 200 li
 Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid output into empty space. The picker offers **Is swatch?** because its input accepts a pin. Choose it. Drag from its output into empty space and choose **Notify**. Test a file and a color, then arm the board. Pin a different swatch to see its hex value in a desktop notification. Click **Stop** before editing again.
 
 - Drag from socket to socket or click the two in turn. Click an input twice to unplug it. Escape cancels an unfinished cable.
-- Drag the background to pan, turn the wheel to zoom and press **F** to fit the board. **Arrange** moves connected cards into dependency order.
-- With the board focused, press **A** to add a module. Use Left and Right to select one. Press **O** for its output, move to the destination and press **I** for its input. Delete removes the selected card. Use **Undo** or **Redo** to revisit a change.
+- Drag the background to pan, **Shift-drag** to box-select, **Shift-click** (or **Space** on a focused card) to toggle multi-selection, turn the wheel to zoom and press **F** to fit the board. **Arrange** moves connected cards into dependency order.
+- With the board focused, press **A** to add a module and **G** to group selected filters and transforms. Use Left and Right to select a card, or hold Shift with Left and Right to extend selection. Press **O** for its output, move to the destination and press **I** for its input. Delete removes selected cards. Use **Undo** or **Redo** to revisit a change.
 - Select **Timer**, **Glide**, **Pulse** or **At least** and click the value beside **Lisp** to cycle the duration or threshold. Return on the card also cycles it. A **Glide** after **Pulse** reaches its destination before the hold time starts.
 
 Enter a name at the top and choose **Save**. Confirm a replacement with a second click. **Open** lists the examples and saved patches. The document keeps the modules, their positions, cables, parameters and instrument copies. It opens stopped. For a card that controls a separate live window, choose its destination again.
@@ -195,7 +211,9 @@ The editors share cable drawing, picking and zoom calculations. Conductor sends 
 
 The return trip uses {sym:open-for-target}. It checks the window and control against the live editor. Saving writes a JSON document under `generix/conductor/` in the user data directory. No live handle, Shelf value or permission to run travels in that file.
 
-Desktop event modules use version 4 of the board format. Boards with only earlier modules still save in their original formats. Build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
+Reusable filter/transform modules use version 5 of the board format, where cables from a named module output record both the upstream card ID and its stable port key. Boards without reusable modules still save in their original formats: desktop event modules use version 4, build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
+
+A board can hold up to 8 reusable modules and counts outer cards together with expanded interior filters and transforms against the 32-card limit so grouping cannot bypass board bounds. Saving a reusable module writes an independent copy under `generix/conductor/modules/` in the user data directory with no outer cables, live handles or runs attached.
 
 Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
 
