@@ -63,7 +63,9 @@ try {
   await expr("$('.shortcuts button:last-child').click()");
   await check("dialog.open && details.textContent.includes('Super+r') && details.textContent.includes('\"!\"')");
   await expr("$('#close').click(); $('.find-keys button').click()");
-  await check("$$('.shortcuts kbd').length===107");
+  // Check every assignment, including commands with several arguments.
+  assert.deepEqual(await expr("$$('.shortcuts button').map(b=>[$('code',b).textContent,...$$('kbd',b).map(k=>k.textContent)])"),
+                   expected.shortcuts.map(row=>[row.label,...row.chords]));
   await expr("$('#binding-query').value='Super+Alt+p'; $('#binding-query').oninput()");
   await check("!$('.shortcuts button') && $('.lab .hint').textContent.includes('No stock match')");
   await expr("$('#search').click(); const chord=$('#details input'); chord.value='Super+r'; chord.oninput()");

@@ -172,7 +172,15 @@ assert.deepEqual(data.layout.map(f=>f.focus),["A","A","B","C","C","A","C"]);
 assert.deepEqual(data.layout[4].tiles.at(-1).rect,[250,0,250,700]);
 assert.deepEqual(data.layout.at(-1).tiles,[{name:"C",rect:[0,0,1000,700]}]);
 const chords=data.shortcuts.flatMap(r=>r.chords);
-assert.equal(chords.length,107);
+// The command catalog groups argument-specific bindings under one command.
+const assignments=data.shortcuts.flatMap(row=>{
+  const [command,...args]=row.target.split(" ");
+  const suffix=args.length?" ("+args.join(" ")+")":"";
+  return row.chords.map(chord=>[row.owner,command,chord+suffix]);
+});
+const publishedBindings=data.catalog.filter(row=>row.kind==="cmd")
+  .flatMap(row=>(row.chords||[]).map(chord=>[row.owner,row.target,chord]));
+assert.deepEqual(assignments.sort(),publishedBindings.sort());
 assert.equal(new Set(chords).size,chords.length);
 for (const row of data.shortcuts) {
   const line=books.get("desktop").split("\n").find(s=>s.startsWith("| [`"+row.label+"`]("));
