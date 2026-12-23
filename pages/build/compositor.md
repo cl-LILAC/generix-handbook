@@ -15,12 +15,16 @@ covers:
   - cmd:close-window
   - sym:configure-entry
   - sym:emit-desktop-layout
+  - sym:default-hal-library
   - file:generix/lisp/tier1.lisp
   - file:generix/lisp/hal-abi.lisp
   - file:generix/c/hal.h
   - file:generix/c/hal_wlroots.c
   - file:generix/c/hal_xwayland.c
   - file:generix/c/hal_scene.c
+  - file:generix/c/hal_kms.c
+  - file:generix/c/hal_kms_gl.c
+  - file:generix/c/hal_kms_input.c
 requires: []
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -139,6 +143,14 @@ Find the callers in `hal_wlroots.c`. Both `hal_surface_configure` and `hal_surfa
 This is a reading of the full-ring branch. The private experiment never enters that C queue and supplies no evidence that it filled on a desktop. Count skipped writes by message kind and correlate the target handle before attributing a symptom to saturation.
 
 If you change the record format itself, compare {file:generix/c/hal.h} with the Lisp writer and the fixture reader. The draw records are 64 bytes each. The kind is at byte 0, the 64-bit handle at 8 and four single floats begin at 16. A size check alone can't detect swapping two fields. Keeping a nonzero origin, unequal dimensions and a handle above 32 bits in the test makes those mistakes visible.
+
+### Direct bare-metal KMS backend (zero Wayland) {#kms}
+
+Because the Lisp side talks only through {file:generix/c/hal.h} ABI v1, `build/libhal_wlroots.so` is not the only real Tier 0 display backend. `make kms` builds a drop-in sibling library, `build/libhal_kms.so` ({file:generix/c/hal_kms.c}, {file:generix/c/hal_kms_gl.c}, {file:generix/c/hal_kms_input.c}), with zero `libwayland` or `libwlroots` linkage:
+
+- **Bare-metal mode:** Talks directly to `libseat` (hardware `Ctrl+Alt+F1..F12` VT switching and pause/resume), `libdrm` (connector/CRTC/mode discovery, multi-output `hal_probe_output`/`hal_apply_output_config`, page flips, VRR probe, 64×64 hardware DRM cursor plane, `udev` hotplug), `libgbm` + `libEGL`/`libGLESv2` (one shared GLES context for scene scanout and Tier 0 shaders / GPU-UI), and `libinput` + `libxkbcommon` (keyboards, pointers, touchpad policies, 3/4-finger swipe/pinch gestures, emergency chord).
+- **Headless surfaceless EGL mode:** When started with `headless_p` set, runs the same GLES scene compositor, Tier 0 `hal_shader_*` + `:gpu-ui` instanced batcher, event ring, clipboard, synthetic input injection, and `glReadPixels` capture into an offscreen FBO without touching a VT.
+- **Selecting a backend:** {sym:default-hal-library} defaults to `build/libhal_wlroots.so` for daily sessions that host Wayland and X11 apps. Pass `--backend kms` to `scripts/generix-session.sh` or set `GENERIX_HAL_BACKEND=kms` (or `:backend :kms` to `make-workspace-session` / `run-standalone-session`) to boot pure native Generix on `build/libhal_kms.so`. Verify zero Wayland linkage, GPU-UI rendering, and the 0 B idle gate with `make test-hal-kms` ({file:generix/tests/test-hal-kms.lisp}).
 
 ## See also
 
