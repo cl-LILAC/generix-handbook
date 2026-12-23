@@ -221,7 +221,7 @@
   ("cli" "lilac-splash" "lilac-os/splash/console.lisp" 227 "Draw the console greeter." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-sync-kernel" "lilac-os/scripts/lilac-sync-kernel" 16 "Refresh boot files on the EFI partition." "See the manual for options and scope." "install-hooks")
  )
- (:side2d "60cec0767bc54e288cf2d53f75e457516edc2d7e"
+ (:side2d "b189d90019f38b6801f60455c8cc9c114cadaa13"
   ("cli" "side2d ctl activity" "side2d/rust/crates/side2-cli/src/ctl.rs" 2448 "Read one report from the local activity socket." "The unified binary also accepts side2d activity." "command-lines")
   ("cli" "side2d ctl buf-list" "side2d/rust/crates/side2-cli/src/ctl.rs" 2528 "List editor buffers. The headless daemon returns an empty list." "The unified binary also accepts side2d buf-list." "command-lines")
   ("cli" "side2d ctl buf-open" "side2d/rust/crates/side2-cli/src/ctl.rs" 2583 "Ask for a legacy editor buffer. The headless daemon rejects this operation." "The unified binary also accepts side2d buf-open." "command-lines")
@@ -252,6 +252,6 @@
   ("cli" "side2d ctl updater" "side2d/rust/crates/side2-cli/src/ctl.rs" 1133 "Forward the remaining arguments to the updater entry point." "The unified binary has a separate shortcut for the updater." "command-lines")
   ("cli" "side2d ctl wait" "side2d/rust/crates/side2-cli/src/ctl.rs" 3449 "Wait on a session with a timeout." "The unified binary also accepts side2d wait." "command-lines")
   ("cli" "side2d ctl ws-serve" "side2d/rust/crates/side2-cli/src/ctl.rs" 1128 "Retired Phone Protocol v1 WebSocket bridge (returns an unsupported notice)." "Keep ctl. The bare name side2d ws-serve falls through to the daemon entry point." "command-lines")
-  ("cli" "side2d tui" "side2d/rust/crates/side2d/src/main.rs" 250 "Open the console. Fails closed before attaching if --host is unknown. Even a read-only attachment can change server state." "[--socket PATH] [--readonly] [--no-resize] [--session ID]" "rescue")
+  ("cli" "side2d tui" "side2d/rust/crates/side2d/src/main.rs" 251 "Open the console. Fails closed before attaching if --host is unknown. Even a read-only attachment can change server state." "[--socket PATH] [--readonly] [--no-resize] [--session ID]" "rescue")
  )
 ))
