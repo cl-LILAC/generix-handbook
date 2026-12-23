@@ -57,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@8db4681"
+verified: "2026-12-22 generix@4464c1c"
 ---
 
 # Make the kick open a ring
@@ -208,6 +208,12 @@ To keep the picture with a [[conductor#copies|Conductor board]], add an **Instru
 Try **Reflections** and open **Iris** inside it. While you work there, the parent's knobs and preview are unavailable to the board. **Up** returns to the parent. **Apply to board** finishes the inner edits and sends the whole instrument in one step. Use **Hide** and **Expose** on a part before applying to choose which of its controls reach the board.
 
 Stopping a drive releases its controls. Detaching the instrument leaves the editor and its drafts open. Loading another picture in the editor ends the link, even if it has the same name.
+
+### Light a build signal {#beacon}
+
+In [[conductor#build-bell|Build Bell]], double-click **Beacon**. The **Success** and **Failure** knobs light a green check and a red cross. Both start at zero, with a blue dot in the centre. In **Cables**, follow the **Breath** oscillator to **Halo**. Turn down its depth for a steadier light. Choose **Apply to board** while the board is stopped to keep the change in this copy.
+
+When a pulse ends, Afterimage releases the driven knob to its own settings. Leave both base values at zero to return to the dot. You can edit the shapes and colours on the **GLisp** tab.
 
 ## Draw through the kaleidoscope {#media}
 
