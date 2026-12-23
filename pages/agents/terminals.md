@@ -42,7 +42,7 @@ covers:
   - cmd:delete-side2-space
   - cmd:open-side2-cleanup
   - sym:side2-app-may-claim-terminal-p
-verified: "2026-12-22 generix@4345b32 side2d@1699388"
+verified: "2026-12-22 generix@767ec89 side2d@5a2eaf6"
 ---
 
 # Did the build survive?

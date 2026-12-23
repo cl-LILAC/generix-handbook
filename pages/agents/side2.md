@@ -63,7 +63,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
-verified: "2026-12-22 generix@4345b32 cl-side2@95c943c side2d@1699388"
+verified: "2026-12-22 generix@767ec89 cl-side2@95c943c side2d@5a2eaf6"
 ---
 
 # Which machine owns this shell?
@@ -190,7 +190,9 @@ Here's a trap when writing your own shortcut. Suppose the build is in the second
 
 Imagine two programs drawing an identical Nanocoder input box. Which one gets the emblem? {file:side2d/rust/crates/side2-core/src/proc_probe.rs} checks the foreground process. For an npm launch it checks both the interpreter and the resolved package entry point. {file:side2d/rust/crates/side2-vt/src/nanocoder.rs} then reads the current controls. A short hook can reveal work between two screen samples. A visible wait takes precedence over that hint.
 
-The controls tell you about activity. They cannot identify a saved conversation or guarantee that a message can be sent safely. Use Terminal for Nanocoder. Chat, managed agent launch, automatic messages and [[terminals#recovery|conversation recovery]] are unavailable for this harness.
+The controls tell you about activity. They cannot identify a saved conversation or guarantee that a message can be sent safely. Use Terminal for Nanocoder input. Managed agent launch, automatic messages and [[terminals#recovery|conversation recovery]] are unavailable for this harness.
+
+On SIDE2 Remote, choose **Chat** to read saved turns from an active Nanocoder terminal. This requires the optional SIDE2 launcher on that host. Open a new terminal after installing it. The default save interval is 30 seconds. Unsaved turns may take time to appear. Use **Term** to type or run `/resume`. Clearing the conversation clears Chat when the launcher reports the change. If no saved turns appear, check the launcher and Nanocoder's session settings.
 
 ### Which result can you reuse? {#switch}
 

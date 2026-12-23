@@ -33,7 +33,7 @@ covers:
   - file:side2d/rust/crates/side2-proto/tests/wire_golden.rs
   - file:side2d/rust/crates/side2-vt/src/lib.rs
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
-verified: "2026-12-22 generix@4345b32 cl-side2@95c943c side2d@1699388"
+verified: "2026-12-22 generix@767ec89 cl-side2@95c943c side2d@5a2eaf6"
 ---
 
 # What happened to the last keystroke?
