@@ -63,7 +63,7 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-23 generix@71bdffa"
+verified: "2026-12-23 generix@4336b9f"
 ---
 
 # Find one story worth revisiting
@@ -80,6 +80,8 @@ Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fet
 4. Look at the address field. It names the place you are reading, such as `Hacker News / Top`. Press `Ctrl+L`, type `!technology@lemmy.world` and press Return to go straight to a Lemmy community. `@user@server` opens a Mastodon account and `#tag` opens a tag. Press `Alt+Left` to come back.
 
 A web address in that field brings up a question. Choose **Subscribe** for an RSS or Atom feed or **Open in browser** for a page. Folio contacts nobody until you answer. **Menu** holds **Accounts**, **Previews**, **Samples** and **Shortcuts**. Press `?` for every key.
+
+You can update Folio from [[generations|Epoch]] while its window is open. The window moves to the new version and starts from your last local page. Connected accounts stay connected. A desktop older than generation 021 refuses this version and keeps the Folio it has.
 
 ## Narrow the list {#search}
 
