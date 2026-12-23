@@ -35,7 +35,7 @@ covers:
   - file:generix/tests/test-conductor.lisp
   - file:generix/tests/conductor-events.lisp
 requires: []
-verified: "2026-12-23 generix@22aecad"
+verified: "2026-12-23 generix@d66daaa"
 ---
 
 # Play a color
@@ -106,6 +106,12 @@ Choose **Open → Photo Finish**. Look for the two cables leaving **Image ready?
 The board sees names of visible files directly in that directory. It skips subfolders, dotfiles and files already there when you arm it. A save means a writer closed the file. The filter recognises PNG, JPEG, WebP, GIF, BMP, TIFF and AVIF by extension alone. Conductor never opens the pictures. If Iris is unavailable, Photo Finish still offers the notification.
 
 **Folder** belongs to this open board. Stop keeps the path for another take. Opening a board, closing the window or locking the desktop forgets it. File names can appear in notifications and **Runs**. Pick a folder you are comfortable showing.
+
+### Give two knobs different rhythms {#two-pulses}
+
+Stop Photo Finish. Select **Iris**, open **Inputs** and show **Warmth**. Drag another cable from **Folder** into empty space and choose **Name has**. Type `.txt` in the field. Connect that filter to a second **Pulse**, set it to 5000 ms and wire it to Warmth. Try the **Text** sample. Only the new path lights up.
+
+Arm the board. Save a picture and then a text file within three seconds. For a moment, **Expose** and Warmth both read 100 percent. The shutter closes first. Warmth stays up for five seconds from the text save. A second picture during the first pulse restarts the shutter timer and leaves Warmth alone.
 
 ## Try another source {#events}
 
