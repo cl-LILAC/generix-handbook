@@ -28,7 +28,12 @@ covers:
   - sym:analyze-frame
   - sym:request-deck
   - sym:lispamp-handle-media-command
+  - file:generix/apps/lispamp/protocol.lisp
   - file:generix/apps/lispamp/backends.lisp
+  - file:generix/apps/lispamp/faceplate.lisp
+  - file:generix/apps/lispamp/buttons.lisp
+  - file:generix/apps/lispamp/artwork.lisp
+  - file:generix/apps/lispamp/meters.lisp
   - file:generix/apps/lispamp/fft.lisp
   - file:generix/apps/lispamp/lispamp.lisp
   - file:generix/apps/lispamp/scenes.lisp
@@ -36,13 +41,14 @@ covers:
   - file:generix/apps/lispamp/remix.lisp
   - file:generix/apps/lispamp/workspace.lisp
   - file:generix/tests/test-lispamp.lisp
+  - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@8414844"
+verified: "2026-12-22 generix@d8c12ad"
 ---
 
 # The meters move but the room is quiet
 
-You can learn {app:lispamp} with no music library, browser or speakers. Its demo has a four-track playlist, a running clock and a stereo signal made for the meters. Silence is the expected result.
+Already playing a song? [[lispamp#firefox|Find it in Firefox]] or [[lispamp#player|choose a player]]. To learn {app:lispamp} offline, try its four-track demo. The clock runs, the meters move and the speakers stay silent.
 
 ## Open directly into the demo {#demo}
 
@@ -52,27 +58,29 @@ Start with other decks closed. Open the Listener with {key:open-listener}, paste
 (generix.lispamp:open-lispamp :backend (make-instance 'generix.lispamp:mock-audio-deck-backend :playing-p nil))
 ```
 
-1. Verify **MOCK**, **PAUSE** and **Demo · synthesized stereo**. Look for **Midnight on the Ring Road**. The duration beside the long slider should be **04:00**. Click the big digits to show the time remaining. Expect **-01:13**. Click again to return to elapsed time.
-2. Click **PL** to open the drawer. Check **Source** for **Demo / Mock**. Read **Up Next**. With shuffle off the next track is **Sprite DMA**. Turn **SHF** on and the first item becomes **After the Last Train**. Turn it off again. This demo has a repeatable shuffle.
-3. Click **Sprite DMA** under **Up Next**. The track starts playing. Look for **03:07** at the right of the slider. **Session history** now includes both titles. Click **Midnight on the Ring Road** in **Session history**. The Inspector shows an {presentation:audio-track} snapshot with the position and duration recorded for that track. **Log** writes to a daily note, even for a demo. Leave that button alone for this exercise.
-4. Close the drawer with **PL**. Click the moving display to cycle from the 20-band spectrum to a waveform, stereo meters, off and back. Try the **Vol** slider while watching the meters. **Shade** collapses the deck while playback continues. With focus on the compact deck press `s` to expand it again.
-5. Press **||** to pause and **[]** to stop. The second action returns the demo clock to zero. Leave any search and YTM controls untouched if you're staying offline.
+1. Check the top of the display for **Demo / LispAmp** and **PAUSED**. The first sleeve shows a sunset. Beside it, look for **Midnight on the Ring Road** by **Glass Meridian**. Click the big **02:47**. The clock changes to **-01:13**. The total stays at **04:00**. Click again to return to elapsed time.
+2. Click **Tracks** or press `l`. In **Up next**, the first song is **Sprite DMA**. Click the crossed arrows beside Next. A lamp lights and **After the Last Train** moves to the top. Click again to undo the shuffle.
+3. Click **Sprite DMA**. Playback starts. The new total is **03:07**. Choose **Recent** and click **Midnight on the Ring Road**. The Inspector shows an {presentation:audio-track} with the recorded position and duration. Leave **Log** alone during this exercise. It writes to a daily note, even for a demo.
+4. Close **Tracks**. Click the meter to cycle through the twenty-band spectrum, waveform, stereo needles and off. Click once more to restore the spectrum. Move the volume slider. Click the speaker to mute, then press `m` to restore the level.
+5. Press `s` to collapse the player to a strip. Click its tiny meter to switch it off and back on. The middle transport key toggles play and pause. Click the lambda at the left or press `s` again to expand. Click Pause, then Stop. The stop lamp lights and the demo returns to **00:00**.
 
-Reopen **PL**. With the [[repl|Workbench REPL]] input empty, middle-click **Sprite DMA** in **Session history**. Look for a quoted list with artist, title, album and `:seconds`. The 187 seconds come from the duration, even with the demo clock at zero. The text stays in the input until you use or clear it.
+Click the palette button or press `c` to cycle through **Classic**, **Amber**, **Ice**, **Cover**, **Phosphor** and **Crimson**. In **Cover**, try `n` and `p` to change tracks. Watch the display pick up a colour from each sleeve. Click the sleeve to open it in Image Viewer.
+
+Reopen **Tracks** → **Recent**. With the [[repl|Workbench REPL]] input empty, middle-click **Sprite DMA**. Look for a quoted list with artist, title, album and `:seconds`. The 187 seconds come from the duration, even with the demo clock at zero. The text stays in the input until you use or clear it.
 
 ## Move the deck into Workbench {#dock}
 
-Open the [[lispamp#demo|silent demo]] and leave it paused. Press `Ctrl+8` in [[workbench|Super-Workbench]], choose **Player** under **LispAmp** and click **Dock here**. If you opened the mode without a floating deck, Player starts discovery itself. Check the source before pressing play.
+Open the [[lispamp#demo|silent demo]] and leave it paused. Click **Dock in Workbench**, the small window inside a frame between the palette and shade buttons. It opens [[workbench|Super-Workbench]] on **LispAmp** → **Player**. You can also press `Ctrl+8` in Workbench and choose **Dock here**. Opening **Player** without a floating deck starts discovery.
 
-1. Open **PL** and note the title and position. Click **Detach player** in the Workbench header. The whole player moves into its own window. The drawer stays open. You can leave the player there and close Workbench.
-2. Click **Dock player** to move it back. Switch to the Editor, then click **Now Playing** on the Front Panel. You should be back on **Player**. With keyboard focus in the player, `l` toggles the drawer and `s` toggles the compact strip.
+1. Open **Tracks** and note the title and position. Click **Detach player** in the Workbench header. The whole player moves into its own window. The drawer stays open. You can leave it there and close Workbench.
+2. Click the player's dock button to move it back. Switch to the Editor, then click **Now Playing** on the Front Panel. You should be back on **Player**. In a narrow pane the controls split into two rows. Hover over an icon to read its name.
 3. **Remix** edits a deck scene. **Backdrop** opens the [[shaders#preview|desktop Shader Playground]]. Each has its own draft. **Afterimage** opens the [[afterimage|patch editor]] when installed.
 
 In the large visualizer **Detach** moves the picture alone. **Detach player** moves the transport. **Dock** at the far right of the Workbench header moves the whole Workbench. Closing Workbench with the player still inside releases that deck and its monitor. Browser playback can continue.
 
 ## Make a visualizer follow the beat {#remix}
 
-Start playback in the [[lispamp#demo|demo]] or your usual player. Click **[+]** at the right of the small meter or press `g`. A larger picture opens below the transport. Use the arrows or `v` to choose a scene.
+Start playback in the [[lispamp#demo|demo]] or your usual player. Click **Visuals** or press `g`. A larger picture opens below the transport. Use the arrows or `v` to choose a scene. Clicking the small meter still changes its own display.
 
 | Scene | What to look for |
 | --- | --- |
@@ -82,11 +90,13 @@ Start playback in the [[lispamp#demo|demo]] or your usual player. Click **[+]** 
 | Grooves | Treble changes the spacing of the grooves. The beat changes the size of the record label. |
 | Aurora | The two channels bend the ribbons separately. The cover supplies the colour. |
 
-Try **Detach**, resize the new window and put the deck in **Shade**. The picture keeps moving. In the detached window, press `f` for fullscreen, `Esc` to return and **Dock** to put the picture back under the deck. **X** closes the picture and leaves the deck running. With the large view closed, `v` cycles the small meters again.
+Try **Detach**, resize the new window and put the deck in **Shade**. The picture keeps moving. In the detached window, press `f` for fullscreen, `Esc` to return and **Dock** to put the picture back under the deck. **X** closes the picture and leaves the deck running. With the large view closed, `v` cycles the small meters again. When space is tight the floating player moves up to keep the controls above the Front Panel. Close the picture to return it to its original position. Moving the window yourself keeps your new position.
 
 ### Play an Afterimage patch {#patches}
 
-With Afterimage 0.7.0 loaded, open the large visualizer and click **Patches**. This cycles through your saved patches, then Nightshift, Prismatica, Reflections and Corona. The **Preset** label marks the four examples. Choose **Prismatica**. The Media input reads the cover displayed by the player. Change tracks in the demo and watch the folds pick up the new artwork. A track without a cover uses a test card.
+With Afterimage loaded, choose **Visuals** → **Corona**. Below the picture, drag the **Radius** slider a little to the right. The ring grows and still follows the signal. Click the control name to step through **Glow**, **Warp** and **Hue**. Returning a slider to the centre removes that adjustment. **Reset** removes all the adjustments. Changing scenes also clears them. They stay out of the saved patch and the Remix draft.
+
+Choose **Patches** to cycle through your saved patches and four examples. The **Preset** label marks Nightshift, Prismatica, Reflections and Corona. Choose **Prismatica**. The Media input reads the cover displayed by the player. Change tracks in the demo and watch the folds pick up the new artwork. A track without a cover uses a test card.
 
 Choose **Edit** on an Afterimage scene to open an independent [[afterimage#player|patch editor]]. After saving your changes, use **Connect** → **Play saved in LispAmp** to replace the running scene. The player supplies audio to the patch through its existing monitor. Selecting another scene releases the patch. In an embedded player the picture uses the space below the transport.
 
@@ -103,16 +113,22 @@ Choose **Edit** on an Afterimage scene to open an independent [[afterimage#playe
 
 For ordinary use, open {key:open-meta-run} and enter `>open-lispamp`. Expect player discovery, possible artwork fetching and a PipeWire monitor during playback. If another application is already playing, check the source and title before touching any controls. A source switch changes what the deck follows. The previous player can keep playing.
 
-- **Nyxt YT Music** follows YouTube Music in Nyxt. If the connection is missing, **Open YTM in Nyxt** requests the site. This can start a browser and use your session. Treat **Like** as a real account action.
-- **MPRIS2** follows the media session a player shares with the desktop. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one.
-- **Demo / Mock** returns to the silent source. The drawer’s **Search YTM** still targets the online service. A pinned mix is an {presentation:audio-bookmark}. Clicking it can switch the deck back to Nyxt and request the URL.
+Click the source name above the song, or open **Tracks** → **Sources**. A check mark identifies the selection.
+
+- **YouTube Music / Nyxt** follows YouTube Music in Nyxt. **Open YTM in Nyxt** can start a browser and use your session. Clicking the heart changes **Like** on your account. **Up next** shows the queue rows Nyxt can see.
+- **Firefox / MPRIS** follows the media session a player shares with the desktop. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one. Try **Show player** to bring the selected player forward.
+- **Local demo** returns to the silent source. Its likes and queue changes stay local.
+
+In **Tracks** → **Pinned**, type a search and press Enter to open the results in Nyxt. To keep a link for this session, paste a YouTube Music URL and click **Pin URL**. A pinned mix is an {presentation:audio-bookmark}. Clicking one opens it in Nyxt, even from the demo. If you want to keep a record of a song, **Log** beside a row in **Recent** or **Up next** appends that song to today's note without starting it. The **Log** at the top records the current track.
 
 ### Play YouTube Music in Firefox {#firefox}
 
 1. Start a song at `music.youtube.com` in Firefox. Opening the site alone may leave the browser without a media session.
-2. Open LispAmp. Look for **MPRIS**, the track title and a status line naming Firefox. When Firefox supplies the YouTube Music address, the status also says **YouTube Music**. The Firefox extension is optional.
-3. If the deck was already open and empty, return focus to it to try discovery again. If a Nyxt player is present, even paused, it has priority on opening. Choose **PL** → **MPRIS2** to switch. A manual choice stays in effect when you return to the window.
-4. Check the title before pressing **Play** or **Pause**. Firefox decides which tab is its active media session. Use the tab for **Like** and queue changes. If you see **No MPRIS player available**, check that Firefox is sharing playback with the desktop and that `playerctl` or `busctl` is available in the same user session.
+2. Open LispAmp. Look for **YouTube Music / Firefox** above the title, shortened to **YTM / Firefox** in a narrow pane. With no YouTube Music address in the media data, the label reads **MPRIS / Firefox**. The Firefox extension is optional.
+3. If the deck was already open and empty, return focus to it to try discovery again. A Nyxt player takes priority on opening, even when paused. Click the source name and choose **Firefox / MPRIS** to switch. A manual choice stays in effect when you return to the window.
+4. Check the title before pressing Space to play or pause. Firefox chooses the active tab. Use that tab for **Like** and queue changes. The player dims controls it knows the session cannot use. With no duration, the total reads **--:--** and the clock stays on elapsed time.
+
+If you see **No MPRIS player available**, check that Firefox is sharing playback with the desktop and that `playerctl` or `busctl` is available in the same user session.
 
 If the title and clock advance but you hear nothing, check the player's own volume, then [[hardware-rack#audio|follow its stream to the output]]. If you can hear music but the spectrum stays flat, expand the deck, check that visualization is on and look for **PipeWire monitor unavailable** or **PipeWire monitor ended**. The player and the meter have separate connections.
 
@@ -126,7 +142,7 @@ Predict what happens when the first player query comes back empty. Run this in t
 (getf (generix.lispamp:lispamp-package-self-check) :ok)
 ```
 
-Expect `T`. The {sym:lispamp-package-self-check} function supplies an empty reply for `playerctl` and a simulated Firefox player for `busctl`. It also checks the five GLisp programs and their mappings. You can run this check with neither player tool installed. Only the [[lispamp#firefox|playback exercise]] checks your browser connection.
+Expect `T`. The {sym:lispamp-package-self-check} function supplies an empty reply for `playerctl` and a simulated Firefox player for `busctl`. It also checks the five GLisp programs and their mappings, verifies the bitmap rows and decodes the four demo sleeves. You can run this check with neither player tool installed. Only the [[lispamp#firefox|playback exercise]] checks your browser connection.
 
 ### Make two loud channels cancel {#stereo}
 
@@ -148,19 +164,27 @@ The editor supports float, int, bool and two-, three- or four-component floating
 
 ## System design
 
+### How does one set of buttons fit two windows?
+
+Look at {file:generix/apps/lispamp/buttons.lisp}. Each icon has sixteen rows. In each row the high bit is the leftmost pixel. The renderer draws runs of set bits in the current ink. The same Play shape can appear dimmed, raised or lit. {file:generix/apps/lispamp/faceplate.lisp} places those buttons in one or two rows according to the space available. The layout keeps the same player objects when a window changes size.
+
+The demo uses a separate bitmap sheet. {file:generix/apps/lispamp/artwork.lisp} cuts a square from it for each song. Ordinary cover photos can use smooth scaling. The pixel sleeves keep their hard edges. The spectrum in {file:generix/apps/lispamp/meters.lisp} is drawn from the latest analyzer readings.
+
 ### What changes when you save?
 
 The editor in {file:generix/apps/lispamp/remix.lisp} compiles each candidate in a private shader registry. The deck and editor share one analyzer and keep separate images. A saved preset stores the shader text, slider values, sources, gain and smoothing in `generix/lispamp/visualizers.sexp` under your XDG configuration directory. Audio samples and artwork stay out of the file. To remove all custom scenes, close the deck and editor, move that file aside, then reopen the deck. Restore the file with the deck closed to recover them.
 
 The exercise in {file:generix/tests/test-lispamp.lisp} uses a temporary preset file and a silent player. It compiles a broken edit, checks that the preview survives, then saves a corrected version and checks the mapping again after reading the file.
 
+The slider below the picture adds an offset to a live floating-point control after its audio mapping runs. The value stays within the control's range. For a patch containing other instruments, the player needs Afterimage's list of exposed controls. With an older bridge that cannot supply the list, the patch can still play without those sliders. The exercise in {file:generix/tests/test-afterimage.lisp} checks that private knobs stay private.
+
 ### How does the deck find Firefox?
 
-The MPRIS adapter in {file:generix/apps/lispamp/backends.lisp} asks `playerctl` for all players. If that returns no usable rows, it asks `busctl` to list names on the user's D-Bus session. It reads the player properties of running MPRIS services. The selected service name directs subsequent controls to the same instance. An absolute seek also needs the track identifier, and the position goes over the bus in microseconds. The adapter reads the site label from the media URL. It never needs a list of open tabs.
+The player interface lives in {file:generix/apps/lispamp/protocol.lisp}. The MPRIS adapter in {file:generix/apps/lispamp/backends.lisp} asks `playerctl` for all players. If that returns no usable rows, it asks `busctl` to list names on the user's D-Bus session. It reads the player properties of running MPRIS services. The selected service name directs subsequent controls to the same instance. An absolute seek also needs the track identifier, and the position goes over the bus in microseconds. The adapter reads the site label from the media URL. It never needs a list of open tabs. A missing shuffle property disables the switch. A value of false leaves it usable and unlit.
 
 ### Which signal is on the screen? {#signal}
 
-{sym:deck-poll-state} gets track information. A separate part of the deck needs actual samples. On the demo, `animate-deck` feeds {sym:mock-excitation} straight into the analyzer. On a real source, `sync-monitor` in {file:generix/apps/lispamp/lispamp.lisp} starts one PipeWire tap during playback when a meter, expanded view, detached view or active editor needs samples. Shading the deck hides its own meters. A detached picture or open preview can still need the tap. Pausing playback releases it.
+{sym:deck-poll-state} gets track information. A separate part of the deck needs actual samples. On the demo, `animate-deck` feeds {sym:mock-excitation} straight into the analyzer. On a real source, `sync-monitor` in {file:generix/apps/lispamp/lispamp.lisp} starts one PipeWire tap during playback when a meter, expanded view, detached view or active editor needs samples. The strip shows a small spectrum while the meters are enabled. Click that spectrum to turn it off. A detached picture or open preview can still need the tap. Pausing playback releases it.
 
 Automatic targeting can look for a browser stream. For a non-browser MPRIS player the deck can monitor the output mix instead. Other applications can move the meters. If a faithful per-player spectrum matters, expose the selected audio target next to the source name and handle ambiguous matches in the monitor code. Changing the frequency calculation would leave the wrong audio flowing into it.
 

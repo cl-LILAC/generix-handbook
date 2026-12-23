@@ -26,6 +26,8 @@ The shaded bud on branch 16 provides a small experiment. Previewing removal of b
 
 Firefox advertised a playing YouTube Music session on the user bus, complete with title, artist and position. The same desktop lacked `playerctl`. LispAmp treated a missing command like an empty player list. The [Firefox exercise](pages/apps/lispamp.md#firefox) shows how to check the fallback through `busctl`. The package self-check reproduces the missing first result with sample replies. The desktop test opens an empty deck, introduces a player and returns focus to the deck, then repeats with Nyxt selected manually.
 
+A second check used a fresh Firefox profile with a local recording, a private session bus and a silent PipeWire sink. Firefox supplied track, position and control flags, but omitted shuffle and repeat. Both switches used to look available. The deck now distinguishes an omitted switch from an available switch set to off. The [protocol exercise](pages/build/protocols.md#limits) explains why a class check alone misses this distinction.
+
 ## Why did a stationary point change when the GPU read it?
 
 The [shader experiment](pages/workbench/shaders.md#sampler-precision) splits a position across two bytes. Decoding the fine component produced bands on a GLES renderer even with high precision float arithmetic. Giving the sampler the same precision restored the expected constant strip. The GLisp compiler tests inspect both shader language targets, and the EGL test decodes 255 positions on an actual renderer.

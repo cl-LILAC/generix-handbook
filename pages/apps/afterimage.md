@@ -57,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@8db4681"
+verified: "2026-12-22 generix@d8c12ad"
 ---
 
 # Make the kick open a ring
@@ -180,11 +180,11 @@ Recording requires FFmpeg with the libx264 encoder. The CPU renderer uses a smal
 
 ## Play a patch in LispAmp {#player}
 
-1. With [[lispamp#dock|LispAmp]] open, find the **[+]** on the meter. Click it and use **Patches** until you see **Preset / Prismatica**. The current album cover fills the Media input. The folds turn slowly. Listen for the kick as the colours separate. With no artwork, you get a test card.
+1. With [[lispamp#dock|LispAmp]] open, click **Visuals** and use **Patches** until you see **Preset / Prismatica**. The current album cover fills the Media input. The folds turn slowly. Listen for the kick as the colours separate. With no artwork, you get a test card.
 2. Choose **Edit** in the large visualizer. The patch opens in a new Afterimage window with a copy of the current cover. The player can change tracks while you edit this copy.
 3. In **Controls**, turn up **amount** for Split. Give the patch a new name and **Save**. In **Connect**, choose **Play saved in LispAmp**. The player loads the saved version and uses its own track artwork and audio. Save and send again after further changes.
 
-LispAmp cycles through saved files and four built-in examples. **Nightshift** includes its performance. **Reflections** includes its instruments. **Corona** is the single-shader ring. A saved copy with a factory name appears as **Afterimage / …**. Each deck has independent signal and picture history.
+LispAmp cycles through saved files and four built-in examples. **Nightshift** includes its performance. **Reflections** includes its instruments. **Corona** opens the single-shader ring directly. Use the [[lispamp#patches|slider under the picture]] to change the radius for this performance. Choose **Edit** to change the number of petals in the shader. A saved copy with a factory name appears as **Afterimage / …**. Each deck has independent signal and picture history.
 
 ## Play a colour from the Shelf {#conductor}
 
