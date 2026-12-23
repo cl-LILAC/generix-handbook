@@ -12,6 +12,14 @@ covers:
   - app:afterimage
   - cmd:open-afterimage
   - sym:define-visual-module
+  - sym:instrument-library
+  - sym:instrument-snapshot
+  - sym:open-instrument-editor
+  - sym:instrument-editor-valid-p
+  - sym:instrument-editor-targets
+  - sym:instrument-editor-canvas
+  - sym:reveal-instrument-editor
+  - sym:detach-instrument-editor
   - sym:live-targets
   - sym:live-target-valid-p
   - sym:live-target-level
@@ -49,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@9e3a6c7"
+verified: "2026-12-22 generix@dbbfc60"
 ---
 
 # Make the kick open a ring
@@ -189,6 +197,18 @@ Use [[conductor#sample|Conductor]] to try a sample first. These steps need a des
 
 You can keep editing and saving the patch during a drive. The saved knob, signal connections and undo history stay independent of the drive. Pausing the audio loop still lets you play colours. Closing the window, loading a patch or going inside a part retires the old targets. Choose the new target before arming again.
 
+## Reuse a picture on a Conductor board {#board-instruments}
+
+To keep the picture with a [[conductor|Conductor]] board, add an **Instrument** and choose a saved patch or a preset. Each instance gets its own copy. Moving the source file later leaves the board intact. A second copy can have different controls and GLisp.
+
+1. Try **Corona**. Double-click the instrument to open its Afterimage editor. Look for **Instrument copy** above the tabs. Another Corona window can keep playing while you edit this one.
+2. Click **GLisp** and change `(petals 5.0)` to `(petals 9.0)`. Choose **Apply to board**. Afterimage checks the GLisp and signal graph together before sending the picture back. A compile error leaves your draft and the last working picture in place.
+3. To check the board without applying an edit, choose **Back to board**. Reopen the same instrument to continue editing. **Save** in Afterimage writes a patch file. Choose a new name to keep both versions. Save the board in Conductor to keep its embedded copy.
+
+Try **Reflections** and open **Iris** inside it. While you work there, the parent's knobs and preview are unavailable to the board. **Up** returns to the parent. **Apply to board** finishes the inner edits and sends the whole instrument in one step. Use **Hide** and **Expose** on a part before applying to choose which of its controls reach the board.
+
+Stopping a drive releases its controls. Detaching the instrument leaves the editor and its drafts open. Loading another picture in the editor ends the link, even if it has the same name.
+
 ## Draw through the kaleidoscope {#media}
 
 Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour. Draw one short stroke away from the centre of the black pad and watch the copies go around. Right-drag to erase or choose **Undo stroke** for the last change. Tap **Hit** to separate the colours for a moment.
@@ -225,6 +245,22 @@ Call {sym:drive-live-target} with the handle, a value from 0 to 1 and optionally
 For a live meter, call {sym:live-target-level} with the driving handle. It reads the current position from 0 to 1, including the intermediate values of a glide. Reading the meter leaves the clock alone. Zero is a valid position. An idle, released or stale handle returns `nil`, as does a different handle for the same knob.
 
 Use {sym:live-target-valid-p} before reusing a handle. Recompiling a patch keeps compatible controls connected. Removing or hiding a knob invalidates its handles, even if you bring it back later. Keep handles out of saved rules.
+
+### Inspect an instrument copy
+
+On the UI thread, {sym:instrument-library} lists saved names and preset keys. The `@` distinguishes a preset from a saved patch of the same name. Inspect the four Corona knobs without opening an editor.
+
+```lisp
+(let ((copy (generix.afterimage:instrument-snapshot "@Corona")))
+  (loop for port in (getf copy :ports)
+        collect (list (getf port :label) (getf port :min) (getf port :max))))
+```
+
+{sym:instrument-snapshot} returns `:name`, `:text` and `:ports`. The text uses the normal patch format with a 512 KiB UTF-8 limit. Each port has an ID, a label and a range. Match the ID to a fresh target in the same instance after an edit. The document carries no live handles or media capture.
+
+Pass the name, text and a callback to {sym:open-instrument-editor}. It validates the document before opening a window and returns an opaque ticket. The callback receives that ticket and a new snapshot for **Apply to board** or `nil` for **Back to board**. Return a true value on success or `nil` and a reason to show in the editor.
+
+Use {sym:instrument-editor-valid-p} before reusing a ticket. {sym:reveal-instrument-editor} brings the existing window to the front. {sym:instrument-editor-targets} gives fresh live control handles for the top level. {sym:instrument-editor-canvas} borrows its current preview and returns a frame number as the second value. Draw from it on the UI thread without keeping, changing or freeing it. Both lookups return `nil` inside a part. {sym:detach-instrument-editor} retires the ticket and its own drives.
 
 ## Trigger the picture from another app {#events}
 
