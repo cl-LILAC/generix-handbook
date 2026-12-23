@@ -19,6 +19,7 @@ covers:
   - cmd:open-object-shelf
   - cmd:open-inspector
   - file:generix/lisp/object-shelf.lisp
+  - sym:item-pinned
   - file:generix/lisp/presentation-menu.lisp
   - file:generix/lisp/session-chrome.lisp
   - file:generix/lisp/atlas-actions.lisp
@@ -36,7 +37,7 @@ covers:
   - file:generix/lisp/apps.lisp
   - file:generix/lisp/session.lisp
   - file:generix/lisp/protocol.lisp
-verified: "2026-12-22 generix@1440457"
+verified: "2026-12-22 generix@9e3a6c7"
 ---
 
 # What did I click?
@@ -66,6 +67,8 @@ You can reach the same command from [[first-steps#atlas-actions|Meta-Run]]. Type
 Choose **Pin to Shelf** on the command you inspected. You can also right-click a presentation that supports pinning and choose the same action. Close the Inspector, press {key:open-object-shelf} and type `splice-pathname`. Press Return to see the actions. Choose **Inspect** to get back to the command. Escape cancels the menu.
 
 Try this with a [[pixels#bands|color picked in Image Viewer]]. Search for the hex digits, including the leading `#`. Choose **Inspect** and check the alpha and bevel ramp. This route leaves your clipboard alone. The Shelf keeps the sampled color even after you close the image.
+
+Try [[conductor#live|playing the swatch in Afterimage]]. When a pin changes the order or contents of the board, {sym:item-pinned} tells an armed Conductor patch. Browsing Recent and pinning the first pin again leave the patch alone.
 
 Press {key:open-inspector} and use **Shelf** to show or hide the sidebar. Up and Down move through the list. A row displays its details alongside the list. Return on a group of [[files#image|file previews]] expands or folds it. Return on an object opens its actions. **Remove** or Delete forgets the selected row and leaves the source file alone. **Clear Recent** leaves the pins in place.
 
