@@ -16,6 +16,11 @@ covers:
   - sym:configure-entry
   - sym:emit-desktop-layout
   - sym:default-hal-library
+  - sym:start-wl-bridge
+  - sym:stop-wl-bridge
+  - sym:wl-bridge-running-p
+  - sym:backend-bridge-socket
+  - cmd:toggle-wl-bridge
   - file:generix/lisp/tier1.lisp
   - file:generix/lisp/hal-abi.lisp
   - file:generix/c/hal.h
@@ -25,6 +30,9 @@ covers:
   - file:generix/c/hal_kms.c
   - file:generix/c/hal_kms_gl.c
   - file:generix/c/hal_kms_input.c
+  - file:generix/c/hal_kms_bridge.c
+  - file:generix/c/hal_kms_bridge_proto.h
+  - file:generix/c/generix_wl_bridge.c
 requires: []
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -151,6 +159,14 @@ Because the Lisp side talks only through {file:generix/c/hal.h} ABI v1, `build/l
 - **Bare-metal mode:** Talks directly to `libseat` (hardware `Ctrl+Alt+F1..F12` VT switching and pause/resume), `libdrm` (connector/CRTC/mode discovery, multi-output `hal_probe_output`/`hal_apply_output_config`, page flips, VRR probe, 64×64 hardware DRM cursor plane, `udev` hotplug), `libgbm` + `libEGL`/`libGLESv2` (one shared GLES context for scene scanout and Tier 0 shaders / GPU-UI), and `libinput` + `libxkbcommon` (keyboards, pointers, touchpad policies, 3/4-finger swipe/pinch gestures, emergency chord).
 - **Headless surfaceless EGL mode:** When started with `headless_p` set, runs the same GLES scene compositor, Tier 0 `hal_shader_*` + `:gpu-ui` instanced batcher, event ring, clipboard, synthetic input injection, and `glReadPixels` capture into an offscreen FBO without touching a VT.
 - **Selecting a backend:** {sym:default-hal-library} defaults to `build/libhal_wlroots.so` for daily sessions that host Wayland and X11 apps. Pass `--backend kms` to `scripts/generix-session.sh` or set `GENERIX_HAL_BACKEND=kms` (or `:backend :kms` to `make-workspace-session` / `run-standalone-session`) to boot pure native Generix on `build/libhal_kms.so`. Verify zero Wayland linkage, GPU-UI rendering, and the 0 B idle gate with `make test-hal-kms` ({file:generix/tests/test-hal-kms.lisp}).
+
+### Out-of-process rootless Wayland & X11 compatibility bridge {#wl-bridge}
+
+To run Linux Wayland and X11 apps on `build/libhal_kms.so` without pulling Wayland or `wlroots` back into SBCL or the KMS backend, `make wl-bridge` builds an optional, fault-isolated helper daemon, `build/generix-wl-bridge` ({file:generix/c/generix_wl_bridge.c}):
+
+- **Wayland-agnostic IPC boundary:** `build/libhal_kms.so` ({file:generix/c/hal_kms_bridge.c}) exposes only a local `AF_UNIX` `SOCK_SEQPACKET` + `SCM_RIGHTS` server ({file:generix/c/hal_kms_bridge_proto.h}, queryable via {sym:backend-bridge-socket}) and keeps zero `libwayland` or `libwlroots` linkage.
+- **Zero-copy DMA-BUF + persistent SHM fallback:** `build/generix-wl-bridge` speaks `xdg-shell`, `xdg-decoration`, `wl_shm`, `zwp_linux_dmabuf_v1`, `wl_seat`, `wl_data_device`, and optional XWayland in its own OS process. GPU clients forward Linux DMA-BUF fds zero-copy into `libhal_kms.so`'s GLES compositor (`HAL_OP_FOREIGN_SURFACE`); software `wl_shm` clients read live updated textures into a persistent per-surface `memfd`.
+- **Fault isolation & on-demand lifecycle:** When the bridge is not running, Wayland/XWayland consumes 0 MB RAM. Start or stop it live with {sym:start-wl-bridge}, {sym:stop-wl-bridge}, {cmd:toggle-wl-bridge}, or `--backend kms --with-wl-bridge` (`GENERIX_WL_BRIDGE=1`). If `generix-wl-bridge` crashes or is killed (`SIGKILL`), `libhal_kms.so` cleanly emits `HAL_EV_SURFACE_UNMAP` for all bridged surfaces, keeps Generix and its native apps alive with zero faults, and accepts a fresh reconnect immediately. Verify end-to-end with `make test-phase-c-bridge` ({file:generix/tests/test-phase-c-bridge.lisp}).
 
 ## See also
 
