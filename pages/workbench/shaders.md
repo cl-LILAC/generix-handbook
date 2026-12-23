@@ -18,10 +18,14 @@ covers:
   - cmd:open-shader-playground
   - cmd:open-screensaver
   - cmd:set-backdrop-shader
+  - cmd:toggle-gpu-ui
   - key:open-listener
   - setting:backdrop-shader
+  - setting:gpu-ui
   - sym:shader-playground-compile
   - file:generix/lisp/shader.lisp
+  - file:generix/lisp/gpu-ui.lisp
+  - file:generix/tests/test-gpu-ui.lisp
   - file:glisp/lisp/library.lisp
   - file:generix/lisp/session-chrome.lisp
   - file:generix/apps/workbench/workbench-shaders.lisp
@@ -37,7 +41,7 @@ covers:
   - file:glisp/lisp/egl.lisp
   - file:glisp/lisp/graph.lisp
   - file:glisp/c/glisp_egl.c
-verified: "2026-12-23 generix@e3241eb glisp@49f0eeb"
+verified: "2026-12-23 generix@7fbc1ad glisp@49f0eeb"
 ---
 
 # Predict two pixels before pressing Compile
@@ -183,6 +187,7 @@ The standalone surfaceless EGL/GLES runtime in {file:glisp/c/glisp_egl.c} and {f
 - **Unsigned integers & mixed precision:** The shader dialect supports `:uint`/`:uvec2`–`:uvec4`, bitwise operators, IEEE-754 bitcasts, `pcg-hash21`, `:clamp nil` for HDR targets, and per-uniform or per-local `:highp`/`:mediump`/`:lowp` qualifiers.
 - **Instanced vertex + fragment pipelines & GLES 3.10 compute:** {file:glisp/lisp/stages.lisp} adds `glisp:define-vertex-shader` (with `:attributes`, `:varyings`, `vertex-id`, `instance-id`, and `point-size`) and `glisp:define-compute-shader` (`#version 310 es`, `:local-size`, std430 `:buffers`, `buf-ref`, `buf-len`, `barrier`, `memory-barrier-buffer`, and SSBO atomics). In `glisp/egl`, `egl-compile-pipeline`, `egl-create-mesh`, and `egl-draw-instanced` execute `glDrawArraysInstanced`; when `egl-compute-p` is true, `egl-compile-compute`, `egl-create-ssbo`, and `egl-dispatch-compute` run GPU compute passes whose SSBO handles can attach directly to `egl-create-mesh` (`:divisor 1`) for zero-copy compute-to-instanced rendering.
 - **Generix HAL & desktop wiring:** {file:generix/lisp/shader-hal.lisp} (`gx.shader-hal`) bridges the full `glisp/egl` API (including `with-egl-shader-batch`, `make-render-graph`, float/MRT/mipmap targets, async PBO readback, instanced pipelines, and compute SSBOs) and caches compiled driver binaries on disk in `$XDG_CACHE_HOME/generix/shaders/` (controlled by `gx.shader-hal:*egl-shader-binary-cache-p*` and cleared with `gx.shader-hal:egl-shader-clear-binary-cache`), automatically evicting stale or corrupt entries. On the standalone EGL path, animated {file:generix/lisp/ui-shader-view.lisp} widgets and {file:generix/lisp/session-chrome.lisp} desktop backdrops reuse persistent offscreen FBO targets with batched double-buffered async PBO readback, while CPU fallbacks render at full 1× resolution up to 1280 px when `gx.shader:shader-simd-p` is active. On live wlroots GLES3 compositors, {file:generix/c/hal_shader.c} adds `:uint`/`:uvec2`–`:uvec4` uniform marshaling and zero-copy DMA-BUF import (`gx.shader-hal:hal-shader-import-dmabuf`, `gx.shader-hal:hal-shader-touch-dmabuf`, and `gx.shader-hal:egl-shader-present-to-hal`) so multi-pass or compute-driven `glisp/egl` targets can scan out directly in the compositor scene graph.
+- **Experimental shader-drawn desktop GPU UI (`:gpu-ui`):** {file:generix/lisp/gpu-ui.lisp} (`generix.gpu-ui`) records toolkit primitives (`canvas-fill-rect`, `canvas-fill-machined-bevel`, `canvas-fill-drop-shadow`, `canvas-fill-disc`, `canvas-draw-line`, `canvas-draw-text`, `canvas-draw-icon`, `canvas-blit-rgba`, `canvas-blit-bgra-canvas`, and native terminal cells in `lisp/terminal.lisp`) into a pre-allocated zero-allocation display list backed by a unified shelf-packed FreeType glyph and icon atlas. Toggle {setting:gpu-ui} live (default `NIL` for classic CPU `RGBA-CANVAS`) via **Settings → Theme → GPU Shader UI** or {cmd:toggle-gpu-ui} to hot-switch native windows and desktop chrome overlays (Front Panel, Top Bar, Tab Strips, Menus, Toasts, Subpanel Drawer, Foreign SSD Chrome, Hover Peek, and X-Ray) without restarting. On live wlroots GLES compositors, {file:generix/c/hal_shader.c} executes the batch directly inside wlroots' own EGL context (`hal_shader_create_pipeline`, `hal_shader_upload_atlas`, `hal_shader_draw_ui_batch`) using GLES 3.x instanced draws or an automatic GLES 2.0 quad-VBO fallback—eliminating a second Mesa context and DMA-BUF handoff—while Pixman/mock sessions fall back to standalone `glisp/egl`. Under `--minimal`, the pipeline automatically switches to a compact 512×512 atlas and a branch-minimal flat fragment shader. Verify with `make test-gpu-ui` ({file:generix/tests/test-gpu-ui.lisp}).
 
 When reading back a standalone offscreen target, pass the exact width and height used at creation to `egl-readback-target-octets`. In the updated wrapper a 16 by 16 target requested as 16 by 17 returns `NIL`. The Lisp caller owns the output vector, while the native renderer knows how many rows it will write. The wrapper checks both dimensions under the context lock before allocating the vector.
 
