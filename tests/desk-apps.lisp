@@ -200,7 +200,13 @@
   (assert (= (generix.conductor:swatch-hue #x25CABA00)
              (generix.conductor:swatch-hue #x25CABAFF)))
   (assert (null (generix.conductor:swatch-hue #x808080FF)))
-  (assert (zerop (generix.conductor:swatch-hue #xFF0000FF))))
+  (assert (zerop (generix.conductor:swatch-hue #xFF0000FF)))
+  (check-apps-listing "conductor"
+    "(let ((copy (generix.afterimage:instrument-snapshot \"@Beacon\")))
+  (loop for port in (getf copy :ports) collect (getf port :id)))")
+  (let ((copy (generix.afterimage:instrument-snapshot "@Beacon")))
+    (assert (equal '(:success :failure :halo)
+                   (loop for port in (getf copy :ports) collect (getf port :id))))))
 
 (defun run-desk-apps-tests ()
   "Check the Everyday apps exercises with local objects and synthetic inputs."

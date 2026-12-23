@@ -209,6 +209,12 @@ Try **Reflections** and open **Iris** inside it. While you work there, the paren
 
 Stopping a drive releases its controls. Detaching the instrument leaves the editor and its drafts open. Loading another picture in the editor ends the link, even if it has the same name.
 
+### Light a build signal {#beacon}
+
+In [[conductor#build-bell|Build Bell]], double-click **Beacon**. The **Success** and **Failure** knobs light a green check and a red cross. Both start at zero, with a blue dot in the centre. In **Cables**, follow the **Breath** oscillator to **Halo**. Turn down its depth for a steadier light. Choose **Apply to board** while the board is stopped to keep the change in this copy.
+
+When a pulse ends, Afterimage releases the driven knob to its own settings. Leave both base values at zero to return to the dot. You can edit the shapes and colours on the **GLisp** tab.
+
 ## Draw through the kaleidoscope {#media}
 
 Open **Connect**, choose **Prismatica**, then **Blank pad**. Pick a brush colour. Draw one short stroke away from the centre of the black pad and watch the copies go around. Right-drag to erase or choose **Undo stroke** for the last change. Tap **Hit** to separate the colours for a moment.
