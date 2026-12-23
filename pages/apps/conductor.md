@@ -21,6 +21,7 @@ covers:
   - sym:instrument-snapshot
   - cmd:open-microbench
   - file:generix/apps/conductor/graph.lisp
+  - file:generix/apps/conductor/lisp-eval.lisp
   - file:generix/apps/conductor/modules.lisp
   - file:generix/apps/conductor/documents.lisp
   - file:generix/apps/conductor/runtime.lisp
@@ -40,8 +41,9 @@ covers:
   - file:generix/tests/conductor-events.lisp
   - file:generix/tests/conductor-modules.lisp
   - file:generix/tests/conductor-resident.lisp
+  - file:generix/tests/conductor-lisp.lisp
 requires: []
-verified: "2026-12-23 generix@fcd3add"
+verified: "2026-12-23 generix@9da072d"
 ---
 
 # Play a color
@@ -173,6 +175,17 @@ Any saved, complete rule that uses notifications, logs or embedded Afterimage in
 
 Opening or copying a saved board file never grants permission to start. Per-rule **Start at login** is opt-in and checked against the approved board's SHA-256 hash on startup; if the board file changed on disk, Conductor refuses to auto-start it until you review and approve it again.
 
+## Write a Live Lisp transform {#live-lisp}
+
+When a built-in filter or transform is not quite the shape you want, add a **Lisp** card from **+ Module** (or drag a cable into empty space and pick **Lisp**). You can also select any built-in pure filter or transform card on the outer board or inside a reusable module and click **To Lisp** to convert it into an equivalent editable Lisp card in one undoable step.
+
+1. Double-click the **Lisp** card, press Return on it or click **Edit Lisp** while stopped. Conductor switches to an inline split editor with Lisp syntax highlighting on the left and a live sample preview on the right.
+2. Give the card a title and use the **In** and **Out** buttons in the top bar to pick its input and output socket types (`Pin`, `Color`, `Level`, `Event`, `Build`, or `Level`, `Color`, `Event`, `Build`).
+3. Edit the expression and click **Try** (or hold Control and press Return) to evaluate against the current sample without touching the board. Cycle **Sample** in the preview pane to inspect how different inputs flow through the expression, along with its fuel usage out of 512 steps.
+4. Click **Apply** to validate and commit the transform as one undoable edit. If the draft contains a syntax error, disallowed form, incompatible output or exceeds the step budget, Conductor keeps the last working version on the board untouched. Use **Revert** to restore the last working draft or **Cancel** to leave the editor.
+
+Live Lisp cards can live inside reusable modules (including saved copies in the local module library) and run inside approved resident rules. Selecting a built-in card and clicking **Lisp** still opens the card's native Common Lisp implementation in Workbench.
+
 ## Build your own rule {#wire}
 
 Choose **New** and **+ Module**, then add **Shelf pin**. Drag from the solid output into empty space. The picker offers **Is swatch?** because its input accepts a pin. Choose it. Drag from its output into empty space and choose **Notify**. Test a file and a color, then arm the board. Pin a different swatch to see its hex value in a desktop notification. Click **Stop** before editing again.
@@ -226,11 +239,13 @@ The editors share cable drawing, picking and zoom calculations. Conductor sends 
 
 The return trip uses {sym:open-for-target}. It checks the window and control against the live editor. Saving writes a JSON document under `generix/conductor/` in the user data directory. No live handle, Shelf value or permission to run travels in that file.
 
-Reusable filter/transform modules use version 5 of the board format, where cables from a named module output record both the upstream card ID and its stable port key. Boards without reusable modules still save in their original formats: desktop event modules use version 4, build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
+Live Lisp transforms use version 6 of the board format, storing each card's title, socket types and bounded UTF-8 source text. Boards without Live Lisp cards still save in their earlier formats: reusable filter/transform modules use version 5 (where cables from a named module output record both the upstream card ID and its stable port key), desktop event modules use version 4, build modules use version 3, instrument boards without builds use version 2 and plain Shelf boards use version 1.
+
+Opening a saved board or saved module never parses or runs embedded Live Lisp source. Source is parsed only on **Try**, **Apply**, **Step**, **Test** or **Arm** by a custom pure S-expression reader and evaluator that never calls `cl:read`, `cl:eval` or `cl:intern`, eliminating reader macros, side effects and symbol-table growth. Each card is bounded to 4,096 UTF-8 bytes of source, 32 levels of nesting, 256 AST nodes and 512 evaluation steps per event, with a whitelist of pure arithmetic, color, string, event, build, `level` and `stop` helpers.
 
 A board can hold up to 8 reusable modules and counts outer cards together with expanded interior filters and transforms against the 32-card limit so grouping cannot bypass board bounds. Saving a reusable module writes an independent copy under `generix/conductor/modules/` in the user data directory with no outer cables, live handles or runs attached.
 
-Resident rules are owned by the desktop session (up to 16 per session) rather than a window. Local authorization lives separately in `generix/conductor/resident.json` with each approved rule's board name, canonical SHA-256 digest, locally granted folder path and explicit login opt-in flag. Portable board files never carry authorization or watched folder paths. Locking suspends watches and wipes private runs and toasts before resuming healthy resident rules on unlock; shutdown tears down every resident rule and removes the Front Panel indicator.
+Resident rules are owned by the desktop session (up to 16 per session) rather than a window. Local authorization lives separately in `generix/conductor/resident.json` with each approved rule's board name, canonical SHA-256 digest, locally granted folder path and explicit login opt-in flag. Portable board files never carry authorization or watched folder paths, and any modification to a saved Live Lisp board on disk invalidates its digest until re-approved. Locking suspends watches and wipes private runs and toasts before resuming healthy resident rules on unlock; shutdown tears down every resident rule and removes the Front Panel indicator.
 
 Each {sym:instrument-snapshot} includes up to 512 KiB of patch data. Cables identify exposed knobs by key so they survive a change in row order. Opening a saved board, **Step** and **Test** leave embedded source untouched. **Edit inside** and **Arm** use {sym:open-instrument-editor} to validate and open each copy as needed. Conductor reads {sym:instrument-editor-canvas} for the thumbnail. Only Afterimage advances the picture.
 
