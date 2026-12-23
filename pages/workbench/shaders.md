@@ -26,6 +26,7 @@ covers:
   - file:generix/lisp/session-chrome.lisp
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
+  - file:glisp/tests/test-glisp-egl.lisp
   - file:glisp/lisp/optimize.lisp
   - file:glisp/lisp/autodiff.lisp
   - file:glisp/lisp/stages.lisp
@@ -36,7 +37,7 @@ covers:
   - file:glisp/lisp/egl.lisp
   - file:glisp/lisp/graph.lisp
   - file:glisp/c/glisp_egl.c
-verified: "2026-12-22 generix@8414844 glisp@c01d4e0"
+verified: "2026-12-23 generix@c67eb49 glisp@49f0eeb"
 ---
 
 # Predict two pixels before pressing Compile
@@ -84,6 +85,18 @@ Expect these two lists, in order.
 ```
 
 The left pixel is blue with a little red and green. The right has swapped the red and blue. `glisp:compile-shader-from-string` in {file:glisp/lisp/compiler.lisp} produced both a Lisp function and GLSL source. `glisp:shader-eval-cpu` called the function with the requested point, surface dimensions and default time. As a second check, rendering the same two pixels with the standalone glisp compiler and Mesa's software GLES implementation gave `64 64 191 255` and `191 64 64 255`. Multiply by 255 and round to see why.
+
+### Which row holds the fourth letter? {#atlas-rows}
+
+Picture twelve glyphs packed three to a row. Number them from zero. Glyphs 0, 1 and 2 share row 0. What red byte should a shader write for glyph 3?
+
+```lisp
+(let* ((i (floor (.x frag-coord))) (row (floor (/ i 3.0)))) (vec4 (/ row 255.0) 0.0 0.0 1.0))
+```
+
+On a twelve-pixel strip, read the red bytes from left to right. Expect `0 0 0 1 1 1 2 2 2 3 3 3`. The fourth pixel starts row 1. To see the boundaries in a large preview, try dividing `row` by `3.0` for display and inspect the first twelve columns. Restore the original text after the experiment.
+
+Check the GLSL for the first division. The optimizer in {file:glisp/lisp/optimize.lisp} can replace it with multiplication by a reciprocal. If the generated text says `0.3333333`, three times that value is less than one and `floor` picks row 0 again. The literal printer in {file:glisp/lisp/compiler.lisp} now keeps enough digits to recover the original single float. For this reciprocal it emits `0.33333334`. The driver receives the same constant as the CPU. The test in {file:glisp/tests/test-glisp-egl.lisp} reads all twelve pixels back from the GPU.
 
 ### Can two channels hold one position? {#sampler-precision}
 
