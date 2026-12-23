@@ -28,6 +28,10 @@ Firefox advertised a playing YouTube Music session on the user bus, complete wit
 
 A second check used a fresh Firefox profile with a local recording, a private session bus and a silent PipeWire sink. Firefox supplied track, position and control flags, but omitted shuffle and repeat. Both switches used to look available. The deck now distinguishes an omitted switch from an available switch set to off. The [protocol exercise](pages/build/protocols.md#limits) explains why a class check alone misses this distinction.
 
+## Why did the fourth glyph land in the previous row?
+
+The [atlas experiment](pages/workbench/shaders.md#atlas-rows) came from a grid of three columns. A twelve-pixel GPU probe placed indices 3, 6 and 9 in the previous row. Replacing division by a reciprocal exposed an old limit of seven fractional digits in generated GLSL. Keeping the digits needed to recover the single float restored the boundaries. The compiler tests round-trip reciprocals and the EGL test draws the strip with both shader language targets.
+
 ## Why did a stationary point change when the GPU read it?
 
 The [shader experiment](pages/workbench/shaders.md#sampler-precision) splits a position across two bytes. Decoding the fine component produced bands on a GLES renderer even with high precision float arithmetic. Giving the sampler the same precision restored the expected constant strip. The GLisp compiler tests inspect both shader language targets, and the EGL test decodes 255 positions on an actual renderer.
