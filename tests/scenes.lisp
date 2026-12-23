@@ -219,7 +219,7 @@
                  (loop for (path file) in
                    '(("site" "site") ("community?name=mesh%40radio.example.org" "community")
                      ("post/list?community_id=19&type_=All&sort=Hot&limit=25&page=1" "listing")
-                     ("post?id=42" "post") ("comment/list?post_id=42&sort=Hot&limit=50&page=1" "comments"))
+                     ("post?id=42" "post") ("comment/list?post_id=42&type_=All&sort=Hot&limit=50&page=1" "comments"))
                    collect (cons (f::cat base path)
                                  (f::utf8 (uiop:read-file-string (merge-pathnames (f::cat file ".json") dir))))))))
     (hn::open-lemmy app (make-instance 'hn::lemmy-backend :transport http) :community

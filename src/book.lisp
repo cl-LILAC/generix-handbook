@@ -151,9 +151,9 @@
     ("hacker-news" "lemmy"
      ("lemmy" "Reading through a second server" "North supplies the replies to a post from the radio community. Add to Inbox keeps a local copy."))
     ("hacker-news" "mastodon"
-     ("mastodon" "Who wrote the post?" "Lee boosted Mira’s post. Browse account opens Mira’s public posts. Ben’s reply stays behind its warning until you select it and choose Show reply."))
+     ("mastodon" "Who wrote the post?" "Lee boosted Mira’s post. Browse account opens Mira’s public posts. Ben’s reply stays behind its warning until you select it and choose Show."))
     ("hacker-news" "previews"
-     ("folio-previews" "Pine Ridge offline" "The illustration and its description come with Folio. Use Previews at the foot of the window to fold the picture or keep just the description."))
+     ("folio-previews" "Pine Ridge offline" "The illustration and its description come with Folio. Choose Menu, then Previews, to fold the picture or keep just the description."))
     ("hacker-news" "accounts"
      ("folio-accounts" "Choose a reading account" "Connect a personal list or check how a service handles sign-in. Close returns to the article."))
     ("hacker-news" "gopher-art"

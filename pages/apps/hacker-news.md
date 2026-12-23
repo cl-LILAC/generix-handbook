@@ -53,6 +53,9 @@ covers:
   - sym:hn-mark-story-read
   - file:generix/apps/smallweb/folio.lisp
   - file:generix/apps/smallweb/reader.lisp
+  - file:generix/apps/smallweb/controls.lisp
+  - file:generix/tests/folio-dock.lisp
+  - file:generix/tests/test-smallweb.lisp
   - file:generix/apps/smallweb/hn/reader.lisp
   - file:generix/apps/smallweb/hn/provider.lisp
   - file:generix/apps/smallweb/hn/store.lisp
@@ -60,29 +63,38 @@ covers:
   - file:generix/apps/smallweb/hn/widgets.lisp
   - file:generix/apps/smallweb/hn/backends.lisp
 requires: []
-verified: "2026-12-21 generix@ccbab4e"
+verified: "2026-12-23 generix@71bdffa"
 ---
 
 # Find one story worth revisiting
 
 Suppose you remember a discussion about a Lisp compiler. You want the original article, one good reply and a way to come back tomorrow. Each of those has a different address. The article belongs to its publisher, the reply to a Hacker News discussion and the bookmark to your local reader.
 
-Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fetching a page. On a first visit, try a sample from Pine Ridge. The Sources pane also leads to the feed inbox, Gopher, Gemini and NomadNet. Click **Sources** to reveal it on a narrow screen.
+Run {cmd:open-smallweb} from {key:open-meta-run} to open {app:folio} without fetching a page. On a first visit, try a sample from Pine Ridge. **Sources**, down the left side, leads to the library, the networks, your subscriptions and your bookmarks. Press `s` to hide or show it.
+
+## Move between a list and a post {#layout}
+
+1. Choose **Hacker News** under **Networks**. The list fills the window with one story per line. Look for its points, replies, site and age.
+2. Click a title. The list moves beside the story, and the replies take the rest of the window. Press `h` or Escape for the full list. Your place in it is kept. Press `l` to return to the replies.
+3. Press `w` to hide the list beside the replies and `s` to hide **Sources**. Press them again to bring both back. In a narrow window the list and the reader take turns. **List** and **Sources** then appear as buttons.
+4. Look at the address field. It names the place you are reading, such as `Hacker News / Top`. Press `Ctrl+L`, type `!technology@lemmy.world` and press Return to go straight to a Lemmy community. `@user@server` opens a Mastodon account and `#tag` opens a tag. Press `Alt+Left` to come back.
+
+A web address in that field brings up a question. Choose **Subscribe** for an RSS or Atom feed or **Open in browser** for a page. Folio contacts nobody until you answer. **Menu** holds **Accounts**, **Previews**, **Samples** and **Shortcuts**. Press `?` for every key.
 
 ## Narrow the list {#search}
 
 1. Choose **Hacker News** or run {cmd:open-hacker-news}. Both use the same Folio window. Opening a public list while online contacts the provider. Browsing adds nothing to **Unread**. Refresh is manual.
-2. Try **Top**, **New**, **Best**, **Ask**, **Show** or **Jobs**. Press `/`, enter `Lisp compiler` and press Return. The query goes to Algolia, so leave private names out. Choose another feed to leave search.
+2. Open the **Show** menu and try **Top**, **Best**, **New**, **Ask**, **Show** or **Jobs**. The numbers beside them are keys. Press `/`, enter `Lisp compiler` and press Return. The query goes to Algolia, so leave private names out. Choose another feed to leave search.
 3. Toggle **Boosted** to see only local matches. Toggle it off to recover the other results. Use `j` and `k` to highlight a title. Watch the discussion stay put. Press Return or click the title to request its replies.
-4. In **Discussion**, replies fill the reader pane. On a wide screen, use **List** and **Sources** to hide either pane. Replies rewrap as you hide or restore each pane. Use `z` to fold a branch, `Z` to fold or expand all, and `n` and `p` to jump between top-level replies. **Profile** fetches the selected commenter's details. **Submitter** looks up the author of the story. Press Escape to close the profile.
-5. Press `h` for the list or `l` for the reader. On a narrow screen **Back** brings the list and its selection back into view. Press `r` to retry the focused pane after a failure.
+4. In **Discussion**, replies fill the reader pane and rewrap as you hide or restore the list and **Sources**. Use `z` to fold a branch, `Z` to fold or expand all, and `n` and `p` to jump between top-level replies. The words on the selected reply act on that reply. **Profile** there fetches the commenter's details. **Submitter** looks up the author of the story. Press Escape to close the profile.
+5. Press `Tab` to move between the list and the replies. Press `r` to retry the focused pane after a failure. The rows you already have stay in place.
 
 **Story** uses the matching feed text when available, then falls back to the submission. A link to a publisher can arrive without article text. Try `f` for numbered links here. The same key in the list toggles **Boosted**. **Source** separates the HN discussion address from the article address. Lowercase `o` requests the article in the default browser and uppercase `O` requests the discussion. For the browser bridges, choose **Firefox / Nyxt / copy**. If neither bridge is connected, Folio tries the clipboard.
 
 ## Follow the same article on Lobsters {#matches}
 
-1. Choose **Sources → Lobsters**. Try **Hottest**, **Newest** or **Active**. Press `/`, type `lisp` and press Return to read that tag. **Next** and **Prev** keep the tag. If the service asks you to slow down, wait before retrying with `r`.
-2. Open a submission. Its tags appear above the title. Fold one branch with `z`. The **Feed**, **HN**, **Lobsters**, **Lemmy** and **Mastodon** buttons appear when Folio has seen the same article in more than one place. Each discussion button shows the reply count. If several submissions on one network match, choose one from the list.
+1. Choose **Sources → Lobsters**. Try **Hottest**, **Newest** or **Active**. Press `/`, type `#lisp` and press Return to read that tag. **Load 25 more** at the end of the list, or `m`, adds the next page. An open discussion stays where it is. If the service asks you to slow down, wait before retrying with `r`.
+2. Open a submission. Its tags appear above the title. Fold one branch with `z`. The **Also in** row offers **Feed**, **HN**, **Lobsters**, **Lemmy** and **Mastodon** when Folio has seen the same article in more than one place. Each discussion button shows the reply count. If several submissions on one network match, choose one from the list.
 3. Choose **Feed** for the entry from your library. Reading a discussion leaves that entry's unread flag alone. Opening **Feed** marks it read. The **Story** tab also lets you read the matching text while keeping the submission selected.
 4. Choose **HN**, then **Lobsters**. Each discussion remembers its selection, folds and scroll position. The first time you open a discussion, Folio requests replies only from the network you chose.
 5. To check a surprising match, choose **Source** and compare the two addresses. **Separate this submission** removes it from the group. Return to the same submission and choose **Source → Restore article matches** to undo that choice.
@@ -91,29 +103,29 @@ Matching happens in this window using public article links from lists you have b
 
 ## Keep one Lemmy community in your inbox {#lemmy}
 
-1. Choose **Sources → Lemmy**. Enter a browsing server such as `lemmy.world`. Folio supports public Lemmy 0.19 servers with API v3. If you see a version or access warning, choose another public server.
-2. Enter `technology` beside **!** and press **Go**. For a community hosted elsewhere, enter its full name, such as `!technology@lemmy.world`. Your browsing server must know that community. It supplies the posts and replies.
-3. Try **Local** for communities hosted on the browsing server, then **All** for the wider public list it knows. Choose **Hot**, **New**, **Active** or **Top day** and try **Next**. Keys `1`, `2` and `3` switch between **Community**, **Local** and **All**.
+1. Choose **Sources → Lemmy**. Type a browsing server such as `lemmy.world` in the address field and press Return. Folio supports public Lemmy 0.19 servers with API v3. If you see a version or access warning, choose another public server.
+2. Press `/`, type `!technology` and press Return. For a community hosted elsewhere, enter its full name, such as `!technology@lemmy.world`. A server name in the same field changes the browsing server. Your browsing server must know that community. It supplies the posts and replies.
+3. Try **Local** for communities hosted on the browsing server, then **All** for the wider public list it knows. Use the menu beside **Show** to sort by **Hot**, **New**, **Active** or **Top day** and try **Load 25 more**. Keys `1`, `2` and `3` switch between **Community**, **Local** and **All**.
 4. Return to **Community** and choose **Add to Inbox**. Open **Unread**. Only posts from communities you explicitly include join your feed entries. Loading another page or refreshing the community list with `r` updates this local copy. Folio never follows a community on your behalf.
-5. Open a post. **Discussion** names the community and the server supplying the replies. Compare the two addresses in **Source**. The local number belongs to the browsing server. **Open original discussion** uses the address supplied by the original publisher.
-6. In **Lemmy → Communities**, choose **Open copy** to read offline or **Remove** to stop including a community. Removing it leaves **Saved** and **Replies** intact. Use `4` or `5` to find them.
+5. Open a post. **Discussion** names the community and the server supplying the replies. They include replies written on other servers. Compare the two addresses in **Source**. The local number belongs to the browsing server. **Open original discussion** uses the address supplied by the original publisher.
+6. Find the community under **Lemmy** in **Sources**. Open it there to read your copy offline. Choose **Remove from Inbox** to stop including it. Removing it leaves **Saved** and **Replies** intact. Use `4` or `5` to find them.
 
 A post or community marked NSFW stays hidden until you choose **Show content**. Folio excludes these posts from matching and the local inbox. The inbox keeps up to 100 posts per community and server in `lemmy-inbox.json`. Saved items and read flags live separately in `lemmy.json`. Lemmy clips go to `Clippings/Lemmy/`.
 
 ## Read a Mastodon account without signing in {#mastodon}
 
-1. In **Sources → Mastodon**, enter `mastodon.social` in **Server**. Enter `@mastodon` in **@ / #** and choose **Go**. Try a remote address such as `@user@server` or a hashtag such as `#opensource`. Your browsing server has to know the account.
+1. Choose **Sources → Mastodon**, type `mastodon.social` and press Return. Press `/`, type `@mastodon` and press Return. Try a remote address such as `@user@server` or a hashtag such as `#opensource`. Your browsing server has to know the account.
 2. **Local** shows public posts from this server. **Federated** includes other servers it knows about. Some servers require login for these timelines. Try a public account, a tag or another server if you see that message. Use `1`, `2`, `3` and `4` for **Local**, **Federated**, **Account** and **Tag**.
 3. Open a post. On a boost, look for the original author below the name of the person who shared it. **Browse account** opens that author's posts. **Earlier posts** shows the available parent chain. The replies may have gaps because the server only knows part of a conversation.
-4. Choose **Show content** to reveal a warning or select a reply and choose **Show reply**. Returning with **Back** closes the warning again. Clips keep the warning in place of the text. **Media** and **Reply media** show descriptions. Opening an attachment in your browser contacts its host.
+4. Choose **Show content** to reveal a warning or select a reply and choose **Show** on it. Returning with **Back** closes the warning again. Clips keep the warning in place of the text. **Media** shows descriptions, above the post for the post and on a reply for that reply. Opening an attachment in your browser contacts its host.
 5. From **Account**, choose **Add to Inbox**. Only the public posts by that account join your local inbox. Boosts, sensitive posts and display-only responses stay out. Loading another account page or pressing `r` updates your copy. This public copy requires no login, follow or automatic polling.
-6. Open **Inbox list** to review or remove a copy offline. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
+6. Find the account under **Mastodon** in **Sources**. Open it there to read your copy offline. **Remove from Inbox** drops it. Removing it leaves **Saved** (`5`) and **Replies** (`6`) intact.
 
 Folio keeps up to 100 posts per account and browsing server in `mastodon-inbox.json`. It stores saved posts, saved replies and read flags in `mastodon.json`. Find clips in `Clippings/Mastodon/`.
 
 ## Preview an image or link {#previews}
 
-1. Open **Samples** and choose **A packet from Pine Ridge**. Find **Previews** at the bottom. Choose **Ask first**. The picture folds away. Choose **Show image details** to see it again.
+1. Choose **Menu → Samples** and open **A packet from Pine Ridge**. Choose **Menu → Previews** and then **Ask first**. The picture folds away. Choose **Show image details** to see it again.
 2. Compare **Text only**, which keeps links and image descriptions, with **Inline**, which shows local pictures and summaries supplied by a public feed or server. Try the change offline.
 3. On a public post or a feed entry, try **Preview link** or **Load image**. Check the address and choose **Load once** or **Cancel**. Loading contacts that host and reveals your network address. A thumbnail needs its own approval. Opening a warning with **Show content** sends no image request. Use **Hide content** in Discussion to close it again.
 4. Use **Clear downloaded previews** to drop the pictures and summaries you fetched. Folio keeps up to six in this window. The links survive a failed request or a trip offline.
@@ -122,7 +134,7 @@ Folio can read PNG images. JPEG, WebP and GIF previews also need `ffmpeg`. Only 
 
 ## Open a personal list {#accounts}
 
-Choose **Accounts** in the footer. Your public document stays open underneath. Pick the service you want to read.
+Choose **Menu → Accounts**. Your public document stays open underneath. Pick the service you want to read.
 
 - **Mastodon**. Check the server name and choose **Continue**. Approve read access in your browser, then paste the code within ten minutes. Look for your account and server above **Home** posts.
 - **Lemmy**. Check that this is your own v3 server. Enter your username or email, password and one-time code if required. Lemmy can issue a session with write access. Folio uses it only to read **Subscribed**.
@@ -138,7 +150,7 @@ Connections end when you close this window or after eight hours, whichever comes
 
 ## Read a Gopher ring in color {#gopher-art}
 
-1. In **Inbox**, choose **All**. If your own library is open, click **Samples** at the bottom of the list. Open **chate.io** under **Bookmarks**. This radio sunset and its two links work offline. To visit the live site separately, enter `gopher://chate.io/1` in the address bar and choose **Open**.
+1. If your own library is open, choose **Menu → Samples**. Open **chate.io** under **Feeds and places**. This radio sunset and its two links work offline. To visit the live site separately, type `gopher://chate.io/1` in the address field and press Return.
 2. Look at the tower in **ANSI**, then switch to **Plain**. The colors disappear and the tower stays in place. **Escapes** shows the instructions behind the picture. Changing views uses the same local copy.
 3. On a narrow screen, choose **Fit** to see the whole picture. Choose **80 cols** for larger letters and use the horizontal scrollbar to see the other side. Press `f` to number the links. Follow **Network map.txt** and use **Back** to return.
 
@@ -146,13 +158,13 @@ The controls appear on pages with artwork or formatting. **Save** keeps the artw
 
 ## Decide what to keep {#save}
 
-Press `b` to save a submission. Choose **Save reply** on one comment, then click **Online** to work offline. Open **Saved** in the library and compare **Stories** and **Replies**. The first keeps the submission at the time of saving. The second opens the selected comment with its ancestors. Neither archives the publisher's page or every reply. The browser actions are blocked offline.
+Press `b` to save a submission. Choose **Save** on one reply, or press `B`, then click **Online** to work offline. Open the **Show** menu and compare **Saved posts** and **Saved replies**. The first keeps the submission at the time of saving. The second opens the selected comment with its ancestors. Neither archives the publisher's page or every reply. The browser actions are blocked offline.
 
-Choose **Unsave reply** to remove that reply. Pressing `b` again on the saved story removes its snapshot and leaves your reading history intact. Click **Offline** to go online again.
+Choose **Unsave** on it to remove that reply. Pressing `b` again on the saved story removes its snapshot and leaves your reading history intact. Click **Offline** to go online again.
 
 Try `i` in the list to inspect a {presentation:hn-story}. In the discussion, select a reply and try `i` again for a {presentation:hn-comment}. Pressing `a` offers the selected object to [[agents-at-your-desk|Agent Desk]]. Use `c` to preview a Markdown clipping. Check the author, story and reply permalink. Escape cancels. **Write to Notes** creates a new file in `Clippings/HN/`. Notes can sync to another machine. Unsaving in Folio leaves the clipping intact.
 
-In **Saved**, each network has its own **Stories** and **Replies**. Lobsters keeps its snapshots and read flags in `generix/smallweb/lobsters.json` under your data directory. Your choices about separating submissions live in `separate.json` alongside it. A saved reply can include a placeholder for a missing parent.
+In **Saved** in the library, each network has its own **Posts** and **Replies**. Lobsters keeps its snapshots and read flags in `generix/smallweb/lobsters.json` under your data directory. Your choices about separating submissions live in `separate.json` alongside it. A saved reply can include a placeholder for a missing parent.
 
 ### Recover older saves {#migration}
 
@@ -206,6 +218,10 @@ Imagine clicking story 5, then story 8, then story 5 again before the first requ
 
 Try the local fixture in {file:generix/tests/test-folio-hn.lisp}. Predict which comments survive if you save a nested reply and reopen it offline. The check compares both IDs and the number of provider calls.
 
+### What does a long list cost to paint? {#rows}
+
+The index can show thirty rows on every frame. In {file:generix/apps/smallweb/hn/widgets.lisp}, each row keeps its shortened title and its column text. They change only when the list, the width or the font changes. The shared controls in {file:generix/apps/smallweb/controls.lisp} follow the same rule. Predict what a paint allocates once the rows are warm, then run {file:generix/tests/folio-dock.lisp}. It paints the index, the docked list and an open menu 60 times each and expects 0 bytes. It also resizes the window from 340 to 1,600 pixels and looks for controls that overlap or leave the window.
+
 ### Why a reply can have a missing parent
 
 The list in {file:generix/apps/smallweb/hn/lobsters.lisp} supplies a {presentation:lobster-story}. A discussion returns a flat array of replies. Folio follows parent IDs to place each {presentation:lobster-comment} under its parent. An unavailable parent gets a placeholder. A cycle fails the request. Folio displays up to 120 rows, with top-level replies at depth zero and the last visible level at eight.
@@ -214,7 +230,7 @@ Try the fixture in {file:generix/tests/folio-lobsters.lisp}. Two submissions sha
 
 ### Whose post 42 is this?
 
-Try the two servers in {file:generix/tests/folio-lemmy.lisp}. Each has a post 42 and a reply 11. The provider in {file:generix/apps/smallweb/hn/lemmy.lisp} keeps the server name with each local ID. A {presentation:lemmy-story} and its {presentation:lemmy-comment} also carry their original federated addresses. Folio checks those addresses when loading a thread. A second server can rank and number the same article differently. The local list in {file:generix/apps/smallweb/hn/communities.lisp} preserves the server you chose.
+Try the two servers in {file:generix/tests/folio-lemmy.lisp}. Each has a post 42 and a reply 11. The provider in {file:generix/apps/smallweb/hn/lemmy.lisp} keeps the server name with each local ID. It asks for replies with `type_=All`. Without that option a server may return only the replies written by its own members, and a busy post from elsewhere looks silent. A {presentation:lemmy-story} and its {presentation:lemmy-comment} also carry their original federated addresses. Folio checks those addresses when loading a thread. A second server can rank and number the same article differently. The local list in {file:generix/apps/smallweb/hn/communities.lisp} preserves the server you chose.
 
 ### Who shared the post?
 

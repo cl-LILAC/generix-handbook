@@ -172,6 +172,8 @@ Choose story 5, then 8, then 5 again. Release the first request while the final 
 
 **Folio follow-up, 2026-12-20.** Open one story and highlight another in the list. The browser button under **Source** could follow the highlighted row while displaying the first story's address. The button now uses the displayed submission. A second experiment requests a profile, then moves to another reply before delivery. Folio now checks the reply ID before displaying the profile. Run `make test-folio-hn` in Generix to try both with a mock provider and browser.
 
+**Folio follow-up, 2026-12-23.** A Lemmy post counted 40 replies and its discussion came back empty. The request succeeded. It had asked the browsing server for comments without naming a scope, and the server returned only those written by its own members. Folio now sends `type_=All`. A successful empty answer deserves the same suspicion as an error when another number on the screen disagrees. [The Lemmy fixture](https://github.com/cl-LILAC/generix/blob/main/tests/folio-lemmy.lisp) refuses a request that leaves the scope out.
+
 Three variations are worth tracing.
 
 - [Stop a reply](examples/APPS.md#chapter-llm-studio-cancel) with a completion already waiting. The consumer now checks whether that turn is still active. The partial reply stays in memory. Sending a new message can include it and save it later.
