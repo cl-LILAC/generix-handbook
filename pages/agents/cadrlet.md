@@ -34,7 +34,18 @@ From a built Cadrlet checkout, `./build/cadrlet --demo` supplies sample SIDE2 ho
 2. Highlight the session row and press `F3` for **LOG**. Look for a user request, a tool result and a reply. Use `n` and `p` to move between turns. Return with `F1`.
 3. If a session disappears in the tree, check `f` for the recent filter and `e` for exited sessions. Press each twice to see what it changes and restore the setting. A missing row needn't mean a process ended.
 
-With a configured connection, read any question carefully before using number keys in Desk. A digit can choose a visible answer. Opening a log can also clear an unread flag.
+With a configured connection, read any question carefully before using number keys in Desk. A digit can choose a visible answer on a simple single-select prompt, or open the interactive **Prompt V2** modal when the question requires multi-select, custom input, or multiple sub-questions. Opening a log can also clear an unread flag.
+
+## Answer structured agent prompts {#prompts}
+
+When an agent calls `side2_ask_user`, Cadrlet surfaces the pending prompt in the Desk attention banner and footer, and lets you open the interactive **Prompt V2** modal from any room:
+
+- Press `Alt+Q` from any room (or `q` in Desk, or click the prompt banner/button) to open the modal for the current or oldest pending prompt. Use `[` and `]` (or `Alt+N` / `Alt+P`) to step across multiple pending prompts.
+- **Single-select & multi-select:** Move with `j`/`k` or Up/Down, toggle checkboxes with `Space` (or `1`–`9` for quick selection), and submit with `Enter` (or `Ctrl+S` on multi-select and batched prompts).
+- **Custom answers ("Other"):** When `allow_custom` is enabled, select the **Other** row (or press `o` / `Tab`) to focus the inline text input, type a custom response, and press `Enter` to submit.
+- **Multi-question batches:** Sub-questions appear as numbered tabs across the modal header (`Tab` / `Shift+Tab` or `h`/`l` move between questions; `Ctrl+S` or `Enter` on the last question submits the full batch).
+- **Cancel vs. minimize:** Press `Ctrl+X` to send an explicit prompt cancellation (`cancel: true`) back to the agent, or `Esc` to minimize the modal and keep your in-progress draft intact while inspecting Term or Log. If another client resolves the prompt first, the modal closes automatically.
+- From the Listener (`F4`), `(answer 1)` / `(answer :selected '(0 2) :custom "...")` and `(cancel-prompt)` invoke the same `send-question-answer` path directly.
 
 ## Read the real terminal {#term}
 
@@ -80,6 +91,6 @@ Try a three-line selection in a disposable notebook. Start on the last line, ent
 
 `agent-key` pairs host with session number. During a fleet welcome `handle-side2-post-message!` gives a missing selected remote key a four-second window to return. While waiting, `sync-globals` can leave `*current*` empty. After the window it can fall back to a row by index. When an automatic reattach is pending in Term, a later reply can supply a current agent. Always check which one came back.
 
-The retained-key check in `forward-key-to-side2` is stricter. Even seeing the same session number again doesn't authorise replay across connection generations. An answer to a structured question has another identity. `send-question-answer` uses host, prompt identity and option to reuse a v2 request ID. It can dismiss the card optimistically. On error the handler checks that the same question and epoch remain pending before restoring it.
+The retained-key check in `forward-key-to-side2` is stricter. Even seeing the same session number again doesn't authorise replay across connection generations. An answer to a structured question has another identity. `send-question-answer` keys its v2 idempotency `request_id` on host, prompt identity, epoch and the full answer payload (selected indices, custom text, batched answers or cancel flag). It can dismiss the card optimistically. On error the handler checks that the same question and epoch remain pending before restoring it.
 
 That gives you a design test for another client. Simulate two hosts with session 41, a disconnect after sending an answer and a replacement question reusing the old prompt number. Can old screen output land on the other host? Can a delayed error resurrect the wrong question? Reusing the common client solves part of this. The view still owns selection, pending gestures and what a human sees before acting.
