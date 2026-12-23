@@ -57,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@e3241eb"
+verified: "2026-12-23 generix@d66daaa"
 ---
 
 # Make the kick open a ring
@@ -214,6 +214,12 @@ Stopping a drive releases its controls. Detaching the instrument leaves the edit
 In [[conductor#build-bell|Build Bell]], double-click **Beacon**. The **Success** and **Failure** knobs light a green check and a red cross. Both start at zero, with a blue dot in the centre. In **Cables**, follow the **Breath** oscillator to **Halo**. Turn down its depth for a steadier light. Choose **Apply to board** while the board is stopped to keep the change in this copy.
 
 When a pulse ends, Afterimage releases the driven knob to its own settings. Leave both base values at zero to return to the dot. You can edit the shapes and colours on the **GLisp** tab.
+
+### Open a camera shutter {#iris}
+
+In [[conductor#photo-finish|Photo Finish]], double-click **Iris** while stopped. Turn **Expose** from zero to one. A ring of blades opens onto a sunset. Adjust **Warmth** to change the sky and the film edges. Follow **Breeze** to **Drift** in **Cables** to see how the hills move. Return **Expose** to zero and choose **Apply to board**. The next picture arrival will open the shutter and the end of the pulse will close it again.
+
+The **GLisp** tab holds the whole scene. Only the pulse reaches the shutter. The name and contents of the incoming file stay outside the instrument.
 
 ## Draw through the kaleidoscope {#media}
 
