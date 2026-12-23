@@ -26,8 +26,17 @@ covers:
   - file:generix/lisp/session-chrome.lisp
   - file:generix/apps/workbench/workbench-shaders.lisp
   - file:glisp/lisp/compiler.lisp
+  - file:glisp/lisp/optimize.lisp
+  - file:glisp/lisp/autodiff.lisp
+  - file:glisp/lisp/stages.lisp
+  - file:glisp/lisp/workers.lisp
+  - file:glisp/lisp/cpu.lisp
+  - file:glisp/lisp/simd-x86-64.lisp
+  - file:glisp/lisp/simd-arm64.lisp
   - file:glisp/lisp/egl.lisp
-verified: "2026-12-22 generix@8414844 glisp@6ee04b3"
+  - file:glisp/lisp/graph.lisp
+  - file:glisp/c/glisp_egl.c
+verified: "2026-12-22 generix@8414844 glisp@c01d4e0"
 ---
 
 # Predict two pixels before pressing Compile
@@ -122,6 +131,18 @@ The compiler reports the unexpected form after `DEFINE-SHADER`. Give each defini
 
 Two uniform keys also need distinct names on the GPU. For instance, both `low-band` and `low_band` become `low_band` in GLSL. The compiler reports the collision before installing either evaluator. Rename one to `high-band` and keep the built-in names such as `u-time` and `uv` free. These errors leave the previous revision running.
 
+### Analytic derivatives at compile time {#autodiff}
+
+Because GLisp sees the typed Lisp IR before emitting GLSL or native CPU code, `(deriv expr x)`, `(grad expr p)`, and `(sdf-normal expr p)` differentiate scalar expressions at compile time in {file:glisp/lisp/autodiff.lisp}. Acyclic `define-shader-fn` helpers are inlined, differentiated in forward mode with shared primal subexpressions, and simplified through {file:glisp/lisp/optimize.lisp}.
+
+Predict the derivative of $x^3 + 2\sin(x)$ at $x = 0$: it should be $3(0)^2 + 2\cos(0) = 2$, so scaling by `0.25` gives `0.5`. Check it in a private registry:
+
+```lisp
+(let ((glisp:*shaders* (make-hash-table :test #'eq))) (let ((p (glisp:compile-shader-from-string "(let ((x (.x uv))) (vec4 (* 0.25 (deriv (+ (* x x x) (* 2.0 (sin x))) x)) 0.0 0.0 1.0))" :name :ad-check))) (multiple-value-list (glisp:shader-eval-cpu p 0.0 0.5 2 1))))
+```
+
+Expect `(0.5 0.0 0.0 1.0)`. For a 3D signed-distance field, `(sdf-normal (map-scene p u-time) p)` produces an analytic surface normal in a single SDF evaluation on both GPU and CPU instead of six finite-difference taps.
+
 
 ## System design
 
@@ -137,9 +158,17 @@ To keep a custom program across sessions, preserve the Lisp source separately. T
 
 Generix imports the compiler from {file:glisp/lisp/compiler.lisp}. The bridge in {file:generix/lisp/shader.lisp} re-exports the same functions in the `gx.shader` package and supplies theme uniforms. In the Listener, evaluate `(eq 'gx.shader:compile-shader-from-string 'glisp:compile-shader-from-string)`. The result is `T`. Try the same comparison with `gx.shader:*shaders*` and `glisp:*shaders*`. Binding either name isolates the same registry. Add the operator in glisp so both callers can use it. Rebuild the dependent system before trying the change in a running desktop.
 
-The screensavers exercise the same CPU compiler. For a shader that reads only individual coordinates, it can replace vector reads with scalar expressions. When a shader writes to `uv`, it keeps the vector so later reads see the edit. A final `vec4` built from four scalars can return the channels directly. The `:byte-offset` argument of `glisp:render-to-sap` lets a caller draw into a subrectangle of an existing buffer. The caller must provide enough space for the offset, all row padding and the last row of pixels.
+The screensavers exercise the same CPU compiler. Before code generation, {file:glisp/lisp/optimize.lisp} folds constants, simplifies algebraic identities and swizzles, eliminates dead bindings, inlines acyclic helpers, and hoists frame-invariant (uniform-only) subexpressions with structural CSE out of the per-pixel loop. {file:glisp/lisp/cpu.lisp} lowers scalars, vectors, and matrices directly into unboxed single-floats with zero per-frame heap allocation in `glisp:render-to-sap`. On vectorizable shaders, {file:glisp/lisp/simd-x86-64.lisp} compiles 8-wide AVX2+FMA packet kernels via SBCL's `sb-simd` (guarded at runtime so older x86-64 CPUs fall back to scalar SRA) and {file:glisp/lisp/simd-arm64.lisp} provides the 4-wide ARM64 NEON packet backend. {file:glisp/lisp/workers.lisp} partitions scanlines across a persistent zero-allocation worker pool controlled by `glisp:*cpu-render-threads*`, `glisp:*cpu-use-simd*`, and `glisp:shutdown-cpu-workers`. The `:byte-offset` argument of `glisp:render-to-sap` lets a caller draw into a subrectangle of an existing buffer; the caller must provide enough space for the offset, all row padding, and the last row of pixels.
 
 Before extending the language, give the CPU evaluator and a GLES draw through {file:glisp/lisp/egl.lisp} the same two-pixel input. Compare the channels. Then try a missing symbol and check that the old program still evaluates. This separates language changes from colour conversion and fallback errors.
+
+### Offscreen GPU pipelines, render graphs, instancing and compute {#gpu-pipelines}
+
+The standalone surfaceless EGL/GLES runtime in {file:glisp/c/glisp_egl.c} and {file:glisp/lisp/egl.lisp} resolves GLES 3.0, GLES 3.1, and EGL extension entrypoints dynamically so one library runs across GLES 2.0, GLES 3.0, and GLES 3.1+ drivers:
+
+- **Batched multi-pass & float FBOs:** `glisp.egl:with-egl-batch` holds one `eglMakeCurrent` across passes. Offscreen targets support `:rgba8`, `:rgba16f`, `:rgba32f`, `:r32f`, and `:rg16f`, 1–4 MRT `:outputs`, `:mipmaps t`, double-buffered async PBO readback (`egl-readback-target-async-sap`), zero-copy DMA-BUF export (`egl-target-export-dmabuf`), and driver program binary caching (`egl-get-program-binary` / `egl-load-program-binary`). {file:glisp/lisp/graph.lisp} provides a declarative `make-render-graph` / `run-render-graph` executor for ping-pong simulations and multi-pass post-processing.
+- **Unsigned integers & mixed precision:** The shader dialect supports `:uint`/`:uvec2`–`:uvec4`, bitwise operators, IEEE-754 bitcasts, `pcg-hash21`, `:clamp nil` for HDR targets, and per-uniform or per-local `:highp`/`:mediump`/`:lowp` qualifiers.
+- **Instanced vertex + fragment pipelines & GLES 3.10 compute:** {file:glisp/lisp/stages.lisp} adds `glisp:define-vertex-shader` (with `:attributes`, `:varyings`, `vertex-id`, `instance-id`, and `point-size`) and `glisp:define-compute-shader` (`#version 310 es`, `:local-size`, std430 `:buffers`, `buf-ref`, `buf-len`, `barrier`, `memory-barrier-buffer`, and SSBO atomics). In `glisp/egl`, `egl-compile-pipeline`, `egl-create-mesh`, and `egl-draw-instanced` execute `glDrawArraysInstanced`; when `egl-compute-p` is true, `egl-compile-compute`, `egl-create-ssbo`, and `egl-dispatch-compute` run GPU compute passes whose SSBO handles can attach directly to `egl-create-mesh` (`:divisor 1`) for zero-copy compute-to-instanced rendering.
 
 When reading back a standalone offscreen target, pass the exact width and height used at creation to `egl-readback-target-octets`. In the updated wrapper a 16 by 16 target requested as 16 by 17 returns `NIL`. The Lisp caller owns the output vector, while the native renderer knows how many rows it will write. The wrapper checks both dimensions under the context lock before allocating the vector.
 
