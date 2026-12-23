@@ -30,7 +30,7 @@ covers:
   - file:generix/lisp/patch-geometry.lisp
   - file:generix/tests/test-conductor.lisp
 requires: []
-verified: "2026-12-22 generix@4464c1c"
+verified: "2026-12-22 generix@e3241eb"
 ---
 
 # Play a color

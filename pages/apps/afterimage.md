@@ -57,7 +57,7 @@ covers:
   - file:generix/apps/afterimage/connections.lisp
   - file:generix/tests/test-afterimage.lisp
 requires: []
-verified: "2026-12-22 generix@d8c12ad"
+verified: "2026-12-22 generix@e3241eb"
 ---
 
 # Make the kick open a ring
