@@ -16,6 +16,10 @@ covers:
   - sym:configure-entry
   - sym:emit-desktop-layout
   - sym:default-hal-library
+  - sym:backend-set-output-power
+  - sym:backend-get-output-power
+  - cmd:blank-displays
+  - cmd:wake-displays
   - sym:start-wl-bridge
   - sym:stop-wl-bridge
   - sym:wl-bridge-running-p
@@ -156,7 +160,7 @@ If you change the record format itself, compare {file:generix/c/hal.h} with the 
 
 Because the Lisp side talks only through {file:generix/c/hal.h} ABI v1, `build/libhal_wlroots.so` is not the only real Tier 0 display backend. `make kms` builds a drop-in sibling library, `build/libhal_kms.so` ({file:generix/c/hal_kms.c}, {file:generix/c/hal_kms_gl.c}, {file:generix/c/hal_kms_input.c}), with zero `libwayland` or `libwlroots` linkage:
 
-- **Bare-metal mode:** Talks directly to `libseat` (hardware `Ctrl+Alt+F1..F12` VT switching and pause/resume), `libdrm` (connector/CRTC/mode discovery, 128-byte EDID `make`/`model`/`serial` decoding for automatic `displays.sexp` profile matching, multi-output `hal_probe_output`/`hal_apply_output_config` with live mode-switching, enable/disable, 90°/180°/270° rotation, integer & fractional HiDPI scaling, VRR activation, page flips, scale- and transform-aware 64×64 hardware DRM cursor plane, and live `udev` connector hotplug rescanning), `libgbm` + `libEGL`/`libGLESv2` (one shared GLES context matching `EGL_NATIVE_VISUAL_ID` for scanout and Tier 0 shaders / GPU-UI), and `libinput` + `libxkbcommon` (keyboards, pointers, touchpad policies, 3/4-finger swipe/pinch gestures, emergency chord).
+- **Bare-metal mode:** Talks directly to `libseat` (hardware `Ctrl+Alt+F1..F12` VT switching and pause/resume), `libdrm` (connector/CRTC/mode discovery, 128-byte EDID `make`/`model`/`serial` decoding for automatic `displays.sexp` profile matching, multi-output `hal_probe_output`/`hal_apply_output_config` with live mode-switching, enable/disable, 90°/180°/270° rotation, integer & fractional HiDPI scaling, VRR activation, hardware DPMS power blanking/waking via {sym:backend-set-output-power}/{sym:backend-get-output-power} and {cmd:blank-displays}/{cmd:wake-displays}, page flips, scale-aware 64×64 hardware DRM cursor plane with automatic GLES software cursor fallback on rotated displays or ARM/embedded DRM drivers without HW cursors, and live `udev` connector hotplug rescanning), `libgbm` + `libEGL`/`libGLESv2` (one shared GLES context matching `EGL_NATIVE_VISUAL_ID` for scanout and Tier 0 shaders / GPU-UI), and `libinput` + `libxkbcommon` (keyboards with Caps/Num/Scroll Lock LED sync, pointers, touchscreens, touchpad policies, 3/4-finger swipe/pinch gestures, laptop lid-switch DPMS blank/wake, and emergency chord).
 - **Headless surfaceless EGL mode:** When started with `headless_p` set, runs the same GLES scene compositor, HiDPI scaling, output rotation, live FBO resize, Tier 0 `hal_shader_*` + `:gpu-ui` instanced batcher, event ring, clipboard, synthetic input injection, and `glReadPixels` capture into an offscreen FBO without touching a VT.
 - **Selecting a backend:** {sym:default-hal-library} defaults to `build/libhal_wlroots.so` for daily sessions that host Wayland and X11 apps. Pass `--backend kms` to `scripts/generix-session.sh` or set `GENERIX_HAL_BACKEND=kms` (or `:backend :kms` to `make-workspace-session` / `run-standalone-session`) to boot pure native Generix on `build/libhal_kms.so`. Verify zero Wayland linkage, GPU-UI rendering, HiDPI scaling, rotation, live mode resize, and the 0 B idle gate with `make test-hal-kms` ({file:generix/tests/test-hal-kms.lisp}).
 
