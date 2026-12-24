@@ -14,6 +14,7 @@ aliases:
 covers:
   - file:generix/apps/side2/side2-client.lisp
   - file:generix/apps/side2/side2-cl-backend.lisp
+  - file:generix/apps/side2/side2-streams.lisp
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/c/side2_grid_cabi.cpp
@@ -96,6 +97,8 @@ Look at the text path in {file:cl-side2/src/ws-frame.lisp}. The decoder validate
 In {file:cl-side2/tests/run-tests.lisp}, `test-workspace-text-decoding` splits one message at each byte boundary. It also checks the allocation cost of decoding a long message. Watch the request count too. A [[side2#switch|confirmed selection]] can save the cost of a whole second workspace.
 
 ### From a tab to a grid {#grid}
+
+The SIDE2 Workbench package opens a terminal observer or chat subscription in {file:generix/apps/side2/side2-streams.lisp}. After a timeout, the same live view can try twice more. Closing the view retires its request. A late error from that request cannot replace the new grid or cancel a newer chat watch. Permission failures stop immediately. The reader can retry an open without replaying a keystroke, paste or answer.
 
 Imagine tab 3 showing shell 41. `%cl-project-workspace` looks up the Generix tab by its ID on that daemon. For each pane it includes the tab, position, kind, session and buffer in the lookup key. Replace shell 41 with 42 in the same position and the tab can survive while the old pane becomes obsolete. That explains [[side2#receipt|the dialog's target check]].
 

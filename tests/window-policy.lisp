@@ -12,7 +12,8 @@
   ;; No backend start, polling, or rendering. Clone declarations and defaults
   ;; only. All setting edits target private descriptors with autosave detached.
   (let* ((names '(:auto-float-dialogs :focus-policy :default-layout :show-window-titlebars
-                  :hot-corner-mission-control :hot-corner-dwell-ms :shadow-realm-apps))
+                  ;; Setting the test window gap reconfigures surfaces.
+                  :ui-motion-profile :hot-corner-mission-control :hot-corner-dwell-ms :shadow-realm-apps))
          (specs (mapcar #'reg:find-setting names))
          (reg::*settings* (make-hash-table :test #'eq))
          (reg::*keymaps* (make-hash-table :test #'eq))

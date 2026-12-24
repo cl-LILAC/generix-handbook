@@ -27,6 +27,8 @@
 (defun check-compositor-session (b engine)
   (let* ((session (make-instance 'generix.session:desktop-session :backend b :engine engine))
          (generix.session:*active-session* session)
+         ;; The recorder checks final tiled placement without stepping any frames.
+         (generix.tier1::*window-springs-enabled-p* nil)
          (id #x100000007))
     (labels ((drain ()
                (generix.hal:backend-drain-events

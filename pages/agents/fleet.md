@@ -18,6 +18,8 @@ covers:
   - file:side2d/rust/crates/side2-net/src/ws_v2_mesh.rs
   - file:side2d/rust/crates/side2-net/src/server.rs
   - file:side2d/rust/crates/side2-net/src/fleet.rs
+  - file:side2d/rust/crates/side2-net/src/transcript_blocks.rs
+  - file:side2d/rust/crates/side2-net/src/ws_v2.rs
   - file:cl-side2/src/client.lisp
   - presentation:side2-endpoint
   - presentation:side2-daemon
@@ -99,6 +101,14 @@ At the hub, `ensure_ws_peer_binding` in {file:side2d/rust/crates/side2-net/src/w
 Now trace the return path. Generix looks up a grid by session number **inside one endpoint**. If you pooled all the sockets and keyed only by session number, output from one 41 could appear under another. [[cadrlet|Cadrlet]] uses a shared connection and needs another way to preserve that address.
 
 Older versions of the [[rescue#host|rescue console]] could fall back to a local terminal with the same number after a failed peer request. The updated console stops before attaching. Check the destination before attaching.
+
+### When a live peer opens slowly {#slow}
+
+A heartbeat can be current while a large chat history occupies the connection. Try opening the terminal and wait for its first live frame before typing. If the terminal works but Chat cannot verify the shell, [[side2#conversation|check the conversation owner]]. Reconnecting the entire fleet cannot supply a missing conversation ID.
+
+Compare the hub's deadlines in {file:side2d/rust/crates/side2-net/src/ws_v2.rs} with the sender in {file:side2d/rust/crates/side2-net/src/transcript_blocks.rs}. When both daemons advertise bit 17, the owner can split a large transcript into 64 KiB pieces, compress each piece if it shrinks, and let terminal output pass between pieces. An older peer receives the original single update.
+
+A silent peer has four seconds to attach a terminal and five seconds to open a chat. The first valid history block buys a chat four more seconds. The hub drops the last expired viewer's interest while preserving any other reader. The time limits cover the peer request. Client retries and the connection to the hub can add to the wait.
 
 ## System design
 

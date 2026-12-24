@@ -15,6 +15,8 @@ covers:
   - file:generix/lisp/session.lisp
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-ui-ext.lisp
+  - file:generix/apps/side2/side2-streams.lisp
+  - file:generix/apps/side2/side2-stream-ui.lisp
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-dialogs.lisp
   - file:generix/apps/side2/side2-cleanup.lisp
@@ -81,6 +83,7 @@ To check the right edge in a claimed POSIX shell, run `printf '%*s\n' "$(tput co
 - `Ctrl+Shift+F` toggles the focused terminal layout. Press it again inside the terminal if navigation disappeared.
 - Use `Shift+PageUp` to revisit output. **FOLLOW TAIL** returns to live output. Typing to return can also send a key to the program.
 - Drag and use `Ctrl+Shift+C` to copy. If **Copy failed** appears, the clipboard may still contain an earlier command. Try a smaller selection and [[clipboard#line|check the contents]] in a scratch buffer. Middle-click pastes into a live terminal. Treat clipboard text ending in a newline as a possible command.
+- **Terminal unavailable** means the observer could not open the screen. After a timeout, Workbench retries twice. Click the error to request another snapshot of the same terminal. Typing and paste stay disabled while the screen is unavailable or waiting for that snapshot. The retry control lives in {file:generix/apps/side2/side2-stream-ui.lisp}.
 - **link lost** means the displayed grid can be stale. Wait for the connection and attachment, then ask for fresh output before resubmitting work.
 
 If the output names a Markdown file, [[side2#markdown|click the path or link label]]. Try dragging across the same text to select it without opening anything.
@@ -139,7 +142,7 @@ The benchmark starts a daemon with `--no-holders`. A desktop with separate PTY h
 
 ### Trace three verbs
 
-**Attach** through {cmd:attach-side2-terminal} starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-cl-backend.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
+**Attach** through {cmd:attach-side2-terminal} starts at `%cl-attach-terminal` in {file:generix/apps/side2/side2-streams.lisp}. Generix asks for binary frames as an observer. Attachment can be pending before the grid is ready. `maybe-auto-claim-terminal` in {file:generix/apps/side2/side2-ui-ext.lisp} checks layout, liveness and grid state before a separate resize request. The header's **claimed** status waits for an acknowledgement. That status describes this view's request history.
 
 For the size calculation, compare `terminal-grid-size` with `lay-out-terminal` in {file:generix/apps/side2/side2-ui.lisp}. Both use the visible part of the pane inside its focus ring. The painter rounds each cell to a whole number of physical pixels. A seven-pixel cell at 125% occupies nine pixels. A 700-pixel interior scales to 875 pixels and fits 97 complete cells. Asking for 100 would put the line ending beyond the border.
 

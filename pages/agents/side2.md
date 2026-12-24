@@ -38,6 +38,8 @@ covers:
   - file:cl-side2/src/model.lisp
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
   - file:side2d/rust/crates/side2-core/src/proc_probe.rs
+  - file:side2d/rust/crates/side2-core/src/transcript_watch.rs
+  - file:side2d/rust/crates/side2-net/src/transcript_lookup.rs
   - file:side2d/rust/crates/side2-vt/src/nanocoder.rs
   - presentation:side2-space
   - presentation:side2-tab
@@ -158,6 +160,14 @@ Expand a tab to check each shell. The tab and space show the highest priority st
 | ○ Idle | No work is indicated. A plain shell can also show this mark. | Check the terminal or the job's exit status before relying on completion. |
 
 A separate **?** marks an inline Codex question. Codex can keep working while you decide. A structured SIDE2 question blocks the shell's display until it closes. The tree, Chat, and agent counts then show the latest activity. Two routes to the same daemon contribute one set of agents.
+
+### Which shell has the chat? {#conversation}
+
+Two Antigravity shells may share a project folder while only one owns the conversation. Open the original shell when a resumed shell has a live terminal but cannot verify its chat. On SIDE2 Remote, **Other Antigravity shells** lists registered alternatives on the same host. Choose one explicitly.
+
+A reply can contain a byte count where the middle should be. Antigravity writes that marker into its compact log. {file:side2d/rust/crates/side2-core/src/transcript_watch.rs} checks the companion full log for the same conversation and compares the last complete step and record type before using it. The compact log remains available if its companion is missing or stale. {file:side2d/rust/crates/side2-net/src/transcript_lookup.rs} rejects a guessed match that conflicts with another shell.
+
+If several chats on one host report that the watcher is unavailable, check that host's inotify and open file limits. Retry after capacity returns. The daemon can acquire the watcher without a restart.
 
 ### Peek at thinking and tool actions without leaving Terminal {#activity-overlay}
 

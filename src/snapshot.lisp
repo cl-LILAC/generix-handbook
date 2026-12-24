@@ -6,7 +6,7 @@
   '(:lilac-os "d23c39e241ff8dea0e1bd3effa7fd432ee72fd99"
     :lilac-init "af98561cc56ff5f113f008540e6e9e007e4e7d63"
     :herbarium "4a34e9c7dd7c252f9142d91fdabf60dca55fb669"
-    :side2d "b189d90019f38b6801f60455c8cc9c114cadaa13"
+    :side2d "c0f5b30d32a75c309a6b1823fc0d50a2cfa43117"
     :cadrlet "be162686feb5aa52afabfe559d2fd37e303933ec"
     :glish "6dad837cdf32c4cdf31387de5654387da28d6661"
     :glisp "49f0eeb5d9b71f72b8508f557c70b14bb08303ef"
