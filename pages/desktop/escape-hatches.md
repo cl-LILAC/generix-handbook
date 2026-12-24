@@ -16,6 +16,8 @@ covers:
   - cmd:reset-layout-hook
   - sym:quit-confirmation-input
   - sym:session-step-guarded
+  - sym:%handle-session-input
+  - sym:reset-native-window-faults
   - sym:engine-toggle-fullscreen
   - sym:run-nested-session
   - sym:engine-output-ready-p
@@ -86,7 +88,7 @@ When the toggle does reach {sym:engine-toggle-fullscreen}, the engine compares a
 
 ### An error and a long wait look different {#fault}
 
-In {file:generix/lisp/session.lisp}, {sym:session-step-guarded} can catch an error during a desktop cycle, record an incident and let the loop try another cycle. A **Live Fault** notification means that path made progress. Once the desktop responds, open Workbench with {key:open-workbench} and look in the Debugger for **Compositor incidents**. {sym:show-incidents} in {file:generix/apps/workbench/workbench.lisp} displays the phase, condition, count and message. Record them before trying **Retry repaint**. Reload can change live definitions.
+In {file:generix/lisp/session.lisp}, {sym:session-step-guarded} catches uncaught errors at the desktop-turn boundary, while {sym:%handle-session-input} in {file:generix/lisp/session-input.lisp} and {file:generix/lisp/session-chrome.lisp} isolate native-window input and render errors per event and per window. A **Live Fault** or **App Fault** notification means that isolation made progress: the failing HAL event was consumed, repeated pointer-motion faults on the broken window are backed off, and a render-faulted window is quarantined (`native-window-render-faulted-p`) with a safe fallback frame so other windows, global chords, and the titlebar close control keep working. Rapid bursts are rate-limited (`session-fault-suppressed-count`) so logs and toasts do not flood. Once the desktop responds, open Workbench with {key:open-workbench} and look in the Debugger for **Compositor incidents**. {sym:show-incidents} in {file:generix/apps/workbench/workbench.lisp} displays the phase, condition, count and message. Record them before trying **Retry repaint** or reloading with {cmd:reload-generix} (which also clears per-window fault quarantine via {sym:reset-native-window-faults}).
 
 A handler needs an error to handle. A callback that never returns can keep the loop away from the next input event. Even the practice launcher's check of {sym:engine-output-ready-p} has to wait for a step to finish. By comparison {sym:run-nested-session} checks the session running flag alone. This is why an explicit inner exit and an outer close can have different results.
 
