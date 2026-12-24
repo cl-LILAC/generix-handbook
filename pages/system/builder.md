@@ -118,4 +118,14 @@ Now follow `%world-install-locked` one step up. For a personal install with an o
 
 {cli:lilac-build publish} takes an existing archive. It has no `--plan` mode. Publishing can change a registry's channel default. It won't pick up a newer file in your checkout. Follow `publish-generation-to-registry` in {file:lilac-os/lisp/registry.lisp} to see where the archive digest enters the request. For Herbarium, follow [[herbarium#publish|the signing decision]] to the server.
 
+### Native shim ABI & rootfs manifest audit {#abi-audit}
+
+When `scripts/lilac-release audit` validates a desktop generation bundle, it runs `scripts/check-desktop-abi.py` against every ELF inside the `.tar.zst` archive:
+
+- **Host-ABI contract (`DT_NEEDED`):** Every dynamic library dependency must either be a sibling library bundled inside the generation (`build/` or `lib/` with a `$ORIGIN` RPATH/RUNPATH, such as `libgenerix_quic.so` or `libsameboy.so`) or match `HOST_ABI_CONTRACT` for that architecture.
+- **Forbidden linkage invariants:** `build/libhal_kms.so`, `build/libgenerix_quic.so`, and `build/libgenerix_gxbr_client.so` are rejected if they link any `libwayland-*` or `libwlroots-*` library.
+- **Rootfs manifest parity:** `--check-manifests` verifies that every Arch and Debian runtime/build package declared in `HOST_ABI_CONTRACT` is present in `image/hardware/mkosi.conf`, `image/desktop/mkosi.conf`, `scripts/build-reform2-image.sh`, and `containers/Containerfile.arm64-builder`, so a newly added C shim cannot pass a workstation build and later fail to load on a freshly imaged LILAC OS host.
+
+Run `scripts/check-desktop-abi.py --check-manifests --dir ../generix/build --arch x86_64` locally or `make test` in `lilac-os` (`tests/test-desktop-abi.py`) before cutting a release.
+
 The desktop builder can also take `--push`. In `build-and-push-desktop-generation` any requested local install happens **before** publication. If publication fails, check the installed ID and selection before retrying. If the wrong book was already in the archive, go back to staging. A successful retry of publication alone could deliver exactly the same wrong book.
