@@ -13,12 +13,16 @@ covers:
   - sym:make-workspace-session
   - sym:session-step
   - sym:engine-drain-events
+  - sym:backend-drain-events
   - sym:%handle-hal-event
+  - sym:%handle-session-input
   - sym:%dispatch-workspace-input
   - sym:session-sync-workspace
+  - sym:reset-native-window-faults
   - sym:engine-tick
   - file:generix/c/hal_input.c
   - file:generix/c/hal.h
+  - file:generix/lisp/hal-abi.lisp
   - file:generix/lisp/session-input.lisp
   - file:generix/lisp/windows.lisp
 requires: []
@@ -117,6 +121,10 @@ Now try the [[terminals#timing|Workbench terminal timing experiment]]. A switch 
 
 ### If a callback fails {#fault}
 
-The practice loop wraps each turn in {sym:session-step-guarded}. For an ordinary Lisp error it tries to record an incident, releases capture, disarms repeating keys and reports the fault. The loop can try another turn. A callback that changed a label before signaling can leave that change behind. A broken render method can fail again on the next paint. Restoring working code and opening a fresh window may be necessary.
+Fault isolation works in three layers so one broken native app cannot wedge the event loop or freeze other windows:
+
+1. **HAL ring safety.** In {file:generix/lisp/hal-abi.lisp}, {sym:backend-drain-events} advances its local consumer index before calling the event handler and commits the ring's `read_idx` inside `unwind-protect`. Even an unexpected non-local exit consumes the failing record instead of replaying it on the next cycle.
+2. **Per-event and per-window input isolation.** Native-window pointer, scroll, key, hover, and `:cancel` callbacks are guarded inside {file:generix/lisp/session-input.lisp} and {file:generix/lisp/session-chrome.lisp}, backed by an outer per-event guard in {sym:%handle-session-input}. Capture, drag, and key repeat reset cleanly on fault; repeated pointer-motion faults enter a short per-window backoff so moving across a broken window cannot flood the log or starve sibling windows. Frame clicks outside content bounds route straight to the window frame so the titlebar close control still works even when layout or hit-testing fails.
+3. **Render quarantine and outer turn guard.** In {sym:session-sync-workspace}, a native window whose render callback signals an error is quarantined (`native-window-render-faulted-p`), painted with a safe fallback frame that keeps titlebar controls live, and skipped on later idle frames so healthy siblings keep painting. Fixing the broken code and running {cmd:reload-generix} (or calling {sym:reset-native-window-faults}) clears the quarantine and restores painting. {sym:session-step-guarded} remains as the outer safety net for each turn, and repeated faults are rate-limited (`session-fault-suppressed-count`) to keep logs and notifications bounded.
 
 Continue with [[plugins]] to see how the menu action creates a window. In [[ui-toolkit]] you'll change its contents and watch the cost of the change.
