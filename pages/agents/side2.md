@@ -24,6 +24,7 @@ covers:
   - file:generix/apps/side2/side2-ui.lisp
   - file:generix/apps/side2/side2-dialogs.lisp
   - file:generix/apps/side2/side2-cleanup.lisp
+  - file:generix/apps/side2/side2-activity.lisp
   - file:generix/apps/side2/side2-detach.lisp
   - file:generix/apps/side2/side2-actions.lisp
   - file:generix/apps/side2/side2-client.lisp
@@ -63,6 +64,7 @@ covers:
   - sym:side2-app-may-claim-terminal-p
   - sym:side2-session-display-state
   - sym:side2-session-prompt
+  - sym:toggle-side2-activity-overlay
 verified: "2026-12-22 generix@c67eb49 cl-side2@95c943c side2d@5a2eaf6"
 ---
 
@@ -157,6 +159,14 @@ Expand a tab to check each shell. The tab and space show the highest priority st
 
 A separate **?** marks an inline Codex question. Codex can keep working while you decide. A structured SIDE2 question blocks the shell's display until it closes. The tree, Chat, and agent counts then show the latest activity. Two routes to the same daemon contribute one set of agents.
 
+### Peek at thinking and tool actions without leaving Terminal {#activity-overlay}
+
+Press `Ctrl+Shift+A` from anywhere inside Side2 (Super-Workbench `:SIDE2` mode, standalone Mission Control, or a detached window) to open a compact right-anchored floating **Activity** overlay over the current view. It filters the active shell's live transcript to **thinking blocks** and **tool actions** only, keeping the main terminal uncluttered and leaving PTY dimensions untouched (no resize or TUI reflow).
+
+- **Default scope (`TURN`):** shows only the current turn (items after the last user message) with the newest thinking block auto-expanded. Press `a` or click **TURN / ALL** to switch between the current turn and full history.
+- **Navigation & dismiss:** use `j`/`k` (or arrows), `PageUp`/`PageDown`, and `G`/`g` to scroll while the overlay is focused. Press `Esc` (when focused) or `Ctrl+Shift+A` (from anywhere, including while focused in the PTY) to close it and restore focus.
+- **Plain shells and Nanocoder:** sessions without a live streaming transcript display a **PTY ONLY** badge and a status note rather than opening an empty error state.
+
 ### Nanocoder has a red mark but no card {#nanocoder}
 
 Select the shell with the **N** emblem and open **Terminal**. Nanocoder asks about folder trust, tools, plans and Architect edits there. A native question also waits there. Review the request on the intended host before answering. A SIDE2 question has its own [[side2#approvals|question panel]]. In normal mode Nanocoder may first ask permission in the terminal to call the question tool. On SIDE2 Remote, use **Term** for those native controls and **Agent Inbox** for a SIDE2 card.
@@ -218,6 +228,8 @@ A workspace mutation and its readback have separate replies. `%workspace-edit` i
 Authoritative `created_at_ms` and `last_activity_ms` timestamps arrive from `side2d` ({file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs}) through `cl-side2` (`cl-side2:session-created-at-ms` and `cl-side2:session-last-activity-ms` in {file:cl-side2/src/model.lisp}) and are projected by `%sync-session-activity-timestamps` in {file:generix/apps/side2/side2-client.lisp}. When connected to an older `side2d` peer that omits those fields, Generix tracks activity locally and persists a monotonic fallback table to `~/.local/share/generix/side2-activity.sexp` (`*side2-activity-path*`, flushed on a bounded interval). Container rollups (`side2-space-last-activity-ms`, `side2-tab-last-activity-ms`, `side2-daemon-last-activity-ms`) power `SORT:` and `SHOW:` in {file:generix/apps/side2/side2-cleanup.lisp}, while `side2-refresh-age-badge-cache` pre-formats ASCII badges once per minute or generation change so `ui-render` allocates 0 bytes on idle frames. Sidebar harness emblems are resolved with 0-byte normalization by `side2-node-harness-kind` (with Unicode/ASCII text sigils from `side2-harness-sigil`) and painted directly into the canvas via `paint-side2-harness-emblem` in {file:generix/apps/side2/side2-ui-ext.lisp}.
 
 Scoped detached windows live in {file:generix/apps/side2/side2-detach.lisp} and are registered on the active desktop session via `session-side2-detached-windows` in {file:generix/lisp/session.lisp}. `find-detached-side2-window` compares scopes (`:host`, `:space`, `:tab`, `:agent`) so repeat commands focus the live window. To prevent PTY resize thrashing when two windows view the same terminal, {sym:side2-app-may-claim-terminal-p} grants the resize claim only to the focused window (`%demote-other-terminal-claims` and `sync-detach-focus-claim` transfer ownership when focus moves, allocating 0 bytes when focus is unchanged).
+
+The floating Activity/Thinking overlay ({sym:toggle-side2-activity-overlay} in {file:generix/apps/side2/side2-activity.lisp}) mounts inside a `side2-overlay-stage` container wrapping `:main-col`, so `:main-col` and `:terminal-view` keep identical layout bounds open or closed. While closed in PTY mode, `%sync-chat-watch-ext` in {file:generix/apps/side2/side2-ui-ext.lisp} skips transcript subscription; opening the overlay subscribes live, caches dedicated `chat-thinking-card` and `chat-tool-card` instances independently of `:chat-messages`, and guards `terminal-paint-dirty` in {file:generix/apps/side2/side2-ui.lisp} so incremental row blits do not paint over the floating card.
 
 ## System design
 
