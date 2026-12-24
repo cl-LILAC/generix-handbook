@@ -51,7 +51,7 @@ covers:
   - file:generix/tests/test-generix-stream-m3.lisp
   - file:generix/tests/test-generix-stream-wl-sink.lisp
 requires: []
-verified: "2026-12-24 generix@d82f69e"
+verified: "2026-12-24 generix@faab9d0"
 ---
 
 # Stream a window across two Generix hosts
@@ -60,7 +60,7 @@ You want to run a heavy browser, compiler UI, or 3D game on a fast workstation w
 
 ## Run a remote application {#run}
 
-Build the streaming toolchain in Generix with `make generix-stream`. Both hosts only need `ssh` reachability and UDP connectivity on the ephemeral QUIC port chosen during bootstrap.
+Build the streaming toolchain in Generix with `make quic gxbr-client stream`. Both hosts only need `ssh` reachability and UDP connectivity on the ephemeral QUIC port chosen during bootstrap.
 
 From a terminal on your local laptop, stream a foreign Linux application or a native Generix app from `workstation.example`:
 
@@ -103,9 +103,7 @@ You can also move an already-running native Generix window off your workstation 
 Before opening a live cross-host stream, verify the local C transport/codec stack and the headless end-to-end Lisp suites in Generix:
 
 ```sh
-make test-generix-quic
-make test-generix-video
-make test-generix-audio
+make test-quic
 make test-generix-stream
 ```
 
