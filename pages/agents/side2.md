@@ -38,6 +38,8 @@ covers:
   - file:cl-side2/src/model.lisp
   - file:side2d/rust/crates/side2-core/src/terminal_timestamps.rs
   - file:side2d/rust/crates/side2-core/src/proc_probe.rs
+  - file:side2d/rust/crates/side2-core/src/proc_probe/agy.rs
+  - file:side2d/rust/crates/side2-net/src/server/resume.rs
   - file:side2d/rust/crates/side2-core/src/transcript_watch.rs
   - file:side2d/rust/crates/side2-net/src/transcript_lookup.rs
   - file:side2d/rust/crates/side2-vt/src/nanocoder.rs
@@ -163,7 +165,9 @@ A separate **?** marks an inline Codex question. Codex can keep working while yo
 
 ### Which shell has the chat? {#conversation}
 
-Two Antigravity shells may share a project folder while only one owns the conversation. Open the original shell when a resumed shell has a live terminal but cannot verify its chat. On SIDE2 Remote, **Other Antigravity shells** lists registered alternatives on the same host. Choose one explicitly.
+If Antigravity shuts down but leaves its process holding the conversation lock, you may briefly see the old Chat in one shell and a working terminal in another. Leave the resumed shell open. Once SIDE2 verifies the handoff, the old shell disappears and the resumed shell has both Chat and Term. SIDE2 Remote 0.12.3 follows the same conversation if the old view is open. Check the last user message before sending again. SIDE2 never replays input from the old terminal.
+
+{file:side2d/rust/crates/side2-core/src/proc_probe/agy.rs} checks the two processes and their stream records. {file:side2d/rust/crates/side2-net/src/server/resume.rs} waits for a second check after a grace period, then saves the new owner before closing the old process. An unanswered SIDE2 question delays the handoff. Pinning the old tab protects it. Two working agents, a shared project directory or an ambiguous log are insufficient evidence. If SIDE2 cannot verify the handoff, **Other Antigravity shells** still lists registered alternatives on that host.
 
 A reply can contain a byte count where the middle should be. Antigravity writes that marker into its compact log. {file:side2d/rust/crates/side2-core/src/transcript_watch.rs} checks the companion full log for the same conversation and compares the last complete step and record type before using it. The compact log remains available if its companion is missing or stale. {file:side2d/rust/crates/side2-net/src/transcript_lookup.rs} rejects a guessed match that conflicts with another shell.
 

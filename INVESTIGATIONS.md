@@ -94,6 +94,12 @@ A shell can agree with the header about `stty size` while its last few columns a
 
 The [last-column experiment](examples/SESSIONS.md#chapter-terminals-size) checks the shell and the painted result together. In Generix, `terminal-fit-tests` in `tests/test-side2.lisp` puts a coloured exclamation mark in the lower-right corner of a binary terminal frame. It checks the last pixel inside that cell after changing the pane width, font size and display scale. The observer case stays separate because a second client can choose a larger grid.
 
+### One chat in two shells
+
+Antigravity can finish shutting down while its process still holds a presence lock. A second terminal can resume the same conversation without acquiring that lock. Two healthy processes can also share a diagnostic filename when they start in the same second. See [which shell has the chat](pages/agents/side2.md#conversation) for the distinction.
+
+In `side2d`, `tests/agent_resume_test.py` opens a chat through a second daemon, keeps a question pending, then checks the handoff. Append one reply after retiring the old shell. Only the new subscription should receive it. The gateway once kept delivering that reply to the retired session as well.
+
 ### What if the shell was already active?
 
 Pick a shell in Workbench, then pick the active shell of a quiet tab. The tree can update its selection without attaching the new grid. Waiting for a workspace change in that case can leave the old screen visible indefinitely. The navigation tests in `tests/test-side2.lisp` check the observer request before delivering a daemon event. The private daemon test in `tests/side2-integration.lisp` also checks the opposite race. Click away and back before the first reply, then compare the final choice with a fresh workspace snapshot.
