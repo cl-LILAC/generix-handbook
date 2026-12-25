@@ -51,7 +51,7 @@ covers:
   - file:generix/tests/test-generix-stream-m3.lisp
   - file:generix/tests/test-generix-stream-wl-sink.lisp
 requires: []
-verified: "2026-12-24 generix@538d4db"
+verified: "2026-12-25 generix@be1d790"
 ---
 
 # Stream a window across two Generix hosts
@@ -81,7 +81,7 @@ generix-stream workstation.example:presentation-listener --native --lz4
 
 What to expect:
 
-1. `generix-stream` runs a short Mosh-style SSH bootstrap on `workstation.example`. The remote daemon binds an ephemeral UDP port, generates an ephemeral Ed25519 TLS 1.3 certificate, prints `GXQUIC <port> <64-hex-sha256>` on stdout, and exits SSH.
+1. `generix-stream` (bundled in `<gen>/bin/generix-stream` on desktop generations so it is on your session `$PATH`) runs a short Mosh-style SSH bootstrap on `workstation.example`. When `--remote-bin` is omitted, the bootstrap automatically resolves `generix-stream` from `$PATH` or the remote host's active LILAC desktop generation (`bin/` or `build/`, compatible with both POSIX shells and `glish`). The remote daemon binds an ephemeral UDP port, generates an ephemeral Ed25519 TLS 1.3 certificate, prints `GXQUIC <port> <64-hex-sha256>` on stdout, and exits SSH.
 2. The local client verifies the pinned certificate fingerprint over QUIC (`libngtcp2` + GnuTLS), opens a local window titled `[workstation.example] <title>`, and begins forwarding keyboard, pointer (including relative pointer and pointer lock), scroll, clipboard, and optional gamepad events.
 3. Closing the local window (or pressing `Ctrl+C` in the terminal) tears down the QUIC session and stops the remote sender cleanly. If the remote host drops off the network, the local desktop unmaps the remote surface after the 15-second reconnect grace window without faulting any local windows.
 
