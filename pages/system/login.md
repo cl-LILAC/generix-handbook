@@ -17,6 +17,9 @@ covers:
   - file:generix/apps/workbench/workbench-mcp.lisp
   - file:lilac-os/image/desktop/mkosi.extra/etc/lilac/services.lisp
   - file:lilac-os/image/desktop/mkosi.extra/etc/lilac/session.sexp
+  - file:lilac-os/image/reform/etc/lilac/session.sexp
+  - app:generix-terminal
+  - sym:session-pure-kms-p
   - file:lilac-os/lisp/ctl.lisp
   - file:lilac-os/lisp/backends/system.lisp
   - file:lilac-os/lisp/backends/hostd-client.lisp
@@ -92,6 +95,8 @@ Follow `login-os-session` through {file:lilac-os/lisp/backends/system.lisp} to {
 ### Which executable? {#choose}
 
 In {file:lilac-os/image/desktop/mkosi.extra/etc/lilac/session.sexp} you'll see a compositor path containing `gen-001`. On the same screen find `:manage-compositor` and `:generation-slot`. Is this desktop stuck on version 001?
+
+On MNT Reform 2 ({file:lilac-os/image/reform/etc/lilac/session.sexp}), `:default-session` selects `:kms-minimal` (`--backend kms --minimal`, `GENERIX_HAL_BACKEND=kms`, `LILAC_SESSION_PROFILE=minimal`, with no `XDG_SESSION_TYPE=wayland`). That Pure KMS Minimal session boots straight onto DRM/KMS with zero Wayland or wlroots overhead, defaults to the `:casio-lcd` monochrome theme (when no user theme is saved), keeps the slim 24px top bar always visible without a bottom Front Panel or tiled titlebars, lands on a clean desktop, and routes both `Super+Return` and `Super+c` (`cadrlet`) directly into Generix's native {app:generix-terminal} PTY window (which performs dirty-row partial GPU texture uploads and 0 Hz idle scanout). Full Wayland `:generix`, legacy Wayland `:minimal`, `:kms`, and `:kms-bridge` remain selectable at the greeter.
 
 For the ordinary managed login with no command override, `%session-resolve-compositor-spec` consults the slot. Trace `%world-login-selection` into {file:lilac-os/lisp/world-storage.lisp}. A personal ledger can take precedence. The launch check can also reject an incompatible installation and look for a compatible recovery choice. A resolved generation supplies its own command, working directory information and environment. The configured compositor is a fallback when no selection supplies a command. A failed integrity check can stop login.
 

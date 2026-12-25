@@ -22,6 +22,9 @@ covers:
   - sym:config-write-blocked-p
   - file:generix/lisp/settings.lisp
   - file:generix/lisp/theme.lisp
+  - setting:mono-allow-content-color
+  - sym:mono-theme-p
+  - sym:mono-allow-content-color-p
 requires: []
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -79,6 +82,15 @@ Copy both files that exist to a private backup outside the settings directory. C
 If the failure was in `settings.lisp`, the warning means that automatic writes to it are paused. **Export config** also refuses to replace it. You can still change the desktop. Write down anything you want to keep before restarting. Repair the file from the backup and start a fresh session, or reload after checking that it is safe to run both files again. Check the previously missing values and make sure the warning has cleared.
 
 If the failure was confined to `config.lisp`, a successful load of `settings.lisp` still permits saving to the latter. Repair the skipped startup forms separately. **Edit config** opens the handwritten startup file.
+
+## Monochrome themes (`:casio-lcd` and `:eink-mono`) {#monochrome}
+
+Two monochrome themes built on the shared `mono-theme` class trade gradients, drop shadows, and translucent shaders for crisp 1px ink rules and flat chrome:
+
+- **`:casio-lcd`** — reflective sage-olive LCD ground with deep charcoal-green ink, 8x8 subtle pixel grid, and inverted focus headers. Used as the default theme for Pure KMS Minimal sessions when no explicit `:active-theme` override is saved.
+- **`:eink-mono`** — warm archival e-paper ground with deep carbon ink, 1-bit stipple fills, and inverted focus headers.
+
+Both themes force `:flat-motif` chrome, zero floating/tiled shadows, 1px borders, and flat GPU-UI materials (`:gpu-ui-materials :off`). By default {setting:mono-allow-content-color} is `NIL`, keeping Terminal ANSI palettes and Workbench/Editor wells strictly monochrome ink. Setting `{setting:mono-allow-content-color}` to `T` enables muted syntax and ANSI hues inside content wells while leaving all desktop chrome strictly monochrome.
 
 ## Under the hood
 

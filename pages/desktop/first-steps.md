@@ -26,6 +26,8 @@ covers:
   - sym:meta-run-parse-query
   - sym:meta-run-refresh-candidates
   - sym:meta-run-execute-selected
+  - sym:warm-meta-run-pool
+  - sym:meta-run-pooled-window
   - sym:quit-confirmation-input
   - sym:%dispatch-workspace-input
   - file:generix/lisp/palette.lisp
@@ -236,6 +238,12 @@ The reader asks {sym:handbook-path} for its local edition. If you're comparing v
 ### Why my shortcut stopped working
 
 The floating dialog is a native window with special input handling. {sym:%dispatch-workspace-input} checks for it before ordinary desktop dispatch. Escape closes an open action menu first. Otherwise it collapses Atlas or dismisses a compact dialog. A small set of global actions, including the Meta-Run toggle, quit and media controls, can still get through. Most other keys go straight to the chooser. Rebinding a key in the global map won't make it override that decision.
+
+### Warm pooling and the Minimal Command Strip {#minimal-strip}
+
+Dismissing ordinary Meta-Run hides and retains its native window, off-heap canvas, and GPU texture in a warm pool (`*meta-run-pool-enabled-p*`) instead of tearing them down, while excluding the hidden surface from active window lists, focus traversal, hit-testing, and the Shadow Realm. Reopening Meta-Run reuses the same surface with zero window or texture reallocations; Pure KMS Minimal sessions pre-warm the pool at startup via {sym:warm-meta-run-pool}.
+
+During `--minimal` sessions, compact Meta-Run anchors as a full-width top **Command Strip** directly beneath the 24px top bar (reusing the cached window from {sym:meta-run-pooled-window}), hiding the category chip strip and Atlas buttons until you filter by prefix/Tab or expand with **F2**. On an empty `:all` query in `--minimal` mode, heavy filesystem, `$PATH`, discovery, and external bridge providers are deferred and loaded lazily on the first typed character, category switch, or **F2** expansion so opening the launcher stays sub-10ms even on low-power ARM hardware.
 
 ## System design
 
