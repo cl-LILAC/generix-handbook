@@ -106,6 +106,10 @@ Keep Chat open while the owner retires a [[side2#conversation|stopped Antigravit
 
 ### When a live peer opens slowly {#slow}
 
+While a host is **connecting**, the hub asks which features the owner supports, then fetches the workspace, agents and pending questions. A terminal can change during any of these steps. The hub keeps those updates and advances setup only when it receives the reply for the request it sent. Without the feature reply the hub could show a connected host whose Chat never opened.
+
+Each setup request has 20 seconds to receive its reply. Unrelated activity leaves that deadline in place. If setup stalls, the hub drops the incomplete connection. A host configured to reconnect automatically can then try again. Check the peer state before opening a session.
+
 A heartbeat can be current while a large chat history occupies the connection. Try opening the terminal and wait for its first live frame before typing. If the terminal works but Chat cannot verify the shell, [[side2#conversation|check the conversation owner]]. Reconnecting the entire fleet cannot supply a missing conversation ID.
 
 Compare the hub's deadlines in {file:side2d/rust/crates/side2-net/src/ws_v2.rs} with the sender in {file:side2d/rust/crates/side2-net/src/transcript_blocks.rs}. When both daemons advertise bit 17, the owner can split a large transcript into 64 KiB pieces, compress each piece if it shrinks, and let terminal output pass between pieces. An older peer receives the original single update.

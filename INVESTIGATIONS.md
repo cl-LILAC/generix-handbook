@@ -100,6 +100,12 @@ Antigravity can finish shutting down while its process still holds a presence lo
 
 In `side2d`, `tests/agent_resume_test.py` opens a chat through a second daemon, keeps a question pending, then checks the handoff. Append one reply after retiring the old shell. Only the new subscription should receive it. The gateway once kept delivering that reply to the retired session as well.
 
+### Why could a connected host refuse to open Chat?
+
+A terminal update could arrive before the owner’s reply listing its features. The hub advanced to the next question, skipped the feature list and lost transcript support for the rest of the connection. Opening the same transcript directly on the owner still worked.
+
+The [fleet chapter](pages/agents/fleet.md#slow) separates setup time from the time to fetch a conversation. The daemon tests in `rust/crates/side2-net/src/fleet/tests.rs` put an update and an unrelated reply before each expected answer. A second test keeps sending activity while a required reply is missing. The peer must reconnect instead of appearing healthy.
+
 ### What if the shell was already active?
 
 Pick a shell in Workbench, then pick the active shell of a quiet tab. The tree can update its selection without attaching the new grid. Waiting for a workspace change in that case can leave the old screen visible indefinitely. The navigation tests in `tests/test-side2.lisp` check the observer request before delivering a daemon event. The private daemon test in `tests/side2-integration.lisp` also checks the opposite race. Click away and back before the first reply, then compare the final choice with a fresh workspace snapshot.
