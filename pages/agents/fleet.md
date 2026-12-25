@@ -102,6 +102,8 @@ Now trace the return path. Generix looks up a grid by session number **inside on
 
 Older versions of the [[rescue#host|rescue console]] could fall back to a local terminal with the same number after a failed peer request. The updated console stops before attaching. Check the destination before attaching.
 
+Keep Chat open while the owner retires a [[side2#conversation|stopped Antigravity shell]]. The conversation file can continue to grow. On `terminal.removed` the hub cancels pending requests and releases that session’s watch for this client on this peer. A subscription to the same file from a different shell stays live.
+
 ### When a live peer opens slowly {#slow}
 
 A heartbeat can be current while a large chat history occupies the connection. Try opening the terminal and wait for its first live frame before typing. If the terminal works but Chat cannot verify the shell, [[side2#conversation|check the conversation owner]]. Reconnecting the entire fleet cannot supply a missing conversation ID.
