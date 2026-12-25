@@ -94,15 +94,15 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 <details>
 <summary>Open the ten source revisions behind this edition</summary>
 
-- [generix 83b63cc](https://github.com/cl-LILAC/generix/tree/83b63cc28ed3df465b24fe0563d4416ba9cd1557)
-- [cl-side2 227b01d](https://github.com/cl-LILAC/cl-side2/tree/227b01d2eb0d9e160258a7b9af8ab4271e7644dc)
-- [lilac-os 80b7f3f](https://github.com/cl-LILAC/lilac-os/tree/80b7f3fa86465e16c85b668fec19d2724a3e3be8)
-- [lilac-init a2d78a9](https://github.com/cl-LILAC/lilac-init/tree/a2d78a9887461ca42d15274c1058ac412aad4fa7)
-- [herbarium cfe2526](https://github.com/cl-LILAC/herbarium/tree/cfe252660a02ac046a4a5e58867d3ba434ddc528)
-- [side2d 4ffd5c9](https://github.com/cl-LILAC/side2d/tree/4ffd5c9421a1cb672daa85edb82420dd05dcbd68)
-- [cadrlet d8acd89](https://github.com/cl-LILAC/cadrlet/tree/d8acd8967f9d8f109877c924e6abb4a5213da50e)
-- [glish 0997500](https://github.com/cl-LILAC/glish/tree/099750024ea4c99141be79d551ba6fdd9a472d27)
-- [glisp 4613e58](https://github.com/cl-LILAC/glisp/tree/4613e5899ab5fb0803ad2179d03ad843c779e0be)
+- [generix 200e4f5](https://github.com/cl-LILAC/generix/tree/200e4f50c5dd59439452b3bfede1419023ae7b19)
+- [cl-side2 95c943c](https://github.com/cl-LILAC/cl-side2/tree/95c943ca3d02f0186866d17d46f6ad1162f420ed)
+- [lilac-os 7767d3b](https://github.com/cl-LILAC/lilac-os/tree/7767d3b9fe20a8b3c3942d8da1938d918807ab94)
+- [lilac-init af98561](https://github.com/cl-LILAC/lilac-init/tree/af98561cc56ff5f113f008540e6e9e007e4e7d63)
+- [herbarium 4a34e9c](https://github.com/cl-LILAC/herbarium/tree/4a34e9c7dd7c252f9142d91fdabf60dca55fb669)
+- [side2d c0f5b30](https://github.com/cl-LILAC/side2d/tree/c0f5b30d32a75c309a6b1823fc0d50a2cfa43117)
+- [cadrlet be16268](https://github.com/cl-LILAC/cadrlet/tree/be162686feb5aa52afabfe559d2fd37e303933ec)
+- [glish 6dad837](https://github.com/cl-LILAC/glish/tree/6dad837cdf32c4cdf31387de5654387da28d6661)
+- [glisp 49f0eeb](https://github.com/cl-LILAC/glisp/tree/49f0eeb5d9b71f72b8508f557c70b14bb08303ef)
 - [generix-font 21017a3](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6)
 
 </details>

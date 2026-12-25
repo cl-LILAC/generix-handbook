@@ -63,7 +63,7 @@
   ("cli" "lilac-spawn" "lilac-init/c/lilac_spawn.c" 120 "Prepare the process environment before exec." "See the manual for options and scope." "boot-helpers")
   ("cli" "lilac-switch-root" "lilac-init/c/lilac_switch_root.c" 141 "Hand PID 1 to the installed root." "See the manual for options and scope." "boot-helpers")
  )
- (:lilac-os "d23c39e241ff8dea0e1bd3effa7fd432ee72fd99"
+ (:lilac-os "7767d3b9fe20a8b3c3942d8da1938d918807ab94"
   ("cli" "lilac-approve" "lilac-os/c/lilac_approve.c" 82 "Request consent for one operation on VT12." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-auth" "lilac-os/c/lilac_auth.c" 187 "Verify one PAM login for the daemon." "See the manual for options and scope." "login-helpers")
   ("cli" "lilac-build" "lilac-os/lisp/build-cli.lisp" 499 "Plan and build distribution artifacts." "See the manual for options and scope." "builder")
