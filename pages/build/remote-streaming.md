@@ -51,7 +51,7 @@ covers:
   - file:generix/tests/test-generix-stream-m3.lisp
   - file:generix/tests/test-generix-stream-wl-sink.lisp
 requires: []
-verified: "2026-12-25 generix@be1d790"
+verified: "2026-12-26 generix@fa5b66b"
 ---
 
 # Stream a window across two Generix hosts
@@ -131,7 +131,7 @@ Open {file:generix/lisp/stream-export.lisp} and trace {sym:start-native-window-s
 
 - **Foreign Linux sender:** Launches a headless `build/generix-wl-bridge --shm-only` process on the remote host to host Wayland/X11 clients (`xdg-shell`, `wl_shm`, `wlr_relative_pointer_v1`, clipboard) and feed clean damage rectangles into `generix-stream`.
 - **Native Generix sender:** Streams directly from a live Generix session's Shadow Realm ({file:generix/lisp/stream-export.lisp}) or falls back to a standalone headless runner ({file:generix/scripts/generix-stream-native.lisp}) with zero double-compositing.
-- **Native KMS sink (zero Wayland):** `build/libhal_kms.so` ({file:generix/c/hal_kms_bridge.c}, {file:generix/c/hal_kms_bridge_proto.h}) accepts up to 16 simultaneous `GXBR` v2 peers on its `AF_UNIX` `SOCK_SEQPACKET` socket, namespaces each peer's surface IDs, prefixes remote window titles with `[host]`, isolates peer disconnects, and keeps zero `libwayland` or `libwlroots` linkage.
+- **Native KMS sink (zero Wayland):** `build/libhal_kms.so` ({file:generix/c/hal_kms_bridge.c}, {file:generix/c/hal_kms_bridge_proto.h}) accepts up to 16 simultaneous `GXBR` v2 peers on its `AF_UNIX` `SOCK_SEQPACKET` socket, namespaces each peer's surface IDs, prefixes remote window titles with `[host]`, isolates peer disconnects, and keeps zero `libwayland` or `libwlroots` linkage. Live KMS sessions export `GENERIX_KMS_BRIDGE_SOCK` to child processes and D-Bus, and in the default `--sink auto` mode `generix-stream` also auto-discovers the newest live `generix-kms-bridge-*.sock` in `$XDG_RUNTIME_DIR` or `/run/user/<uid>` (skipping dead PIDs) so one-shot commands work without `--sink` or `--kms-socket` even from SIDE2 terminals or SSH shells.
 - **Wayland desktop fallback sink:** When the local desktop runs on `build/libhal_wlroots.so` (which has no `GXBR` socket), `generix-stream` automatically opens a native `xdg-shell` + `wl_shm` client window via {file:generix/c/generix_stream_wl_sink.c}, preserving the same `[host]` title, resize negotiation, and close teardown.
 
 ### Multiplexing channels over one QUIC connection {#transport}
