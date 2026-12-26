@@ -32,6 +32,8 @@ verified: "2026-12-18 generix@83b63cc"
 
 # Ask twice without losing the first answer
 
+> **Deprecated:** {app:llm-chat} has been superseded by [[model-lab|Model Lab]] in the **Applications** menu. It remains reachable via {key:open-meta-run} (`>open-llm-chat`) for existing saved conversations.
+
 You have a design question. A browser desk can keep old rows after the connection fails. Should you dim them or put an age beside each one? Ask for two designs, then explore each with a different follow-up. A fork gives you a shared starting point and two independent transcripts.
 
 The window can probe a configured service and show saved conversations as soon as it opens. Proceed with the window exercise only on a setup where the configured destinations are appropriate. To work offline, [[llm-studio#wire|inspect an invented chat]] in the Listener instead.
