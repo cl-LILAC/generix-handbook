@@ -22,6 +22,11 @@ covers:
   - sym:web-absorb-window
   - sym:web-hibernate-tab
   - sym:web-wake-tab
+  - sym:web-allow-tls
+  - sym:voyager-close-group
+  - sym:voyager-reopen-group
+  - sym:voyager-delete-group
+  - sym:voyager-prefer-shm-p
   - sym:web-clip-to-shelf
   - sym:web-read-in-folio
   - sym:web-fill-password
@@ -69,7 +74,8 @@ Open {key:open-meta-run} and run {cmd:open-voyager} (or {cmd:voyager-open-url} t
 Voyager renders its own Litho / Motif / Classic chrome around the live web viewport:
 
 - **Collapsible vertical tab rail:** Click group headers to collapse or expand named tab groups, click `+` for a new tab, click `G` for a new group, or press `Ctrl+B` ({sym:web-toggle-rail}) to hide the rail when you need full width.
-- **Zero-RAM session persistence across reboots:** Named tab groups, tab URLs, titles, scroll positions, and collapsed states persist as S-expressions under `~/.local/state/generix/voyager/session.sexp`. When Generix restarts, every restored tab comes back **`:hibernated`** (0 MB WebKit RAM) and wakes lazily when selected ({sym:web-wake-tab}).
+- **Close vs. delete tab groups:** Click `_` on a group header (or `Ctrl+Space g x`, {sym:voyager-close-group}) to **close** a group — hiding it from the active list and unloading all its live tabs to `:hibernated` (0 MB WebKit RAM) while preserving its URLs under a `CLOSED (N)` section in the rail so you can reopen it anytime (click to reopen, or `Ctrl+Space g u`, {sym:voyager-reopen-group}). Click `x` on a group header (or `Ctrl+Space g d`, {sym:voyager-delete-group}) to **delete** a group permanently, unloading its live tabs and removing its tab records from the session file.
+- **Zero-RAM session persistence across reboots:** Named tab groups, tab URLs, titles, scroll positions, closed groups, and collapsed states persist as S-expressions under `~/.local/state/generix/voyager/session.sexp`. When Generix restarts, every restored tab comes back **`:hibernated`** (0 MB WebKit RAM) and wakes lazily when selected ({sym:web-wake-tab}).
 - **Detach to BSP tiles:** Pop any tab out into its own tiled Generix window ({sym:web-detach-tab}) and merge it back into the main window when finished ({sym:web-absorb-window}).
 - **Zen mode:** Toggle distraction-free full-viewport chrome ({sym:web-toggle-zen}) to reclaim vertical pixels on compact screens.
 - **Zero idle engine footprint:** Closing the last Voyager window stops `voyager-wpe` cleanly ({sym:voyager-stop-engine}) so no background WebKit processes linger when you are not browsing.
@@ -78,11 +84,12 @@ Voyager renders its own Litho / Motif / Classic chrome around the live web viewp
 
 Voyager avoids modal input traps so bare keys pass directly to web applications (such as Gmail `j`/`k`/`c`/`e` or text inputs) whenever the web viewport has focus:
 
+- **Contextual cheatsheet:** Press `Super+/` while Voyager is focused to view its modeless chords, Spacemacs leader groups, and tab-group actions in Generix's live keymap cheatsheet.
 - **Modeless chords:** `Ctrl+L` focuses the omnibox, `Ctrl+T` / `Ctrl+W` open or close tabs, `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle tabs, `Alt+Left` / `Alt+Right` step history, `Ctrl+R` reloads, `Ctrl+F` opens find-in-page, and `Ctrl+B` toggles the vertical tab rail.
 - **Spacemacs-style leader key:** Press `Ctrl+Space` (configurable via `*voyager-leader-key*`, {sym:voyager-enter-leader}) to open the `:gpu-ui` Which-Key leader HUD directly over the live page:
   - `f` — **Follow link** ({sym:voyager-enter-hints}): scans visible interactive elements in an isolated `"voyager-chrome"` script world and composites prefix-free home-row badges (`A S D F G H J K L`) at 120 Hz via `:gpu-ui` without mutating page DOM. Works even when untrusted page JavaScript is disabled.
-  - `t` — Tab actions (`n` new, `w` close, `d` detach to BSP tile, `a` absorb, `h` hibernate inactive, `u` reopen closed).
-  - `g` — Group actions (`n` new group, `r` rename, `c` collapse/expand).
+  - `t` — Tab actions (`n` new, `w` close, `d` detach to BSP tile, `a` absorb, `h` hibernate inactive, `u` reopen closed, `c` trust pending TLS certificate via {sym:web-allow-tls}).
+  - `g` — Group actions (`n` new group, `r` rename, `c` collapse/expand, `x` close group keeping URLs, `u` reopen closed group, `d` permanently delete group).
   - `j` — Toggle JavaScript for the active host ({sym:web-toggle-js}).
   - `p` — Toggle Desktop / Reform policy profile.
   - `z` — Toggle Zen chrome.
@@ -95,9 +102,15 @@ Voyager avoids modal input traps so bare keys pass directly to web applications 
 Voyager chooses its default resource policy automatically from the session profile (or `*voyager-profile-mode*`):
 
 - **Desktop profile:** JavaScript enabled by default, native compiled Safari JSON content-blocker (`WebKitUserContentFilterStore`) blocking ad/tracker domains, and up to `12` live tabs before LRU hibernation.
-- **Reform (`--minimal`) profile:** Untrusted page JavaScript disabled by default (`enable-javascript-markup=FALSE`) with an explicit allowlist for daily web apps (such as Gmail, Reddit, and GitHub), automatic `www.reddit.com` -> `old.reddit.com` rewrite, third-party webfonts blocked in the compiled filter, `WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER`, tight `WebKitMemoryPressureSettings`, and a `2`-tab live WebProcess LRU budget ({sym:voyager-enforce-live-tab-budget}) that exempts keep-alive / pinned tabs.
+- **Reform (`--minimal` or ARM64/`etnaviv`) profile:** Untrusted page JavaScript disabled by default (`enable-javascript-markup=FALSE`) with an explicit allowlist for daily web apps (such as Gmail, Reddit, and GitHub), automatic `www.reddit.com` -> `old.reddit.com` rewrite, third-party webfonts blocked in the compiled filter, `WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER`, tight `WebKitMemoryPressureSettings`, smooth scrolling, WebGL, and the back/forward page cache disabled, and a `2`-tab live WebProcess LRU budget ({sym:voyager-enforce-live-tab-budget}) that exempts keep-alive / pinned tabs. On ARM64 / `etnaviv` GPUs, {sym:voyager-prefer-shm-p} automatically selects `--shm` and launches `voyager-wpe` with `WEBKIT_DISABLE_DMABUF_RENDERER=1`, `WEBKIT_DISABLE_COMPOSITING_MODE=1`, `WEBKIT_USE_SINGLE_WEB_PROCESS=1`, and `G_SLICE=always-malloc` to bypass tiled DMA-BUF readback stalls and extra WebProcess forks.
 
 Per-site overrides save to `~/.local/state/generix/voyager/policy.sexp` and survive restarts.
+
+## Handle self-signed and local-CA TLS certificates {#tls}
+
+When a site presents an untrusted or self-signed TLS certificate, `voyager-wpe` intercepts `WebKitWebView::load-failed-with-tls-errors` instead of silently showing a blank viewport. Voyager detaches the embedded surface for that tab, records the host, URL, and certificate error flags on the tab (`web-tab-tls-error`), and draws a native warning card inside the viewport.
+
+Click **Trust Certificate & Continue** (or press `Ctrl+Space t c`, or evaluate `(generix.voyager:web-allow-tls)` in the Listener) to call `webkit_network_session_allow_tls_certificate_for_host` for that exact certificate and hostname and reload the page immediately. The exception is scoped strictly to the matched certificate and host for the current `voyager-wpe` session; navigating elsewhere or restarting the engine restores strict verification.
 
 ## Under the hood
 
@@ -114,9 +127,9 @@ Open {key:open-listener} and check how Voyager resolves a URL under the Reform p
         :self-check (generix.voyager:voyager-package-self-check)))
 ```
 
-Predict before running: `www.reddit.com` rewrites to `old.reddit.com` with `:js T`, 12 labels contain no prefix collisions, and {sym:voyager-package-self-check} returns `(:OK T :APP :VOYAGER :VERSION "0.1.0")`.
+Predict before running: `www.reddit.com` rewrites to `old.reddit.com` with `:js T`, 12 labels contain no prefix collisions, and {sym:voyager-package-self-check} returns `(:OK T :APP :VOYAGER :VERSION "0.1.4")`.
 
-To run the full headless verification suite — including live `voyager-wpe` over direct zero-Wayland `GXBR`, pixel parity, page-JS blocking with `"voyager-chrome"` link discovery, OAuth `window.open()` child tabs, `0 B` idle allocation across 4,096 steps, and `SIGKILL` fault isolation — run:
+To run the full headless verification suite — including live `voyager-wpe` over direct zero-Wayland `GXBR`, pixel parity, page-JS blocking with `"voyager-chrome"` link discovery, OAuth `window.open()` child tabs, self-signed HTTPS TLS click-through, `0 B` idle allocation across 4,096 steps, and `SIGKILL` fault isolation — run:
 
 ```sh
 make -C ../generix test-voyager
