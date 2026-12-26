@@ -116,7 +116,7 @@ Non-ephemeral profiles persist cookies to SQLite (`cookies.sqlite`) and `localSt
 
 ## Handle self-signed and local-CA TLS certificates {#tls}
 
-When a site presents an untrusted, expired, or hostname-mismatched TLS certificate, `voyager-wpe` intercepts `WebKitWebView::load-failed-with-tls-errors` instead of silently showing a blank viewport. Voyager detaches the embedded surface for that tab, records the host, URL, certificate error flags, and SHA-256 DER fingerprint (`web-tab-tls-error`), and draws a native warning card inside the viewport (network failures and WebProcess crashes likewise render native retry/reload cards).
+When a site presents an untrusted, expired, or hostname-mismatched TLS certificate, `voyager-wpe` intercepts `WebKitWebView::load-failed-with-tls-errors` instead of silently showing a blank viewport. Voyager detaches the embedded surface for that tab, records the host, URL, certificate error flags, and SHA-256 DER fingerprint (`web-tab-tls-error`), and draws a native warning card inside the viewport (network failures, WebProcess terminations, and `voyager-wpe` daemon crashes likewise transition affected tabs to a native `:crashed` recovery card with the exit signal and last error line, so pressing `Ctrl+R` or clicking **Reload Tab** cleanly respawns `voyager-wpe` and reloads the page). Daemon stderr and async-signal-safe crash backtraces are written to `~/.local/state/generix/voyager/voyager-wpe.log`.
 
 - **Trust Once** (`Ctrl+Space t c` or `(generix.voyager:web-allow-tls)`): calls `webkit_network_session_allow_tls_certificate_for_host` for that exact certificate and hostname for the current `voyager-wpe` session only and reloads immediately.
 - **Trust & Remember** (`Ctrl+Space t C` or `(generix.voyager:web-allow-tls tab t)`, backed by {sym:voyager-trust-tls-pin} / {sym:voyager-revoke-tls-pin}): persists `(host . sha256-fingerprint)` in `~/.local/state/generix/voyager/tls-pins.sexp` and syncs it to `voyager-wpe` on startup so trusted internal services load without prompting again across restarts while still rejecting any rotated or mismatched certificate on the same host.
@@ -136,7 +136,7 @@ Open {key:open-listener} and check how Voyager resolves a URL under the Reform p
         :self-check (generix.voyager:voyager-package-self-check)))
 ```
 
-Predict before running: `www.reddit.com` rewrites to `old.reddit.com` with `:js T`, 12 labels contain no prefix collisions, and {sym:voyager-package-self-check} returns `(:OK T :APP :VOYAGER :VERSION "0.2.0")`.
+Predict before running: `www.reddit.com` rewrites to `old.reddit.com` with `:js T`, 12 labels contain no prefix collisions, and {sym:voyager-package-self-check} returns `(:OK T :APP :VOYAGER :VERSION "0.2.1")`.
 
 To run both headless verification suites — the core suite ({file:generix/tests/test-voyager.lisp}) and the externally-grounded conformance suite ({file:generix/tests/test-voyager-conformance.lisp}, covering W3C UI Events input/scroll/clipboard/resize, the upstream `WebKitGLib` embedder contract + `badssl` TLS pin matrix, and Qutebrowser-style hibernation/Reform SHM flows) — run:
 
