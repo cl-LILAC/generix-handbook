@@ -120,7 +120,9 @@ A silent peer has four seconds to attach a terminal and five seconds to open a c
 
 ### Repair only what broke
 
-When a peer vanishes, `handle_peer_closed` retires the binding, removes its transcript watches and finishes outstanding attach or subscription requests with errors. The WebSocket to the hub can stay open. The daemon's reconnect scheduler backs off for peers it still wants to connect to.
+When a peer vanishes, `handle_peer_closed` retires the binding, removes its transcript watches and finishes outstanding attach or subscription requests with errors. The WebSocket to the hub can stay open. The daemon's reconnect scheduler backs off for peers it still wants to connect to. The delay starts over only after a link has stayed up for thirty seconds. A peer that connects and drops straight away keeps waiting longer between attempts.
+
+What happened to a request that was on its way? The hub's daemon now says. If the request was still waiting in its send queue, the error reads **disconnected before the request was sent**. Nothing reached the peer and you can send it again. Otherwise the error starts `outcome_unknown`. The peer may have carried it out. Look at the remote terminal before repeating a keystroke or a close. A reply that arrives after its request was given up is dropped. An earlier daemon handed it to every client bound to that peer as though it were news. Find `never_sent` in {file:side2d/rust/crates/side2-net/src/fleet.rs}.
 
 `%sync-fleet-peer-endpoints` updates existing child endpoints from the hub's peer list. On recovery, `side2-connect-fleet-peer` can restart the child to re-establish subscriptions. Removal from the list is a separate transition that can drop the child entirely. This distinction is why the button matters.
 

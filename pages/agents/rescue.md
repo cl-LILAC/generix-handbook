@@ -72,6 +72,7 @@ Press `Ctrl+]`, release it, then press the indicated key. The console shows `[PR
 |---|---|
 | `Ctrl+] [` | `[SCROLL` and an offset. With no history you stay live. |
 | `g` in scrollback | The oldest retained rows. Use `k` for older and `j` for newer. |
+| Page Up, Page Down, Home, End and the arrows in scrollback | The same moves by page, to either end, and by line. |
 | `q` in scrollback | Back to live output. Reaching the bottom can also return you to live input. |
 | `Ctrl+] s` | Focus the sidebar. Move down with `j`, up with `k`. Space folds or opens a space. |
 | Return on a terminal row | Attach and return to the grid. Escape leaves the sidebar without choosing. |
@@ -108,7 +109,7 @@ Predict two results. Which tab will open on the second visit if the first visito
 - **Missing peer.** The exercise repeats the read-only attach with an invented host. Expect an error before the [[rescue#host|first terminal frame]].
 - **Writable visit.** The visitor goes directly to Proof with `--no-resize`. Plain `q` followed by Return produces `receipt 1 <q>`. The same resize toggle now gives Proof **100 by 29**. After detaching it stays that size. Watch keeps its original grid.
 
-Read `run_tui_inner` in {file:side2d/rust/crates/side2-cli/src/tui.rs}. Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
+Read `run_tui_inner` in {file:side2d/rust/crates/side2-cli/src/tui.rs}. Scrollback first asks the daemon how many rows it holds, then reads the newest screenful. An earlier console asked for the wrong end of a long history and showed nothing recent. If the console is killed with a signal such as `SIGTERM` or `SIGHUP`, it restores your terminal settings before it exits, with status 128 plus the signal number. The outer shell stays usable. Scrollback and the sidebar get a chance to consume input before the live grid does. The live branch peels out the prefix byte `0x1d` and sends ordinary bytes as `TerminalInputBytes` when writable. Help consumes a single byte to dismiss itself. A pasted string can dismiss help and send the rest straight to the program.
 
 Now check the resize guard in `run_tui_inner`. Either `--readonly` or `--no-resize` blocks a resize. The first visit used only `--readonly`. The second started with both. `Ctrl+] R` flips only the no-resize flag and reports its new value. The read-only check still holds. In a writable console, enabling resize takes effect immediately. Disabling it stops further requests from this client. To restore a size, arrange for the [[terminals#size|client with the intended dimensions]] to claim it again.
 

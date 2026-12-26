@@ -88,4 +88,6 @@ In {file:side2d/rust/crates/side2-net/src/server.rs} the event loop compares the
 
 A possible design for a new title editor is to include the title the person read and ask the owner to compare it at the instant of the write. That would let an unrelated space rename pass. It would also miss **Index → Proof → Index** if you needed to know that someone else had edited the title. Decide which promise your editor makes before choosing the operation.
 
+When is an accepted change safe from a power cut? A change to the structure, such as a new tab, a rename or a moved pane, is written to disk before the daemon acknowledges it. Selecting a tab or a space is different. That is acknowledged at once and saved within two seconds, or at shutdown. After a crash you can find yourself on the tab you were looking at a moment earlier. The titles and layout you were told about are there. Follow `commit_focus` and `flush_focus` in {file:side2d/rust/crates/side2-core/src/workspace.rs}.
+
 There's one more distinction. `revision_conflict` gives you evidence of refusal. **Saved. Refresh pending.** means the write succeeded and the new view is missing. [[cl-side2#drop|A broken link]] may leave even the write in doubt. All three can leave old text on the screen. A fresh read is useful in all three cases. An automatic repeat can destroy the change you wanted to find.

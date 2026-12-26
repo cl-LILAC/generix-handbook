@@ -44,6 +44,8 @@ make try-routing
 
 Both control clients should print `no fleet peers`. That's a successful question with an empty answer. The final line should include `unknown option fleet`. A failure to connect to a socket would be a third result, one step further along than an option error.
 
+Two more commands are worth knowing when the daemon itself is the question. `side2ctl stats` prints how long the daemon's single event loop has been taking: the median, the slowest one in a hundred, the worst, and which kind of work was slowest. A terminal that feels sticky on every client at once usually shows up there. `side2d updater unquarantine --sha256 <digest>` lifts the mark that stops a build from being installed again after a failed upgrade. An upgrade that was merely interrupted no longer earns that mark. Run `side2d updater resume` and it works out from what is installed and running whether to finish, abandon or undo the upgrade.
+
 To look up the next surprise, search the Handbook index for `fleet`. Choose {cli:side2d ctl fleet} and compare {cli:side2d ctl status}. The index names the entry point. Some verbs take more arguments or make changes. Follow the source link before trying an unfamiliar one.
 
 ## Preview the two Nanocoder files {#nanocoder}
