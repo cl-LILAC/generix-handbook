@@ -16,6 +16,10 @@ covers:
   - cmd:open-model-lab-director
   - sym:ml-app-set-mode
   - sym:ml-app-set-param-tier
+  - sym:ml-app-set-llm-route
+  - sym:ml-app-set-llm-model
+  - sym:ml-app-set-reasoning-effort
+  - sym:ml-app-reset-session
   - sym:diffusion-family-guardrail
   - sym:compile-prompt-chips
   - sym:model-lab-package-self-check
@@ -27,7 +31,7 @@ covers:
   - file:generix/apps/model-lab/model-lab.lisp
   - file:generix/tests/test-model-lab.lisp
 requires: []
-verified: "2026-12-23 generix@6a2d589"
+verified: "2026-12-26 generix@3ccf7c3"
 ---
 
 # Experiment with local models in Model Lab
@@ -36,21 +40,23 @@ verified: "2026-12-23 generix@6a2d589"
 
 Choose **Applications → Model Lab** or open {key:open-meta-run} and run {cmd:open-model-lab}. Direct mode openers ({cmd:open-model-lab-text}, {cmd:open-model-lab-image}, {cmd:open-model-lab-director}) jump straight into a focused tab, and **New Window** spawns a second window for side-by-side tiling.
 
-The top bar polls the configured fleet model-control service (`*model-ctl-url*`) for GPU VRAM gauges, temperatures, active models, and sibling speech services. Click **Switch Models** (or either VRAM meter) to open the Fleet Model Switcher strip, cycle a target LLM profile, diffusion checkpoint, or ComfyUI workflow, and send an asynchronous switch request. If a host is mid-generation or mid-render, the control service returns HTTP 409 and refuses the switch until you either wait for idle or toggle **Force**.
+The top bar polls the configured fleet model-control service (`*model-ctl-url*`) for router health, GPU VRAM gauges, temperatures, active runtimes, and sibling speech services. When a multi-node session-sticky router is active, the leading router badge shows available versus total nodes (flagging drained nodes when a host switches out of compute mode). Click **Switch Models** (or either VRAM meter) to open the Fleet Model Switcher strip, cycle an LLM runtime target (such as Caldera, Avalon profiles, or Ollama), diffusion checkpoint, or ComfyUI workflow, and send an asynchronous switch request. If a host is mid-generation or mid-render, the control service returns HTTP 409 and refuses the switch until you either wait for idle or toggle **Force**.
 
 ## Learn parameters with Simple, Lab and JSON {#params}
 
 The right-hand **Parameter Lab** drawer adapts to the active mode and offers three progressive disclosure tiers:
 
-1. **Simple** shows everyday essentials (`temperature`, `max_tokens`, `enable_thinking`, `logprobs` in Text Lab; `steps`, `cfg_scale`, `width`, `height` in Image Lab).
+1. **Simple** shows everyday essentials (`temperature`, `max_tokens`, `reasoning_effort`, `enable_thinking`, `logprobs` in Text Lab; `steps`, `cfg_scale`, `width`, `height` in Image Lab).
 2. **Lab** adds local-inference samplers (`min_p`, `top_p`, `top_k`, `dry_multiplier`, `xtc_probability`, `repeat_penalty`, `sampler`, `scheduler`, `denoising_strength`, `lock_seed`).
-3. **JSON** shows the live indented wire payload built by {file:generix/apps/model-lab/params.lisp} as you adjust controls.
+3. **JSON** shows the active target URL, sticky `X-Session-Id` header, and live indented wire payload built by {file:generix/apps/model-lab/params.lisp} as you adjust controls.
 
 Click or move any knob to update the **Field Guide** card below it with a practical explanation and sweet-spot range.
 
 ## Inspect token choices in Text Lab {#text}
 
-In **Text Lab**, switch between **Token X-Ray**, **A/B Compare**, and **Context**:
+In **Text Lab**, the top routing strip lets you pick the inference **Route** (the session-sticky multi-node router, a direct primary or secondary compute host, or Ollama), the target **Model**, and the per-turn **Effort** (`auto`, `none`, `low`, `medium`, `high`, `xhigh`, `max` for Caldera/Basalt runtimes). Each window carries an `X-Session-Id` affinity key so repeated turns stay pinned to the same backend's KV cache; click **New Sticky** (or call {sym:ml-app-reset-session}) to open a fresh lane. When requests pass through the router, the timings readout shows which backend node served the turn and whether sticky affinity hit.
+
+Switch between **Token X-Ray**, **A/B Compare**, and **Context**:
 
 - **Token X-Ray** shades each generated token by its sampling probability when `logprobs` is enabled. Click any token to inspect its top-5 candidate distribution and click `[Branch]` on a runner-up to prefill the reply from that exact word.
 - **A/B Compare** runs the same prompt under two sampler presets side by side (`temperature 0.25 / min_p 0.08` versus `temperature 1.05 / dry_multiplier 0.80`).
@@ -82,7 +88,7 @@ Switch to **Director** to run a three-step multimodal loop without leaving the w
 (generix.model-lab:model-lab-package-self-check)
 ```
 
-Live mode switching and tier changes can also be scripted directly on an open `model-lab-app` via {sym:ml-app-set-mode} and {sym:ml-app-set-param-tier}.
+Live mode switching, tier changes, route selection, and reasoning effort can also be scripted directly on an open `model-lab-app` via {sym:ml-app-set-mode}, {sym:ml-app-set-param-tier}, {sym:ml-app-set-llm-route}, {sym:ml-app-set-llm-model}, and {sym:ml-app-set-reasoning-effort}.
 
 ## System design
 

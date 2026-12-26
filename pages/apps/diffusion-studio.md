@@ -37,6 +37,8 @@ verified: "2026-12-18 generix@83b63cc"
 
 # Make a second print with one change
 
+> **Deprecated:** {app:diffusion-studio} has been superseded by [[model-lab|Model Lab]] in the **Applications** menu. It remains reachable via {key:open-meta-run} (`>open-diffusion-studio`) and File Browser's **Send to Diffusion** action.
+
 Will changing “dawn” to “midnight” turn a pale print dark, move its shadows or change the whole composition? Make two small prints with the same seed. The seed fixes a starting number for the generator. You can still get different images as the words, model or workflow change.
 
 Opening {app:diffusion-studio} can contact a saved or default endpoint, retrieve history and cache images. Use the window exercise on a renderer you have permission to use, with room for two small jobs. To study queue behavior with no renderer or files, [[diffusion-studio#queue|start with the mock queue]].
