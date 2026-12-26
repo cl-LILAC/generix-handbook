@@ -13,6 +13,8 @@ covers:
   - mode:lisp-shell
   - cmd:open-workbench-lisp-shell
   - sym:send-to-lisp-shell
+  - sym:terminal-remote-host
+  - sym:terminal-remote-accent
   - mcp:wb_eval_lisp
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/lisp/terminal.lisp
@@ -76,6 +78,29 @@ At a glish prompt, pressing `Tab` (or `Shift-Tab`) inspects commands, `defcmd` f
 
 Inside Workbench's native terminal view ({file:generix/lisp/terminal.lisp}), {setting:terminal-typing-juice} controls optional keypress particle sparks, Tab/lambda shimmers, and `OSC 133;D` command-exit edge pulses (`:off`, `:subtle` default, or `:arcade` with caret comet echo). Toggle it live from `Ctrl+,` → **glish & Logs** → **Typing Juice**; the fixed-size particle pool allocates 0 bytes when idle and decays cleanly back to zero background repaints once bursts finish.
 
+## Check which machine a tab is on {#remote}
+
+In a glish tab, start an interactive `ssh` session to another machine. Call it `buildbox`. Within about a quarter of a second the tab changes in three places.
+
+- A frame in one color surrounds the terminal viewport.
+- The tab button reads `@buildbox` and carries a stripe in the same color.
+- A **REMOTE buildbox** badge appears at the left of the status bar under the terminal.
+
+Log out of `buildbox`. All three go away and the tab shows its own label again. A tab with no frame is running its foreground program on this machine.
+
+The name is the destination you gave `ssh`. An alias from your SSH configuration shows as the alias, and an address shows as the address. Each name gets one of six colors from the theme's terminal palette. The same name gets the same color in every tab and every session, in any letter case, so two tabs on two machines usually look different from each other as well as from a local tab. Six colors can't separate every machine you own. Read the name before you type something you can't take back. A monochrome theme has one ink, so every remote tab uses it and the frame becomes a double rule that the single focus line can't be mistaken for.
+
+The tab is marked while the program in the foreground of the terminal is `ssh`, `slogin`, `dbclient`, `telnet` or `mosh-client` and that program reads its input from the terminal. It also works when one of those runs under a wrapper, such as a script that ends in `ssh`. These cases stay unmarked.
+
+- `git`, `rsync` and `scp` running over SSH. They give the client a pipe for input, so your keystrokes don't go to the other machine.
+- A tunnel or control command such as `ssh -N`, `ssh -W` or `ssh -O`.
+- A remote login started in the background, or inside `tmux` or `screen`. The multiplexer is the foreground program and hides its children.
+- A shell in a container on this machine.
+
+A remote shell can also mark the tab by reporting its own host. Many shells send their working directory to the terminal as an `OSC 7` URL that includes a host name. If that name isn't this machine's and no login program is in the foreground, the tab uses the reported name. glish sends the URL with no host name, which counts as local.
+
+The standalone terminal window uses the same view and gets the same frame. It has no tab strip or badge.
+
 ## Talk to the live desktop {#live-bridge}
 
 A comma form like `,(+ 20 22)` runs inside the child `glish` process (`GLISH-USER`). When you want to query or adjust the running Generix compositor without leaving your terminal, `glish` provides two built-in IPC commands in {file:glish/lisp/generix.lisp}:
@@ -131,7 +156,26 @@ Leave a fresh glish prompt idle in normal shell mode. Return to [[editor#point|E
 
 Trace {sym:send-to-lisp-shell} in {file:generix/apps/workbench/workbench-terminal.lisp}. It takes your selection, a form at point or the current line, trims it, adds a comma to a leading opening parenthesis and writes text plus Return to a terminal. The command {cmd:open-workbench-lisp-shell} merely opens the workspace. The child in {file:glish/lisp/main.lisp} owns the language.
 
-The bridge checks that the active tab started the configured glish executable. A successful write means the pseudo-terminal accepted the bytes. A program running **inside** that shell can still be reading its input. Check the prompt yourself. If you need an execution result with an identity and a lifecycle, study [[cl-side2|the session protocol]] before building an integration around terminal output.
+The bridge checks that the active tab started the configured glish executable. A successful write means the pseudo-terminal accepted the bytes. A program running **inside** that shell can still be reading its input. Check the prompt yourself. When that program is a [[glish#remote|remote login]], the line still goes, and the status line reads **Sent to the remote shell on** followed by the host. A remote glish is a reasonable place to send a form. A remote `bash` isn't. If you need an execution result with an identity and a lifecycle, study [[cl-side2|the session protocol]] before building an integration around terminal output.
+
+### How a tab learns it is remote {#remote-probe}
+
+The shell can't be trusted to say where it is. A plain `bash` on the far side sends nothing, and whatever the far side does send is output that any program there can write. So {file:generix/c/term_emu.c} asks the kernel on this machine. The terminal already polls its pseudo-terminal every frame. Four times a second that poll also asks which process group holds the terminal's foreground, with `tcgetpgrp` on the controlling side. It reads the leader's name from `/proc/PID/comm`. If the name is one of the five login programs, it checks that `/proc/PID/fd/0` points at this terminal's own device and then parses `/proc/PID/cmdline` for the destination. If the leader is something else, it follows `/proc/PID/task/PID/children` through at most 32 processes and five levels looking for a login program that kept the terminal as its input.
+
+Predict what `ssh buildbox uptime` does to the tab. It is marked for as long as the command runs, because `ssh` inherits the terminal for input even when the remote command never reads it. Now predict `echo hello | ssh buildbox cat`. The input is a pipe, so the tab stays unmarked.
+
+The two sources have a fixed order. A login program the terminal saw for itself decides the answer, and an `OSC 7` host is used only when there is none. Output from the far side can therefore add a mark but can't remove one or change its name. A reported host is forgotten whenever the foreground login program changes, so a name left behind by a closed session doesn't stick to a local prompt.
+
+The result reaches Lisp as ordinary terminal metadata, like a title change. {sym:terminal-remote-host} in {file:generix/lisp/terminal.lisp} returns the cached name or `NIL`, and {sym:terminal-remote-accent} returns the color for the current theme. Both are free to call from a render method. The check itself runs in C on fixed buffers, so an idle terminal still allocates nothing. The view draws the frame. {file:generix/apps/workbench/workbench-terminal.lisp} adds the tab label, the stripe and the badge.
+
+To look at the decision for one command line without starting anything, ask from the [[repl|REPL]].
+
+```lisp
+(generix.terminal:terminal-remote-host-from-argv "ssh" '("ssh" "-p" "2222" "me@buildbox"))
+(generix.terminal:terminal-remote-host-from-argv "ssh" '("ssh" "-N" "-L" "8080:localhost:80" "buildbox"))
+```
+
+Expect `"buildbox"` and `NIL`.
 
 ### Sizing the viewport before the shell starts {#viewport}
 
