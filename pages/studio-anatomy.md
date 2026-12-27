@@ -77,7 +77,7 @@ gbc-studio-app
         :cpu-strip-1, :cpu-strip-2
       right pane
         :deck-bar             LAB, MAKE, HACK
-        :inspector-tabs       LAB has eight tabs
+        :inspector-tabs       LAB has nine tabs, including LINK
         :maker-tabs           MAKE has seven tabs
           :tab-make-pal
             :make-pal-view    the editor

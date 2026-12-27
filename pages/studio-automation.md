@@ -13,6 +13,9 @@ covers:
   - mcp:gbc_status
   - mcp:chroma_compile
   - mcp:gbc_step
+  - mcp:gbc_link
+  - file:generix/apps/gbc-studio/link-cable.lisp
+  - file:generix/c/gbc_sameboy_shim.c
   - mcp:gbc_read_memory
   - mcp:gbc_breakpoints
   - sym:present-gbc-state-to-agent
@@ -97,7 +100,33 @@ If either run fails, report the failure and stop.
 
 If the launcher reports that SameBoy is unavailable, check `build/libgenerix_gbc.so` and the boot ROMs in the Generix checkout. See [[chroma#no-libsameboy]] for the build steps. A source launch needs SBCL and the `cl-side2` dependency. If the launcher uses an old `build/generix-gbc-mcp.core`, rebuild it with `make gbc-mcp-core` in Generix. An old core can contain earlier game builders, even when the checkout has moved on.
 
+## Can two cartridges talk? {#cable}
+
+With SameBoy and a cartridge loaded, choose **LAB → LINK → Pair ROM**.
+Two private CGBs boot from the current cartridge. Press **+60F** a few times
+to reach the title. Use the P1 and P2 rows to tap different buttons. Each tap
+advances both machines by five frame intervals, three pressed and two released.
+Use **Unplug** to simulate a loose cable, **Plug** to reconnect, and **Close**
+to discard both machines. Pair again after changing the ROM.
+
+For the same experiment over MCP, send **gbc_link** the arguments
+`{"action":"start"}`, then `{"action":"step","frames":140}`. Try
+`{"action":"step","frames":3,"buttons_a":["a"],"buttons_b":["b"]}`.
+Inspect the other screen with `{"action":"screenshot","side":"b"}`.
+Finish with `{"action":"close"}`. The pair belongs to the debugger machine.
+The test cores have no battery file. The main debugger keeps its original game.
+
 ## Under the hood
+
+### Who supplies the clock?
+
+Set one player to internal clock and leave the other listening. Predict
+which side's `clock_bits` will grow. The shim runs whichever core has used
+fewer clock ticks, then exchanges data bits on the serial callbacks.
+Eight clock edges can happen with nobody listening. Check the recipient's
+buffer with **gbc_link** using action **read** before claiming success.
+The separate lockstep comparison runs the same inputs on two ROMs without
+a cable.
 
 ### Why the score changes on the eleventh turn
 
