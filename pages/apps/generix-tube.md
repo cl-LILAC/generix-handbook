@@ -2,7 +2,7 @@
 id: generix-tube
 title: "Watch YouTube with Generix Tube"
 label: "Generix Tube"
-precis: "LAN-backed YouTube browser, mpv IPC player, and 1-key LispAmp audio handoff."
+precis: "LAN YouTube client with embedded mpv, Pop-Out/Fullscreen, Home, and LispAmp handoff."
 type: task
 reader: both
 status: draft
@@ -23,6 +23,8 @@ covers:
   - sym:tube-lispamp-backend
   - sym:tube-handoff-to-lispamp
   - sym:tube-play-selected
+  - sym:tube-toggle-popout
+  - sym:tube-toggle-fullscreen
   - sym:tube-handoff-selected-to-lispamp
   - sym:tube-clip-selected-to-shelf
   - sym:tube-register-integrations
@@ -37,7 +39,7 @@ covers:
 
 # Watch YouTube with Generix Tube
 
-**Generix Tube** is a lightweight, keyboard-first YouTube browser and player frontend built on `generix.ui` and backed by a LAN `generix-tube` companion daemon. Heavy work—`yt-dlp` stream extraction, JavaScript challenge solving, Atom RSS subscription polling, and PNG thumbnail resizing—runs on the companion daemon while the Generix desktop stays fast and allocates **0 bytes** while idle.
+**Generix Tube** is a lightweight, keyboard-first YouTube browser and player frontend built on `generix.ui` and backed by a LAN `generix-tube` companion daemon. Heavy work—`yt-dlp` stream extraction, JavaScript challenge solving, InnerTube recommendations/related/comments, Atom RSS subscription polling, and PNG thumbnail resizing—runs on the companion daemon while the Generix desktop stays fast and allocates **0 bytes** while idle.
 
 ## Opening and configuring Generix Tube
 
@@ -47,26 +49,28 @@ Configure the companion daemon endpoint using {setting:generix-tube-url} (or `~/
 
 ## Daily workflow and shortcuts
 
-- **Navigation tabs (`1`–`6`):** Switch between chronological RSS **Feed** (`1`), **Search** (`2`), persistent **Queue** (`3`), authenticated **Watch Later** (`4`), **History** (`5`), and **Subscriptions** (`6`).
-- **Browse & search:** Move through rows with `j`/`k` or arrow keys; press `/` to focus the search/URL bar (accepts queries, direct YouTube URLs, or `@handle` subscriptions while on the Subs tab).
-- **Play & transport:** Press `Enter` to resolve and play in `mpv`, `Space` to pause/resume, `[` / `]` to seek `-10s` / `+10s`, and `x` to stop and sync resume position back to the companion daemon.
-- **Detail pane (`i` / `c` / `t`):** Inspect stream presets and description (`i`), click or jump to chapters (`c`), or load searchable timestamped transcripts (`t`) where selecting any cue seeks directly to that timestamp.
-- **1-key LispAmp handoff (`a`):** Closes the video window and immediately hands the resolved audio-only Opus/AAC stream to LispAmp starting from the exact current playback timestamp, with cached PNG sleeve artwork and live PipeWire FFT meters.
+- **Navigation tabs (`1`–`7`):** Switch between personalized **Home** recommendations (`1`), chronological RSS **Feed** (`2`), **Find** / Search (`3`), persistent **Queue** (`4`), authenticated **Watch Later** (`5`), **History** (`6`), and **Subscriptions** (`7`).
+- **Browse & search:** Move through rows with `j`/`k`, arrow keys, or single-click; double-click or press `Enter` to play; press `/` to focus the search/URL bar (accepts queries, direct YouTube URLs, or `@handle` subscriptions while on the Subs tab).
+- **Embedded video, Pop-Out & Fullscreen:** Pressing `Enter` or clicking **Play** launches `mpv` embedded directly inside Generix Tube's right-hand 16:9 viewport. Click the viewport (or press `Space`) to pause/resume, double-click the viewport (or press `f` / **Full**) for edge-to-edge fullscreen, press `p` (**Pop Out** / **Dock**) to detach `mpv` into its own focused window or dock it back without interrupting playback, `[` / `]` to seek `-10s` / `+10s`, and `x` to stop and sync resume position.
+- **Detail pane (`i` / `c` / `t` / `n` / `m`):** Inspect stream presets and description (`i`), click or jump to chapters (`c`), load searchable timestamped transcripts (`t`), browse **Up Next / Related** videos (`n`), or read paginated top **Comments** (`m`).
+- **1-key LispAmp handoff (`a`):** Stops video playback and immediately hands the resolved audio-only Opus/AAC stream to LispAmp starting from the exact current playback timestamp, with cached PNG sleeve artwork and live PipeWire FFT meters.
 - **Queue, Watched & Object Shelf:** Press `q` to toggle queue membership, `w` to toggle watched state, and `s` to pin the video URL (including live timestamp) to the Object Shelf.
 
 ## Under the hood
 
-### Pluggable video playback protocol
+### Pluggable video playback & Tier 1 surface embedding
 
-Video playback is isolated behind {sym:video-player-protocol} in `apps/generix-tube/protocol.lisp`. The default implementation, {sym:mpv-ipc-backend}, launches `mpv` with `--input-ipc-server` and communicates over an `AF_UNIX` socket using pure SBCL `sb-bsd-sockets` JSON IPC (passing separate `--audio-file` for adaptive streams and generated `FFMETADATA1` chapters). {sym:mock-video-player-backend} supports deterministic headless testing, and future embedded `GXBR` backends can replace `mpv-ipc-backend` without changing the UI layer.
+Video playback is isolated behind {sym:video-player-protocol} in `apps/generix-tube/protocol.lisp`. The default implementation, {sym:mpv-ipc-backend}, launches `mpv` with `--input-ipc-server`, `--wayland-app-id`, and per-header `--http-header-fields-append` flags, communicating over an `AF_UNIX` socket via pure SBCL `sb-bsd-sockets` JSON IPC (passing separate `--audio-file` for adaptive streams and generated `FFMETADATA1` chapters).
+
+During {sym:tube-register-integrations}, Generix Tube registers a Tier 1 embedded-surface claimer (`generix.tier1:register-embedded-surface-claimer`) matching each launch's unique `generix-tube-mpv:` app-id. When `mpv` maps its Wayland surface, Generix claims it before BSP/tabbed placement and composites it directly inside Generix Tube's video rect at 0 B/frame via `surface-entry-attach-foreign-surface`. {sym:tube-toggle-popout} and {sym:tube-toggle-fullscreen} detach/unhide and re-dock the live foreign surface on demand without restarting `mpv`. {sym:mock-video-player-backend} supports deterministic headless testing.
 
 ### LispAmp audio handoff
 
-{sym:tube-lispamp-backend} subclasses `generix.lispamp:audio-source` and implements `audio-deck-protocol` over `mpv --no-video` JSON IPC. Calling {sym:tube-handoff-to-lispamp} (or pressing `a` via {sym:tube-handoff-selected-to-lispamp}) stops any active video window, launches the audio-only stream at the exact current second, and opens LispAmp attached to that backend.
+{sym:tube-lispamp-backend} subclasses `generix.lispamp:audio-source` and implements `audio-deck-protocol` over `mpv --no-video` JSON IPC. Calling {sym:tube-handoff-to-lispamp} (or pressing `a` via {sym:tube-handoff-selected-to-lispamp}) stops any active video surface, launches the audio-only stream at the exact current second, and opens LispAmp attached to that backend.
 
 ### Secret hygiene and 0 B idle discipline
 
-All HTTP requests in `apps/generix-tube/client.lisp` invoke bounded `curl --config -` so URLs and bearer tokens are passed strictly via stdin (never process arguments) and zeroed after each call. Steady-state rendering caches all formatted strings on state transitions, and the registered session poller allocates 0 bytes when idle.
+All HTTP requests in `apps/generix-tube/client.lisp` invoke bounded `curl --config -` so URLs and bearer tokens are passed strictly via stdin (never process arguments) and zeroed after each call. Steady-state rendering caches all formatted strings and embedded surface coordinates on state transitions, and the registered session poller allocates 0 bytes when idle.
 
 ### Tier 2 live package
 
