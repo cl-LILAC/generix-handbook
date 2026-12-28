@@ -23,8 +23,13 @@ covers:
   - sym:tube-lispamp-backend
   - sym:tube-handoff-to-lispamp
   - sym:tube-play-selected
+  - sym:tube-play-next
+  - sym:tube-play-prev
+  - sym:tube-toggle-theater
   - sym:tube-toggle-popout
   - sym:tube-toggle-fullscreen
+  - sym:tube-deck-source
+  - sym:tube-lispamp-source
   - sym:tube-handoff-selected-to-lispamp
   - sym:tube-clip-selected-to-shelf
   - sym:tube-register-integrations
@@ -51,9 +56,10 @@ Configure the companion daemon endpoint using {setting:generix-tube-url} (or `~/
 
 - **Navigation tabs (`1`–`7`):** Switch between personalized **Home** recommendations (`1`), chronological RSS **Feed** (`2`), **Find** / Search (`3`), persistent **Queue** (`4`), authenticated **Watch Later** (`5`), **History** (`6`), and **Subscriptions** (`7`).
 - **Browse & search:** Move through rows with `j`/`k`, arrow keys, or single-click; double-click or press `Enter` to play; press `/` to focus the search/URL bar (accepts queries, direct YouTube URLs, or `@handle` subscriptions while on the Subs tab).
-- **Embedded video, Pop-Out & Fullscreen:** Pressing `Enter` or clicking **Play** launches `mpv` embedded directly inside Generix Tube's right-hand 16:9 viewport. Click the viewport (or press `Space`) to pause/resume, double-click the viewport (or press `f` / **Full**) for edge-to-edge fullscreen, press `p` (**Pop Out** / **Dock**) to detach `mpv` into its own focused window or dock it back without interrupting playback, `[` / `]` to seek `-10s` / `+10s`, and `x` to stop and sync resume position.
+- **Embedded video, Theater mode, Pop-Out & Fullscreen:** Pressing `Enter` or clicking **Play** launches `mpv` embedded directly inside Generix Tube's right-hand 16:9 viewport. Click the viewport (or press `Space`) to pause/resume, double-click the viewport (or press `f` / **Full**) for edge-to-edge fullscreen, press `T` (**Theater**, `Esc` to exit) to expand the video to fill the entire Generix Tube window while keeping the bottom controls dock visible, or press `p` (**Pop Out** / **Dock**) to detach `mpv` into its own focused window and dock it back without interrupting playback.
+- **Video controls dock:** Drag or click the bottom seek scrubber (with chapter ticks), skip `-10s` / `+10s` (`Left`/`Right` or `[`/`]`, hold `Shift` for `+/-30s`), step Prev/Next video (`<` / `>`), adjust volume (`-`/`=` or drag the volume bar), toggle mute (`v`), cycle speed, or toggle captions (`C` / **CC**).
 - **Detail pane (`i` / `c` / `t` / `n` / `m`):** Inspect stream presets and description (`i`), click or jump to chapters (`c`), load searchable timestamped transcripts (`t`), browse **Up Next / Related** videos (`n`), or read paginated top **Comments** (`m`).
-- **1-key LispAmp handoff (`a`):** Stops video playback and immediately hands the resolved audio-only Opus/AAC stream to LispAmp starting from the exact current playback timestamp, with cached PNG sleeve artwork and live PipeWire FFT meters.
+- **LispAmp source & 1-key audio handoff (`a`):** Generix Tube registers {sym:tube-deck-source} (`"Generix Tube"`) in LispAmp's **Sources** list so LispAmp can control live Generix Tube video directly—including play/pause, seek, volume, mute, repeat, and a dedicated video-controls bar (`-10s`, `+10s`, `Theater`, `Pop Out`/`Dock`, `Full`, `CC`, `Show Tube`). Pressing `a` stops video playback and hands the audio-only Opus/AAC stream to LispAmp at the exact current timestamp.
 - **Queue, Watched & Object Shelf:** Press `q` to toggle queue membership, `w` to toggle watched state, and `s` to pin the video URL (including live timestamp) to the Object Shelf.
 
 ## Under the hood

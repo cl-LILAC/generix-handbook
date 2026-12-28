@@ -31,6 +31,10 @@ covers:
   - sym:deck-pref
   - sym:set-deck-pref
   - sym:deck-like-available-p
+  - sym:register-audio-source
+  - sym:deck-video-actions
+  - sym:deck-can-focus-surface-p
+  - sym:deck-supports-repeat-p
   - file:generix/apps/lispamp/protocol.lisp
   - file:generix/apps/lispamp/backends.lisp
   - file:generix/apps/lispamp/faceplate.lisp
@@ -132,6 +136,7 @@ Click the source name above the song, or open **Tracks** → **Sources**. A chec
 
 - **YouTube Music / Nyxt** follows YouTube Music in Nyxt. **Open YTM in Nyxt** can start a browser and use your session. Clicking the heart changes **Like** on your account. **Up next** shows the queue rows Nyxt can see.
 - **Firefox / MPRIS** follows the media session a player shares with the desktop. If several players are active, the first reporting **Playing** wins. Pause the others in their own windows if the deck keeps following the wrong one. Try **Show player** to bring the selected player forward.
+- **Registered external sources** (such as [[generix-tube|Generix Tube]], wired via {sym:register-audio-source}) appear automatically in **Sources**. When an external source implements {sym:deck-video-actions}, LispAmp displays a compact **VIDEO** control strip right below the faceplate (`-10s`, `+10s`, **Theater**, **Pop Out** / **Dock**, **Full**, **CC**, **Show Tube**) alongside full seek, volume, mute, repeat ({sym:deck-supports-repeat-p}), and **Show player** ({sym:deck-can-focus-surface-p}) controls.
 - **Local demo** returns to the silent source. Its likes and queue changes stay local.
 
 In **Tracks** → **Pinned**, type a search and press Enter to open the results in Nyxt. To keep a link for this session, paste a YouTube Music URL and click **Pin URL**. A pinned mix is an {presentation:audio-bookmark}. Clicking one opens it in Nyxt, even from the demo. If you want to keep a record of a song, **Log** beside a row in **Recent** or **Up next** appends that song to today's note without starting it. The **Log** at the top records the current track.
@@ -217,4 +222,4 @@ The controls have their own timing problem. {sym:request-deck} serializes real p
 
 ## See also
 
-[[afterimage]] · [[hardware-rack]] · [[activity-monitor]] · [[lispcalc]]
+[[generix-tube]] · [[afterimage]] · [[hardware-rack]] · [[activity-monitor]] · [[lispcalc]]
