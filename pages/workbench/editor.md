@@ -26,7 +26,9 @@ covers:
   - file:generix/apps/workbench/workbench-ide.lisp
   - file:generix/apps/workbench/workbench-jump.lisp
   - file:generix/lisp/editor.lisp
+  - file:generix/lisp/editor-completion.lisp
   - file:generix/lisp/editor-view.lisp
+  - file:generix/tests/test-editor-completion.lisp
   - file:generix/tests/test-perf-editor.lisp
   - sym:open-file-at-line
   - file:generix/lisp/lisp-structural.lisp
@@ -91,6 +93,18 @@ If the directory is wrong, open a file in the desired directory in Workbench and
 
 Follow a [[side2#markdown|local Markdown link]] such as `README.md:8:2` from SIDE2. {sym:open-file-at-line} uses one-based lines and columns. A column past the last character lands at the end of that line. An already open file keeps its buffer, including unsaved changes. A remote preview has no local document to save.
 
+## Autocompletion and hover documentation {#completion}
+
+Typing an identifier or keyword in Insert mode automatically opens a floating two-pane completion popup anchored to the cursor (wide views place the candidate list and documentation side by side; narrow embedded views stack them vertically). Press `Ctrl+Space` at any time in Insert mode to trigger or refresh completions manually.
+
+- Move through matches with `Tab` / `Shift+Tab`, `Down` / `Up`, or `Ctrl+N` / `Ctrl+P`, or click a row with the pointer.
+- Press `Enter` or `Ctrl+Y` (or click the highlighted row) to accept the selected completion as one undoable edit.
+- Scroll long docstrings in the documentation pane with `Ctrl+D` / `Ctrl+U` or `PageDown` / `PageUp`.
+- Press `Esc` or `Ctrl+E` to dismiss the popup while staying in Insert mode. A second `Esc` returns to Normal mode.
+- In Normal mode, place the cursor on any symbol and press `K` to open a compact hover documentation card showing its signature and docstring (`j`/`k` scroll, `Esc` or `q` close).
+
+For Common Lisp buffers, completions combine symbols from the buffer's package (and any packages configured by the host view) with definitions written directly in the current buffer—including newly written `defun`, `defmacro`, `defclass`, `defstruct`, `defvar`, and custom `def*` forms together with their docstrings. Typing `:` inside a call expression inspects the enclosing operator's `&key` parameters (from either the live image or a buffer-local definition) and offers keyword names with their defaults. For non-Lisp files with an attached language server (`[LSP]` in the IDE drawer), Workbench queries `textDocument/completion` and `textDocument/hover` asynchronously through the same popup.
+
 ## Follow a call and come back {#jump}
 
 In a source checkout, revisit [[workbench#examiner|the Docs command]] and open its source. Click in the name `display-docs` in the command body. Press `Alt+.` and look for the function definition. `Alt+,` returns to the saved line and column of the caller. Try `Ctrl+Shift+O` in Editor for an outline of definitions in this file.
@@ -145,11 +159,22 @@ Reopen Margin and try a different inspection path. Arm one-shot inspection with 
 
 Follow {cmd:toggle-semantic-marginalia} into {file:generix/apps/workbench/workbench-marginalia.lisp}. In Editor, `%marginalia-signature-values` tracks the buffer, revision, cursor, modified flag and evaluation target. `refresh-marginalia-pane` can skip an unchanged card or defer a rebuild while you're pointing into it. Otherwise a button could disappear between press and release. With Margin selected, the toggle closes the drawer.
 
+### Completion providers and zero-allocation popup caching {#completion-internals}
+
+The completion popup lives in {file:generix/lisp/editor-completion.lisp} on `editor-core`, so both Workbench's `ui-code-view` and standalone embedded `ui-editor-view` widgets share the same renderer, ranking, and key handling. Candidates use a lazy `completion-candidate` struct: ranking runs across symbol names first, and `sb-introspect:function-lambda-list` plus `documentation` are resolved only when a candidate is selected or rendered.
+
+Hosts attach one or more `completion-provider` instances via `editor-completion-providers`:
+
+- `make-lisp-completion-provider` inspects live SBCL packages, parses top-level buffer definitions via `scan-buffer-definitions` without invoking `cl:read` or interning symbols, skips string literals and comments, and extracts `&key` defaults for enclosing calls.
+- `make-callback-completion-provider` bridges asynchronous backends. In {file:generix/apps/workbench/workbench-ide.lisp}, `ide-make-lsp-completion-provider` and `ide-install-completion-providers` connect it to `lsp-request-completion` and `lsp-request-hover` in {file:generix/lisp/lsp-client.lisp}. Each trigger increments a generation counter on the popup state so late LSP responses after typing or dismissal are discarded safely.
+
+`render-editor-completion` caches all formatted ASCII row labels, badges, wrapped signatures, and wrapped docstring lines on the popup state and rebuilds them only when selection, scroll offset, or viewport width changes. Steady-state repaints allocate 0 B whether the popup is closed or open (verified in {file:generix/tests/test-editor-completion.lisp}).
+
 ### Where a key went {#keys}
 
 If the desktop passed the key to Workbench, trace the enclosing app before looking up the editor binding. Try `Ctrl+Shift+B` twice with Editor focused. The rail hides and returns. You'll also find that chord attached to the system browser in `ide-handle-code-key` in {file:generix/apps/workbench/workbench-ide.lisp}. The Workbench around method consumes it first. Likewise `Ctrl+Alt+B` toggles the slim rail before the IDE can move backward over an expression.
 
-The view itself handles an active prompt, definition jumps and the IDE hook before many ordinary keys. It leaves Tab for focus traversal. Use `Alt+I` for Lisp indentation. Keys that reach `editor-handle-key` still have to pass selection, clipboard and prefix handling. The shared editor has `Ctrl+C` prefix maps. The host decides whether it uses them through `editor-chords-p`.
+The view itself handles an active prompt, an open completion or hover popup, definition jumps and the IDE hook before many ordinary keys. When the completion popup is open, `Tab` and `Shift+Tab` cycle candidates; once dismissed, `Tab` returns to focus traversal. Use `Alt+I` for Lisp indentation. Keys that reach `editor-handle-key` still have to pass selection, clipboard and prefix handling. The shared editor has `Ctrl+C` prefix maps. The host decides whether it uses them through `editor-chords-p`.
 
 ## System design
 
