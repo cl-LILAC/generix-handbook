@@ -3,10 +3,10 @@
 ;; The only projects loaded into the registry process are Generix and its
 ;; Lisp client. Read the other trees as Git objects at the reviewed commits.
 (defparameter *companion-revisions*
-  '(:lilac-os "7767d3b9fe20a8b3c3942d8da1938d918807ab94"
+  '(:lilac-os "d94473999a2da0758e6b0ae08ca6e94b4a7377a1"
     :lilac-init "af98561cc56ff5f113f008540e6e9e007e4e7d63"
     :herbarium "4a34e9c7dd7c252f9142d91fdabf60dca55fb669"
-    :side2d "0407d331e11429fb9fa1347cc1b724d3db069dcb"
+    :side2d "bef6c9c3ac523afe46c2fffa07aec3a39f7abd75"
     :cadrlet "be162686feb5aa52afabfe559d2fd37e303933ec"
     :glish "6dad837cdf32c4cdf31387de5654387da28d6661"
     :glisp "49f0eeb5d9b71f72b8508f557c70b14bb08303ef"

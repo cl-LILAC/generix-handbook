@@ -39,6 +39,7 @@ CONTROL = {
     'send': 'Send text to a terminal session. The foreground program can act on it.',
     'shell': 'List, add, name or close shells in the workspace.',
     'space': 'List, create or remove spaces.',
+    'stats': 'Query daemon.stats over the WebSocket v2 Unix socket and print JSON metrics.',
     'status': 'Report daemon identity, object counts and layout revision.',
     'tab': 'List, create or close tabs.',
     'term-list': 'Read session ID, grid size and liveness from the welcome message.',
