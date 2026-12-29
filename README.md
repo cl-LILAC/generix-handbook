@@ -94,13 +94,13 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 <details>
 <summary>Open the ten source revisions behind this edition</summary>
 
-- [generix 520e25f](https://github.com/cl-LILAC/generix/tree/520e25ff56046254af3e77cb9ca3e8e601205534)
+- [generix b653d49](https://github.com/cl-LILAC/generix/tree/b653d49819e0073aa55f33497b454538b0b389af)
 - [cl-side2 1300f90](https://github.com/cl-LILAC/cl-side2/tree/1300f90ed3c12ebefa04834bf53da224e8736342)
-- [lilac-os d944739](https://github.com/cl-LILAC/lilac-os/tree/d94473999a2da0758e6b0ae08ca6e94b4a7377a1)
+- [lilac-os b8a273b](https://github.com/cl-LILAC/lilac-os/tree/b8a273beae47664e6ddb2f0274cd9609a047e819)
 - [lilac-init af98561](https://github.com/cl-LILAC/lilac-init/tree/af98561cc56ff5f113f008540e6e9e007e4e7d63)
 - [herbarium 4a34e9c](https://github.com/cl-LILAC/herbarium/tree/4a34e9c7dd7c252f9142d91fdabf60dca55fb669)
 - [side2d bef6c9c](https://github.com/cl-LILAC/side2d/tree/bef6c9c3ac523afe46c2fffa07aec3a39f7abd75)
-- [cadrlet be16268](https://github.com/cl-LILAC/cadrlet/tree/be162686feb5aa52afabfe559d2fd37e303933ec)
+- [cadrlet 10a8819](https://github.com/cl-LILAC/cadrlet/tree/10a881925e4e775bb998bba387c33c6bc137988a)
 - [glish 6dad837](https://github.com/cl-LILAC/glish/tree/6dad837cdf32c4cdf31387de5654387da28d6661)
 - [glisp 49f0eeb](https://github.com/cl-LILAC/glisp/tree/49f0eeb5d9b71f72b8508f557c70b14bb08303ef)
 - [generix-font 21017a3](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6)
