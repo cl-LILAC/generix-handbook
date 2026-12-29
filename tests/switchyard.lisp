@@ -22,6 +22,8 @@
       {\"host_id\":\"cedar\",\"hostname\":\"cedar-lab\",\"logical_cpus\":12,\"usable_ram_mib\":4096,\"eligible_now\":true}]}")
     (:artifacts "{\"artifacts\":[
       {\"id\":\"report-1\",\"title\":\"Image report\",\"project\":\"Demo\",\"filename\":\"report.txt\",\"size_bytes\":123}]}")
+    (:drops "{\"drops\":[
+      {\"id\":\"drop-1\",\"kind\":\"file\",\"filename\":\"notes.txt\",\"title\":\"notes.txt\",\"size_bytes\":42,\"origin_host\":\"cedar\",\"source\":\"cli\",\"pinned\":false}]}")
     (:jobs "{\"tickets\":[{\"ticket_id\":\"job-1\",\"status\":\"queued\",\"owner\":\"Team Green\"}]}")))
 
 (defun publish (topics source)
@@ -63,7 +65,8 @@
 (defun exercise (app)
   (flet ((rows (i) (ui:ui-rows (nth i (sy::desk-tables app))))
          (status () (ui:ui-label-text (sy::desk-status app))))
-    (assert (= 4 (length (sy::desk-tables app))))
+    (assert (= 5 (length (sy::desk-tables app))))
+    (assert (equal "notes.txt" (second (first (rows 4)))))
     (assert (equal "Read-only fleet snapshot" (status)))
     (assert (equal (mapcar #'rest (rows 0))
                    '(("Cedar" "Host" "cedar-lab" "fresh")
@@ -106,7 +109,7 @@
   (generix-handbook.switchyard-test::call-with-desk
    (lambda (app)
      (let ((tables (generix.switchyard-app::desk-tables app)))
-       (assert (= 5 (length tables)))
-       (assert (equal "job-1" (second (first (generix.ui:ui-rows (fifth tables))))))))
+       (assert (= 6 (length tables)))
+       (assert (equal "job-1" (second (first (generix.ui:ui-rows (sixth tables))))))))
    :embedded t)
   t)

@@ -27,9 +27,17 @@ covers:
   - presentation:sy-host
   - presentation:sy-lease
   - presentation:sy-artifact
+  - presentation:sy-drop
   - cmd:open-switchyard-artifact
+  - cmd:open-switchyard-drop
+  - cmd:send-to-switchyard-drop
+  - cmd:save-switchyard-drop
+  - cmd:copy-switchyard-drop
+  - cmd:delete-switchyard-drop
   - cmd:open-switchyard
   - presentation:sy-job
+  - sym:switchyard-package-version
+  - sym:switchyard-package-self-check
 requires: []
 verified: "2026-12-18 generix@83b63cc"
 ---
@@ -48,7 +56,7 @@ If your window has **HOSTS**, **+HOST** and controls for connecting peers, you�
 
 In the [[inside-generix#practice|practice desktop]] the panel and Desk deliberately report **Offline**. Refresh uses the same offline source. Follow the sample below without contacting the real service.
 
-Switchyard Desk has a **Filter**, a **Refresh** button and four tabs. Start by reading the line at the bottom. **Read-only fleet snapshot** is a report on the reads. It gives no age guarantee for the individual observations.
+Switchyard Desk has a **Filter**, a **Refresh** button and five tabs (**Hosts & Fleet**, **Leases**, **Compute Pool**, **Artifacts** and **Drop**). Start by reading the line at the bottom. **Read-only fleet snapshot** is a report on the reads. It gives no age guarantee for the individual observations.
 
 ## Investigate Cedar {#cedar}
 
@@ -98,7 +106,7 @@ Expect `"Blocked"`. Removing the `blocked` field gives `"Suspect"`. That explain
 
 ### Follow one reply into two tables {#identity}
 
-The standalone app requests six feeds. They cover the ledger, host registry, fleet observations, Android devices, compute hosts and artifact listings. {sym:refresh-switchyard} starts a worker. Its default source runs a fixed list of Switchyard commands with a six-second timeout per invocation. They run in sequence, so the rows can reflect different instants. Pressing Refresh during a full read can reuse that work.
+The standalone app requests seven feeds. They cover the ledger, host registry, fleet observations, Android devices, compute hosts, artifact listings and the Switchyard Drop shelf. {sym:refresh-switchyard} starts a worker. Its default source runs a fixed list of Switchyard commands with a six-second timeout per invocation. They run in sequence, so the rows can reflect different instants. Pressing Refresh during a full read can reuse that work.
 
 {sym:fetch-topic} parses each JSON reply. {sym:decode-row} keeps selected fields and a record identity. The worker returns data. The session poller {sym:poll-switchyard} installs successful feeds, records errors for failed ones and updates the open views. This is why a new host observation can sit beside an older lease.
 
@@ -110,7 +118,7 @@ Follow the ID `cedar` into {sym:publish-row}. The key combines the record class 
 
 In a normal interactive session the Front Panel pollers in {file:generix/lisp/session-workspace.lisp} give the Desk a chance to refresh about once a minute. With no Desk open the periodic request can fetch only leases. With an open Desk it requests the full set. A status line is a better place to start than an individual row, which carries no local time of last successful refresh.
 
-There is a separate Lisp view for embedding, {sym:make-switchyard-workbench-view}. It adds **Jobs** for compute queue tickets. To check whether Team Blue actually queued work, look there for a {presentation:sy-job} and compare **Ticket**, **State**, **Owner** and **Scope** with the expected submission. A matching owner on a lease alone leaves that question open. The standalone window has no fifth tab. The embedded view’s companion {sym:switchyard-workbench-badge} counts alerts and holds together, so our initial records give **2 BUSY**. When the lease feed fails it can fall back to counting fresh fleet observations and report **1 UP**. That can coexist with **Offline** on the Front Panel. The unit changed from reservations and alerts to hosts.
+There is a separate Lisp view for embedding, {sym:make-switchyard-workbench-view}. It adds **Jobs** for compute queue tickets. To check whether Team Blue actually queued work, look there for a {presentation:sy-job} and compare **Ticket**, **State**, **Owner** and **Scope** with the expected submission. A matching owner on a lease alone leaves that question open. The standalone window has no **Jobs** tab. The embedded view’s companion {sym:switchyard-workbench-badge} counts alerts and holds together, so our initial records give **2 BUSY**. When the lease feed fails it can fall back to counting fresh fleet observations and report **1 UP**. That can coexist with **Offline** on the Front Panel. The unit changed from reservations and alerts to hosts.
 
 The Handbook fixture in `tests/switchyard.lisp` supplies JSON strings directly, publishes completed replies and checks those exact displays. It also clears the ledger with a successful empty response. Keeping a failed reply distinct from an empty one preserves useful history without falsely announcing that everyone has finished.
 
@@ -119,3 +127,11 @@ The Handbook fixture in `tests/switchyard.lisp` supplies JSON strings directly, 
 If Team Blue points you to an **Artifacts** entry, you can review its title, project, file and byte count in the listing. For metadata, click **once** on the title without modifiers and use **Inspect**. The **Link** column, a double click or a Control-click can open a browser. **Download** can also hand a URL to the browser. **Copy URL** can place it on the system clipboard. Even the Inspector for a {presentation:sy-artifact} can contain an **OPEN URL** action. That invokes {cmd:open-switchyard-artifact}. Treat links and notes as potentially private. The URL checks on scheme, length and characters cannot establish that a destination is trustworthy.
 
 A listed file alone cannot tell you that Cedar ran the intended test or that it passed. Match the report to the expected run with its owner. If the remaining problem is a frozen terminal, return to [[fleet#status|the two links in SIDE2]]. Resetting the shared peer would change a connection while leaving the reservation question unanswered.
+
+### Transferring files and snippets with Switchyard Drop {#drop}
+
+The **Drop** tab shows active {presentation:sy-drop} items on the shared ephemeral transfer shelf (files and text/URL snippets, expiring after 7 days by default unless pinned). Use {cmd:open-switchyard-drop} to jump straight to that tab.
+
+- **Sending from anywhere:** Invoke {cmd:send-to-switchyard-drop} on a File Browser entry, pathname, Object Shelf item, browser tab, artifact URL, text string, or (with no target) the current system clipboard. Inside the **Drop** tab you can also type a file path or snippet into the Quick Drop bar or press **Drop Clipboard**.
+- **Receiving and managing:** Select a {presentation:sy-drop} row to **Save** (`{cmd:save-switchyard-drop}`, streaming with SHA-256 verification into `Downloads/`), **Copy Text** or **Copy URL** (`{cmd:copy-switchyard-drop}`), **Pin / Unpin**, **Delete** (`{cmd:delete-switchyard-drop}`), **Inspect**, or **Open /drop** in the browser. All Drop CLI actions run on a background worker thread so transfers never block the compositor.
+- **Live package:** `generix-pkg-switchyard` exposes {sym:switchyard-package-version} and {sym:switchyard-package-self-check} for hot-loadable Tier 2 updates.
