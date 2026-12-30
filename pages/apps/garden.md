@@ -18,6 +18,7 @@ covers:
   - sym:branch-life
   - file:generix/apps/garden/maple.lisp
   - file:generix/apps/garden/save.lisp
+  - file:generix/apps/garden/canopy.lisp
   - file:generix/apps/garden/drawing.lisp
   - file:generix/apps/garden/wind.lisp
   - file:generix/apps/garden/light.lisp
@@ -28,7 +29,7 @@ covers:
   - file:generix/apps/garden/garden.lisp
   - file:generix/tests/test-garden.lisp
 requires: []
-verified: "2026-12-22 generix@ea17bbf"
+verified: "2026-12-30 generix@27d3ad8"
 ---
 
 # Look a year ahead in The Garden
@@ -45,9 +46,15 @@ Release Space. Both branches are still there. Click a branch to keep the mark on
 
 ## Frame the maple {#frame}
 
-Widen the window to see more of the hills on either side of the pot. Pull one edge back in for a small garden in the corner of your desktop. The pot keeps its shape and the sky fills the window.
+Widen the window to look out from the veranda across the hills. Press G to send a breeze through the grasses and swing the wind bell. On a clear day, watch for swallows passing behind the leaves. Pull one edge back in for a small garden in the corner of your desktop. The pot keeps its shape and the sky fills the window.
 
 On a fresh sapling, look under the leaves of the low right branch for a cluster of pearl eggs. Scroll over them to zoom in. The twig stays under the pointer as you approach. Drag to pan, even partway through a zoom. Press F or double-click the pot to ease back until you can see the whole tree. As the maple grows, this view keeps the crown in sight until you move the camera again.
+
+## Watch the maple mature {#age}
+
+Follow one of the low forks from your first autumn. Over the next few weeks its tips can reach out from under the taller branches. Look again in winter to see the wood thicken and roots spread over the moss. The maple carries fuller sprays of leaves as it matures over the following months.
+
+A full crown keeps changing on its own. Occasionally a shaded tip gives way and a bud opens elsewhere. You can leave the tree alone for years. A cut leaves the thickness of the remaining trunk intact.
 
 ## Follow a silk moth {#life}
 
@@ -103,15 +110,17 @@ Look for `(bud 16 (inhabitants (silk-moth :eggs)))`. The expression and the artw
 
 ### Does closing the window change the forecast? {#clock}
 
-The forecast and the saved maple use the same {sym:grow-to} function. Each spring and summer the tree distributes a limited supply of energy among its shoots. A bud samples morning, midday and afternoon light. Its neighbours, inherited direction and exposure help it choose an open path up or out. The woody structure has room for 156 shoots. The fine twigs and leaves renew each spring even in a full crown.
+The forecast and the saved maple use the same {sym:grow-to} function. Each spring and summer the tree distributes a limited supply of energy among its shoots. A bud samples morning, midday and afternoon light. Its neighbours, inherited direction and exposure help it choose an open path up or out. From the second year onward, on alternate flushes, a shaded tip can also reach for low sunlight on its side of the tree. The advantage fades as the tip clears the branches above it.
+
+The woody structure has room for 156 shoots. Every 28 garden years a full crown can shed one shaded tip at budbreak. The original branches, forks and moth host are protected. The next flush can put the freed space to use. Each surviving limb remembers how much wood it needed before a cut or a natural loss. The test in {file:generix/tests/test-garden.lisp} compares 10,958 daily visits with a single jump to the same age.
 
 The save holds the planting time, the last hour of growth, the branches, the moth’s host branch, moss growth and the atmosphere settings. Weather follows from the planting time and garden hour. Older trees keep their branch numbers when loaded. Opening the window processes the intervening growth in order. A preview has its own clock and never writes the save. The reopening test in {file:generix/tests/test-garden.lisp} compares an entire year of predicted growth with the tree that returns after a day away.
 
 ### What moves when the breeze passes? {#wind}
 
-The Lisp drawing supplies wood, buds and engraved leaf shapes. Two GLisp passes in {file:generix/apps/garden/wind.lisp} turn the blades about their stems and paint them in depth order. A third pass in {file:generix/apps/garden/light.lisp} moves the branches, changes the light and adds paper grain. Open **Light → Mix → GLisp source** to read it in the editor.
+The Lisp drawing supplies wood, buds and engraved leaf shapes. In {file:generix/apps/garden/canopy.lisp}, one stem carries a single leaf or a spray of three or five. The biggest crowns use at most 1,750 moving stems. The fine twigs renew under the winter snow. The sprays share the motion of their stems. Two GLisp passes in {file:generix/apps/garden/wind.lisp} turn the blades about their stems and paint them in depth order. A third pass in {file:generix/apps/garden/light.lisp} moves the branches, changes the light and adds paper grain. Open **Light → Mix → GLisp source** to read it in the editor.
 
-The sky, ridges and tree move by different amounts as you drag. The shorter side of the window sets the scale of the tree. Branches, cut marks and inhabitants share its coordinates, so you can pan a twig to the far left of a wide window and still select it. Changing the view keeps the preview at the same instant and leaves the light reaching each bud unchanged.
+The sky, ridges and tree move by different amounts as you drag. The eaves stay at the edge of the print. Mist, grasses and passing birds share the breeze clock, so the whole scene rests between gusts. The shorter side of the window sets the scale of the tree. Branches, cut marks and inhabitants share its coordinates, so you can pan a twig to the far left of a wide window and still select it. Changing the view keeps the preview at the same instant and leaves the light reaching each bud unchanged.
 
 For small prints the GPU can average up to four samples per pixel before returning the image. Look at the fine gold line on the pot as you narrow the window. {file:generix/apps/garden/print.lisp} keeps the leaf textures through the resize, batches its EGL passes into a single context entry, skips the pose and canopy passes whenever wind, season and crop are unchanged (such as pigment mixing or static glides), and uses double-buffered asynchronous PBO readback during animation so fast GPUs can animate breezes and previews at 60 FPS. {file:generix/apps/garden/drawing.lisp} rasterizes wood geometry with unboxed single-float curves, and hovering a branch invalidates only the mark bounds rather than the full viewport.
 
