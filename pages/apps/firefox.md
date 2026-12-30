@@ -15,9 +15,11 @@ covers:
   - cmd:firefox-focus-tab
   - cmd:firefox-focus-tab-index
   - cmd:firefox-close-tab
+  - cmd:firefox-detach-tab
   - cmd:firefox-open-url
   - cmd:firefox-sync-theme
   - setting:firefox-tab-bar-mode
+  - setting:default-browser
   - presentation:firefox-resource
   - presentation:firefox-tab
   - presentation:firefox-bookmark
@@ -27,6 +29,9 @@ covers:
   - sym:firefox-tab-bar-mode
   - sym:firefox-ytm-like-state
   - sym:firefox-ytm-toggle-like
+  - sym:default-browser-preference
+  - sym:resolve-browser-command
+  - sym:browser-command-argv
   - sym:register-foreign-strip-provider
   - sym:surface-entry-extra-bottom-inset
   - file:generix/apps/firefox-bridge/firefox-bridge.lisp
@@ -58,12 +63,21 @@ By default, {setting:firefox-tab-bar-mode} is `:modeline` (20 px tall at the bot
 Each tab segment shows its 1-based number (`1:`, `2:`, ...), title, and vector status cues for pinned, audible, muted, and loading tabs. Use `g1` through `g9` inside Firefox (or {cmd:firefox-focus-tab-index}) to jump directly to a numbered tab, `J`/`K` to step tabs, or the mouse directly on the strip:
 
 - **Left-click a tab:** runs {cmd:firefox-focus-tab} for that {presentation:firefox-tab}.
+- **Shift+Left-click a tab** (or left-click the pop-out window icon next to `+` when the window has two or more tabs): runs {cmd:firefox-detach-tab} to split that tab out into a new browser window. You can also split the active tab from the Generix Bridge popup (**Split Tab -> New Window**, extension `v1.4.0`), `SPC b w`, `Alt+Shift+D`, or **Split Window** in {app:firefox-bridge}.
 - **Middle-click a tab** (or left-click `x` on the active tab): runs {cmd:firefox-close-tab}.
 - **Right-click a tab:** toggles pin; Super with the right mouse button inspects the live {presentation:firefox-tab} object in Object Inspector.
 - **Scroll wheel** over the strip: steps previous or next tab.
 - **Left-click `FF n/N` or `+`:** opens Meta-Run in `%` Web mode for tab switching or opening a new tab.
 
 When Firefox enters fullscreen (such as video playback), the compositor drops the bottom inset to zero and hides the strip automatically until fullscreen ends.
+
+## Default browser for desktop links {#default-browser}
+
+Generix uses Firefox by default when opening links from SIDE2 terminals and transcripts, Switchyard artifacts, Hacker News, and Akiba, controlled by {setting:default-browser} (stock value `"firefox"`):
+
+- When {setting:default-browser} (or `$BROWSER`) prefers Firefox and the Firefox bridge is connected, HTTP(S) links open in a new tab of the running Firefox window via {cmd:firefox-open-url}.
+- When the bridge is offline—or when opening a local `file://` HTML page—Generix resolves the browser executable via {sym:resolve-browser-command} and {sym:browser-command-argv} (`$BROWSER`, then {setting:default-browser}, then `firefox` -> `xdg-open` -> `gio open` -> `nyxt`) and launches it with Generix's Wayland environment. Desktop apps and terminals launched by Generix also receive `BROWSER` from the resolved default when unset.
+- To inspect what command Generix will run without launching anything, evaluate `(generix.protocol:browser-command-argv "https://example.org/")` or `(generix.protocol:default-browser-preference)` in {key:open-listener}.
 
 ## Under the hood
 

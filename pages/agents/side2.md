@@ -101,7 +101,7 @@ Suppose both machines have a file called `README.md`. Check the host above the s
 2. In **Chat**, click the label, a path in the text or its file button. With the text focused, use the left and right arrows to choose a link and Enter to open it.
 3. For a local file, look in [[editor#pickers|Workbench's editor or Notes]]. You have the original file. A remote file opens in a separate **[read-only]** window named for the host and path. Close that window to dismiss the copy. Open the link again to fetch a newer copy.
 
-Both `.md` and `.markdown` work. A path can be absolute, start with `~/` or use the directory SIDE2 reports for the pane or space. Use an absolute path if the shell has since changed directory. For spaces in a link destination try `[Guide](docs/my%20guide.md)`. An HTTP or HTTPS link still goes to the browser.
+Both `.md` and `.markdown` work. A path can be absolute, start with `~/` or use the directory SIDE2 reports for the pane or space. Use an absolute path if the shell has since changed directory. For spaces in a link destination try `[Guide](docs/my%20guide.md)`. An HTTP or HTTPS link (or local `.html` file) opens in Generix's default browser ({setting:default-browser}, stock `"firefox"` — routing through the live Firefox bridge when connected, or launching Firefox directly).
 
 Remote viewing needs an SSH destination configured for that peer, a trusted host key and a login that works without a prompt. Only open links from sources you trust. The viewer requests a readable regular file of at most 1 MiB and displays its UTF-8 source. A failed remote lookup never substitutes your local `README.md`.
 
