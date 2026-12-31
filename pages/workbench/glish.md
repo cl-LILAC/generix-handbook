@@ -18,6 +18,7 @@ covers:
   - mcp:wb_eval_lisp
   - file:generix/apps/workbench/workbench-terminal.lisp
   - file:generix/lisp/terminal.lisp
+  - sym:desktop-only-settings
   - file:generix/c/term_emu.c
   - setting:terminal-typing-juice
   - file:glish/lisp/main.lisp
@@ -182,6 +183,18 @@ Expect `"buildbox"` and `NIL`.
 When Workbench opens a new glish tab in {file:generix/apps/workbench/workbench-terminal.lisp}, it attaches and lays out the terminal widget **before** spawning the child PTY so `glish` inherits the real column and row geometry instead of starting at a default 80×24 and immediately receiving a resize burst. Inside {file:generix/lisp/terminal.lisp}, `%term-interior-physical-bounds`, `%sync-term-metrics`, and `%resize-to-geometry` derive columns and rows from physical pixel cell sizes at the output's HiDPI scale factor so fractional scaling does not clip the right or bottom edge, while {file:generix/c/term_emu.c} preserves cursor visibility cleanly during vertical shrink.
 
 Each new shell starts its own Lisp process. The `build-image` target in {file:glish/Makefile} saves the core uncompressed. This takes more disk space, but a new shell can map the core directly and several shells can share clean pages. To compare their memory use on Linux, add up the `Pss` entries in each process's `/proc/PID/smaps_rollup`. Adding resident sizes counts shared pages more than once.
+
+### What the shell doesn't inherit {#inherit}
+
+An installed desktop runs with settings meant for itself. `SBCL_HOME` names the compiler files it was built with. `LD_LIBRARY_PATH`, `GENERIX_DIR` and `GLISP_DIR` point into its own generation, and `GENERIX_HAL_BACKEND` can name the display hardware. In a new glish tab, look for the first one.
+
+```sh
+printenv SBCL_HOME || echo absent
+```
+
+Expect `absent`. Now evaluate `(sb-ext:posix-getenv "SBCL_HOME")` in the [[repl|REPL]]. An installed desktop answers with a path inside its generation. The setting stopped at the terminal, and it has to. After a system upgrade, a plain `sbcl` handed the desktop's older files stops with **core was built for runtime** before it reads your program.
+
+Terminals, apps started from the desktop and commands typed in the Lisp Shell all leave out the names returned by {sym:desktop-only-settings} in {file:generix/lisp/async-jobs.lisp}. A path is on that list only while it points into the running generation, so an `SBCL_HOME` you set to your own build is passed on. `LILAC_DESKTOP_GENERATION` is passed on too, because programs use it to tell which desktop they are in. Helpers that the desktop runs for itself still inherit everything.
 
 ## See also
 
