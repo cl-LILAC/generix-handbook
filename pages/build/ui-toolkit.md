@@ -31,6 +31,7 @@ covers:
   - file:generix/lisp/windows.lisp
   - file:generix/tests/test-perf-hidpi-canvas.lisp
   - file:generix/lisp/ui-core.lisp
+  - file:generix/lisp/editor-view.lisp
   - file:generix/lisp/ui-widgets.lisp
   - file:generix/lisp/ui-primitives.lisp
   - file:generix/tests/test-ui-toolkit.lisp
@@ -73,6 +74,19 @@ To undo, remove the widget.
 
 The first removal returns `:REMOVED`. Repeating it returns `NIL`. Closing and reopening the window also drops the label. The constructor in `examples/paint-meter.lisp` still builds the original tree. If the Listener says **Open exactly one Paint Meter**, the helper couldn't choose a unique target. Check the session's other windows before trying again.
 
+## Try a game rule while the window stays open {#defrl}
+
+[defRL](https://github.com/cl-LILAC/DEFRL) is a separate project that uses the Generix toolkit. With its sources beside Generix, GLisp and cl-side2, run the following from the defRL checkout. The window uses the Generix font library and SDL2 on Linux. The terminal experiment needs only SBCL.
+
+```sh
+./bin/defrl demo
+./bin/defrl studio
+```
+
+Start with a fresh copy of **The Hundred Doors**. The spearman stands below a raised gate. Press **F** to light its rope. The gate falls at tick 80. Press **R** to rewind. In the Hemp rope form, press **+** three times to change the delay to 140. Press **F** again. The guard moves at tick 100. Press **.** to wait and watch the gate drop behind him.
+
+Try **Undo**. The number in the source changes and the guard stays where he is. Each **R** restores one earlier turn while keeping the current draft. Use **Reset** to start a fresh encounter. **Save** writes the checked project to your local copy. To leave that file unchanged, close the separate window and choose **Discard**.
+
 ## Under the hood
 
 ### A tree you can change {#tree}
@@ -109,6 +123,12 @@ When {sym:ensure-layout} next sees a stale root, a changed theme generation or d
 Try setting **Trial B** twice in separate Listener submissions. This setter invalidates layout on both writes, even with identical text. Three setters in a single `sample` callback can share one subsequent layout because the root remembers a dirty flag. The flag is cleared at the start of a layout pass. The toolkit can also ensure layout before a pointer hit test, so the pass needn't wait for a paint.
 
 Suppose only one line changed and the widget kept its size. `(ui-invalidate node :top 20 :bottom 40)` asks for logical rows 20 through 39 measured from the widget's top. The host clips and combines the requests. A pending layout still takes precedence. [[terminals#timing|Watch an echoed character]] to see how a terminal maps physical rows back to logical coordinates at fractional scale.
+
+### One input, two histories {#defrl-focus}
+
+In defRL's Split view, put the caret on an empty line of the source pane and type an opening parenthesis. The preview still shows the last valid turn. Type **f**. It belongs to the buffer. Click **Undo** twice, then press **Escape** to return to the form.
+
+The embedded editor in {file:generix/lisp/editor-view.lisp} owns the text and cursor. The game accepts a command only after the workspace has routed the keystroke. Changing a number in the form replaces a span in the same document. The resulting {sym:ui-invalidate} requests a repaint without advancing simulation time. The project's `make test-ui` checks both the focus boundary and the idle cost of rendering the window.
 
 ### Why use attach and detach? {#detach}
 
@@ -165,3 +185,7 @@ In a disposable checkout, add `(defvar *saved-pair* nil)` above `check-meta-run-
 Run `make test-wave-g2` in your test environment. Predict the result for the second sample before you scroll. In our 64-bit build, the open dialog failed with **16 bytes**. Paints and uploads still passed. After Escape there was no dialog, so the second sample passed with zero. Remove both changes and check that both samples are back at zero.
 
 If you build another tool, choose a measurement that crosses the boundary you care about. A widget test can establish that a canceled press leaves the value alone. To prove the session actually sends the release to the right widget, inject motion and button events into a disposable compositor. To prove that a user can read the label, look at the resulting picture.
+
+### Who owns a preview? {#defrl-preview}
+
+The defRL workspace uses the {sym:ui-widget-protocol} for both its native desktop application and a separate Linux window. The standalone host supplies window events and presents the finished canvas. The game owns turn order, visibility and random draws. To predict what lighting the rope will do, the form submits the same command as the player to a copy of the world. Its answer can change after a draft edit. Drawing the answer cannot spend a turn in the original run.
