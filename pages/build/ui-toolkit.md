@@ -83,9 +83,13 @@ The first removal returns `:REMOVED`. Repeating it returns `NIL`. Closing and re
 ./bin/defrl studio
 ```
 
-Start with a fresh copy of **The Hundred Doors**. The spearman stands below a raised gate. Press **F** to light its rope. The gate falls at tick 80. Press **R** to rewind. In the Hemp rope form, press **+** three times to change the delay to 140. Press **F** again. The guard moves at tick 100. Press **.** to wait and watch the gate drop behind him.
+Start with a fresh copy of **The Hundred Doors**. In **Design → All**, select **Hemp rope**. Look in the Inspect table for the spearman's next scheduled action. The spearman stands below a raised gate. Press **F** to light its rope. The gate falls at tick 80. Press **R** to rewind. In the Hemp rope form, press **+** three times to change the delay to 140. Press **F** again. The guard moves at tick 100. Press **.** to wait and watch the gate drop behind him.
 
 Try **Undo**. The number in the source changes and the guard stays where he is. Each **R** restores one earlier turn while keeping the current draft. Use **Reset** to start a fresh encounter. **Save** writes the checked project to your local copy. To leave that file unchanged, close the separate window and choose **Discard**.
+
+Drag the divider toward the playtest. Switch to **IDE → Script / DSL** to give the source more space, then **Art → Rooms** to see the same gate as tiles and placements. Return to Design. Its divider stays where you put it. Each workspace remembers its section and split per project.
+
+In **Settings**, increase the workspace text by two steps. The map keeps its 12 px glyphs. Change **Game glyphs** to shrink or enlarge those independently. The starter's floor still contains 27 by 15 cells. Choose **12 px** to restore the game setting and **Default** to follow the desktop UI size again.
 
 ## Under the hood
 
@@ -126,9 +130,9 @@ Suppose only one line changed and the widget kept its size. `(ui-invalidate node
 
 ### One input, two histories {#defrl-focus}
 
-In defRL's Split view, put the caret on an empty line of the source pane and type an opening parenthesis. The preview still shows the last valid turn. Type **f**. It belongs to the buffer. Click **Undo** twice, then press **Escape** to return to the form.
+In defRL's **Design → All** workspace, choose **Split** and put the caret on an empty line of the source pane and type an opening parenthesis. The preview still shows the last valid turn. Type **f**. It belongs to the buffer. Click **Undo** twice, then press **Escape** to return to the form.
 
-The embedded editor in {file:generix/lisp/editor-view.lisp} owns the text and cursor. The game accepts a command only after the workspace has routed the keystroke. Changing a number in the form replaces a span in the same document. The resulting {sym:ui-invalidate} requests a repaint without advancing simulation time. The project's `make test-ui` checks both the focus boundary and the idle cost of rendering the window.
+The embedded editor in {file:generix/lisp/editor-view.lisp} owns the text and cursor. The game accepts a command only after the workspace has routed the keystroke. Changing a number in the form replaces a span in the same document. The resulting {sym:ui-invalidate} requests a repaint without advancing simulation time. Switch to **IDE → Script / DSL** to see the same buffer. **Engine / Lisp** and **Shader / GLisp** have their own buffers and undo history. Saving either creates a working copy next to the project. The running game never evaluates those copies automatically. The project's `make test-ui` checks focus, wrapping after a font change and the idle cost of rendering the window.
 
 ### Why use attach and detach? {#detach}
 
@@ -188,4 +192,4 @@ If you build another tool, choose a measurement that crosses the boundary you ca
 
 ### Who owns a preview? {#defrl-preview}
 
-The defRL workspace uses the {sym:ui-widget-protocol} for both its native desktop application and a separate Linux window. The standalone host supplies window events and presents the finished canvas. The game owns turn order, visibility and random draws. To predict what lighting the rope will do, the form submits the same command as the player to a copy of the world. Its answer can change after a draft edit. Drawing the answer cannot spend a turn in the original run.
+The defRL workspace uses the {sym:ui-widget-protocol} for both its native desktop application and a separate Linux window. Generix owns the tab views, split panes, scrollable tables and editor widgets. The standalone host reads saved appearance values at startup, supplies window events and presents the finished canvas. The game and artwork have their own drawing surfaces. Changing the desktop theme leaves the game's palette alone. The game owns turn order, visibility and random draws. To predict what lighting the rope will do, the form submits the same command as the player to a copy of the world. Its answer can change after a draft edit. Drawing the answer cannot spend a turn in the original run.
