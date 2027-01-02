@@ -94,7 +94,7 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 <details>
 <summary>Open the ten source revisions behind this edition</summary>
 
-- [generix b653d49](https://github.com/cl-LILAC/generix/tree/b653d49819e0073aa55f33497b454538b0b389af)
+- [generix c619967](https://github.com/cl-LILAC/generix/tree/c619967f0f4ae9f83e0d4949b4f1f3efde0b7269)
 - [cl-side2 1300f90](https://github.com/cl-LILAC/cl-side2/tree/1300f90ed3c12ebefa04834bf53da224e8736342)
 - [lilac-os b8a273b](https://github.com/cl-LILAC/lilac-os/tree/b8a273beae47664e6ddb2f0274cd9609a047e819)
 - [lilac-init af98561](https://github.com/cl-LILAC/lilac-init/tree/af98561cc56ff5f113f008540e6e9e007e4e7d63)
@@ -102,7 +102,7 @@ These seven books are drafts. The descriptions and stock bindings refer to the r
 - [side2d bef6c9c](https://github.com/cl-LILAC/side2d/tree/bef6c9c3ac523afe46c2fffa07aec3a39f7abd75)
 - [cadrlet 10a8819](https://github.com/cl-LILAC/cadrlet/tree/10a881925e4e775bb998bba387c33c6bc137988a)
 - [glish 6dad837](https://github.com/cl-LILAC/glish/tree/6dad837cdf32c4cdf31387de5654387da28d6661)
-- [glisp 49f0eeb](https://github.com/cl-LILAC/glisp/tree/49f0eeb5d9b71f72b8508f557c70b14bb08303ef)
+- [glisp 0008bf7](https://github.com/cl-LILAC/glisp/tree/0008bf7b886c82a28cbb965fa9c01ac993a9b3bf)
 - [generix-font 21017a3](https://github.com/cl-LILAC/generix-font/tree/21017a38765e1bda5b551de32589a9eb17b606c6)
 
 </details>
