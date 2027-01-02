@@ -9,6 +9,7 @@ status: draft
 part: start
 order: 20
 covers:
+  - cmd:pull-window-here
   - app:meta-run
   - app:command-palette
   - app:run-launcher
@@ -81,7 +82,7 @@ Type `>open-calendar` and press **F4** or click **Actions F4**. Try it in compac
 
 To keep searching, press Escape or F4 while the menu is open. Clicking outside the menu or choosing **Cancel** does the same thing. Your query, cursor and selected row stay in place.
 
-The actions depend on the row. With a passage selected, **Open passage** jumps to the match and **View whole document** starts at the top. On a saved file, **Copy path** puts the full path on the clipboard. On a window, **Bring here** moves it to this Activity. A chat offers **Focus shell** and **Show in Chat**. Inspecting a chat result shows its source and line number without copying the conversation into the Inspector.
+The actions depend on the row. With a passage selected, **Open passage** jumps to the match and **View whole document** starts at the top. On a saved file, **Copy path** puts the full path on the clipboard. On a window, **Pull to this display** brings it to the display showing Meta-Run and joins it to the current Activity. A chat offers **Focus shell** and **Show in Chat**. Inspecting a chat result shows its source and line number without copying the conversation into the Inspector.
 
 The menu acts only on the selected result. It stays unavailable for an empty result list, a password or a program name followed by arguments. If the source changes while the menu is open, check the current row and open the menu again.
 
@@ -152,7 +153,9 @@ Use **Reload** after restoring a file. If the reader found a file but couldn't l
 Open Calendar in the first Activity, normally DEV. Switch to the second Activity with {key:switch-activity 2}. Press {key:open-meta-run} and type `#Calendar`. Find the `[WIN]` row for **Calendar & Agenda** and check its Activity.
 
 - **Return** takes you to the window, changing Activity if needed. Use this when you want the other windows you left beside it.
-- **Shift with Return** brings the window here. That changes its placement. If you moved it by mistake, see [[windows#two-windows|how to send a window back]].
+- **Shift with Return** brings the window to the display showing Meta-Run and the Activity you are using. On a tabbed display the arriving tile becomes the selected tab.
+
+For a list where Return always pulls, type `pull window here` in Meta-Run and choose {cmd:pull-window-here}. Type part of a title, check the display number and press Return. Escape cancels. See [[windows#displays|how to send a window back]].
 
 A row marked `[WIN]` can also be a buffer in the Lisp editor. Selecting one both finds the editor and selects that buffer. If you remember the shape of a window better than its name, try {key:toggle-mission-control} for an overview. Escape backs out.
 
@@ -191,7 +194,7 @@ Expect `(:WINS "Calendar")`. Change `#` to `>` and you get `:CMDS`. Change it to
 
 On opening, {sym:meta-run-open-with-prefix} samples context before the chooser becomes the focused window. It prefers a hovered panel object and falls back to a focused surface. {sym:meta-run-refresh-candidates} gathers rows from several sources. Two searches can rank a command differently because a different object was under the pointer.
 
-Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row captures a command name and invokes it with `NIL`. A window row resolves a target, remembers the receiving Activity before dismissing the dialog, then follows or moves the window. In compact Meta-Run an unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. In Atlas, Return acts only on the previewed result. Running typed shell text requires Shift with Return.
+Look at the action on the chosen row in {sym:meta-run-execute-selected}. A command row dispatches the chosen command with its declared arguments. A window row saves its target ID. The dialog records its own output and the active Activity before dismissal can restore focus elsewhere. The window manager then checks that the target still exists. In compact Meta-Run an unmatched runnable query takes a third path to {sym:%spawn-raw-command}, which supplies the text to `/bin/sh -c`. In Atlas, Return acts only on the previewed result. Running typed shell text requires Shift with Return.
 
 ### Does expanding repeat the search? {#atlas-results}
 

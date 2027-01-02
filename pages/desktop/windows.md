@@ -9,6 +9,11 @@ status: draft
 part: desktop
 order: 50
 covers:
+  - cmd:pull-window-here
+  - cmd:focus-next-output
+  - file:generix/lisp/palette.lisp
+  - file:generix/lisp/overview.lisp
+  - file:generix/tests/test-display-profiles.lisp
   - presentation:desktop-activity
   - presentation:desktop-window
   - cmd:move-window-to-activity
@@ -77,6 +82,10 @@ Use {key:switch-layout-mode :bsp} to select BSP directly if you lose track of th
 
 Focus a window and press {key:send-window-to-display 2} to send it to display 2. The digit selects a connected display from 1 through 9. For the full list, open Meta-Run, type `>send window to display` and choose the row with the right number and geometry. Escape cancels. The window stays in its Activity and keyboard focus follows it. To move it back, choose the original display.
 
+To fetch a window without seeing the other screen, start Meta-Run on the receiving display. If the screen is empty, {cmd:focus-next-output} can select it for new windows. Type `#` followed by a title, check the display number, then hold Shift and press Return. Return alone takes you to the window where it is. A parked window has no display and returns here either way.
+
+You can also run {cmd:pull-window-here}. In that picker, **Return** pulls the selected window. The window joins your current Activity. A shaded window opens up. A floating window stays floating and fits inside the destination work area. To keep the picture clear on one screen, see [[settings#display-lab|display presets]].
+
 ## Find a missing window {#find}
 
 - **Same Activity** — Try {key:focus-next-window}. It visits the Activity's windows in table order, including windows on other outputs. A floating window can still cover the tile you selected. Selecting a floating window through its Listener row also raises it.
@@ -112,6 +121,8 @@ Why can the shortcut move an entire practice desktop? In {file:generix/c/hal_inp
 ### Check display order
 
 In the Listener, evaluate `(mapcar (function output-entry-id) (engine-list-outputs (session-engine *active-session*)))`. The first ID is display 1 for {cmd:send-window-to-display}. Recheck after disconnecting a monitor. The number is the position in the current list.
+
+When a display is empty, {file:generix/lisp/session-input.lisp} preserves that choice while the command opens its second picker. A hidden Meta-Run window keeps its backing texture for the next invocation. {file:generix/lisp/overview.lisp} leaves it out of the Mission Control previews.
 
 ### Predict the third tile {#third}
 
@@ -158,6 +169,8 @@ Save C's **ID** when proposing the action. At execution time look it up again am
 The numbered commands in {file:generix/lisp/session.lisp} save both the window ID and the selected output ID. A stale row cannot move the next window into a disconnected display's place. The engine updates the layout on both displays and the session restores focus.
 
 The split tree uses the same distinction. Its leaves store IDs, and reconfiguration prunes departed residents. The frame renderer can consume the resulting geometry without walking a tree for every frame. Across a restart even the ID is the wrong lifetime. {file:generix/lisp/session-workspace.lisp} records descriptions for selected native applications, including file paths and floating geometry where applicable. Restoring a description reopens a tool. Save edited contents separately.
+
+The reverse trip through {file:generix/lisp/palette.lisp} has two targets, the selected window and the display carrying the picker. Closing the dialog can change focus. Save both handles before dismissal and check them again before moving the window. {file:generix/tests/test-display-profiles.lisp} exercises that sequence on two headless KMS displays.
 
 ## See also
 

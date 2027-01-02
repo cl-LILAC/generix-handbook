@@ -9,6 +9,15 @@ status: draft
 part: desktop
 order: 60
 covers:
+  - app:display-lab
+  - cmd:open-display-lab
+  - cmd:toggle-display-emulation
+  - cmd:apply-display-preset-here
+  - cmd:bypass-display-here
+  - cmd:use-default-display-here
+  - setting:display-emulation
+  - file:generix/lisp/display-lab.lisp
+  - file:generix/lisp/display-profiles.lisp
   - setting:lock-passphrase
   - file:generix/lisp/session-input.lisp
   - sym:setting-display-value
@@ -83,6 +92,19 @@ If the failure was in `settings.lisp`, the warning means that automatic writes t
 
 If the failure was confined to `config.lisp`, a successful load of `settings.lisp` still permits saving to the latter. Repair the skipped startup forms separately. **Edit config** opens the handwritten startup file.
 
+## Keep a filter on one display {#display-lab}
+
+Suppose you like a CRT effect on your main monitor and want sharp text on a headset. In Meta-Run on the headset, run {cmd:bypass-display-here}. The KMS compositor sends that display the original picture. To follow the shared setting again, run {cmd:use-default-display-here}.
+
+Open {app:display-lab} with {cmd:open-display-lab} to see the assignment. The top row selects what you are editing. A monitor starts by following **Default**. Its first edit gives it an independent copy. Changes take effect immediately.
+
+1. Choose **Default** to inspect the shared tuning. To keep it, enter a name such as `Studio CRT` and choose **Save**. Selecting the factory CRT button again would reset the custom tuning.
+2. Select the headset by connector and check the model in the status line. Choose **Off (Bypass)**. To reuse this setup on another display, save it as `Headset`.
+3. Choose a destination. Click the name beside **Saved** to cycle through presets. A right click cycles backwards. Choose **Apply** to copy the selected settings. Or run {cmd:apply-display-preset-here} on that display and search by name.
+4. **Use default** removes only the selected monitor's assignment. Changes to **Default** reach all monitors that follow it. To switch the default filter off and back on while preserving your tuning, run {cmd:toggle-display-emulation} twice.
+
+Each preset includes the filter, quality, tuning, A/B split and GPU pointer highlight. It leaves the resolution, scale, window layout and theme alone. Saving again under an existing name asks for confirmation. Replacing or deleting a preset leaves copies already applied to displays intact. On a backend without per-display filtering the editor offers the shared default.
+
 ## Monochrome themes (`:casio-lcd` and `:eink-mono`) {#monochrome}
 
 Two monochrome themes built on the shared `mono-theme` class trade gradients, drop shadows, and translucent shaders for crisp 1px ink rules and flat chrome:
@@ -115,6 +137,12 @@ Look at Settings again. Expect the new spacing and `by :LISTENER`. Restore the o
 ```
 
 The temporary part is the save suppression. The changed font remains in the live registry after the form returns. Even moving a shortcut in [[bindings]] or renaming an activity can then save that font. The second form restores the appearance and leaves `:LISTENER` as the last writer. If you accidentally saved the preview, select your original choice in Settings and check the file again.
+
+### Check the two saves {#display-files}
+
+The desktop default uses {setting:display-emulation} and the other settings in `settings.lisp`. Named presets and monitor assignments live beside it in `display-lab.sexp`. {file:generix/lisp/display-profiles.lisp} reads the second file as data. A parse or validation failure leaves it untouched. Repair the file and start a new session before saving again.
+
+{file:generix/lisp/display-lab.lisp} matches the selected monitor to the connected outputs before applying a change. A monitor with a unique serial can change ports. When a serial is missing or shared, keep each monitor on the same connector. Selecting a different target after a disconnect avoids applying the old edit to a replacement screen.
 
 ### From a radio button to pixels {#observer}
 
